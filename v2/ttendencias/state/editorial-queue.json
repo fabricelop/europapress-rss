@@ -30555,20 +30555,27 @@
     "trv2-6d87202125822dac6c5e6bfb": {
       "trend_id": "trv2-6d87202125822dac6c5e6bfb",
       "name": "Carreras",
-      "revision": 1,
-      "status": "in_progress",
-      "reason": "first_explanation",
+      "revision": 2,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "36e3f0810b4ec06c",
-      "requested_at": "2026-11-21T21:02:31.804313+00:00",
-      "updated_at": "2026-11-21T21:02:31.804313+00:00",
+      "requested_at": "2026-11-21T21:12:39.237387+00:00",
+      "updated_at": "2026-11-21T21:12:39.237387+00:00",
       "previous_explanation": null,
-      "attempts": 1,
-      "lease": {
-        "token": "321e541883d1797229b8a941aba6074108ecca9d859933b7",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-11-21T21:09:50.995470+00:00",
-        "expires_at": "2026-11-21T21:49:50.995470+00:00"
-      }
+      "attempts": 0,
+      "previous_attempts": [
+        {
+          "revision": 1,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-11-21T21:09:50.995470+00:00",
+          "send_intent_at": null,
+          "incident_reason": "worker_or_capture_failed",
+          "archived_at": "2026-11-21T21:12:39.237387+00:00"
+        }
+      ],
+      "incident_retries": 1
     },
     "trv2-b6fe8fbe5184a3f7dffe1f16": {
       "trend_id": "trv2-b6fe8fbe5184a3f7dffe1f16",
@@ -31461,14 +31468,14 @@
     "trv2-1ba5059701529a7de322ba51",
     "trv2-25fd1b05928317b82a40ae0b",
     "trv2-63cdf6d48531d816c22d8192",
-    "trv2-6d87202125822dac6c5e6bfb",
     "trv2-91c28e1b4eb765aa3f2c73b4",
     "trv2-b1c195ee4aec77b7882f20d0",
     "trv2-b6fe8fbe5184a3f7dffe1f16",
     "trv2-bbc061fa60033d141ad734bf",
     "trv2-c858a461f3833bfb89de3207",
     "trv2-d32277895c4c73a77991991d",
-    "trv2-f952621cc3ae987e78fee0b7"
+    "trv2-f952621cc3ae987e78fee0b7",
+    "trv2-6d87202125822dac6c5e6bfb"
   ],
   "effects_enabled": false
 }
