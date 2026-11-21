@@ -28498,12 +28498,12 @@
       "trend_id": "trv2-2a862f80d577bc465c197047",
       "name": "copete",
       "revision": 2,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "5558df842d411d4c",
       "requested_at": "2026-11-21T18:48:49.369Z",
       "updated_at": "2026-11-21T18:48:49.369Z",
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -28516,7 +28516,13 @@
         }
       ],
       "review_mode": "standard",
-      "incident_retries": 0
+      "incident_retries": 0,
+      "lease": {
+        "token": "8cace30da970e0f86f2d835918ca7055ac9f3afc48964c04",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-21T20:49:55.850630+00:00",
+        "expires_at": "2026-11-21T21:29:55.850630+00:00"
+      }
     },
     "trv2-4614acaba5dda1f76e4fc0a5": {
       "trend_id": "trv2-4614acaba5dda1f76e4fc0a5",
