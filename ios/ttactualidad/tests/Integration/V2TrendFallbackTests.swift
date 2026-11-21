@@ -48,4 +48,50 @@ final class V2TrendFallbackTests: XCTestCase {
         """.utf8)
         XCTAssertTrue(try V2TrendFeed.imageEntries(data).isEmpty)
     }
+
+    func testXDraftExtractsOnlySocialPostNotEditorialDossier() throws {
+        let dossier = """
+        ESPI — Carlos Espí decide el partido
+
+        Explicación principal — apta para X
+        :::writing{variant="social_post" id="58341"}
+        Espí marca en el minuto 85 y da la victoria al Real Madrid contra el Celta (2-1).
+        :::
+
+        84 caracteres · Sin hashtags
+
+        Contexto de la noticia
+        Este párrafo contiene fuentes y nunca debe llegar a X.
+        """
+        let draft = try XCTUnwrap(V2TrendXDraft.post(from: dossier))
+        XCTAssertTrue(draft.hasPrefix("Espí marca en el minuto 85"))
+        XCTAssertFalse(draft.contains("Contexto de la noticia"))
+        XCTAssertFalse(draft.contains("84 caracteres"))
+        XCTAssertTrue(draft.hasSuffix(TTActualidadXPost.trendsURL))
+        XCTAssertLessThanOrEqual(TTActualidadXPost.weight(draft), 280)
+    }
+
+    func testXDraftRecognizesOlderWritingFormat() throws {
+        let dossier = """
+        Mbappé — falla un penalti
+
+        Explicación principal — apta para X
+        Writing
+
+        Mbappé falla un penalti ante el Celta y pierde la ocasión de empatar.
+
+        71 caracteres · Sin hashtags
+
+        Explicación ampliada — para LISTAS
+        Esto es información privada de la ficha editorial.
+        """
+        let draft = try XCTUnwrap(V2TrendXDraft.post(from: dossier))
+        XCTAssertTrue(draft.hasPrefix("Mbappé falla un penalti"))
+        XCTAssertFalse(draft.contains("Explicación ampliada"))
+        XCTAssertFalse(draft.contains("71 caracteres"))
+    }
+
+    func testXDraftRefusesDossierWithoutApprovedXText() {
+        XCTAssertNil(V2TrendXDraft.post(from: "Investigación pendiente de contrastar"))
+    }
 }

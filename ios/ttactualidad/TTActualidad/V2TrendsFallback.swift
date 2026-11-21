@@ -116,6 +116,60 @@ enum V2TrendFeed {
     enum FeedError: Error { case invalid, http }
 }
 
+// V2's explanation is a full editorial dossier. Only the short post inside
+// its editorial section is suitable for X; never publish source notes or the
+// "N caracteres / Sin hashtags" metadata as the public caption.
+enum V2TrendXDraft {
+    static func editorialText(from dossier: String) -> String? {
+        let lines = dossier.components(separatedBy: .newlines)
+        func clean(_ line: String) -> String {
+            line.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        if let opening = lines.firstIndex(where: {
+            clean($0).hasPrefix(":::writing{") && $0.contains("social_post")
+        }), let closing = lines.indices.first(where: {
+            $0 > opening && clean(lines[$0]) == ":::"
+        }) {
+            return nonempty(lines[(opening + 1)..<closing].joined(separator: "\n"))
+        }
+
+        // Older V2 editorial captures used "Writing" under a heading rather
+        // than the :::writing social_post block. The first paragraph is the
+        // editorial caption; the later paragraphs are context and evidence.
+        let headings = ["explicación principal", "texto para x",
+                        "texto propuesto para listas", "explicación para listas"]
+        let heading = lines.firstIndex(where: { line in
+            headings.contains { clean(line).lowercased().hasPrefix($0) }
+        })
+        let writing = lines.firstIndex(where: { clean($0) == "Writing" })
+        guard let anchor = heading ?? writing else { return nil }
+        var cursor = anchor + 1
+        while cursor < lines.count &&
+            (clean(lines[cursor]).isEmpty || clean(lines[cursor]) == "Writing") {
+            cursor += 1
+        }
+        guard cursor < lines.count else { return nil }
+        var paragraph: [String] = []
+        while cursor < lines.count && !clean(lines[cursor]).isEmpty {
+            let line = clean(lines[cursor])
+            guard !line.hasPrefix(":::") && !line.hasPrefix("ESTADO_") else { break }
+            paragraph.append(line)
+            cursor += 1
+        }
+        return nonempty(paragraph.joined(separator: "\n"))
+    }
+
+    static func post(from dossier: String) -> String? {
+        guard let editorial = editorialText(from: dossier) else { return nil }
+        return TTActualidadXPost.payload(editorial: editorial, news: false)
+    }
+
+    private static func nonempty(_ value: String) -> String? {
+        let clean = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        return clean.isEmpty ? nil : clean
+    }
+}
+
 @MainActor
 final class V2TrendsFallbackStore: ObservableObject {
     @Published private(set) var items: [V2TrendRecord] = []
@@ -213,6 +267,8 @@ struct V2TrendsFallbackView: View {
     @State private var search = ""
     @State private var expandedID: String?
     @State private var message = ""
+    @State private var manualXPhotoShare: TTManualXPhotoShare?
+    @State private var preparingXPhotoID: String?
     @State private var localMarks = Set(UserDefaults.standard.stringArray(
         forKey: "TTActualidad.v2-fallback.localMarks") ?? [])
     @Environment(\.openURL) private var openURL
@@ -280,6 +336,9 @@ struct V2TrendsFallbackView: View {
             }
         }
         .task { await feed.refreshIfStale(interval: 180) }
+        .sheet(item: $manualXPhotoShare) { share in
+            TTManualXPhotoShareSheet(text: share.text, image: share.image)
+        }
     }
 
     private func count(_ filter: V2TrendFilter) -> Int {
@@ -372,6 +431,16 @@ struct V2TrendsFallbackView: View {
                         message = "Marca solo en este iPhone; no modifica V2."
                     }
                 }
+                action("Publicar en X · foto", "square.and.arrow.up",
+                       disabled: item.imageURL == nil ||
+                           V2TrendXDraft.post(from: item.explanation) == nil ||
+                           preparingXPhotoID != nil) {
+                    Task { await prepareManualXPhotoShare(item) }
+                }
+                if preparingXPhotoID == item.id {
+                    ProgressView("Preparando foto para X…")
+                        .font(.caption).tint(TTTheme.teal)
+                }
                 HStack(spacing: 7) {
                     action("Buscar en X", "magnifyingglass") {
                         var url = URLComponents(string: "https://x.com/search")
@@ -385,7 +454,8 @@ struct V2TrendsFallbackView: View {
                     }
                 }
                 Text("Las órdenes copiadas necesitan pegarse y verificarse en ChatGPT. " +
-                     "Los botones de V1 y las decisiones privadas de V2 no se ejecutan aquí.")
+                     "Los botones de V1 y las decisiones privadas de V2 no se ejecutan aquí. " +
+                     "En X, comprueba que aparecen texto y foto antes de publicar.")
                     .font(.caption2).foregroundStyle(TTTheme.muted)
             }
         }
@@ -408,6 +478,39 @@ struct V2TrendsFallbackView: View {
         UIPasteboard.general.string = text
         self.message = message
         UINotificationFeedbackGenerator().notificationOccurred(.success)
+    }
+
+    // Reuse the existing iPhone share sheet. X may accept the image but drop
+    // the accompanying text, so retain the exact X-ready caption in clipboard.
+    // Never call an X publishing API or mark a post as actually published.
+    @MainActor private func prepareManualXPhotoShare(_ item: V2TrendRecord) async {
+        guard preparingXPhotoID == nil,
+              let url = item.imageURL, url.scheme == "https",
+              url.host == "raw.githubusercontent.com",
+              let draft = V2TrendXDraft.post(from: item.explanation),
+              feed.items.contains(where: { $0.id == item.id && $0.revision == item.revision }) else {
+            message = "No hay texto y foto verificados para esta revisión. Actualiza el Top 30."
+            return
+        }
+        preparingXPhotoID = item.id
+        defer { preparingXPhotoID = nil }
+        do {
+            var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData)
+            request.timeoutInterval = 20
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard (response as? HTTPURLResponse)?.statusCode == 200,
+                  !data.isEmpty, data.count <= 20_000_000,
+                  let photo = UIImage(data: data) else {
+                message = "No se pudo descargar la foto de V2. No se ha publicado nada."
+                return
+            }
+            UIPasteboard.general.string = draft
+            message = "Elige X y verifica texto y foto. Si X omite el texto, pégalo: " +
+                      "ya está copiado. Solo tú puedes pulsar Publicar."
+            manualXPhotoShare = TTManualXPhotoShare(text: draft, image: photo)
+        } catch {
+            message = "Error al preparar la foto de V2. No se ha publicado nada."
+        }
     }
 
     private func editorialPrompt(_ item: V2TrendRecord) -> String {
