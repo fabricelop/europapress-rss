@@ -30941,20 +30941,27 @@
     "trv2-5d323f5eb753b17ed66738c1": {
       "trend_id": "trv2-5d323f5eb753b17ed66738c1",
       "name": "#MalasLenguasN",
-      "revision": 1,
-      "status": "in_progress",
-      "reason": "first_explanation",
+      "revision": 2,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "02c8930db659428d",
-      "requested_at": "2026-11-21T22:02:43.367801+00:00",
-      "updated_at": "2026-11-21T22:02:43.367801+00:00",
+      "requested_at": "2026-11-21T22:08:20.450956+00:00",
+      "updated_at": "2026-11-21T22:08:20.450956+00:00",
       "previous_explanation": null,
-      "attempts": 1,
-      "lease": {
-        "token": "c129350b89012b34896820b45be04c489856037e52856712",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-11-21T22:05:20.818349+00:00",
-        "expires_at": "2026-11-21T22:45:20.818349+00:00"
-      }
+      "attempts": 0,
+      "previous_attempts": [
+        {
+          "revision": 1,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-11-21T22:05:20.818349+00:00",
+          "send_intent_at": null,
+          "incident_reason": "worker_or_capture_failed",
+          "archived_at": "2026-11-21T22:08:20.450956+00:00"
+        }
+      ],
+      "incident_retries": 1
     },
     "trv2-94ec2503fc71e801734bd8fa": {
       "trend_id": "trv2-94ec2503fc71e801734bd8fa",
@@ -31833,9 +31840,9 @@
     "trv2-f952621cc3ae987e78fee0b7",
     "trv2-6d87202125822dac6c5e6bfb",
     "trv2-464bcf16077669031c4576e1",
-    "trv2-5d323f5eb753b17ed66738c1",
     "trv2-94ec2503fc71e801734bd8fa",
-    "trv2-c59d10a6a47b76eb605f6d57"
+    "trv2-c59d10a6a47b76eb605f6d57",
+    "trv2-5d323f5eb753b17ed66738c1"
   ],
   "effects_enabled": false
 }
