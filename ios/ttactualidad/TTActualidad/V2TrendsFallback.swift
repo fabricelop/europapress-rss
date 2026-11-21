@@ -1,0 +1,436 @@
+import Foundation
+import SwiftUI
+import UIKit
+
+// Read-only native fallback. It deliberately never calls the V1 action API,
+// the V2 private Worker, D1 or the Windows listeners.
+struct V2TrendRecord: Identifiable {
+    let id: String
+    let revision: Int
+    let rank: Int
+    let name: String
+    let status: String
+    let statusLabel: String
+    let explanation: String
+    let explainedAt: Date?
+    let enteredAt: Date?
+    let imageAvailable: Bool
+    let imageURL: URL?
+    let chatURL: URL?
+    let movement: String
+    let positionsChanged: Int
+
+    var isExplained: Bool { !explanation.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    var isWorking: Bool { ["en_elaboracion", "in_progress"].contains(status) }
+}
+
+enum V2TrendFeed {
+    static let branch = "feature/ttactualidad-v2-clean"
+    static let base = "https://raw.githubusercontent.com/fabricelop/europapress-rss/" + branch + "/"
+    static let top30Path = "v2/ttendencias/state/web-top30.json"
+    static let queuePath = "v2/ttendencias/state/editorial-queue.json"
+
+    struct ImageEntry: Codable {
+        let revision: Int
+        let path: String
+    }
+
+    static func date(_ string: String?) -> Date? {
+        guard let string, !string.isEmpty else { return nil }
+        let parser = ISO8601DateFormatter()
+        parser.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        if let value = parser.date(from: string) { return value }
+        parser.formatOptions = [.withInternetDateTime]
+        return parser.date(from: string)
+    }
+
+    static func validID(_ id: String) -> Bool {
+        id.range(of: #"^trv2-[0-9a-f]{24}$"#, options: .regularExpression) != nil
+    }
+
+    static func imageURL(for id: String, revision: Int, entry: ImageEntry?) -> URL? {
+        guard validID(id), revision >= 1, let entry, entry.revision == revision else { return nil }
+        let prefix = "v2/ttendencias/generated-images/"
+        let path = entry.path
+        let legacy = path.hasPrefix(prefix + id + "-r" + String(revision) + "-") &&
+            [".png", ".jpg", ".webp"].contains(where: { path.hasSuffix($0) })
+        let stable = path == prefix + id + ".image"
+        guard (legacy || stable), !path.contains(".."),
+              !path.contains("?"), !path.contains("#"), !path.contains("%") else { return nil }
+        return URL(string: base + path)
+    }
+
+    static func imageEntries(_ data: Data) throws -> [String: ImageEntry] {
+        guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+              root["step"] as? String == "04_editorial_queue",
+              let items = root["items"] as? [String: [String: Any]] else {
+            throw FeedError.invalid
+        }
+        var entries: [String: ImageEntry] = [:]
+        for (id, row) in items where validID(id) {
+            guard let revision = row["revision"] as? Int,
+                  let capture = row["capture"] as? [String: Any],
+                  let image = capture["image"] as? [String: Any],
+                  let imageRevision = image["revision"] as? Int,
+                  imageRevision == revision,
+                  let path = image["path"] as? String else { continue }
+            let entry = ImageEntry(revision: revision, path: path)
+            if imageURL(for: id, revision: revision, entry: entry) != nil {
+                entries[id] = entry
+            }
+        }
+        return entries
+    }
+
+    static func decode(_ data: Data, images: [String: ImageEntry]) throws -> ([V2TrendRecord], Date?) {
+        guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let raw = root["items"] as? [[String: Any]],
+              raw.count <= 30 else { throw FeedError.invalid }
+        var seen = Set<String>()
+        let entries: [V2TrendRecord] = raw.compactMap { row in
+            guard let id = row["trend_id"] as? String, validID(id), seen.insert(id).inserted,
+                  let rank = row["rank"] as? Int, (1...30).contains(rank),
+                  let revision = row["revision"] as? Int, revision >= 1,
+                  let name = row["name"] as? String, !name.isEmpty else { return nil }
+            let imageAvailable = row["image_available"] as? Bool ?? false
+            let chat = URL(string: row["chat_url"] as? String ?? "")
+            let safeChat = chat?.scheme == "https" && chat?.host == "chatgpt.com" ? chat : nil
+            return V2TrendRecord(
+                id: id, revision: revision, rank: rank, name: name,
+                status: row["status"] as? String ?? "desconocido",
+                statusLabel: row["status_label"] as? String ?? "Estado desconocido",
+                explanation: row["explanation"] as? String ?? "",
+                explainedAt: date(row["captured_at"] as? String),
+                enteredAt: date(row["entered_top30_at"] as? String),
+                imageAvailable: imageAvailable,
+                imageURL: imageAvailable ? imageURL(for: id, revision: revision, entry: images[id]) : nil,
+                chatURL: safeChat,
+                movement: row["movement"] as? String ?? "",
+                positionsChanged: row["positions_changed"] as? Int ?? 0
+            )
+        }
+        guard entries.count == raw.count else { throw FeedError.invalid }
+        return (entries.sorted { $0.rank < $1.rank }, date(root["captured_at"] as? String))
+    }
+
+    enum FeedError: Error { case invalid, http }
+}
+
+@MainActor
+final class V2TrendsFallbackStore: ObservableObject {
+    @Published private(set) var items: [V2TrendRecord] = []
+    @Published private(set) var radarAt: Date?
+    @Published private(set) var checkedAt: Date?
+    @Published private(set) var isLoading = false
+    @Published private(set) var isCached = true
+    @Published private(set) var notice = "Cargando Top 30 de V2 desde GitHub…"
+
+    private var imageIndex: [String: V2TrendFeed.ImageEntry] = [:]
+    private let cacheRoot = FileManager.default.urls(for: .cachesDirectory,
+                                                     in: .userDomainMask)[0]
+        .appendingPathComponent("TTActualidadV2Fallback", isDirectory: true)
+
+    init() {
+        if let data = try? Data(contentsOf: cacheRoot.appendingPathComponent("images.json")),
+           let decoded = try? JSONDecoder().decode([String: V2TrendFeed.ImageEntry].self, from: data) {
+            imageIndex = decoded
+        }
+        if let data = try? Data(contentsOf: cacheRoot.appendingPathComponent("top30.json")),
+           let parsed = try? V2TrendFeed.decode(data, images: imageIndex) {
+            items = parsed.0
+            radarAt = parsed.1
+            notice = "Mostrando la última copia guardada; pulsa actualizar."
+        }
+    }
+
+    func refreshIfStale(interval: TimeInterval = 180) async {
+        if checkedAt.map({ Date().timeIntervalSince($0) < interval }) == true { return }
+        await refresh()
+    }
+
+    func refresh() async {
+        guard !isLoading else { return }
+        isLoading = true
+        defer { isLoading = false }
+        let nonce = String(Int(Date().timeIntervalSince1970))
+        do {
+            // A failed large image ledger must never hide a valid, fresh Top 30.
+            async let topRequest = Self.download(V2TrendFeed.top30Path, nonce: nonce)
+            async let imageRequest = Self.download(V2TrendFeed.queuePath, nonce: nonce)
+            let top = try await topRequest
+            let imageData = try? await imageRequest
+            var nextImages = imageIndex
+            var imagesFresh = false
+            if let imageData, let mapped = try? V2TrendFeed.imageEntries(imageData) {
+                nextImages = mapped
+                imagesFresh = true
+            }
+            let parsed = try V2TrendFeed.decode(top, images: nextImages)
+            imageIndex = nextImages
+            items = parsed.0
+            radarAt = parsed.1
+            checkedAt = Date()
+            isCached = false
+            notice = imagesFresh ? "V2 actualizado desde GitHub · sin Cloudflare" :
+                "Top 30 de V2 actualizado; algunas imágenes no se pudieron verificar."
+            try? FileManager.default.createDirectory(at: cacheRoot,
+                                                     withIntermediateDirectories: true)
+            try? top.write(to: cacheRoot.appendingPathComponent("top30.json"), options: .atomic)
+            if imagesFresh, let encoded = try? JSONEncoder().encode(nextImages) {
+                try? encoded.write(to: cacheRoot.appendingPathComponent("images.json"), options: .atomic)
+            }
+        } catch {
+            isCached = true
+            checkedAt = Date()
+            notice = items.isEmpty ? "No se pudo obtener el Top 30 de V2 desde GitHub." :
+                "Sin conexión con GitHub. Estos datos son una copia anterior."
+        }
+    }
+
+    private nonisolated static func download(_ path: String, nonce: String) async throws -> Data {
+        guard let url = URL(string: V2TrendFeed.base + path + "?check=" + nonce) else {
+            throw V2TrendFeed.FeedError.invalid
+        }
+        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData,
+                                 timeoutInterval: 22)
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.setValue("no-cache", forHTTPHeaderField: "Cache-Control")
+        let (data, response) = try await URLSession.shared.data(for: request)
+        guard (response as? HTTPURLResponse)?.statusCode == 200 else {
+            throw V2TrendFeed.FeedError.http
+        }
+        return data
+    }
+}
+
+private enum V2TrendFilter: String, CaseIterable {
+    case all = "Top 30", unexplained = "Sin explicación", noImage = "Sin imagen", working = "En curso"
+}
+
+struct V2TrendsFallbackView: View {
+    @ObservedObject var feed: V2TrendsFallbackStore
+    @State private var filter: V2TrendFilter = .all
+    @State private var search = ""
+    @State private var expandedID: String?
+    @State private var message = ""
+    @State private var localMarks = Set(UserDefaults.standard.stringArray(
+        forKey: "TTActualidad.v2-fallback.localMarks") ?? [])
+    @Environment(\.openURL) private var openURL
+
+    private var filtered: [V2TrendRecord] {
+        feed.items.filter { item in
+            let category: Bool
+            switch filter {
+            case .all: category = true
+            case .unexplained: category = !item.isExplained
+            case .noImage: category = !item.imageAvailable
+            case .working: category = item.isWorking
+            }
+            return category && (search.isEmpty || item.name.localizedCaseInsensitiveContains(search) ||
+                item.explanation.localizedCaseInsensitiveContains(search))
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 11) {
+            HStack(spacing: 7) {
+                Label("Respaldo V2 · GitHub", systemImage: "checkmark.shield")
+                    .foregroundStyle(TTTheme.teal)
+                Spacer(minLength: 4)
+                if feed.isLoading { ProgressView().tint(TTTheme.teal) }
+                if let at = feed.radarAt {
+                    Text(at, format: .dateTime.day().month().hour().minute())
+                        .monospacedDigit()
+                }
+            }
+            .font(.system(size: 11, weight: .semibold))
+
+            Text(feed.notice)
+                .font(.caption).foregroundStyle(feed.isCached ? Color.orange : TTTheme.muted)
+            TextField("Buscar en V2", text: $search)
+                .textFieldStyle(.roundedBorder)
+                .autocorrectionDisabled()
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 2),
+                      spacing: 6) {
+                ForEach(V2TrendFilter.allCases, id: \.self) { option in
+                    Button {
+                        filter = option
+                        expandedID = nil
+                    } label: {
+                        Text(option.rawValue + " (" + String(count(option)) + ")")
+                            .font(.system(size: 11, weight: .semibold))
+                            .frame(maxWidth: .infinity, minHeight: 31)
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(filter == option ? TTTheme.teal : TTTheme.muted)
+                }
+            }
+            if !message.isEmpty {
+                Text(message).font(.caption).foregroundStyle(TTTheme.teal)
+            }
+            if filtered.isEmpty {
+                Text(feed.isLoading ? "Cargando tendencias…" : "No hay tendencias en este filtro.")
+                    .font(.caption).foregroundStyle(TTTheme.muted)
+                    .padding(16)
+            }
+            LazyVStack(spacing: 8) {
+                ForEach(filtered) { item in
+                    card(item)
+                }
+            }
+        }
+        .task { await feed.refreshIfStale(interval: 180) }
+    }
+
+    private func count(_ filter: V2TrendFilter) -> Int {
+        switch filter {
+        case .all: return feed.items.count
+        case .unexplained: return feed.items.filter { !$0.isExplained }.count
+        case .noImage: return feed.items.filter { !$0.imageAvailable }.count
+        case .working: return feed.items.filter(\.isWorking).count
+        }
+    }
+
+    @ViewBuilder private func card(_ item: V2TrendRecord) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Button {
+                expandedID = expandedID == item.id ? nil : item.id
+            } label: {
+                HStack(spacing: 9) {
+                    Text("#" + String(item.rank))
+                        .font(.system(size: 12, weight: .heavy))
+                        .foregroundStyle(.white)
+                        .frame(width: 37, height: 32)
+                        .background(item.isExplained ? TTTheme.teal : Color.orange,
+                                    in: RoundedRectangle(cornerRadius: 8))
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(item.name).font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(.white).lineLimit(1)
+                        Text(item.statusLabel).font(.system(size: 10))
+                            .foregroundStyle(TTTheme.muted).lineLimit(1)
+                    }
+                    Spacer(minLength: 0)
+                    if item.imageAvailable {
+                        Image(systemName: "photo.fill").foregroundStyle(TTTheme.teal)
+                    }
+                    if localMarks.contains(item.id) {
+                        Image(systemName: "flag.fill").foregroundStyle(.red)
+                    }
+                    Image(systemName: expandedID == item.id ? "chevron.up" : "chevron.down")
+                        .foregroundStyle(TTTheme.muted)
+                }
+            }
+            .buttonStyle(.plain)
+            if expandedID == item.id {
+                Text("V2 · Revisión " + String(item.revision))
+                    .font(.caption2.weight(.medium)).foregroundStyle(TTTheme.teal)
+                if let date = item.explainedAt {
+                    Text("Explicada: " + date.formatted(.dateTime.day().month().hour().minute()))
+                        .font(.caption2).foregroundStyle(TTTheme.muted)
+                }
+                if item.isExplained {
+                    Text(item.explanation).font(.system(size: 13)).textSelection(.enabled)
+                        .foregroundStyle(.white.opacity(0.94))
+                } else {
+                    Text("Todavía no hay explicación de esta revisión.")
+                        .font(.subheadline).foregroundStyle(TTTheme.muted)
+                }
+                if let image = item.imageURL {
+                    AsyncImage(url: image) { phase in
+                        if let loaded = phase.image {
+                            loaded.resizable().scaledToFit().clipShape(RoundedRectangle(cornerRadius: 10))
+                        } else if phase.error != nil {
+                            Text("La imagen no se pudo cargar desde GitHub.")
+                                .font(.caption).foregroundStyle(.orange)
+                        } else { ProgressView().tint(TTTheme.teal) }
+                    }
+                } else if item.imageAvailable {
+                    Text("V2 registra una imagen, pero su archivo no está disponible en esta copia.")
+                        .font(.caption).foregroundStyle(TTTheme.muted)
+                } else {
+                    Label("Sin imagen", systemImage: "photo")
+                        .font(.caption).foregroundStyle(TTTheme.muted)
+                }
+                HStack(spacing: 7) {
+                    action("Copiar texto", "doc.on.doc", disabled: !item.isExplained) {
+                        copy(item.explanation, message: "Explicación V2 copiada")
+                    }
+                    action(item.isExplained ? "Copiar REI-T" : "Copiar orden editorial",
+                           "arrow.triangle.2.circlepath") {
+                        copy(editorialPrompt(item), message: "Orden V2 copiada: pégala en ChatGPT")
+                    }
+                }
+                HStack(spacing: 7) {
+                    action("Copiar imagen", "sparkles", disabled: !item.isExplained || item.imageAvailable) {
+                        copy(imagePrompt(item), message: "Orden de imagen copiada")
+                    }
+                    action(localMarks.contains(item.id) ? "Quitar marca local" : "Marcar local",
+                           "flag") {
+                        if !localMarks.insert(item.id).inserted { localMarks.remove(item.id) }
+                        UserDefaults.standard.set(Array(localMarks),
+                                                  forKey: "TTActualidad.v2-fallback.localMarks")
+                        message = "Marca solo en este iPhone; no modifica V2."
+                    }
+                }
+                HStack(spacing: 7) {
+                    action("Buscar en X", "magnifyingglass") {
+                        var url = URLComponents(string: "https://x.com/search")
+                        url?.queryItems = [URLQueryItem(name: "q", value: item.name),
+                                           URLQueryItem(name: "f", value: "live")]
+                        if let target = url?.url { openURL(target) }
+                    }
+                    action("Abrir ChatGPT", "arrow.up.right.square") {
+                        if let url = item.chatURL { openURL(url) }
+                        else if let url = URL(string: "https://chatgpt.com/") { openURL(url) }
+                    }
+                }
+                Text("Las órdenes copiadas necesitan pegarse y verificarse en ChatGPT. " +
+                     "Los botones de V1 y las decisiones privadas de V2 no se ejecutan aquí.")
+                    .font(.caption2).foregroundStyle(TTTheme.muted)
+            }
+        }
+        .padding(11)
+        .background(TTTheme.panel, in: RoundedRectangle(cornerRadius: 12))
+    }
+
+    private func action(_ label: String, _ icon: String, disabled: Bool = false,
+                        run: @escaping () -> Void) -> some View {
+        Button(action: run) {
+            Label(label, systemImage: icon)
+                .font(.system(size: 11, weight: .semibold))
+                .frame(maxWidth: .infinity, minHeight: 34)
+        }
+        .buttonStyle(.bordered)
+        .disabled(disabled)
+    }
+
+    private func copy(_ text: String, message: String) {
+        UIPasteboard.general.string = text
+        self.message = message
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+    }
+
+    private func editorialPrompt(_ item: V2TrendRecord) -> String {
+        """
+        TT_ACTUALIDAD_V2_MANUAL_EDITORIAL_V1 | Solicitud \(item.isExplained ? "REI-T de una explicación existente" : "de explicación inicial") para la tendencia V2 \(item.name).
+
+        Repositorio: fabricelop/europapress-rss. Rama EXCLUSIVA de V2: \(V2TrendFeed.branch).
+        Identificador exacto: \(item.id). Revisión actual en el móvil: \(item.revision). Posición: \(item.rank).
+
+        Antes de investigar, relee en GitHub v2/ttendencias/state/web-top30.json y el historial y cola autoritativos V2; revalida identidad y revisión. No utilices trends/ de main, ni la cola TTendencias V1.
+        Investiga la causa con fuentes y fechas actuales, sin inventar hechos. Si se trata de un partido terminado, incluye el marcador FINAL verificado. No publiques en X.
+        Si existe un circuito oficial V2 y comprobable para solicitar y aplicar esta reelaboración sin Cloudflare, úsalo solo respetando identidad, revisión, concurrencia e idempotencia, y verifica el resultado persistido. Si NO puedes hacerlo con seguridad, entrega la investigación como BORRADOR en este chat y declara expresamente que NO se ha encolado ni asociado a V2. No edites directamente la cola ni prometas éxito sin recibo. No modifiques V1, Noticias ni las marcas privadas.
+        """
+    }
+
+    private func imagePrompt(_ item: V2TrendRecord) -> String {
+        """
+        TT_ACTUALIDAD_V2_IMAGEN_MANUAL_V1 | Genera UNA SOLA imagen GAG original para la tendencia V2 "\(item.name)" (ID \(item.id), revisión \(item.revision)). Usa ImageGen en este chat y basa el humor solo en los hechos contrastados del texto siguiente, sin copiar párrafos en la imagen.
+
+        TEXTO DE REFERENCIA (no lo reescribas):
+        \(item.explanation)
+
+        No publiques en X ni modifiques V1. Si no dispones del circuito oficial de asociación de imágenes con la revisión exacta de V2, declara que la imagen está generada pero NO asociada; no inventes un recibo.
+        """
+    }
+}

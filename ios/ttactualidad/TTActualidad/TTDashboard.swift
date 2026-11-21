@@ -87,6 +87,7 @@ private struct PublicationSheetRoute: Identifiable {
 // Designed natively for the iPhone. No web container.
 struct TTDashboard: View {
     @EnvironmentObject private var store: EditorialStore
+    @StateObject private var v2Trends = V2TrendsFallbackStore()
     @StateObject private var github = GitHubEditor()
     @StateObject private var buffer = BufferPublishTracker.shared
     @ObservedObject private var quickActions = HomeQuickActionRouter.shared
@@ -134,34 +135,44 @@ struct TTDashboard: View {
                             Text(quickOverview.title)
                                 .font(.title2.bold()).foregroundStyle(.white)
                         } else { heading }
-                        counters
-                        bufferCounters
-                        if quickOverview == nil && store.section == .news && !showCombinedListas { sourceCounters }
-                        connectedLabel
-                        if quickOverview == .pending {
-                            PendingOperationsPanel(initiallyExpanded: true).environmentObject(store)
+                        if quickOverview == nil && !showCombinedListas && store.section == .trends {
+                            // V2 is an isolated, GitHub-only read. The legacy
+                            // trend snapshot and V1 mutation buttons stay untouched.
+                            V2TrendsFallbackView(feed: v2Trends)
                         } else {
-                            PendingOperationsPanel().environmentObject(store)
-                        }
-                        if store.actionIsError && !store.actionMessage.isEmpty {
-                            editorialActionBanner
-                        }
-                        if quickOverview == .working {
-                            quickWorkingContent
-                        } else if quickOverview == nil {
-                            subTabs
-                            if !showCombinedListas &&
-                               ((store.section == .trends && store.trendFilter == .elaboracion) ||
-                                (store.section == .news && store.newsFilter == .elaboracion)) {
-                                editorialRunControl
+                            counters
+                            bufferCounters
+                            if quickOverview == nil && store.section == .news && !showCombinedListas { sourceCounters }
+                            connectedLabel
+                            if quickOverview == .pending {
+                                PendingOperationsPanel(initiallyExpanded: true).environmentObject(store)
+                            } else {
+                                PendingOperationsPanel().environmentObject(store)
                             }
-                            if showCombinedListas || (store.section == .trends && store.trendFilter == .listas) {
-                                ListasTrendControls(github: github, settings: $showSettings)
+                            if store.actionIsError && !store.actionMessage.isEmpty {
+                                editorialActionBanner
                             }
-                            searchField
-                            if showCombinedListas { combinedListasContent }
-                            else if store.section == .trends { trendsContent }
-                            else { newsContent }
+                            if quickOverview == .working {
+                                quickWorkingContent
+                            } else if quickOverview == nil {
+                                subTabs
+                                if !showCombinedListas &&
+                                   ((store.section == .trends && store.trendFilter == .elaboracion) ||
+                                    (store.section == .news && store.newsFilter == .elaboracion)) {
+                                    editorialRunControl
+                                }
+                                if showCombinedListas || (store.section == .trends && store.trendFilter == .listas) {
+                                    ListasTrendControls(github: github, settings: $showSettings)
+                                }
+                                if showCombinedListas {
+                                    Text("Estas Listas corresponden a la app anterior. El control V2 está en TTendencias.")
+                                        .font(.caption2).foregroundStyle(TTTheme.muted)
+                                }
+                                searchField
+                                if showCombinedListas { combinedListasContent }
+                                else if store.section == .trends { trendsContent }
+                                else { newsContent }
+                            }
                         }
                         Color.clear.frame(height: 18)
                     }
@@ -180,6 +191,9 @@ struct TTDashboard: View {
         .task { await buffer.refresh() }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
             Task { await buffer.refresh() }
+            if store.section == .trends && !showCombinedListas {
+                Task { await v2Trends.refreshIfStale() }
+            }
         }
         .onReceive(quickActions.$request) { request in
             guard let request else { return }
@@ -334,11 +348,15 @@ struct TTDashboard: View {
             }
             .accessibilityLabel("Conexión GitHub")
             Button { Task {
-                await store.refresh(manual: true)
-                await buffer.refresh()
+                if store.section == .trends && !showCombinedListas {
+                    await v2Trends.refresh()
+                } else {
+                    await store.refresh(manual: true)
+                    await buffer.refresh()
+                }
             } } label: {
                 Group {
-                    if store.isManuallyRefreshing {
+                    if store.isManuallyRefreshing || v2Trends.isLoading {
                         ProgressView().tint(TTTheme.teal)
                     } else {
                         Image(systemName: "arrow.clockwise")
@@ -349,7 +367,7 @@ struct TTDashboard: View {
                 .background(TTTheme.panel, in: Circle())
             }
             .tint(TTTheme.teal)
-            .disabled(store.isLoading)
+            .disabled(store.isLoading || v2Trends.isLoading)
             .accessibilityLabel("Actualizar")
         }
         .padding(.horizontal, 10)
@@ -398,10 +416,12 @@ struct TTDashboard: View {
                     .lineLimit(1).minimumScaleFactor(0.75)
                     .tracking(-0.6)
                 Text(showCombinedListas ? "Publica o gestiona todo desde aquí" :
-                     store.section == .trends ? trendRadarSubtitle : "Noticias preparadas para publicar")
+                     store.section == .trends ? "Respaldo V2 · GitHub directo · sin Cloudflare" :
+                     "Noticias preparadas para publicar")
                     .font(.caption).foregroundStyle(TTTheme.muted)
             }
             Spacer(minLength: 4)
+            if showCombinedListas || store.section == .news {
             TimelineView(.periodic(from: .now, by: 60)) { context in
                 HStack(spacing: 4) {
                     if showCombinedListas {
@@ -416,6 +436,7 @@ struct TTDashboard: View {
                                          at: context.date, compact: false)
                     }
                 }
+            }
             }
             if store.section == .news && !showCombinedListas {
                 Button { showNewStory = true } label: {
