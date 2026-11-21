@@ -30962,13 +30962,13 @@
       "trend_id": "trv2-5d323f5eb753b17ed66738c1",
       "name": "#MalasLenguasN",
       "revision": 2,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "02c8930db659428d",
       "requested_at": "2026-11-21T22:08:20.450956+00:00",
       "updated_at": "2026-11-21T22:08:20.450956+00:00",
       "previous_explanation": null,
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -30981,7 +30981,13 @@
           "archived_at": "2026-11-21T22:08:20.450956+00:00"
         }
       ],
-      "incident_retries": 1
+      "incident_retries": 1,
+      "lease": {
+        "token": "7650b47865e74df1f5b0c1b45056969831bfaec11db1580e",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-21T22:09:59.701346+00:00",
+        "expires_at": "2026-11-21T22:49:59.701346+00:00"
+      }
     },
     "trv2-94ec2503fc71e801734bd8fa": {
       "trend_id": "trv2-94ec2503fc71e801734bd8fa",
