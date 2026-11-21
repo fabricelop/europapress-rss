@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-11-21T17:36:26.291059+00:00",
+  "checked_at": "2026-11-21T22:25:22.221720+00:00",
   "ok": false,
   "modules": {
     "editorial_config": {
@@ -42,12 +42,12 @@
     "top10": {
       "ok": false,
       "count": 10,
-      "non_stale_sources": 3,
+      "non_stale_sources": 5,
       "verified_fresh_sources": [
         "xtrendsiamrohit"
       ],
       "live_verified": false,
-      "captured_age_minutes": 0.1,
+      "captured_age_minutes": 0.2,
       "noise_count": 0
     },
     "listener": {
@@ -59,8 +59,8 @@
       "ok": true,
       "status": "in_progress",
       "conclusion": null,
-      "age_minutes": 6.4,
-      "run_id": 44930360539,
+      "age_minutes": 6.9,
+      "run_id": 44956055464,
       "reason": null,
       "repairable": true,
       "require_active": false
@@ -82,70 +82,70 @@
     },
     "editorial_queue": {
       "ok": false,
-      "pending_count": 597,
-      "overdue_count": 590,
-      "oldest_age_minutes": 8478.9,
+      "pending_count": 643,
+      "overdue_count": 637,
+      "oldest_age_minutes": 8767.8,
       "warning_after_minutes": 30,
       "overdue_items": [
         {
           "id": "red-review-f82aef2544e34c9b9690",
           "name": "Revisar novedades: La Peter",
           "status": "preparing",
-          "age_minutes": 8478.9
+          "age_minutes": 8767.8
         },
         {
           "id": "red-review-fec6add765a364b5d614",
           "name": "Revisar novedades: Procida",
           "status": "preparing",
-          "age_minutes": 8478.9
+          "age_minutes": 8767.8
         },
         {
           "id": "5be067509b82",
           "name": "Cubarsí",
           "status": "preparing",
-          "age_minutes": 8425.8
+          "age_minutes": 8714.7
         },
         {
           "id": "225061d75a71",
           "name": "Zubimendi",
           "status": "preparing",
-          "age_minutes": 8425.8
+          "age_minutes": 8714.7
         },
         {
           "id": "16c870ea13f5",
           "name": "Cucurella",
           "status": "preparing",
-          "age_minutes": 8425.8
+          "age_minutes": 8714.7
         },
         {
           "id": "29542974bdf6",
           "name": "Pedri",
           "status": "preparing",
-          "age_minutes": 8425.8
+          "age_minutes": 8714.7
         },
         {
           "id": "f5d53c5e2fdc",
           "name": "Kane",
           "status": "preparing",
-          "age_minutes": 8425.8
+          "age_minutes": 8714.7
         },
         {
           "id": "8a769b0e310c",
           "name": "Fabián",
           "status": "preparing",
-          "age_minutes": 8425.8
+          "age_minutes": 8714.7
         },
         {
           "id": "bfb4a8ec2206",
           "name": "Unai Simón",
           "status": "preparing",
-          "age_minutes": 8425.8
+          "age_minutes": 8714.7
         },
         {
           "id": "8cd57a90d122",
           "name": "#NationsLeague",
           "status": "preparing",
-          "age_minutes": 8425.8
+          "age_minutes": 8714.7
         }
       ],
       "repairable": false
@@ -751,7 +751,53 @@
         "a3833662b2ce",
         "269478961845",
         "6a232726e97b",
-        "82367a4c6152"
+        "82367a4c6152",
+        "765509ca1e8e",
+        "3fb99898a91d",
+        "97b5572bc012",
+        "e0c2a88e9123",
+        "a55f4f3b377f",
+        "995bff451c9d",
+        "bdfef26a575f",
+        "1e38f3fef12a",
+        "2dc83a3cab7a",
+        "a599b8631a06",
+        "a76b36b18c68",
+        "427fdb893e1e",
+        "848984248745",
+        "665e2f5a24b0",
+        "1d410501ff72",
+        "bcd82456944d",
+        "6630e53e1579",
+        "9d77a24d0f4c",
+        "ed0118581088",
+        "3760db2a3dd9",
+        "3625bbeb4cef",
+        "8d2f5dfe9df5",
+        "320e5df9126e",
+        "085c3a49a31c",
+        "c929257419d8",
+        "ffa4e1255914",
+        "2d2d7aa64e2c",
+        "3cc1e0370a7b",
+        "757f1dbb0764",
+        "a232007685bb",
+        "4cb83c059056",
+        "54fbde9e3b41",
+        "58ff0178d8b2",
+        "2cafd028943a",
+        "3ccea6fa629f",
+        "9cf5deaf1224",
+        "78dd073ee5b3",
+        "6481504df3a0",
+        "5b1ac5f856a0",
+        "a2397aba2109",
+        "dfc32c9a875d",
+        "b0272953a8da",
+        "8151bcdd2994",
+        "fe9de17ff6e7",
+        "e6f0db23a129",
+        "dd66559a6135"
       ],
       "contradictory_success": false
     },
@@ -765,9 +811,9 @@
   "blocking": [
     "Top 30 no verificado en X: captura reciente pero sin fuente fechada <=45 minutos",
     "cola con 290 estado(s) inválido(s)",
-    "cola de explicaciones retrasada: 590 pendiente(s) superan 30 min; más antigua 8478.9 min"
+    "cola de explicaciones retrasada: 637 pendiente(s) superan 30 min; más antigua 8767.8 min"
   ],
   "warnings": [],
   "alert_sent": false,
-  "last_alert_signature": "Top 30 no verificado en X: captura reciente pero sin fuente fechada <=45 minutos | cola con 290 estado(s) inválido(s) | cola de explicaciones retrasada: 590 pendiente(s) superan 30 min; más antigua 8478.9 min"
+  "last_alert_signature": "Top 30 no verificado en X: captura reciente pero sin fuente fechada <=45 minutos | cola con 290 estado(s) inválido(s) | cola de explicaciones retrasada: 637 pendiente(s) superan 30 min; más antigua 8767.8 min"
 }
