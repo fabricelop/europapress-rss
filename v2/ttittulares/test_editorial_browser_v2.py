@@ -648,3 +648,34 @@ class BrowserBoundaryTests(unittest.TestCase):
         target = Page(clock)
         url = confirm_user_turn(original, event_id=EVENT, revision=REVISION,
             command_id=COMMAND, heartbeat=lambda: None, clock=clock, sleep=clock.sleep,
+            pages=lambda: [original, target], on_match=selected.append, on_observation=observed.append)
+        self.assertEqual(url, target.url)
+        self.assertEqual(selected, [target])
+        self.assertTrue(any(row.get('exact_identity') for row in observed[-1]['targets']))
+
+    def test_two_distinct_matching_conversations_are_quarantined(self):
+        clock = Clock()
+        one = Page(clock, url=lambda _: 'https://chatgpt.com/c/one')
+        two = Page(clock, url=lambda _: 'https://chatgpt.com/c/two')
+        with self.assertRaisesRegex(RuntimeError, 'MULTIPLE_MATCHING_CHATS'):
+            confirm_user_turn(one, event_id=EVENT, revision=REVISION,
+                command_id=COMMAND, heartbeat=lambda: None, clock=clock, sleep=clock.sleep,
+                pages=lambda: [two])
+
+    def test_ambiguous_submission_discards_owned_profile_after_verified_shutdown(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            profile = Path(tmp) / 'own'; profile.mkdir()
+            (profile / 'private-evidence').write_text('local only', encoding='utf-8')
+            calls = []
+            browser = self.bare(profile, calls)
+            with patch('v2.ttittulares.editorial_browser_v2.verify_endpoint_owned', return_value=True), \
+                 patch('v2.ttittulares.editorial_browser_v2.common', return_value=SimpleNamespace(
+                     cleanup_v2_profile=lambda find: {'closed': True})):
+                browser.close()
+            self.assertTrue(browser.cleanup_verified)
+            self.assertFalse(profile.exists())
+            self.assertIn('process_wait', calls)
+
+
+
+if __name__ == '__main__': unittest.main()
