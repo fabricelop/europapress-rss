@@ -674,9 +674,12 @@ function appendEditorialReButtons(editing,item){
   try{
    const response=await fetch("/api/re-explain",{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json","x-ttv2-action":"1"},body:JSON.stringify({trend_id:item.trend_id,revision:item.revision,entered_top30_at:markStamp(item)})});
    if(!response.ok)throw Error("HTTP "+response.status);
+   const result=await response.json();
+   if(result.queued!==true||result.marked_red!==false)throw Error("No se ha confirmado el reinicio sin marca roja");
    state.reRequests.push({trend_id:item.trend_id,base_revision:item.revision,status:"requested"});
+   delete redMarks[item.trend_id];
     re.title="REI-T solicitado; nueva investigación con prioridad";
-    publishNotice("REI-T solicitado para «"+item.name+"». Se investigará de nuevo en el próximo chat libre.");
+    publishNotice("REI-T solicitado para «"+item.name+"». Marca roja retirada; se investigará de nuevo en el próximo chat libre.");
    render();
   }catch(error){
    re.disabled=false;
@@ -769,8 +772,11 @@ function makePublishButtons(card,item){
       body:JSON.stringify({trend_id:item.trend_id,revision:item.revision,
         entered_top30_at:markStamp(item)})});
     if(!response.ok)throw Error("HTTP "+response.status);
+     const result=await response.json();
+     if(result.queued!==true||result.marked_red!==false)throw Error("No se ha confirmado el reinicio sin marca roja");
      state.reRequests.push({trend_id:item.trend_id,base_revision:item.revision,status:"requested"});
-     publishNotice("REI-T solicitado para «"+item.name+"». Una nueva investigación tendrá prioridad sin esperar al chat anterior.");
+     delete redMarks[item.trend_id];
+     publishNotice("REI-T solicitado para «"+item.name+"». Marca roja retirada; una nueva investigación tendrá prioridad sin esperar al chat anterior.");
     render();
    }catch(e){retry.disabled=false;publishNotice("No se pudo solicitar el reintento: "+e.message);}
   });
