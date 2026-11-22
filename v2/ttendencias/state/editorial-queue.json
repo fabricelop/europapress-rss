@@ -25934,12 +25934,12 @@
       "trend_id": "trv2-d525274b88fce4ddec12d9bc",
       "name": "Ferrari",
       "revision": 2,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "21952af6b16027ba",
       "requested_at": "2026-11-22T06:21:27.984231+00:00",
       "updated_at": "2026-11-22T06:21:27.984231+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -25952,7 +25952,13 @@
         }
       ],
       "review_mode": "standard",
-      "incident_retries": 0
+      "incident_retries": 0,
+      "lease": {
+        "token": "96019819b59c6eddba8592cb0785315f8655acc42a179356",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-22T06:32:09.603952+00:00",
+        "expires_at": "2026-11-22T07:12:09.603952+00:00"
+      }
     },
     "trv2-13c50852596a0f6e815ca9a3": {
       "trend_id": "trv2-13c50852596a0f6e815ca9a3",
