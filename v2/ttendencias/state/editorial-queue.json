@@ -35969,12 +35969,12 @@
       "trend_id": "trv2-7c83a39433339984dc50503f",
       "name": "Atleti",
       "revision": 2,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "cd9a20cc6d11e99e",
       "requested_at": "2026-11-22T22:36:01.760020+00:00",
       "updated_at": "2026-11-22T22:36:01.760020+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -35987,7 +35987,13 @@
         }
       ],
       "review_mode": "standard",
-      "incident_retries": 0
+      "incident_retries": 0,
+      "lease": {
+        "token": "9fa02178f9ba8fbb5caf638d375ffe4fa1b6db926dc26b79",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-22T22:36:36.122589+00:00",
+        "expires_at": "2026-11-22T23:16:36.122589+00:00"
+      }
     },
     "trv2-3c9d83edae6d1f58c20bf31f": {
       "trend_id": "trv2-3c9d83edae6d1f58c20bf31f",
