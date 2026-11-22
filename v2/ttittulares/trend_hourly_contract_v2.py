@@ -107,7 +107,7 @@ def validate_feed(feed):
     return feed
 
 
-def snapshot_trends(top30, queue, visibility):
+def snapshot_trends(top30, queue, visibility, *, include_pending=False):
     """Return only current explained revisions; attach image only with visible=1.
 
     A missing, failed or partial Cloudflare visibility read yields zero images.
@@ -127,17 +127,20 @@ def snapshot_trends(top30, queue, visibility):
     for row in top30["items"][:30]:
         tid, rev = row.get("trend_id"), row.get("revision")
         if (not isinstance(tid, str) or not TREND.fullmatch(tid)
-                or type(rev) is not int or rev < 1 or row.get("status") != "explicada"
-                or not isinstance(row.get("explanation"), str)):
+                or type(rev) is not int or rev < 1
+                or (not include_pending and row.get("status") != "explicada")
+                or (row.get("status") == "explicada" and not isinstance(row.get("explanation"), str))):
             continue
         record = queue["items"].get(tid) or {}
-        if record.get("revision") != rev or record.get("status") not in ("captured_review", "ready", "published"):
+        if (record and record.get("revision") != rev or
+                not include_pending and record.get("status") not in ("captured_review", "ready", "published")):
             continue
         capture = record.get("capture") or {}
         # Images must be saved for the CURRENT explanatory revision, not a past one.
         image = capture.get("image") or {}
         image_path = None
-        if (prefs.get((tid, rev)) == 1 and row.get("image_available") is True
+        if (row.get("status") == "explicada" and prefs.get((tid, rev)) == 1
+                and row.get("image_available") is True
                 and capture.get("revision") == rev and image.get("revision") == rev
                 and image.get("status") == "saved" and image.get("backend") == "github_v1_style"
                 and re.fullmatch(r"[a-f0-9]{64}", str(image.get("sha256", "")))):
@@ -151,16 +154,35 @@ def snapshot_trends(top30, queue, visibility):
         trends.append({"trend_id": tid, "revision": rev, "rank": row.get("rank"),
                        "name": str(row.get("name", ""))[:150],
                        "captured_at": row.get("captured_at"),
-                       "explanation": row["explanation"][:1500],
+                       "explanation": (row.get("explanation") or "")[:1500] if row.get("status") == "explicada" else "",
                        "image_path": image_path})
     return trends
 
 
-def build_prompt(run_id, command_id, trends, history, radar_titles, *, now):
+def select_manual_trends(trends, selection):
+    """Fail closed if even one of the owner's chosen current revisions changed."""
+    require(isinstance(selection, list) and 1 <= len(selection) <= 30,
+            "BOL_SELECTION_INVALID")
+    by_id = {row["trend_id"]: row for row in trends}
+    seen, chosen = set(), []
+    for item in selection:
+        require(isinstance(item, dict) and set(item) == {"trend_id", "revision"}
+                and isinstance(item["trend_id"], str) and TREND.fullmatch(item["trend_id"])
+                and type(item["revision"]) is int and item["revision"] > 0
+                and item["trend_id"] not in seen, "BOL_SELECTION_INVALID")
+        row = by_id.get(item["trend_id"])
+        require(row is not None and row["revision"] == item["revision"],
+                "BOL_SELECTION_OUTDATED")
+        seen.add(item["trend_id"])
+        chosen.append(row)
+    return chosen
+
+
+def build_prompt(run_id, command_id, trends, history, radar_titles, *, now, manual=False):
     require(NEWS.fullmatch(run_id), "HOURLY_RUN_ID_INVALID")
     require(len(trends) <= 30, "HOURLY_TOO_MANY_TRENDS")
     context = {"event_id": run_id, "revision": 1, "command_id": command_id,
-               "hour_utc": now.isoformat(),
+               "hour_utc": now.isoformat(), "manual_selection": manual,
                "current_trends": [{key: row[key] for key in
                                    ("trend_id", "revision", "rank", "name", "captured_at", "explanation")}
                                   for row in trends],
@@ -171,7 +193,7 @@ def build_prompt(run_id, command_id, trends, history, radar_titles, *, now):
                                    "verified_at": x.get("verified_at"), "new_fact": x.get("new_fact")}
                                   for x in history[-200:]],
                "radar_news_titles": radar_titles[:250]}
-    return ("TTActualidad · BOLETÍN HORARIO DE NOTICIAS A PARTIR DE TENDENCIAS. "
+    return ("TTActualidad · BOLETÍN "+("MANUAL BOL" if manual else "HORARIO")+" DE NOTICIAS A PARTIR DE TENDENCIAS. "
             "Una única conversación NUEVA, investigación real, y NINGUNA publicación.\n"
             "La entrada ya está recogida de GitHub por el programa; no modifiques repositorios. "
             "No invoques ImageGen ni generes imágenes. Las explicaciones de tendencias son PISTAS, "

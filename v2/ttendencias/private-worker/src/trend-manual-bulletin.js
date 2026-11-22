@@ -1,0 +1,121 @@
+// A single-owner manual queue. Only a human click can enqueue a bulletin;
+// the Windows watcher polls cheaply, without starting editorial work by itself.
+const TREND=/^trv2-[a-f0-9]{24}$/;
+const REPO="https://raw.githubusercontent.com/fabricelop/europapress-rss/feature/ttactualidad-v2-clean/";
+const TOP=REPO+"v2/ttendencias/state/web-top30.json";
+const COOLDOWN_MS=120000;
+let tableReady=false;
+const machineCache=new Map();
+
+export function validSelection(value){
+ if(!Array.isArray(value)||value.length<1||value.length>30)return false;
+ const seen=new Set();
+ for(const item of value){
+  if(!item||Object.keys(item).sort().join(",")!=="revision,trend_id"||
+     !TREND.test(item.trend_id)||!Number.isSafeInteger(item.revision)||item.revision<1||
+     seen.has(item.trend_id))return false;
+  seen.add(item.trend_id);
+ }
+ return true;
+}
+
+export function selectionMatches(selection,top){
+ if(!validSelection(selection)||!Array.isArray(top?.items)||top.items.length>30)return false;
+ const current=new Map(top.items.map(row=>[row.trend_id,row]));
+ if(current.size!==top.items.length)return false;
+ return selection.every(item=>current.get(item.trend_id)?.revision===item.revision);
+}
+
+async function table(db){
+ if(!db)throw Error("MANUAL_BULLETIN_STORAGE_UNAVAILABLE");
+ if(tableReady)return;
+ await db.prepare("CREATE TABLE IF NOT EXISTS trend_manual_bulletin (slot INTEGER PRIMARY KEY CHECK(slot=1), request_id TEXT NOT NULL, state TEXT NOT NULL, selected TEXT NOT NULL, requested_ms INTEGER NOT NULL, started_ms INTEGER, finished_ms INTEGER, result TEXT, created INTEGER)").run();
+ tableReady=true;
+}
+
+async function current(db){
+ return db.prepare("SELECT request_id,state,selected,requested_ms,started_ms,finished_ms,result,created FROM trend_manual_bulletin WHERE slot=1").first();
+}
+
+export function publicStatus(row){
+ if(!row)return {state:"IDLE",selected_count:0};
+ let selected=[];try{selected=JSON.parse(row.selected);}catch{}
+ const date=ms=>Number.isSafeInteger(ms)&&ms>0?new Date(ms).toISOString():null;
+ return {state:row.state,request_id:row.request_id,selected_count:selected.length,
+  requested_at:date(row.requested_ms),started_at:date(row.started_ms),
+  finished_at:date(row.finished_ms),result:row.result||null,
+  created:Number.isSafeInteger(row.created)?row.created:null};
+}
+
+export async function userBulletin(request,env,{json,sameOrigin,fetcher=fetch,clock=Date.now}={}){
+ if(request.method!=="GET"&&request.method!=="POST")return json({error:"method_not_allowed"},405);
+ if(request.method==="POST"&&(!sameOrigin(request)||Number(request.headers.get("content-length")||0)>4000))
+  return json({error:"invalid_request"},403);
+ try{
+  await table(env.MARKS_DB);
+  if(request.method==="GET")return json(publicStatus(await current(env.MARKS_DB)));
+  let body;try{body=await request.json();}catch{return json({error:"invalid_selection"},400);}
+  if(!validSelection(body?.selected))return json({error:"invalid_selection"},400);
+  const upstream=await fetcher(TOP,{headers:{Accept:"application/json"},cf:{cacheTtl:0}});
+  if(!upstream.ok)return json({error:"top30_unavailable"},503);
+  const raw=await upstream.text();
+  if(raw.length>2500000)return json({error:"top30_unavailable"},503);
+  if(!selectionMatches(body.selected,JSON.parse(raw)))return json({error:"selection_outdated"},409);
+  const now=clock(),id=crypto.randomUUID(),stored=JSON.stringify(body.selected);
+  const saved=await env.MARKS_DB.prepare(
+   "INSERT INTO trend_manual_bulletin(slot,request_id,state,selected,requested_ms) VALUES(1,?,'QUEUED',?,?) " +
+   "ON CONFLICT(slot) DO UPDATE SET request_id=excluded.request_id,state='QUEUED',selected=excluded.selected,requested_ms=excluded.requested_ms,started_ms=NULL,finished_ms=NULL,result=NULL,created=NULL " +
+   "WHERE trend_manual_bulletin.state IN ('DONE','NO_NEWS','INCIDENT') AND trend_manual_bulletin.requested_ms<? " +
+   "RETURNING request_id,state,selected,requested_ms,started_ms,finished_ms,result,created"
+  ).bind(id,stored,now,now-COOLDOWN_MS).first();
+  if(!saved)return json({error:"bulletin_already_requested",...publicStatus(await current(env.MARKS_DB))},409);
+  return json({ok:true,...publicStatus(saved)},202);
+ }catch{return json({error:"bulletin_control_unavailable"},503);}
+}
+
+export async function ownerMachineAuthorized(request,{fetcher=fetch,clock=Date.now}={}){
+ const auth=request.headers.get("authorization")||"";
+ if(!/^Bearer [A-Za-z0-9_.-]{20,512}$/.test(auth))return false;
+ const hash=[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(auth)))].map(n=>n.toString(16).padStart(2,"0")).join("");
+ if((machineCache.get(hash)||0)>clock())return true;
+ const response=await fetcher("https://api.github.com/user",{headers:{Authorization:auth,Accept:"application/vnd.github+json","User-Agent":"TTActualidadBOL-Windows"}});
+ if(!response.ok)return false;
+ const user=await response.json();
+ if(user.id!==7257052||user.login!=="fabricelop")return false;
+ if(machineCache.size>20)machineCache.clear();
+ machineCache.set(hash,clock()+300000);
+ return true;
+}
+
+export async function machineBulletin(request,env,{json,fetcher=fetch,clock=Date.now}={}){
+ if(request.method!=="GET"&&request.method!=="POST")return json({error:"method_not_allowed"},405);
+ try{if(!await ownerMachineAuthorized(request,{fetcher,clock}))return json({error:"unauthorized"},401);}
+ catch{return json({error:"machine_auth_unavailable"},503);}
+ try{
+  await table(env.MARKS_DB);
+  if(request.method==="GET"){
+   const row=await current(env.MARKS_DB);
+   return json({...publicStatus(row),selected:row?.state==="QUEUED"?JSON.parse(row.selected):[]});
+  }
+  if(Number(request.headers.get("content-length")||0)>1000)return json({error:"invalid_payload"},413);
+  let data;try{data=await request.json();}catch{return json({error:"invalid_payload"},400);}
+  if(!/^[0-9a-f-]{36}$/.test(data?.request_id||""))return json({error:"invalid_identity"},400);
+  const now=clock();let updated;
+  if(data.action==="start"){
+   updated=await env.MARKS_DB.prepare("UPDATE trend_manual_bulletin SET state='RUNNING',started_ms=? WHERE slot=1 AND request_id=? AND state='QUEUED' RETURNING request_id,state,selected,requested_ms,started_ms,finished_ms,result,created")
+    .bind(now,data.request_id).first();
+  }else if(data.action==="finish"&&["PERSISTED","RECOVERED","NO_NEWS","NO_EXPLAINED_TRENDS","INCIDENT"].includes(data.result)
+     &&Number.isSafeInteger(data.created)&&data.created>=0&&data.created<=4){
+   const state=data.result==="INCIDENT"?"INCIDENT":data.result.startsWith("NO_")?"NO_NEWS":"DONE";
+   updated=await env.MARKS_DB.prepare("UPDATE trend_manual_bulletin SET state=?,finished_ms=?,result=?,created=? WHERE slot=1 AND request_id=? AND state='RUNNING' RETURNING request_id,state,selected,requested_ms,started_ms,finished_ms,result,created")
+    .bind(state,now,data.result,data.created,data.request_id).first();
+  }else if(data.action==="expire"){
+   // A crashed Windows watcher cannot hold the one-slot queue indefinitely.
+   // Never restart ChatGPT automatically; only release after its 45m limit.
+   updated=await env.MARKS_DB.prepare("UPDATE trend_manual_bulletin SET state='INCIDENT',finished_ms=?,result='WATCHER_TIMEOUT',created=0 WHERE slot=1 AND request_id=? AND state='RUNNING' AND started_ms<? RETURNING request_id,state,selected,requested_ms,started_ms,finished_ms,result,created")
+    .bind(now,data.request_id,now-3600000).first();
+  }else{return json({error:"invalid_transition"},400);}
+  if(!updated)return json({error:"request_not_current"},409);
+  return json({ok:true,...publicStatus(updated)});
+ }catch{return json({error:"bulletin_control_unavailable"},503);}
+}

@@ -24,7 +24,7 @@ from .editorial_browser_v2 import ChromeJob, write_private
 from .editorial_consumer_v2 import github_token
 from .trend_hourly_contract_v2 import (BRANCH, REPO, PATH, HourlyContractError,
     build_prompt, empty_feed, merge_feed, parse_answer, snapshot_trends, stable_id,
-    stamp, validate_feed)
+    stamp, validate_feed, select_manual_trends)
 
 RAW = "https://raw.githubusercontent.com/" + REPO + "/"
 API = "https://api.github.com/repos/" + REPO + "/contents/" + PATH
@@ -67,7 +67,7 @@ def read_feed(token):
     return validate_feed(json.loads(content)), data["sha"]
 
 
-def read_sources(*, include_visibility):
+def read_sources(*, include_visibility, include_pending=False):
     top = request_json(RAW + BRANCH + "/" + TOP_PATH)
     queue = request_json(RAW + BRANCH + "/" + QUEUE_PATH)
     radar = request_json(RAW + RADAR_BRANCH + "/" + RADAR_PATH)
@@ -80,7 +80,7 @@ def read_sources(*, include_visibility):
         except (OSError, ValueError, HTTPError, URLError):
             # Cloudflare down/quota exhausted: still create TEXT ONLY news.
             visible = None
-    return (snapshot_trends(top, queue, visible),
+    return (snapshot_trends(top, queue, visible, include_pending=include_pending),
             [row["title"] for row in radar["items"] if isinstance(row.get("title"), str)],
             top.get("captured_at"))
 
@@ -101,7 +101,7 @@ def latest_identity_matches(original, latest, proposals):
 def commit_articles(token, proposals, original, *, retries=5):
     """GitHub Contents SHA CAS; never resends a model prompt on conflict."""
     for attempt in range(retries):
-        latest, radar_titles, _ = read_sources(include_visibility=False)
+        latest, radar_titles, _ = read_sources(include_visibility=False, include_pending=True)
         if not latest_identity_matches(original, latest, proposals):
             raise HourlyRuntimeError("HOURLY_TREND_REVISION_CHANGED_NO_WRITE")
         feed, sha = read_feed(token)
@@ -194,25 +194,21 @@ def recover_captured(root, token, current_trends, radar_titles):
     return total
 
 
-def perform(root, *, browser_factory=ChromeJob):
+def perform(root, *, selection, browser_factory=ChromeJob):
     """Retain the captured answer locally if GitHub is unavailable; no resend."""
     lock = exclusive_lock(root)
     try:
         token = github_token()
         feed, _ = read_feed(token)
-        trends, radar_titles, captured = read_sources(include_visibility=True)
-        recovered = recover_captured(root, token, trends, radar_titles)
-        if recovered:
-            # One hourly slot is intentionally spent recovering already
-            # researched facts instead of racing another ChatGPT session.
-            return {"state": "RECOVERED", "created": recovered, "closed": True}
-        if not trends:
-            return {"state": "NO_EXPLAINED_TRENDS", "created": 0}
+        candidates, radar_titles, captured = read_sources(include_visibility=True, include_pending=True)
+        # BOL is strictly opt-in. Never process the rest of the Top30, and do
+        # not replay an unrelated old hourly journal behind the owner's back.
+        trends = select_manual_trends(candidates, selection)
         hour = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
         uid = uuid.uuid4().hex
         run_id = "ttn2-" + hashlib.sha256((hour.isoformat() + uid).encode()).hexdigest()[:24]
         command_id = "trend-hourly-" + uid
-        prompt = build_prompt(run_id, command_id, trends, feed["items"], radar_titles, now=hour)
+        prompt = build_prompt(run_id, command_id, trends, feed["items"], radar_titles, now=hour,manual=True)
         profile = root / "sessions" / uid / "Profile"
         journal_file = root / "journals" / (uid + ".json")
         config_file = root / "settings.json"
@@ -230,6 +226,7 @@ def perform(root, *, browser_factory=ChromeJob):
                    "existing": [{"story_key": x.get("story_key"), "title": x.get("title")}
                                 for x in feed["items"]],
                    "radar_titles": radar_titles,
+                   "selected": selection,
                    "prompt_hash": hashlib.sha256(prompt.encode()).hexdigest()}
         write_private(journal_file, journal)
         browser = None
@@ -293,7 +290,13 @@ def main():
                           "github_written": False, "cloudflare_queried": False}))
     else:
         try:
-            outcome = perform(args.root)
+            # The scheduler no longer generates at HH:00. Only a recorded BOL
+            # request can authorize a run; never fall back to all Top30.
+            selection_file = args.root / "manual-selection.json"
+            if not selection_file.is_file():
+                raise HourlyRuntimeError("BOL_SELECTION_REQUIRED")
+            selection = json.loads(selection_file.read_text(encoding="utf-8-sig"))
+            outcome = perform(args.root,selection=selection)
             print(json.dumps(outcome))
         except (HourlyRuntimeError, HourlyContractError, OSError, URLError, HTTPError, ValueError) as exc:
             # Secrets/chat text/URLs are never sent to stdout.
