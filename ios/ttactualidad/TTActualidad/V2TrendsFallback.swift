@@ -170,6 +170,32 @@ enum V2TrendXDraft {
     }
 }
 
+// This is an authenticated GitHub issue-comment TRANSPORT, not permission to
+// rewrite V2's queue or its explanation from a mobile chat. GitHub Actions
+// rechecks revision and runs V2's native REI-T reset; Windows then investigates
+// the new revision and persists the explanation and image as usual.
+enum V2MobileRePrompt {
+    static func build(_ item: V2TrendRecord) -> String {
+        """
+        TT_ACTUALIDAD_V2_REI_T_GITHUB_V1 | Ejecuta la solicitud REI-T REAL de V2 para «\(item.name)» desde ChatGPT, sin Cloudflare y sin usar el PC como transporte.
+
+        Repositorio EXCLUSIVO: fabricelop/europapress-rss. Rama de datos EXCLUSIVA: feature/ttactualidad-v2-clean.
+        Identificador V2 EXACTO: \(item.id). Revisión base EXACTA: \(item.revision). Posición informativa del móvil: \(item.rank).
+
+        1. Relee en GitHub v2/ttendencias/state/web-top30.json, editorial-queue.json e history.json. Confirma que este ID aparece UNA SOLA VEZ en el Top30 y que tanto la cola como el Top30 siguen en revisión \(item.revision). Si no coincide, DETENTE y explica la revisión actual. No uses ningún archivo trends/ de main ni la cola de V1.
+        2. Solicita el mismo REI-T que el botón oficial V2: reiniciar la revisión a \(item.revision + 1), conservar el antecedente, dejarla priorizada para investigación nueva e imagen nueva. NO redactes ni sustituyas directamente la explicación. El ChatGPT editorial V2 del PC hará después la investigación y guardará el resultado en GitHub. No publiques en X y no invoques ImageGen.
+        3. Con el conector GitHub, escribe UN SOLO comentario nuevo en el issue EXCLUSIVO #538 del repositorio anterior, con este cuerpo exacto y ninguna otra línea:
+        TT_V2_MOBILE_RE_REQUEST_V1
+        {"trend_id":"\(item.id)","base_revision":\(item.revision),"intent":"rei-t"}
+        No edites directamente la cola, el historial, el Top30, la rama main, las decisiones privadas, Noticias ni V1. No reutilices el issue de otra tendencia ni los PR de control #2/#7.
+        4. Conserva el enlace e ID del comentario que enviaste. El workflow oficial «TTActualidad V2 - aplicar REI-T manual del iPhone sin Cloudflare» publicará allí un recibo TT_V2_MOBILE_RE_RECEIPT_V1 con source_comment_id igual al de tu comentario. Lee ESE recibo, comprueba que state=APPLIED o ALREADY_APPLIED y relee en la rama V2 la cola y web-top30 con la nueva revisión. Si el recibo falta, es de error, la revisión cambió o no puedes escribir en GitHub, declara expresamente NO APLICADO y no afirmes éxito.
+        5. Distingue «REI-T encolado y verificado en GitHub» de «nueva explicación e imagen terminadas»: estas últimas solo se confirman cuando el elaborador V2 acabe y aparezcan persistidas en el Top30. La marca roja privada de D1 no se cambia con esta vía sin Cloudflare.
+
+        Nunca bloquees la solicitud por falta de investigación en este chat; lo que se pide es activar el circuito editorial REAL de V2 con un recibo de GitHub verificable.
+        """
+    }
+}
+
 @MainActor
 final class V2TrendsFallbackStore: ObservableObject {
     @Published private(set) var items: [V2TrendRecord] = []
@@ -454,7 +480,8 @@ struct V2TrendsFallbackView: View {
                     }
                 }
                 Text("Las órdenes copiadas necesitan pegarse y verificarse en ChatGPT. " +
-                     "Los botones de V1 y las decisiones privadas de V2 no se ejecutan aquí. " +
+                     "Copiar REI-T usa el buzón oficial de GitHub; la elaboración se completará después en V2. " +
+                     "Las decisiones privadas de V2 no se ejecutan aquí. " +
                      "En X, comprueba que aparecen texto y foto antes de publicar.")
                     .font(.caption2).foregroundStyle(TTTheme.muted)
             }
@@ -514,7 +541,8 @@ struct V2TrendsFallbackView: View {
     }
 
     private func editorialPrompt(_ item: V2TrendRecord) -> String {
-        """
+        if item.isExplained { return V2MobileRePrompt.build(item) }
+        return """
         TT_ACTUALIDAD_V2_MANUAL_EDITORIAL_V1 | Solicitud \(item.isExplained ? "REI-T de una explicación existente" : "de explicación inicial") para la tendencia V2 \(item.name).
 
         Repositorio: fabricelop/europapress-rss. Rama EXCLUSIVA de V2: \(V2TrendFeed.branch).

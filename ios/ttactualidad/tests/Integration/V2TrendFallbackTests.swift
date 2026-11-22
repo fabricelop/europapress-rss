@@ -94,4 +94,22 @@ final class V2TrendFallbackTests: XCTestCase {
     func testXDraftRefusesDossierWithoutApprovedXText() {
         XCTAssertNil(V2TrendXDraft.post(from: "Investigación pendiente de contrastar"))
     }
+
+    func testMobileRePromptUsesDedicatedV2GithubIssueAndExactRevision() throws {
+        let source = """
+        {"captured_at":"2026-11-22T14:00:00Z","items":[
+          {"rank":4,"name":"Villarreal","trend_id":"trv2-6649ff5be4cf978f9506f316",
+           "revision":3,"status":"explicada","explanation":"Explicación existente"}]}
+        """
+        let item = try XCTUnwrap(V2TrendFeed.decode(Data(source.utf8), images: [:]).0.first)
+        let prompt = V2MobileRePrompt.build(item)
+        XCTAssertTrue(prompt.contains("TT_ACTUALIDAD_V2_REI_T_GITHUB_V1"))
+        XCTAssertTrue(prompt.contains("TT_V2_MOBILE_RE_REQUEST_V1"))
+        XCTAssertTrue(prompt.contains("issue EXCLUSIVO #538"))
+        XCTAssertTrue(prompt.contains("\"trend_id\":\"" + trendID + "\",\"base_revision\":3,\"intent\":\"rei-t\""))
+        XCTAssertTrue(prompt.contains("reiniciar la revisión a 4"))
+        XCTAssertTrue(prompt.contains("ALREADY_APPLIED"))
+        XCTAssertTrue(prompt.contains("no puedes escribir en GitHub"))
+        XCTAssertFalse(prompt.contains("trends/editorial-queue.json"))
+    }
 }

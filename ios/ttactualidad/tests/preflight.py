@@ -255,7 +255,7 @@ assert 'decision == "hints"' in store
 assert '"hints": text' in auth
 assert 'await store.refreshIfStale(minInterval: needsFastProgress ? 45 : 180)' in dashboard
 assert 'MARKETING_VERSION: "0.4.92"' in project
-assert 'CURRENT_PROJECT_VERSION: "107"' in project
+assert 'CURRENT_PROJECT_VERSION: "108"' in project
 print("TT_ACTUALIDAD_IOS_HINTS_PREFLIGHT_OK")
 
 # 0.4.45: remove image deletion UI/API and trend→news UI. Keep news functionality.
@@ -288,7 +288,7 @@ assert '"control/ttendencias-run-trigger"' in auth
 assert 'headName.hasPrefix("control/ttittulares-run-trigger")' in auth
 assert 'requestEditorialRun(project: project)' in dashboard
 assert 'Solicitar procesamiento de' in dashboard
-assert 'CURRENT_PROJECT_VERSION: "107"' in project
+assert 'CURRENT_PROJECT_VERSION: "108"' in project
 print("TT_ACTUALIDAD_IOS_0414_EDITORIAL_RUN_PREFLIGHT_OK")
 
 # 0.4.17: cancel PROCESSING without adding to Listas, and separate
@@ -300,7 +300,7 @@ assert '["Enviando", "Esperando GitHub", "Pendiente de GitHub",\n         "Sin c
 assert 'operationHistory.filter(\\.isOutstanding).count' in store
 assert 'Text("Órdenes por confirmar")' in pending_panel
 assert 'terminalMarks["ttittulares:" + draft.id] != nil' in store
-assert 'CURRENT_PROJECT_VERSION: "107"' in project
+assert 'CURRENT_PROJECT_VERSION: "108"' in project
 print("TT_ACTUALIDAD_IOS_0415_SUPPRESS_PREFLIGHT_OK")
 
 # 0.4.17: no Home Screen widgets; the same .appex serves a real Live Activity.
@@ -317,7 +317,7 @@ assert 'pilot/ttactualidad-publication-events.json' in widget_source
 assert "retireAbandonedNewsOperations(" in store
 assert 'requestID: requestID' in actions and 'requestID: requestID' in hints_sheet
 assert 'MARKETING_VERSION: "0.4.92"' in project
-assert 'CURRENT_PROJECT_VERSION: "107"' in project
+assert 'CURRENT_PROJECT_VERSION: "108"' in project
 print("TT_ACTUALIDAD_IOS_0417_LIVE_NO_WIDGETS_PREFLIGHT_OK")
 
 
@@ -469,7 +469,7 @@ assert 'news?.verifiedFacts' in actions
 assert 'news?.siteImageURL ?? trend?.siteImageURL' in actions
 assert 'EditorialActionPolicy.imageURL(ai: ai' in actions
 assert 'MARKETING_VERSION: "0.4.92"' in project
-assert 'CURRENT_PROJECT_VERSION: "107"' in project
+assert 'CURRENT_PROJECT_VERSION: "108"' in project
 print("TT_ACTUALIDAD_IOS_046_NEWS_AI_PARITY_OK")
 
 # 0.4.47: no regressions to Copiar GAG's v0.4.44 generate+attach+verify+sync contract.
@@ -490,7 +490,7 @@ assert 'IMAGEN GENERADA; WEB Y APP PENDIENTES' in actions
 assert 'No generes una segunda imagen' in actions
 assert 'GitHub' in actions
 assert 'MARKETING_VERSION: "0.4.92"' in project
-assert 'CURRENT_PROJECT_VERSION: "107"' in project
+assert 'CURRENT_PROJECT_VERSION: "108"' in project
 print("TT_ACTUALIDAD_IOS_047_GAG_ATTACH_SYNC_REGRESSION_OK")
 
 # 0.4.47 build 53: one identical image-action panel for news and trends.
@@ -509,7 +509,7 @@ assert 'if let archive = item.imageURL' in live
 assert 'if let current = catalog[key(id, revision)]' in news_ai
 assert '$0.revision < revision' in news_ai
 assert 'bestRevision = old' in catalog
-assert 'CURRENT_PROJECT_VERSION: "107"' in project
+assert 'CURRENT_PROJECT_VERSION: "108"' in project
 print("TT_ACTUALIDAD_IOS_046_BUILD54_DUAL_IMAGES_STABLE_ID_OK")
 
 
@@ -538,8 +538,8 @@ print("TT_ACTUALIDAD_STACKED_DUAL_IMAGES_OK")
 
 # 0.4.47 build57: native-only changes from the installed build55.
 # No reliance on web/Cloudflare deploy or the obsolete iOS code in main.
-assert project.count('CURRENT_PROJECT_VERSION: "107"') == 2
-assert project.count('CFBundleVersion: "107"') == 2
+assert project.count('CURRENT_PROJECT_VERSION: "108"') == 2
+assert project.count('CFBundleVersion: "108"') == 2
 assert 'TTActualidadXPost.payload(' in actions
 x_post = (root / 'TTActualidad' / 'TTActualidadXPost.swift').read_text()
 assert 'private static let contentBudget = 280' in x_post
@@ -714,8 +714,8 @@ focused = store[store.index('func reconcilePendingOperations() async'):store.ind
 assert 'dispatch(' not in focused and 'submit(' not in focused
 assert 'await store.reconcilePendingOperations()' in panel
 assert 'Conciliar órdenes con GitHub' in panel
-assert project.count('CURRENT_PROJECT_VERSION: "107"') == 2
-assert project.count('CFBundleVersion: "107"') == 2
+assert project.count('CURRENT_PROJECT_VERSION: "108"') == 2
+assert project.count('CFBundleVersion: "108"') == 2
 print("NATIVE_BUILD66_PENDING_GITHUB_RECEIPT_RECONCILIATION_OK")
 
 # Build67: no stale "waiting GitHub" indicators after the remote rolling
@@ -742,8 +742,8 @@ assert 'private var showEveryPending = false' in pending_panel
 assert 'visiblePending' in pending_panel
 assert 'store.reconciliationSummary' in pending_panel
 assert 'EditorialPendingPolicy.swift' in project
-assert 'CURRENT_PROJECT_VERSION: "107"' in project
-assert 'CFBundleVersion: "107"' in project
+assert 'CURRENT_PROJECT_VERSION: "108"' in project
+assert 'CFBundleVersion: "108"' in project
 assert 'pendingOperationsDiagnostic' in store
 assert 'request_id=' in store
 assert 'sin-identificador' in store
@@ -1125,7 +1125,7 @@ assert 'response.appVerified == true' in inbox
 assert 'response.sitesVerified == true' in inbox
 project = (root / 'project.yml').read_text(encoding='utf-8')
 assert project.count('0.4.92') == 4
-assert project.count('"107"') == 4
+assert project.count('"108"') == 4
 print("TT_IMAGE_INBOX_BUILD99_STABLE_SNAPSHOT_AND_UNCONFIRMED_DECISIONS_OK")
 
 
@@ -1264,11 +1264,11 @@ assert 'func showInPendientes(_ item: TrendItem)' in store
 assert '.filter { store.showInPendientes($0) }' in dashboard
 assert 'private var isPendingTrend: Bool' in actions
 assert 'enum TrendPendingRemovalPolicy' in pending_policy
-assert 'CURRENT_PROJECT_VERSION: "107"' in project
+assert 'CURRENT_PROJECT_VERSION: "108"' in project
 assert project.count('0.4.92') == 4
 print("TT_ACTUALIDAD_IOS_104_PLUS_PENDING_REMOVE_BUILD105_OK")
 
-# Build107: isolated V2-only Top30, no cross-system mutation or false receipts.
+# Build108: isolated V2-only Top30, no cross-system mutation or false receipts.
 fallback = (root / "TTActualidad/V2TrendsFallback.swift").read_text(encoding="utf8")
 assert 'V2TrendsFallbackView(feed: v2Trends)' in dashboard
 assert 'store.section == .trends' in dashboard
@@ -1281,15 +1281,22 @@ assert 'imageRevision == revision' in fallback
 assert 'isCached = true' in fallback
 assert 'Copiar REI-T' in fallback
 assert 'Copiar orden editorial' in fallback
-assert 'Los botones de V1 y las decisiones privadas de V2 no se ejecutan aquí.' in fallback
+assert 'Las decisiones privadas de V2 no se ejecutan aquí.' in fallback
+assert 'enum V2MobileRePrompt' in fallback
+assert 'TT_ACTUALIDAD_V2_REI_T_GITHUB_V1' in fallback
+assert 'TT_V2_MOBILE_RE_REQUEST_V1' in fallback
+assert 'issue EXCLUSIVO #538' in fallback
+assert 'source_comment_id' in fallback
+assert 'if item.isExplained { return V2MobileRePrompt.build(item) }' in fallback
 for forbidden in ('github.decide(', 'github.request(', 'buffer.publish(',
                   'workers.dev', '/api/re-explain'):
     assert forbidden not in fallback, forbidden
-assert 'CURRENT_PROJECT_VERSION: "107"' in project
+assert 'CURRENT_PROJECT_VERSION: "108"' in project
 assert project.count('0.4.92') == 4
-print("TT_ACTUALIDAD_IOS_V2_READONLY_FALLBACK_BUILD107_OK")
+print("TT_ACTUALIDAD_IOS_V2_READONLY_FALLBACK_BUILD108_OK")
+print("TT_ACTUALIDAD_IOS_V2_REI_T_GITHUB_OUTBOX_CONTRACT_OK")
 
-# Build107: manual X share uses the existing native image+text sheet and
+# Build108: manual X share uses the existing native image+text sheet and
 # extracts only an X-ready short caption, never auto-posts or edits V2.
 assert 'enum V2TrendXDraft' in fallback
 assert 'social_post' in fallback
@@ -1301,4 +1308,4 @@ assert 'manualXPhotoShare = TTManualXPhotoShare(text: draft, image: photo)' in f
 assert 'let photo = UIImage(data: data)' in fallback
 assert 'Solo tú puedes pulsar Publicar.' in fallback
 assert 'TTActualidadXPost.payload(editorial: editorial, news: false)' in fallback
-print("TT_ACTUALIDAD_IOS_V2_MANUAL_X_PHOTO_BUILD107_OK")
+print("TT_ACTUALIDAD_IOS_V2_MANUAL_X_PHOTO_BUILD108_OK")
