@@ -231,3 +231,26 @@
 .section-nav .news-after-red::before{content:"Not. ";font-weight:700}
 @media(max-width:450px){.section-nav{gap:4px;padding:8px 9px}.section-nav a{padding:8px 9px;font-size:12px}.section-nav .nav-counters{gap:4px}.section-nav .top30-without-r,.section-nav .news-after-red{padding:6px 7px;font-size:11px}}
 @media(max-width:360px){.section-nav a{padding:8px 6px;font-size:11px}.section-nav .top30-without-r,.section-nav .news-after-red{padding:5px 6px;font-size:10px}.section-nav .top30-without-r::before{content:"T "}.section-nav .news-after-red::before{content:"N "}}
+
+/* BOL: manually selected trends, never an hourly/automatic news run. */
+.bol-header-button{flex:none;border:1px solid #67bec1;border-radius:9px;background:#154349;color:#c9ffff;font-size:13px;font-weight:900;letter-spacing:.06em;padding:8px 13px;cursor:pointer}
+.bol-header-button:hover,.bol-header-button:focus-visible{background:#23656d;outline-color:#9ff4ed}
+.bol-dialog{width:min(640px,calc(100vw - 20px));max-height:min(86dvh,850px);box-sizing:border-box;overflow:auto;border-radius:15px;border:1px solid #5e8499;padding:19px;background:#152031;color:#f4f7fc;box-shadow:0 20px 60px #000c}
+.bol-dialog::backdrop{background:#010814d9}
+.bol-heading{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.bol-heading h2{font-size:20px;margin:0}
+.bol-dialog button{font:inherit;border-radius:9px;border:1px solid #5b7d93;background:#244158;color:#f2f8ff;padding:9px 12px;cursor:pointer}
+.bol-dialog button:disabled{cursor:not-allowed;opacity:.4}
+.bol-help{color:#c7d7e7;line-height:1.5;font-size:14px}
+.bol-status{font-size:13px;color:#a8e7ec;line-height:1.5;min-height:20px}
+.bol-choices{display:grid;gap:5px;max-height:min(48dvh,430px);overflow:auto;padding:4px 0}
+.bol-option{display:flex;align-items:center;gap:12px;background:#1a2b40;border:1px solid #314960;border-radius:9px;padding:10px 12px;cursor:pointer}
+.bol-option:has(input:checked){border-color:#55c6be;background:#204246}
+.bol-option input{flex:none;accent-color:#4fcbbb;width:20px;height:20px}
+.bol-option-text{display:grid;gap:3px;font-size:15px;min-width:0;overflow-wrap:anywhere}
+.bol-option-text small{font-size:12px;color:#a9c1d4}
+.bol-tools,.bol-footer{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:12px}
+.bol-footer{justify-content:space-between;border-top:1px solid #415769;padding-top:12px}
+.bol-counter{font-size:13px;color:#d2e7f3}
+.bol-dialog .bol-submit{background:#146357;border-color:#5fd1b5;font-weight:800;min-height:43px}
+@media(max-width:450px){.bol-header-button{font-size:12px;padding:7px 9px}.bol-dialog{padding:14px}.bol-heading h2{font-size:18px}.bol-option{padding:9px}.bol-dialog button{padding:8px 10px}}

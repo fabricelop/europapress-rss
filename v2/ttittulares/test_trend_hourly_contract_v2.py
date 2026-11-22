@@ -2,10 +2,13 @@
 import unittest
 from datetime import datetime, timezone
 import json
+import base64
+from pathlib import Path
+from unittest.mock import patch
 
 from .trend_hourly_contract_v2 import (
     HourlyContractError, build_prompt, empty_feed, merge_feed, parse_answer,
-    snapshot_trends, stable_id, validate_feed)
+    snapshot_trends, stable_id, validate_feed, select_manual_trends)
 
 ID = "trv2-" + "a" * 24
 TIME = "2026-11-22T14:00:00Z"
@@ -117,6 +120,65 @@ class HourlyContractTests(unittest.TestCase):
         self.assertIn("No invoques ImageGen", prompt)
         self.assertIn('"revision":1', prompt)
         self.assertNotIn("editorial-queue.json", prompt)
+
+    def test_bol_can_choose_only_exact_current_top30_revisions(self):
+        trends = self.trends()
+        selected = select_manual_trends(trends, [{"trend_id": ID, "revision": 2}])
+        self.assertEqual(selected, trends)
+        with self.assertRaisesRegex(HourlyContractError, "BOL_SELECTION_OUTDATED"):
+            select_manual_trends(trends, [{"trend_id": ID, "revision": 1}])
+        with self.assertRaisesRegex(HourlyContractError, "BOL_SELECTION_INVALID"):
+            select_manual_trends(trends, [{"trend_id": ID, "revision": 2}] * 2)
+        with self.assertRaisesRegex(HourlyContractError, "BOL_SELECTION_INVALID"):
+            select_manual_trends(trends, [])
+
+    def test_bol_pending_selected_trend_has_no_stale_explanation_or_photo(self):
+        self.top["items"][0]["status"] = "pendiente"
+        self.top["items"][0]["explanation"] = "ANTIGUA"
+        self.assertEqual(snapshot_trends(self.top, self.queue, self.visible), [])
+        rows = snapshot_trends(self.top, self.queue, self.visible, include_pending=True)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["explanation"], "")
+        self.assertIsNone(rows[0]["image_path"])
+        prompt = build_prompt(self.run_id, self.command, rows, [], [], now=self.now, manual=True)
+        self.assertIn("BOLETÍN MANUAL BOL", prompt)
+        self.assertIn('"manual_selection":true', prompt)
+
+    def test_bol_requires_click_and_disables_previous_hourly_task(self):
+        root = Path(__file__).parent
+        install = (root / "Install-Trend-News-Hourly-V2.ps1").read_text(encoding="utf-8")
+        watcher = (root / "Watch-Trend-News-Manual-BOL-V2.ps1").read_text(encoding="utf-8")
+        runner = (root / "trend_hourly_runner_v2.py").read_text(encoding="utf-8")
+        self.assertIn("Disable-ScheduledTask -TaskName $name", install)
+        self.assertIn("New-TimeSpan -Minutes 2", install)
+        self.assertIn("TT_BOL_MANUAL_ONLY=YES", install)
+        self.assertIn("if($job.state -ne 'QUEUED'", watcher)
+        self.assertIn("-WindowStyle Hidden", watcher)
+        self.assertIn("BOL_SELECTION_REQUIRED", runner)
+        self.assertNotIn("selected=trends", watcher)
+
+    def test_bol_drops_photo_if_mostrar_imagen_switched_off_before_commit(self):
+        from .trend_hourly_runner_v2 import commit_articles
+        original = self.trends()
+        proposals = self.parse([article()])
+        self.assertIsNotNone(proposals[0]["image_url"])
+        saved = {"feed": empty_feed()}
+
+        def updated_sources(**kwargs):
+            self.assertTrue(kwargs["include_visibility"])
+            return [{**original[0], "image_path": None}], [], TIME
+
+        def mock_request(url, **kwargs):
+            self.assertEqual(kwargs["method"], "PUT")
+            saved["feed"] = json.loads(base64.b64decode(kwargs["body"]["content"]))
+            return {"commit": {"html_url": "https://github.com/fabricelop/europapress-rss/commit/example"}}
+
+        with (patch("v2.ttittulares.trend_hourly_runner_v2.read_sources", updated_sources),
+              patch("v2.ttittulares.trend_hourly_runner_v2.read_feed", lambda token: (saved["feed"], None)),
+              patch("v2.ttittulares.trend_hourly_runner_v2.request_json", mock_request)):
+            result = commit_articles("token", proposals, original)
+        self.assertEqual(result["new"], 1)
+        self.assertIsNone(saved["feed"]["items"][0]["image_url"])
 
 
 if __name__ == "__main__":

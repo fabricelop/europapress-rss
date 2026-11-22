@@ -7,6 +7,7 @@ import {newsControls,newsView,newsAction,newsPublicationCount,newsManualImage,ne
 import {readImageIncident} from "./image-incidents.js";
 import {publicTrendImageRetries,trendImageRetry} from "./trend-image-retry.js";
 import {clearlySameTrendTopic} from "./trend-topic-links.js";
+import {userBulletin,machineBulletin} from "./trend-manual-bulletin.js";
 // Private application and API assets require a session; only fixed public branding files are exempt.
 const COOKIE = "__Host-ttv2";
 const SESSION_VERSION = "v1";
@@ -685,6 +686,8 @@ export default {
     // Única ruta pública adicional: devuelve identificadores y revisiones,
     // nunca contraseñas, marcas privadas, explicaciones ni imágenes.
     if(url.pathname==="/api/news-worker-controls")return newsWorkerControls(request,env,{json});
+    // The PC watches only for explicit BOL requests. No hourly editorial cron.
+    if(url.pathname==="/api/trend-bulletin-machine")return machineBulletin(request,env,{json});
     if(url.pathname==="/api/public-news-controls"){
       if(request.method!=="GET")return json({error:"method_not_allowed"},405);
       try{return json({schema_version:1,project:"ttittulares-v2",actions:[]});}catch{return json({error:"news_controls_unavailable"},503);}
@@ -740,6 +743,7 @@ export default {
       return json({error:"unauthorized"},401);
     }
     if (url.pathname === "/api/me") return json({authenticated:true});
+    if(url.pathname==="/api/trend-bulletin")return userBulletin(request,env,{json,sameOrigin});
     if (url.pathname === "/api/image-incidents") {
       if(request.method!=="GET")return json({error:"method_not_allowed"},405);
       try{return json(await readImageIncident({project:url.searchParams.get("project"),id:url.searchParams.get("id"),revision:Number(url.searchParams.get("revision"))}));}
