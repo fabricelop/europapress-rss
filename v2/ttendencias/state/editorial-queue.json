@@ -33586,13 +33586,13 @@
       "trend_id": "trv2-b80ffd79cb1e3ffcd68dde90",
       "name": "Pachuca",
       "revision": 2,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "6188a07ce63539cc",
       "requested_at": "2026-11-22T15:09:31.674740+00:00",
       "updated_at": "2026-11-22T15:09:31.674740+00:00",
       "previous_explanation": null,
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -33605,7 +33605,13 @@
           "archived_at": "2026-11-22T15:09:31.674740+00:00"
         }
       ],
-      "incident_retries": 1
+      "incident_retries": 1,
+      "lease": {
+        "token": "1df4ef84fd6d9d8fe6db60c9db8848857bb796b5c9433f6c",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-22T15:17:26.381456+00:00",
+        "expires_at": "2026-11-22T15:57:26.381456+00:00"
+      }
     },
     "trv2-3535fae1868a8eabd332e2ca": {
       "trend_id": "trv2-3535fae1868a8eabd332e2ca",
