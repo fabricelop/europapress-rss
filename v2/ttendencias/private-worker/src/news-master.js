@@ -1,7 +1,11 @@
-// The single source of verified news for both V1 and V2.
-// No editorial chats, revisions, pictures or per-frontend copies.
+// The radar master remains independent and unchanged. A second, isolated
+// hourly feed may add researched trend-derived articles; no legacy jobs.
 const MASTER_URL="https://raw.githubusercontent.com/fabricelop/europapress-rss/ttactualidad-v2-radar-live/v2/ttittulares/state/radar/master-news.json";
+const HOURLY_URL="https://raw.githubusercontent.com/fabricelop/europapress-rss/feature/ttactualidad-v2-clean/v2/ttittulares/state/trend-hourly-news.json";
+const IMAGE_PREFIX="https://raw.githubusercontent.com/fabricelop/europapress-rss/feature/ttactualidad-v2-clean/v2/ttendencias/generated-images/";
 const ID=/^ttn2-[a-f0-9]{24}$/;
+const TREND=/^trv2-[a-f0-9]{24}$/;
+const KEY=/^[a-z0-9][a-z0-9-]{9,119}$/;
 const DAY=86400000;
 const PUBLICATION_LIMIT=51;
 let masterTableReady=false;
@@ -39,6 +43,68 @@ export async function fetchMaster(fetcher=fetch){
  return validateMaster(JSON.parse(content));
 }
 
+export function validateHourly(raw){
+ if(raw?.project!=="ttittulares-v2"||raw.schema_version!==1||raw.kind!=="trend_hourly_news"||!Array.isArray(raw.items)||raw.items.length>3000)
+  throw Error("HOURLY_NEWS_INVALID");
+ const ids=new Set(),keys=new Set(),items=[];
+ for(const x of raw.items){
+  if(!ID.test(x?.id||"")||!KEY.test(x?.story_key||"")||ids.has(x.id)||keys.has(x.story_key)||x.origin!=="trend_hourly"||
+     typeof x.title!=="string"||x.title.length<25||x.title.length>200||
+     typeof x.summary!=="string"||x.summary.length<40||x.summary.length>280||
+     typeof x.body!=="string"||x.body.length<500||x.body.length>4500||
+     typeof x.x_text!=="string"||x.x_text.length<30||x.x_text.length>250||
+     typeof x.new_fact!=="string"||x.new_fact.length<30||
+     !Number.isFinite(Date.parse(x.verified_at))||!Array.isArray(x.trend_ids)||!x.trend_ids.length||
+     x.trend_ids.length>30||!x.trend_ids.every(id=>TREND.test(id))||
+     !Array.isArray(x.source_evidence)||x.source_evidence.length<2||x.source_evidence.length>12)
+   throw Error("HOURLY_NEWS_ROW_INVALID");
+  const families=new Set(),sources=[];
+  for(const source of x.source_evidence){
+   if(typeof source?.url!=="string"||!source.url.startsWith("https://")||
+      typeof source.publisher!=="string"||typeof source.title!=="string")throw Error("HOURLY_NEWS_EVIDENCE_INVALID");
+   let parsed;try{parsed=new URL(source.url);}catch{throw Error("HOURLY_NEWS_EVIDENCE_INVALID");}
+   if(parsed.username||parsed.password||parsed.hash||parsed.port||!["https:"].includes(parsed.protocol))throw Error("HOURLY_NEWS_EVIDENCE_INVALID");
+   const pieces=parsed.hostname.replace(/^www\./,"").split(".");
+   families.add(pieces.slice(-2).join("."));
+   sources.push({source:source.publisher,family:parsed.hostname,title:source.title,url:source.url});
+  }
+  if(families.size<2)throw Error("HOURLY_NEWS_EVIDENCE_NOT_INDEPENDENT");
+  if(x.image_url!==null&&x.image_url!==undefined&&
+     (typeof x.image_url!=="string"||!x.image_url.startsWith(IMAGE_PREFIX)||
+      !/^trv2-[a-f0-9]{24}(?:-r[1-9][0-9]*-[a-f0-9]{24}\.(?:png|jpg|webp)|\.image)$/.test(x.image_url.slice(IMAGE_PREFIX.length))))
+   throw Error("HOURLY_NEWS_IMAGE_INVALID");
+  ids.add(x.id);keys.add(x.story_key);
+  items.push({id:x.id,origin:"trend_hourly",story_key:x.story_key,title:x.title,
+   summary:x.summary,body:x.body,x_text:x.x_text,new_fact:x.new_fact,
+   trend_ids:x.trend_ids,verified_at:x.verified_at,first_seen_at:x.verified_at,
+   last_seen_at:x.verified_at,url:sources[0].url,source_count:families.size,
+   sources,image_url:x.image_url||null});
+ }
+ return items;
+}
+
+export function mergeHourly(master,hourly){
+ const ids=new Set(master.items.map(x=>x.id));
+ const titleKey=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+ const titles=new Set(master.items.map(x=>titleKey(x.title)));
+ const additions=[];
+ for(const row of hourly){
+  if(ids.has(row.id)||titles.has(titleKey(row.title)))continue;
+  ids.add(row.id);titles.add(titleKey(row.title));additions.push(row);
+ }
+ return {...master,items:[...master.items,...additions].sort((a,b)=>Date.parse(b.verified_at)-Date.parse(a.verified_at)||a.id.localeCompare(b.id))};
+}
+
+export async function fetchCombined(fetcher=fetch){
+ const master=await fetchMaster(fetcher);
+ let additional=[];
+ try{
+  const response=await fetcher(HOURLY_URL,{headers:{Accept:"application/json"},cf:{cacheTtl:60,cacheEverything:true}});
+  if(response.ok){const raw=await response.text();if(raw.length<=8000000)additional=validateHourly(JSON.parse(raw));}
+ }catch{} // Missing/not-yet-deployed hourly feed NEVER breaks the live radar.
+ return mergeHourly(master,additional);
+}
+
 export async function newsMasterTable(db){
  if(!db)throw Error("MASTER_NEWS_STORAGE_UNAVAILABLE");
  if(masterTableReady)return;
@@ -68,7 +134,7 @@ export function projectMaster(master,flags,params=new URLSearchParams()){
 }
 
 export async function readNewsMaster(env,params=new URLSearchParams(),{fetcher=fetch}={}){
- const [master]=await Promise.all([fetchMaster(fetcher),newsMasterTable(env.MARKS_DB)]);
+ const [master]=await Promise.all([fetchCombined(fetcher),newsMasterTable(env.MARKS_DB)]);
  const state=await env.MARKS_DB.prepare("SELECT event_id,suppressed_at,published_at,marked_red FROM news_master_flags").all();
  return projectMaster(master,state.results||[],params);
 }
@@ -81,7 +147,7 @@ export async function actOnMaster(request,env,{json,sameOrigin}){
  if(!ID.test(id||"")||!["suppress","published","red"].includes(action)||
     (action==="red"&&typeof body.value!=="boolean"))return json({error:"invalid_payload"},400);
  try{
-  const master=await fetchMaster();
+  const master=await fetchCombined();
   if(!master.items.some(item=>item.id===id))return json({error:"news_not_current"},409);
   await newsMasterTable(env.MARKS_DB);
   const previous=await env.MARKS_DB.prepare("SELECT suppressed_at,published_at,marked_red FROM news_master_flags WHERE event_id=?").bind(id).first();

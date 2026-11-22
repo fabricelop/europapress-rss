@@ -49,9 +49,28 @@
    if(item.marked_red)card.classList.add("marked-red");
    const heading=node("span","news-title-wrap");heading.append(node("strong","news-title",item.title));
    heading.append(node("span","news-meta","Verificada · "+date(item.verified_at)));
+   if(item.origin==="trend_hourly")heading.append(node("span","news-derived-label","Boletín de tendencias · "+date(item.verified_at)));
    if(item.marked_red)heading.append(node("span","news-marked-label","🔴 Marcada"));
    summary.append(heading);
    card.append(summary);
+   if(item.origin==="trend_hourly"){
+    card.append(node("p","news-derived-summary",item.summary));
+    const details=node("details","news-derived-details");
+    details.append(node("summary","news-derived-open","Leer noticia completa"));
+    details.append(node("div","news-derived-article",item.body));
+    const sources=node("div","news-derived-sources");sources.append(node("strong","","Fuentes contrastadas"));
+    for(const source of item.sources||[]){
+     const link=node("a","news-derived-source",source.source+" · "+source.title);
+     link.href=source.url;link.target="_blank";link.rel="noopener noreferrer";sources.append(link);
+    }
+    details.append(sources);
+    if(item.image_url){
+     const image=node("img","news-derived-image");image.src=item.image_url;
+     image.loading="lazy";image.alt="Imagen existente de una tendencia relacionada";
+     image.onerror=()=>image.remove();details.append(image);
+    }
+    card.append(details);
+   }
    const controls=node("div","news-actions");
    const remove=node("button","publish-action","SUPRIMIR");remove.type="button";remove.addEventListener("click",()=>void action(item,"suppress"));
    const red=node("button","publish-action news-red-mark",item.marked_red?"R 🔴":"R");
@@ -70,13 +89,33 @@
    post.title="Abrir X con la noticia preparada; confirma la publicación allí";
    post.addEventListener("click",()=>{
     const caption=item.title.slice(0,280-publicSite.length-1)+" "+publicSite;
-    window.open("https://twitter.com/intent/tweet?text="+encodeURIComponent(caption),"_blank","noopener,noreferrer");
+    const prepared=item.origin==="trend_hourly"?(item.x_text+" "+publicSite):caption;
+    window.open("https://twitter.com/intent/tweet?text="+encodeURIComponent(prepared),"_blank","noopener,noreferrer");
    });
    const published=node("button","publish-action",item.published_at?"PU ✓":"PU");
    published.type="button";published.disabled=!!item.published_at;
    published.title="Registrar una publicación ya realizada en X";
    published.addEventListener("click",()=>void action(item,"published"));
    controls.append(red,remove,post,published);card.append(controls);list.append(card);
+   if(item.origin==="trend_hourly"){
+    const extra=node("div","news-derived-tools");
+    const copy=node("button","publish-action","Copiar texto X");copy.type="button";
+    copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(item.x_text+" "+publicSite);copy.textContent="Copiado ✓";}catch{copy.textContent="No se pudo copiar";}});
+    extra.append(copy);
+    if(item.image_url){
+     const photo=node("button","publish-action","Compartir imagen");photo.type="button";
+     photo.addEventListener("click",async()=>{
+      try{
+       const response=await fetch(item.image_url);if(!response.ok)throw Error("Fallo de imagen");
+       const blob=await response.blob();if(!blob.type.startsWith("image/"))throw Error("Formato de imagen");
+       const file=new File([blob],"ttactualidad."+(blob.type==="image/jpeg"?"jpg":"png"),{type:blob.type});
+       if(navigator.canShare?.({files:[file]}))await navigator.share({files:[file],text:item.x_text+" "+publicSite});
+       else window.open(item.image_url,"_blank","noopener,noreferrer");
+      }catch{window.open(item.image_url,"_blank","noopener,noreferrer");}
+     });extra.append(photo);
+    }
+    card.append(extra);
+   }
   }
   $("news-page").textContent="Página "+data.page+" de "+data.pages;
   $("news-prev").disabled=data.page<=1;$("news-next").disabled=data.page>=data.pages;
