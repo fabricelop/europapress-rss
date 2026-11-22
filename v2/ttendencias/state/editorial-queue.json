@@ -26198,12 +26198,12 @@
       "trend_id": "trv2-3a3c7f6e70c7ae4873fa9fb4",
       "name": "Leclerc",
       "revision": 2,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "a107d0a89e45e12e",
       "requested_at": "2026-11-22T06:19:56.091780+00:00",
       "updated_at": "2026-11-22T06:19:56.091780+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -26216,7 +26216,13 @@
         }
       ],
       "review_mode": "standard",
-      "incident_retries": 0
+      "incident_retries": 0,
+      "lease": {
+        "token": "e093c592f178fb1a66c92c2addf5c98c243b57febd78a7a3",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-22T06:23:55.921379+00:00",
+        "expires_at": "2026-11-22T07:03:55.921379+00:00"
+      }
     },
     "trv2-0857b82e7a297cf5e00b8cbe": {
       "trend_id": "trv2-0857b82e7a297cf5e00b8cbe",
