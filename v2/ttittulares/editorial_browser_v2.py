@@ -19,6 +19,7 @@ import time
 from urllib.request import urlopen
 
 from .news_process_inspection_v2 import chrome_profile_pids, listener_pids as news_listener_pids
+from .news_bol_identity_v2 import bol_identity_proof
 
 COMPOSERS = ('#prompt-textarea', '[data-testid="prompt-textarea"]',
              '[contenteditable="true"][role="textbox"]')
@@ -201,9 +202,10 @@ def fresh_turn(user_turns, event_id, revision, command_id):
     # node after ChatGPT moves the submitted message to its conversation.
     # Bind only a UNIQUE exact identity in the LAST user turn. Never select
     # an earlier turn followed by a different message, or duplicated sends.
+    short_proof = bol_identity_proof(event_id, revision, command_id)
     matched = [index for index, text in enumerate(user_turns)
-               if event_id in text and command_id in text and re.search(
-                   r'"revision"\s*:\s*' + str(revision) + r'\s*[,}]', text)]
+               if short_proof in text or (event_id in text and command_id in text
+                   and re.search(r'"revision"\s*:\s*' + str(revision) + r'\s*[,}]', text))]
     return len(matched) == 1 and matched[0] == len(user_turns) - 1
 
 
