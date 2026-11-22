@@ -160,7 +160,7 @@ def recover_captured(root, token, current_trends, radar_titles):
     if not journal_dir.is_dir():
         return 0
     total = 0
-    for path in sorted(journal_dir.glob("*.json"))[:100]:
+    for path in sorted(journal_dir.glob("*.json")):
         try:
             item = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):

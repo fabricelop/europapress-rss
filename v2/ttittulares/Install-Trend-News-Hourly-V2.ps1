@@ -40,8 +40,14 @@ foreach($path in @('v2\ttittulares\trend_hourly_runner_v2.py','v2\ttittulares\tr
 }
 $current=& $git -C $code rev-parse HEAD
 if($LASTEXITCODE -ne 0 -or $current -notmatch '^[a-f0-9]{40}$'){throw 'HOURLY_PINNED_COMMIT_MISSING'}
-& $py -3 -m unittest v2.ttittulares.test_trend_hourly_contract_v2
-if($LASTEXITCODE -ne 0){throw 'HOURLY_REGRESSION_TESTS_FAILED'}
+Push-Location -LiteralPath $code
+try {
+ & $py -3 -m unittest v2.ttittulares.test_trend_hourly_contract_v2
+ $testCode=$LASTEXITCODE
+} finally {
+ Pop-Location
+}
+if($testCode -ne 0){throw 'HOURLY_REGRESSION_TESTS_FAILED'}
 if($PrepareOnly){Write-Output ('TT_HOURLY_PREPARED='+$current);return}
 $settings=@{project='ttactualidad-trend-hourly-v2';seed_profile=(Resolve-Path -LiteralPath $SeedProfile).Path;
             chrome=(Resolve-Path -LiteralPath $chrome).Path;release_sha=$current}|ConvertTo-Json
