@@ -230,8 +230,17 @@ def build(history, queue):
         chat_url = ""
         captured_at = ""
         displayed_revision = item.get("revision") or 1
+        previous = item.get("previous_explanation") or {}
+        previous_explained_at = (previous.get("completed_at")
+                                 if isinstance(previous, dict)
+                                 and isinstance(previous.get("revision"), int)
+                                 and previous["revision"] < displayed_revision
+                                 and isinstance(previous.get("completed_at"), str)
+                                 else "")
         image_available = saved_image_for_revision(item)
-        re_in_progress = (item.get("reason") == "user_reexplanation"
+        auto_reexplain = (item.get("reason") == "stale_reentry_48h"
+                          and tech in ("review_pending", "in_progress", "capture_recovery"))
+        re_in_progress = (item.get("reason") in ("user_reexplanation", "stale_reentry_48h")
                           and tech in ("review_pending", "in_progress", "capture_recovery"))
         if tech == "captured_review":
             capture = item.get("capture") or {}
@@ -269,11 +278,13 @@ def build(history, queue):
             "editorial_status": tech,
             "editorial_failure": editorial_failure_summary(item),
             "re_in_progress": re_in_progress,
+            "automatic_reexplanation": auto_reexplain,
             "pending_editorial_review": tech == "captured_review",
             "explanation": answer,
             "cause_status": cause_status(answer) if answer else "sin_datos",
             "chat_url": chat_url,
             "captured_at": captured_at,
+            "previous_explained_at": previous_explained_at,
             "image_available": image_available,
             "image_retry": image_retry_public_status(item),
             "image_in_progress": (category == "explicada" and not image_available

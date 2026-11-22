@@ -2,11 +2,12 @@
 """Paso 4: cola editorial V2, determinista y sin ejecución de ChatGPT.
 
 Identidad = trend_id estable. Revisión = número que solo aumenta cuando un
-regreso >24 horas o una decisión editorial explícita requiere nueva revisión.
+regreso trae una explicación de más de 48 horas, o hay una decisión explícita.
 No importa ni escribe NINGUNA cola de producción.
 """
 import argparse
 import json
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from v2.ttendencias.detect_changes import local_json
@@ -14,6 +15,75 @@ from v2.ttendencias.detect_changes import local_json
 ACTIVE = {"pending", "review_pending", "in_progress", "captured_review", "capture_recovery"}
 CLOSED = {"ready", "published", "dismissed", "cancelled"}
 VALID = ACTIVE | CLOSED
+EXPLAINED = {"captured_review", "ready", "published"}
+STALE_REENTRY_AFTER = timedelta(hours=48)
+
+
+def _moment(value):
+    if not isinstance(value, str) or not value:
+        return None
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        return parsed if parsed.tzinfo is not None else None
+    except ValueError:
+        return None
+
+
+def _previous_editorial(item):
+    """Only a verified explanation qualifies for a timed automatic reset."""
+    status = item.get("status")
+    capture = item.get("capture") or {}
+    if status == "captured_review":
+        if (capture.get("verified_complete") is not True
+            or capture.get("revision") != item.get("revision")
+            or not isinstance(capture.get("answer"), str)
+            or len(capture["answer"].strip()) < 80
+            or not isinstance(capture.get("sha256"), str)
+            or len(capture["sha256"]) != 64):
+            return None
+        when = capture.get("captured_at")
+        text = capture["answer"]
+    elif status in {"ready", "published"}:
+        when = item.get("completed_at")
+        text = item.get("text")
+        if not isinstance(text, str) or not text.strip():
+            return None
+    else:
+        return None
+    return {"revision": item["revision"], "status": status,
+            "completed_at": when, "text": text} if _moment(when) else None
+
+
+def _stale_at_new_return(trend, item, previous_observed, captured):
+    """Only the new Top30 return event, never routine 15-min radar refreshes."""
+    if trend.get("last_change") not in {"reentry", "short_return"}:
+        return False
+    entered = _moment(trend.get("entered_top30_at"))
+    previous = _moment(previous_observed)
+    current = _moment(captured)
+    editorial = _previous_editorial(item)
+    explained = _moment(editorial["completed_at"]) if editorial else None
+    return bool(entered and previous and current and explained
+                and previous < entered <= current
+                and entered - explained > STALE_REENTRY_AFTER)
+
+
+def _reset_editorial(item, *, previous, captured, reason):
+    item["previous_explanation"] = previous
+    item["revision"] = int(item["revision"]) + 1
+    item["status"] = "review_pending"
+    item["reason"] = reason
+    item["requested_at"] = captured
+    item["updated_at"] = captured
+    item["attempts"] = 0
+    item["incident_retries"] = 0
+    # A completed previous capture is historical evidence, not an active lease
+    # or image belonging to the new revision.
+    for field in ("completed_at", "text", "capture", "lease", "send_intent",
+                  "image_progress", "image_retry_summary", "image_incident",
+                  "deferred_re_request", "manual_retry_requested_at",
+                  "incident_review_hints_pending", "review_hints"):
+        item.pop(field, None)
 
 
 def sync_queue(history, previous=None, *, changed_explanations=None):
@@ -66,23 +136,25 @@ def sync_queue(history, previous=None, *, changed_explanations=None):
         # Los movimientos de ranking, como las relecturas, no generan revisiones.
         new_episode = item.get("episode_token") != trend.get("episode_token")
         explicit_change = tid in changed
-        if (new_episode or explicit_change) and item["status"] in CLOSED:
-            item["previous_explanation"] = {
+        stale_return = _stale_at_new_return(trend, item,
+                                            original.get("source_observed_at"), captured)
+        previous_editorial = _previous_editorial(item)
+        review = ((explicit_change and item["status"] in CLOSED)
+                  or (stale_return and item["status"] in EXPLAINED)
+                  or (new_episode and item["status"] in {"dismissed", "cancelled"}))
+        if review:
+            reason = ("changed_explanation" if explicit_change
+                      else "stale_reentry_48h" if stale_return
+                      else "return_after_24h")
+            previous = previous_editorial or {
                 "revision": item["revision"], "status": item["status"],
-                "completed_at": item.get("completed_at"),
-                "text": item.get("text"),
-            }
-            item["revision"] = int(item["revision"]) + 1
-            item["status"] = "review_pending"
-            item["reason"] = "changed_explanation" if explicit_change else "return_after_24h"
-            item["requested_at"] = captured
-            item["updated_at"] = captured
+                "completed_at": item.get("completed_at"), "text": item.get("text")}
+            _reset_editorial(item, previous=previous, captured=captured, reason=reason)
             item["episode_token"] = trend["episode_token"]
-            item.pop("completed_at", None)
-            item.pop("text", None)
             changes.append({"action": "review", "trend_id": tid, "revision": item["revision"], "reason": item["reason"]})
-        elif new_episode and item["status"] in ACTIVE:
-            # Nunca duplicar un trabajo pendiente o iniciado por reentrada.
+        elif new_episode:
+            # Nunca duplicar un trabajo pendiente/iniciado ni posponer una
+            # revisión antigua hasta después del regreso si era aún vigente.
             item["episode_token"] = trend["episode_token"]
         result[tid] = item
     pending = sorted((x for x in result.values() if x["status"] in ACTIVE),

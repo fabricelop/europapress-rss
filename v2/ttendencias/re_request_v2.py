@@ -90,19 +90,32 @@ def request_reexplanation(queue, history, *, trend_id, base_revision, entered_to
     item = copy["items"][trend_id]
     # La revisión previa sigue en el historial de Git, pero no en la cola activa:
     # ni su imagen ni su texto deben aparecer durante el nuevo proceso editorial.
+    capture = old.get("capture") or {}
+    old_text = (capture.get("answer") if old.get("status") == "captured_review"
+                else old.get("text"))
+    old_date = (capture.get("captured_at") if old.get("status") == "captured_review"
+                else old.get("completed_at"))
+    previous_editorial = (dict(revision=base_revision, status=old.get("status"),
+                              completed_at=old_date, text=old_text)
+                         if old.get("status") in DISPLAYED
+                         and isinstance(old_text, str) and old_text.strip()
+                         and isinstance(old_date, str) and old_date else None)
+    previous_editorial = previous_editorial or old.get("previous_explanation")
     for key in ("previous_revision", "previous_status", "previous_capture",
                 "previous_explanation"):
         item.pop(key, None)
+    if previous_editorial:
+        item["previous_explanation"] = deepcopy(previous_editorial)
     if mode == "standard":
         # A deliberate RESET is allowed to duplicate an earlier chat, but
         # never destroys the evidence needed to trace what was superseded.
         attempts = list(item.get("previous_attempts") or [])
-        capture = old.get("capture") or {}
         attempts.append({
             "revision": base_revision,
             "status": old.get("status"),
             "chat_url": capture.get("chat_url") or "",
             "capture_sha256": capture.get("sha256") or "",
+            "captured_at": old_date or "",
             "sent_at": (old.get("send_intent") or {}).get("at"),
             "reset_at": requested_at,
             "reason": "explicit_RE_reset",
