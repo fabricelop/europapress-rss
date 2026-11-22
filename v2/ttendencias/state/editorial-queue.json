@@ -30376,12 +30376,12 @@
       "trend_id": "trv2-6649ff5be4cf978f9506f316",
       "name": "Celta",
       "revision": 2,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "16e8f705006dc4d6",
       "requested_at": "2026-11-22T00:00:14.578120+00:00",
       "updated_at": "2026-11-22T00:00:14.578120+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -30394,7 +30394,13 @@
         }
       ],
       "review_mode": "standard",
-      "incident_retries": 0
+      "incident_retries": 0,
+      "lease": {
+        "token": "6c8d8b45615465b8dc8934c6fed24ed89eeba849169500da",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-22T00:00:49.248304+00:00",
+        "expires_at": "2026-11-22T00:40:49.248304+00:00"
+      }
     },
     "trv2-63cdf6d48531d816c22d8192": {
       "trend_id": "trv2-63cdf6d48531d816c22d8192",
