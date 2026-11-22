@@ -33536,20 +33536,27 @@
     "trv2-b80ffd79cb1e3ffcd68dde90": {
       "trend_id": "trv2-b80ffd79cb1e3ffcd68dde90",
       "name": "Pachuca",
-      "revision": 1,
-      "status": "in_progress",
-      "reason": "first_explanation",
+      "revision": 2,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "6188a07ce63539cc",
-      "requested_at": "2026-11-22T15:02:15.943023+00:00",
-      "updated_at": "2026-11-22T15:02:15.943023+00:00",
+      "requested_at": "2026-11-22T15:09:31.674740+00:00",
+      "updated_at": "2026-11-22T15:09:31.674740+00:00",
       "previous_explanation": null,
-      "attempts": 1,
-      "lease": {
-        "token": "fdc2697a8e55c44b66ca0afc02e0e8f60198e0a12ed9edde",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-11-22T15:06:47.859179+00:00",
-        "expires_at": "2026-11-22T15:46:47.859179+00:00"
-      }
+      "attempts": 0,
+      "previous_attempts": [
+        {
+          "revision": 1,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-11-22T15:06:47.859179+00:00",
+          "send_intent_at": null,
+          "incident_reason": "worker_or_capture_failed",
+          "archived_at": "2026-11-22T15:09:31.674740+00:00"
+        }
+      ],
+      "incident_retries": 1
     },
     "trv2-3535fae1868a8eabd332e2ca": {
       "trend_id": "trv2-3535fae1868a8eabd332e2ca",
@@ -34542,11 +34549,11 @@
     "trv2-71bb5accdcb63e88dd731b98",
     "trv2-95556c7622898ade62ca18f5",
     "trv2-aa8d12e5e4c0bbee0bd61b8a",
-    "trv2-b80ffd79cb1e3ffcd68dde90",
     "trv2-bada52f81061429219f97495",
     "trv2-bfb1f608fce23e28eafc8efb",
     "trv2-f48816f5d3e0542d3db72bf2",
-    "trv2-84bf7bc5c9dfda42851cd691"
+    "trv2-84bf7bc5c9dfda42851cd691",
+    "trv2-b80ffd79cb1e3ffcd68dde90"
   ],
   "effects_enabled": false
 }
