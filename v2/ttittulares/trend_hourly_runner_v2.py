@@ -22,7 +22,7 @@ from urllib.request import Request, urlopen
 
 from .editorial_browser_v2 import ChromeJob, write_private
 from .editorial_consumer_v2 import github_token
-from .news_process_inspection_v2 import chrome_profile_pids, chrome_profile_pids_cim
+from ..ttendencias.chrome_profile_process_v2 import exact_chrome_profile_pids
 from .trend_hourly_contract_v2 import (BRANCH, REPO, PATH, HourlyContractError,
     build_prompt, empty_feed, merge_feed, parse_answer, snapshot_trends, stable_id,
     stamp, validate_feed, select_manual_trends)
@@ -40,24 +40,12 @@ class HourlyRuntimeError(RuntimeError):
     pass
 
 
-def bol_chrome_profile_pids(profile, *, inspect=chrome_profile_pids,
-                            inspect_cim=chrome_profile_pids_cim, sleep=time.sleep):
-    """Try native exact-profile inspection, then independently verify via CIM.
-
-    Parallel Trends/image Chrome children can exit while psutil walks Windows
-    processes. After bounded retries, Windows CIM may recover full command lines
-    when psutil cannot. Never interpret an inaccessible Chrome as foreign or
-    return an empty set without independently verifying *all* Chrome processes.
-    """
-    for attempt in range(4):
-        try:
-            return inspect(profile)
-        except RuntimeError as exc:
-            if str(exc) != "NEWS_CHROME_PROCESS_INSPECTION_UNAVAILABLE":
-                raise
-            if attempt == 3:
-                return inspect_cim(profile)
-            sleep(0.1 * (attempt + 1))
+# BOL must share the already running Trends V2 mechanism for finding *only*
+# Chrome processes with the exact --user-data-dir argument. It does not share
+# Trends' actual profile, CDP port, tabs or queue. Do not recreate an extra
+# Windows-wide psutil/CIM inspection path just for BOL: with 135+ parallel
+# Chrome processes that extra path can reject a perfectly usable session.
+BOL_PROFILE_INSPECTOR = exact_chrome_profile_pids
 
 
 def request_json(url, *, timeout=30, token=None, method="GET", body=None):
@@ -270,11 +258,10 @@ def perform(root, *, selection, browser_factory=ChromeJob):
         primary_failure = None
         try:
             browser = browser_factory(chrome=chrome, seed=seed, profile=profile, timeout=1800)
-            # BOL only. The same exact-profile ownership rule still applies,
-            # but a short-lived unrelated Chrome child may vanish between
-            # scans. Other News V2, Trends and images are not reconfigured.
+            # The exact same profile-ownership inspector as Trends V2, applied
+            # exclusively to BOL's disposable own profile. No shared Chrome.
             if browser_factory is ChromeJob:
-                browser.find = bol_chrome_profile_pids
+                browser.find = BOL_PROFILE_INSPECTOR
                 # Trends V2 binds the visible sent turn before ChatGPT assigns
                 # a /c/ URL. BOL is the only News flow opting into that rule.
                 browser.allow_verified_home = True

@@ -61,47 +61,19 @@ class HourlyContractTests(unittest.TestCase):
         self.top, self.queue = trend_data()
         self.visible = {"visibility": [{"trend_id": ID, "revision": 2, "visible": 1}]}
 
-    def test_bol_chrome_inspection_retries_a_disappearing_child_without_weakening_ownership(self):
-        from .trend_hourly_runner_v2 import bol_chrome_profile_pids
-        attempts, delays = [], []
-        def inspect(profile):
-            attempts.append(str(profile))
-            if len(attempts) < 3:
-                raise RuntimeError("NEWS_CHROME_PROCESS_INSPECTION_UNAVAILABLE")
-            return {12345}
-        self.assertEqual(bol_chrome_profile_pids("owned-profile", inspect=inspect,
-                                                sleep=delays.append), {12345})
-        self.assertEqual(len(attempts), 3)
-        self.assertEqual(delays, [0.1, 0.2])
-
-    def test_bol_chrome_inspection_still_fails_closed_for_persistent_or_other_errors(self):
-        from .trend_hourly_runner_v2 import bol_chrome_profile_pids
-        attempts, delays = [], []
-        def denied(profile):
-            attempts.append(profile)
-            raise RuntimeError("NEWS_CHROME_PROCESS_INSPECTION_UNAVAILABLE")
-        fallbacks = []
-        def denied_cim(profile):
-            fallbacks.append(profile)
-            raise RuntimeError("NEWS_CHROME_CIM_INSPECTION_UNAVAILABLE")
-        with self.assertRaisesRegex(RuntimeError, "NEWS_CHROME_CIM_INSPECTION_UNAVAILABLE"):
-            bol_chrome_profile_pids("owned-profile", inspect=denied,
-                                    inspect_cim=denied_cim, sleep=delays.append)
-        self.assertEqual(len(attempts), 4)
-        self.assertEqual(fallbacks, ["owned-profile"])
-        self.assertEqual([round(value, 2) for value in delays], [0.1, 0.2, 0.3])
-
-        self.assertEqual(bol_chrome_profile_pids("owned-profile", inspect=denied,
-                         inspect_cim=lambda _: {12345}, sleep=lambda _: None), {12345})
-
-        other_attempts = []
-        def other_error(profile):
-            other_attempts.append(profile)
-            raise RuntimeError("NEWS_CDP_ENDPOINT_NOT_OWNED")
-        with self.assertRaisesRegex(RuntimeError, "NEWS_CDP_ENDPOINT_NOT_OWNED"):
-            bol_chrome_profile_pids("owned-profile", inspect=other_error,
-                                    sleep=lambda _: self.fail("No retry permitted"))
-        self.assertEqual(len(other_attempts), 1)
+    def test_bol_uses_the_exact_proven_trends_v2_inspector_without_sharing_profile(self):
+        from .trend_hourly_runner_v2 import BOL_PROFILE_INSPECTOR
+        from ..ttendencias.chrome_profile_process_v2 import (
+            exact_chrome_profile_pids, matching_pids)
+        self.assertIs(BOL_PROFILE_INSPECTOR, exact_chrome_profile_pids)
+        own = r'C:\Users\Fabrice\AppData\Local\TTActualidadTrendNewsHourly\sessions\123\Profile'
+        rows = [
+            {'ProcessId': 31, 'CommandLine': '"chrome.exe" --user-data-dir="' + own + '"'},
+            {'ProcessId': 32, 'CommandLine': '"chrome.exe" --user-data-dir="' + own + '-Images"'},
+            {'ProcessId': 33, 'CommandLine': '"chrome.exe" --type=renderer'},
+        ]
+        self.assertEqual(matching_pids(rows, own), {31})
+        self.assertEqual(matching_pids(rows, own + '-Images'), {32})
 
     def trends(self, vis=None):
         return snapshot_trends(self.top, self.queue, self.visible if vis is None else vis)
