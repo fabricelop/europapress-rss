@@ -5471,12 +5471,12 @@
       "trend_id": "trv2-d9086065e36b580583ee6803",
       "name": "Bellingham",
       "revision": 2,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "68e9b8ce3eb077a7",
       "requested_at": "2026-11-22T00:15:12.036420+00:00",
       "updated_at": "2026-11-22T00:15:12.036420+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -5489,7 +5489,13 @@
         }
       ],
       "review_mode": "standard",
-      "incident_retries": 0
+      "incident_retries": 0,
+      "lease": {
+        "token": "0e19da50f645ebf419433c041c3abb83273a42c7c48d78e0",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-22T00:16:02.392187+00:00",
+        "expires_at": "2026-11-22T00:56:02.392187+00:00"
+      }
     },
     "trv2-f8fdb72ac319bf8cc1bf6d76": {
       "trend_id": "trv2-f8fdb72ac319bf8cc1bf6d76",
