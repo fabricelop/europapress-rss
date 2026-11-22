@@ -456,6 +456,29 @@ def capture_reply(page, *, event_id, revision, command_id, heartbeat,
                     raise RuntimeError('NEWS_EDITORIAL_BLOCKED_NO_RESEND')
                 if stable_for >= 6 and 'TTN2_EDITORIAL_BEGIN' in answer and 'TTN2_EDITORIAL_END' in answer:
                     return answer, page.url.split('?', 1)[0]
+                if (stable_for >= 6 and allow_verified_home and answer and
+                        'TTN2_EDITORIAL_BEGIN' not in answer and
+                        'TTN2_EDITORIAL_END' not in answer):
+                    # Manual BOL can now finish with one bare JSON object.
+                    # Capture only a complete JSON document with the exact
+                    # submitted identity; article/source validation follows.
+                    candidate = answer.strip()
+                    if candidate.startswith('```json'):
+                        candidate = candidate[7:].strip()
+                    if candidate.startswith('```'):
+                        candidate = candidate[3:].strip()
+                    if candidate.endswith('```'):
+                        candidate = candidate[:-3].strip()
+                    try:
+                        bol_reply = json.loads(candidate)
+                    except (ValueError, TypeError):
+                        bol_reply = None
+                    if (isinstance(bol_reply, dict) and
+                            bol_reply.get('event_id') == event_id and
+                            bol_reply.get('revision') == revision and
+                            bol_reply.get('command_id') == command_id and
+                            isinstance(bol_reply.get('articles'), list)):
+                        return answer, page.url.split('?', 1)[0]
                 if stable_for >= 6 and answer and 'TTN2_EDITORIAL_BEGIN' not in answer:
                     # V1-style result: the assistant researches and writes a
                     # small, complete editorial object without the old markers.
