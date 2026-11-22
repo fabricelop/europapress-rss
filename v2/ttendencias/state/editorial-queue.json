@@ -31545,13 +31545,13 @@
     "trv2-8f3629a89aa07f31ff2124c2": {
       "trend_id": "trv2-8f3629a89aa07f31ff2124c2",
       "name": "Lindblad",
-      "revision": 2,
-      "status": "in_progress",
-      "reason": "user_reset",
+      "revision": 3,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "2ee617ad6ff6b4a4",
-      "requested_at": "2026-11-22T06:21:27.984231+00:00",
-      "updated_at": "2026-11-22T06:21:27.984231+00:00",
-      "attempts": 1,
+      "requested_at": "2026-11-22T06:29:50.111429+00:00",
+      "updated_at": "2026-11-22T06:29:50.111429+00:00",
+      "attempts": 0,
       "image_incident": {
         "project": "ttendencias-v2",
         "trend_id": "trv2-8f3629a89aa07f31ff2124c2",
@@ -31572,16 +31572,20 @@
           "sent_at": null,
           "reset_at": "2026-11-22T06:21:27.984231+00:00",
           "reason": "explicit_RE_reset"
+        },
+        {
+          "revision": 2,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-11-22T06:28:15.131551+00:00",
+          "send_intent_at": null,
+          "incident_reason": "worker_or_capture_failed",
+          "archived_at": "2026-11-22T06:29:50.111429+00:00"
         }
       ],
       "review_mode": "standard",
-      "incident_retries": 0,
-      "lease": {
-        "token": "5237bddb42c11cda6d927454200a9595a7fd84bb487227f1",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-11-22T06:28:15.131551+00:00",
-        "expires_at": "2026-11-22T07:08:15.131551+00:00"
-      }
+      "incident_retries": 1
     },
     "trv2-09b3f663aec66705933905a7": {
       "trend_id": "trv2-09b3f663aec66705933905a7",
@@ -32735,10 +32739,10 @@
     "trv2-45a2a4546638cecd1ca41d35",
     "trv2-973a6c6c244344f887e609f1",
     "trv2-f060f08e23c964c24d5dd8fb",
-    "trv2-8f3629a89aa07f31ff2124c2",
     "trv2-cda9787512d91a13699a41a1",
     "trv2-d525274b88fce4ddec12d9bc",
-    "trv2-09b3f663aec66705933905a7"
+    "trv2-09b3f663aec66705933905a7",
+    "trv2-8f3629a89aa07f31ff2124c2"
   ],
   "effects_enabled": false
 }
