@@ -31627,12 +31627,12 @@
       "trend_id": "trv2-8f3629a89aa07f31ff2124c2",
       "name": "Lindblad",
       "revision": 3,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "2ee617ad6ff6b4a4",
       "requested_at": "2026-11-22T06:29:50.111429+00:00",
       "updated_at": "2026-11-22T06:29:50.111429+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "image_incident": {
         "project": "ttendencias-v2",
         "trend_id": "trv2-8f3629a89aa07f31ff2124c2",
@@ -31666,7 +31666,13 @@
         }
       ],
       "review_mode": "standard",
-      "incident_retries": 1
+      "incident_retries": 1,
+      "lease": {
+        "token": "5024895e8cb12e4ab1efad2e3b8624c056536dfc5111cd73",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-22T06:35:47.041859+00:00",
+        "expires_at": "2026-11-22T07:15:47.041859+00:00"
+      }
     },
     "trv2-09b3f663aec66705933905a7": {
       "trend_id": "trv2-09b3f663aec66705933905a7",
