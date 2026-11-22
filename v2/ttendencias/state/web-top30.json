@@ -35,7 +35,6 @@
       },
       "image_in_progress": false,
       "image_incident_available": false,
-      "image_incident_at": null,
       "movement": "short_return",
       "previous_rank": null,
       "positions_changed": null
@@ -64,7 +63,6 @@
       },
       "image_in_progress": false,
       "image_incident_available": false,
-      "image_incident_at": null,
       "movement": "up",
       "previous_rank": 20,
       "positions_changed": 18
@@ -93,7 +91,6 @@
       },
       "image_in_progress": false,
       "image_incident_available": false,
-      "image_incident_at": null,
       "movement": "up",
       "previous_rank": 22,
       "positions_changed": 19
@@ -122,7 +119,6 @@
       },
       "image_in_progress": false,
       "image_incident_available": false,
-      "image_incident_at": null,
       "movement": "up",
       "previous_rank": 14,
       "positions_changed": 10
@@ -156,7 +152,6 @@
       },
       "image_in_progress": false,
       "image_incident_available": false,
-      "image_incident_at": null,
       "movement": "up",
       "previous_rank": 9,
       "positions_changed": 4
@@ -185,7 +180,6 @@
       },
       "image_in_progress": false,
       "image_incident_available": false,
-      "image_incident_at": null,
       "movement": "short_return",
       "previous_rank": null,
       "positions_changed": null
@@ -214,7 +208,6 @@
       },
       "image_in_progress": false,
       "image_incident_available": false,
-      "image_incident_at": null,
       "movement": "down",
       "previous_rank": 3,
       "positions_changed": -4
@@ -243,7 +236,6 @@
       },
       "image_in_progress": false,
       "image_incident_available": false,
-      "image_incident_at": null,
       "movement": "down",
       "previous_rank": 4,
       "positions_changed": -4
@@ -272,7 +264,6 @@
       },
       "image_in_progress": false,
       "image_incident_available": false,
-      "image_incident_at": null,
       "movement": "down",
       "previous_rank": 2,
       "positions_changed": -7
@@ -295,13 +286,12 @@
       "captured_at": "2026-11-22T06:27:42.239396+00:00",
       "image_available": false,
       "image_retry": {
-        "state": "unknown",
+        "state": "generating",
         "remaining": null,
         "attempts": null
       },
-      "image_in_progress": false,
+      "image_in_progress": true,
       "image_incident_available": false,
-      "image_incident_at": null,
       "movement": "short_return",
       "previous_rank": null,
       "positions_changed": null
@@ -330,7 +320,6 @@
       },
       "image_in_progress": false,
       "image_incident_available": false,
-      "image_incident_at": null,
       "movement": "down",
       "previous_rank": 5,
       "positions_changed": -6
@@ -359,7 +348,6 @@
       },
       "image_in_progress": false,
       "image_incident_available": false,
-      "image_incident_at": null,
       "movement": "down",
       "previous_rank": 6,
       "positions_changed": -6
@@ -388,7 +376,6 @@
       },
       "image_in_progress": false,
       "image_incident_available": false,
-      "image_incident_at": null,
       "movement": "down",
       "previous_rank": 8,
       "positions_changed": -5
@@ -417,7 +404,6 @@
       },
       "image_in_progress": false,
       "image_incident_available": false,
-      "image_incident_at": null,
       "movement": "short_return",
       "previous_rank": null,
       "positions_changed": null
@@ -446,7 +432,6 @@
       },
       "image_in_progress": false,
       "image_incident_available": false,
-      "image_incident_at": null,
       "movement": "down",
       "previous_rank": 10,
       "positions_changed": -5
@@ -475,7 +460,6 @@
       },
       "image_in_progress": false,
       "image_incident_available": false,
-      "image_incident_at": null,
       "movement": "down",
       "previous_rank": 12,
       "positions_changed": -4
@@ -504,7 +488,6 @@
       },
       "image_in_progress": false,
       "image_incident_available": false,
-      "image_incident_at": null,
       "movement": "entry",
       "previous_rank": null,
       "positions_changed": null
@@ -533,7 +516,6 @@
       },
       "image_in_progress": false,
       "image_incident_available": false,
-      "image_incident_at": null,
       "movement": "down",
       "previous_rank": 13,
       "positions_changed": -5
@@ -562,7 +544,6 @@
       },
       "image_in_progress": false,
       "image_incident_available": false,
-      "image_incident_at": null,
       "movement": "short_return",
       "previous_rank": null,
       "positions_changed": null
@@ -591,7 +572,6 @@
       },
       "image_in_progress": false,
       "image_incident_available": false,
-      "image_incident_at": null,
       "movement": "down",
       "previous_rank": 11,
       "positions_changed": -9
@@ -601,11 +581,16 @@
       "name": "Lindblad",
       "entered_top30_at": "2026-11-22T05:01:35.008594+00:00",
       "trend_id": "trv2-8f3629a89aa07f31ff2124c2",
-      "revision": 2,
-      "status": "en_elaboracion",
-      "status_label": "En elaboración",
-      "editorial_status": "in_progress",
-      "editorial_failure": null,
+      "revision": 3,
+      "status": "pendiente",
+      "status_label": "Pendiente",
+      "editorial_status": "pending",
+      "editorial_failure": {
+        "code": "worker_or_capture_failed",
+        "label": "Fallo técnico sin causa exacta",
+        "guidance": "Consultar el diagnóstico antes de volver a investigar.",
+        "recovery_suggested": false
+      },
       "re_in_progress": false,
       "pending_editorial_review": false,
       "explanation": "",
@@ -620,7 +605,6 @@
       },
       "image_in_progress": false,
       "image_incident_available": false,
-      "image_incident_at": null,
       "movement": "down",
       "previous_rank": 7,
       "positions_changed": -14
@@ -649,7 +633,6 @@
       },
       "image_in_progress": false,
       "image_incident_available": false,
-      "image_incident_at": null,
       "movement": "down",
       "previous_rank": 15,
       "positions_changed": -7
@@ -678,7 +661,6 @@
       },
       "image_in_progress": false,
       "image_incident_available": false,
-      "image_incident_at": null,
       "movement": "down",
       "previous_rank": 16,
       "positions_changed": -7
@@ -707,7 +689,6 @@
       },
       "image_in_progress": false,
       "image_incident_available": false,
-      "image_incident_at": null,
       "movement": "down",
       "previous_rank": 17,
       "positions_changed": -7
@@ -736,7 +717,6 @@
       },
       "image_in_progress": false,
       "image_incident_available": false,
-      "image_incident_at": null,
       "movement": "entry",
       "previous_rank": null,
       "positions_changed": null
@@ -765,7 +745,6 @@
       },
       "image_in_progress": false,
       "image_incident_available": false,
-      "image_incident_at": null,
       "movement": "down",
       "previous_rank": 18,
       "positions_changed": -8
@@ -794,7 +773,6 @@
       },
       "image_in_progress": false,
       "image_incident_available": false,
-      "image_incident_at": null,
       "movement": "short_return",
       "previous_rank": null,
       "positions_changed": null
@@ -823,7 +801,6 @@
       },
       "image_in_progress": false,
       "image_incident_available": false,
-      "image_incident_at": null,
       "movement": "down",
       "previous_rank": 19,
       "positions_changed": -9
@@ -852,7 +829,6 @@
       },
       "image_in_progress": false,
       "image_incident_available": false,
-      "image_incident_at": null,
       "movement": "entry",
       "previous_rank": null,
       "positions_changed": null
@@ -881,7 +857,6 @@
       },
       "image_in_progress": false,
       "image_incident_available": false,
-      "image_incident_at": null,
       "movement": "down",
       "previous_rank": 21,
       "positions_changed": -9
