@@ -18854,24 +18854,27 @@
     "trv2-2ddfd9ef83da4ae914b22fc8": {
       "trend_id": "trv2-2ddfd9ef83da4ae914b22fc8",
       "name": "Raquel Mosquera",
-      "revision": 1,
-      "status": "in_progress",
-      "reason": "first_explanation",
+      "revision": 2,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "bf6805998b1dc48f",
-      "requested_at": "2026-11-18T23:03:05.234195+00:00",
-      "updated_at": "2026-11-18T23:37:30.658376+00:00",
+      "requested_at": "2026-11-22T23:03:15.323306+00:00",
+      "updated_at": "2026-11-22T23:03:15.323306+00:00",
       "previous_explanation": null,
-      "attempts": 1,
-      "lease": {
-        "token": "f36cefa8815bb9802e67a5a7a61ef97f4c115b5eb28ae897",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-11-18T23:34:58.496146+00:00",
-        "expires_at": "2026-11-19T00:14:58.496146+00:00"
-      },
-      "send_intent": {
-        "token": "f36cefa8815bb9802e67a5a7a61ef97f4c115b5eb28ae897",
-        "at": "2026-11-18T23:37:30.658352+00:00"
-      }
+      "attempts": 0,
+      "previous_attempts": [
+        {
+          "revision": 1,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-11-18T23:34:58.496146+00:00",
+          "send_intent_at": "2026-11-18T23:37:30.658352+00:00",
+          "incident_reason": "lease_expired_without_capture",
+          "archived_at": "2026-11-22T23:03:15.323306+00:00"
+        }
+      ],
+      "incident_retries": 1
     },
     "trv2-ae72a3740548224e16a1a274": {
       "trend_id": "trv2-ae72a3740548224e16a1a274",
@@ -36889,7 +36892,6 @@
     "trv2-d143e1db808fba3d69e5fd63",
     "trv2-e2686d18eabfbf4314e3430c",
     "trv2-158095d616778e48fc27160a",
-    "trv2-2ddfd9ef83da4ae914b22fc8",
     "trv2-52b631a76312142d5d3608e1",
     "trv2-73a6d197ee2d060a389a6f04",
     "trv2-86929e452ff5aedffe919596",
@@ -37319,7 +37321,8 @@
     "trv2-7c83a39433339984dc50503f",
     "trv2-936473583bf85260c12e81bd",
     "trv2-556710aeab8dfdbdc8a970f3",
-    "trv2-ae2755e5fd87f5381bccd2ac"
+    "trv2-ae2755e5fd87f5381bccd2ac",
+    "trv2-2ddfd9ef83da4ae914b22fc8"
   ],
   "effects_enabled": false
 }
