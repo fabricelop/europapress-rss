@@ -35011,23 +35011,13 @@
     "trv2-b96bf810341ffde7ea3531b8": {
       "trend_id": "trv2-b96bf810341ffde7ea3531b8",
       "name": "Osasuna",
-      "revision": 1,
-      "status": "captured_review",
-      "reason": "first_explanation",
+      "revision": 2,
+      "status": "review_pending",
+      "reason": "user_reset",
       "episode_token": "7b6531526aaa30da",
-      "requested_at": "2026-11-22T19:16:17.394663+00:00",
-      "updated_at": "2026-11-22T19:30:57.294639+00:00",
-      "previous_explanation": null,
-      "attempts": 1,
-      "capture": {
-        "revision": 1,
-        "chat_url": "https://chatgpt.com/c/6b034339-6370-83ed-ab3d-bc146e3c1274",
-        "sha256": "19ab1cea750da8f1465ed8e79d2fc23d894771eb9585326bf601ffb7723c2563",
-        "answer": "Osasuna — Victoria ante el Málaga con gol de Budimir\n\nHecho deportivo confirmado Causa de la tendencia probable\n\n22 de noviembre de 2026 · España · Deportes · Fútbol · LaLiga EA Sports\n\nESTADO_CAUSA: NO_CONFIRMADA\n\nESTADO_X: NO_NECESARIO\n\nExplicación principal — apta para X\n\nHashtags: #Osasuna #MálagaCF #Budimir #LaLiga\n\nRemate opcional: Tres puntos que saben bien en El Sadar.\n\nQué ha ocurrido\n\nOsasuna se ha impuesto al Málaga por 1-0 este domingo 22 de noviembre, en la jornada 13 de LaLiga EA Sports.\n\nPartido: CA Osasuna 1-0 Málaga CF.\n\nEstadio: El Sadar, Pamplona.\n\nGol: Ante Budimir, minuto 20.\n\nAsistencia: Valentin Rosier.\n\nResultado: 1-0, finalizado según Sky Sports. \n22.11.2026\n\nEl encuentro estaba programado para las 18:30, según la información oficial de Osasuna y LaLiga. \nOsasuna\n+1\n\nInvestigación y contraste\n\nLa coincidencia temporal entre el partido disputado hoy, el gol de Budimir y la presencia comunicada de «Osasuna» entre las tendencias españolas proporciona una explicación razonable de su popularidad.\n\nEl encuentro y el gol están acreditados mediante fuentes deportivas y el propio club. Sin embargo, no se dispone de estadísticas verificables de conversaciones en X que permitan demostrar que el partido es la causa predominante de la tendencia.\n\nX: No ha sido necesario consultar publicaciones individuales porque existe un acontecimiento deportivo relevante y contrastado. Esto no equivale a haber comprobado directamente el origen de la tendencia en X.\n\nLa presencia de «Osasuna» en el listado de tendencias procede de la información facilitada; no se ha verificado independientemente.\n\nFuentes\n\nCA Osasuna — Ficha oficial del partido contra el Málaga. Resultado y goleador. \nOsasuna\n\nSky Sports — Osasuna 1-0 Málaga. Marcador final y gol de Budimir. \n22.11.2026\n\nDSPORTS — Osasuna contra Málaga. Seguimiento del encuentro y gol. \nDSPORTS Fútbol\n\nAS — Osasuna-Málaga en directo. Cobertura de la jornada del 22 de noviembre. \nAS.com\n\nConclusión editorial: El partido contra el Málaga es la hipótesis predominante y está sustentada por hechos contrastados. La relación causal con la tendencia es probable, pero no está demostrada.\n\nFicha apta para LISTAS Sin autorización de publicación automática",
-        "verified_complete": true,
-        "editorial_validated": false,
-        "captured_at": "2026-11-22T19:30:57.294639+00:00"
-      },
+      "requested_at": "2026-11-22T19:45:21.283962+00:00",
+      "updated_at": "2026-11-22T19:45:21.283962+00:00",
+      "attempts": 0,
       "image_incident": {
         "project": "ttendencias-v2",
         "trend_id": "trv2-b96bf810341ffde7ea3531b8",
@@ -35039,15 +35029,19 @@
         "detail_safe": "El guardado coincidió con otro cambio y necesita revisión.",
         "retry_mode": "manual_only"
       },
-      "image_retry_summary": {
-        "revision": 1,
-        "editorial_sha256": "19ab1cea750da8f1465ed8e79d2fc23d894771eb9585326bf601ffb7723c2563",
-        "state": "blocked",
-        "send_attempts": 1,
-        "send_limit": 3,
-        "pre_send_failures": 0,
-        "pre_send_limit": 3
-      }
+      "previous_attempts": [
+        {
+          "revision": 1,
+          "status": "captured_review",
+          "chat_url": "https://chatgpt.com/c/6b034339-6370-83ed-ab3d-bc146e3c1274",
+          "capture_sha256": "19ab1cea750da8f1465ed8e79d2fc23d894771eb9585326bf601ffb7723c2563",
+          "sent_at": null,
+          "reset_at": "2026-11-22T19:45:21.283962+00:00",
+          "reason": "explicit_RE_reset"
+        }
+      ],
+      "review_mode": "standard",
+      "incident_retries": 0
     }
   },
   "pending_count": 909,
@@ -35952,7 +35946,6 @@
     "trv2-2e5a36e929f74852bb774091",
     "trv2-6743c9492bf9653825958bc7",
     "trv2-ac63374fdd137b02535f41ca",
-    "trv2-b96bf810341ffde7ea3531b8",
     "trv2-d6a927c22b2a87e4b6f85656",
     "trv2-f61ff539ed7fcd66a5b0fd43",
     "trv2-fbfd7ab9984765c5b2cf65ee",
@@ -35960,7 +35953,8 @@
     "trv2-70944ec3e819521716244293",
     "trv2-6819bee37da521086bedaba1",
     "trv2-a28b157763604656946bec95",
-    "trv2-a377e03ac7a523fbdb6dcf67"
+    "trv2-a377e03ac7a523fbdb6dcf67",
+    "trv2-b96bf810341ffde7ea3531b8"
   ],
   "effects_enabled": false
 }
