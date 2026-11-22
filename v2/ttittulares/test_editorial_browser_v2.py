@@ -9,6 +9,7 @@ from unittest.mock import patch
 from .editorial_browser_v2 import (
     ChromeJob, STOP, authenticated_session, capture_reply, confirm_user_turn, listener_process_ids,
     verify_endpoint_owned, read_news_turns, fresh_home_page, image_fresh_chat_ready,
+    owned_chat_target_urls,
 )
 from .probe_news_chat_response_v2 import PROBE, observe_probe
 from .probe_news_existing_chat_v2 import inspect_chat, validated_chat_url
@@ -375,6 +376,66 @@ class BrowserBoundaryTests(unittest.TestCase):
                     url=lambda seconds: 'https://chatgpt.com/c/own-conversation' if seconds >= 8 else 'https://chatgpt.com/')
         self.assertEqual(self.confirm(page, clock), 'https://chatgpt.com/c/own-conversation')
         self.assertEqual(clock.now, 8)
+
+    def test_extra_older_role_turn_can_precede_unique_latest_exact_bol_identity(self):
+        clock = Clock()
+        page = Page(clock, users=lambda _: ['An older nonmatching user turn', USER])
+        self.assertEqual(self.confirm(page, clock), page.url)
+        self.assertEqual(self.capture(page, clock), (ANSWER, page.url))
+        for users in ([USER, 'A later unrelated user turn'], [USER, USER],
+                      ['Another command', 'Still not our command']):
+            clock = Clock()
+            with self.subTest(users=users), self.assertRaisesRegex(
+                    RuntimeError, 'SUBMISSION_UNCONFIRMED_NO_RESEND'):
+                self.confirm(Page(clock, users=lambda _: users), clock, timeout=6)
+
+    def test_discover_new_owned_cdp_chat_target_without_reopening_old_conversation(self):
+        clock = Clock()
+        previous = 'https://chatgpt.com/c/previous-existing'
+        discovered = 'https://chatgpt.com/c/new-owned-conversation'
+        opened, detached = [], []
+        class CDP:
+            def send(self, command):
+                if command != 'Target.getTargets':
+                    raise AssertionError('Only read-only target discovery is allowed')
+                return {'targetInfos': [
+                    {'type': 'page', 'url': previous},
+                    {'type': 'page', 'url': discovered + '?model=auto'},
+                    {'type': 'service_worker', 'url': 'https://chatgpt.com/c/worker'}]}
+            def detach(self): detached.append(True)
+        class Probe(Page):
+            def __init__(self):
+                super().__init__(clock, users=lambda _: [USER],
+                                 url=lambda _: self.visited if hasattr(self, 'visited') else 'about:blank')
+            def goto(self, url, **kwargs):
+                self.visited = url
+                opened.append(url)
+        initial = Page(clock, users=lambda _: [], url=lambda _: 'https://chatgpt.com/')
+        old = Page(clock, users=lambda _: ['Old unrelated prompt'],
+                   url=lambda _: previous)
+        context = SimpleNamespace(pages=[initial, old], new_page=Probe)
+        chrome = SimpleNamespace(contexts=[context], new_browser_cdp_session=CDP)
+        self.assertEqual(owned_chat_target_urls(chrome), {previous, discovered})
+        job = object.__new__(ChromeJob)
+        job.page, job.browser = initial, chrome
+        job.baseline_chat_urls, job.chat_probe_pages = {previous}, {}
+        job.recovery_diagnostic = None
+        self.assertEqual(job.confirm_submission(EVENT, REVISION, COMMAND), discovered)
+        self.assertEqual(opened, [discovered])
+        self.assertGreater(len(detached), 0)
+        self.assertTrue(any(row['exact_identity'] for row in job.recovery_diagnostic['targets']))
+
+    def test_failed_cdp_baseline_never_reinterprets_existing_chat_as_new(self):
+        class UnavailableCDP:
+            def send(self, command): raise RuntimeError('inspection blocked')
+            def detach(self): pass
+        browser = SimpleNamespace(new_browser_cdp_session=UnavailableCDP)
+        self.assertIsNone(owned_chat_target_urls(browser))
+        # A missing pre-send snapshot is unknown, not evidence that the
+        # browser had zero existing conversations.
+        self.assertIsNotNone(owned_chat_target_urls(SimpleNamespace(
+            new_browser_cdp_session=lambda: SimpleNamespace(
+                send=lambda _: {'targetInfos': []}, detach=lambda: None))))
 
     def test_custom_gpt_conversation_is_accepted_only_with_exact_user_identity(self):
         url = 'https://chatgpt.com/g/g-p-news-v2/c/12345678-1234-1234-1234-123456789012'
