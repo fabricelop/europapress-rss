@@ -1,9 +1,13 @@
 """The hourly bulletin cannot duplicate, fabricate photos or revive old jobs."""
 import unittest
+import contextlib
+import io
 from datetime import datetime, timezone
 import json
 import base64
+import tempfile
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from .trend_hourly_contract_v2 import (
@@ -120,6 +124,95 @@ class HourlyContractTests(unittest.TestCase):
         self.assertIn("No invoques ImageGen", prompt)
         self.assertIn('"revision":1', prompt)
         self.assertNotIn("editorial-queue.json", prompt)
+
+    def test_bol_identity_is_visible_before_long_30_trend_prompt(self):
+        trends = [dict(self.trends()[0], trend_id="trv2-" + format(i, "024x"),
+                       explanation="Una explicación larga. " * 160)
+                  for i in range(30)]
+        prompt = build_prompt(self.run_id, self.command, trends, [], [],
+                              now=self.now, manual=True)
+        first_line = prompt.splitlines()[0]
+        self.assertLess(len(first_line), 180)
+        self.assertTrue(first_line.startswith("TTN2_BOL_SUBMISSION_ID "))
+        from .editorial_browser_v2 import fresh_turn
+        self.assertTrue(fresh_turn([first_line], self.run_id, 1, self.command))
+        self.assertFalse(fresh_turn([first_line], self.run_id, 1, "unrelated-command"))
+        self.assertEqual(prompt.count(self.run_id), 2)
+
+        # A real ChatGPT user bubble may expose only the first line, while
+        # research has not yet produced any assistant turn.
+        from .editorial_browser_v2 import confirm_user_turn
+        class CollapsedPage:
+            url = "https://chatgpt.com/c/one-hidden-bol-chat"
+            def locator(self, selector):
+                if selector == '[data-message-author-role="user"]':
+                    return SimpleNamespace(all_text_contents=lambda: [first_line])
+                if selector == 'body':
+                    return SimpleNamespace(inner_text=lambda **_: 'ChatGPT conversation')
+                return SimpleNamespace(all_text_contents=lambda: [], count=lambda: 0)
+        self.assertEqual(confirm_user_turn(CollapsedPage(), event_id=self.run_id,
+            revision=1, command_id=self.command, heartbeat=lambda: None),
+            CollapsedPage.url)
+
+    def test_unconfirmed_bol_records_observation_without_resending_or_leaking_chat(self):
+        from .trend_hourly_runner_v2 import perform
+        sent = []
+        class AmbiguousBrowser:
+            cleanup_verified = False
+            recovery_diagnostic = {"targets": [
+                {"url": "https://chatgpt.com/c/private", "user_turn_count": 1,
+                 "assistant_turn_count": 0, "exact_identity": False},
+                {"inspection_failed": True}]}
+            def __init__(self, **_): pass
+            def open(self): pass
+            def send_once(self, prompt): sent.append(prompt)
+            def confirm_submission(self, *_):
+                raise RuntimeError("NEWS_SUBMISSION_UNCONFIRMED_NO_RESEND")
+            def close(self): self.cleanup_verified = True
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "settings.json").write_text(json.dumps({
+                "project": "ttactualidad-trend-hourly-v2", "seed_profile": "fake-seed",
+                "chrome": "fake-chrome"}), encoding="utf-8")
+            with (patch("v2.ttittulares.trend_hourly_runner_v2.exclusive_lock",
+                        return_value=io.BytesIO()),
+                  patch("v2.ttittulares.trend_hourly_runner_v2.github_token",
+                        return_value="test-token"),
+                  patch("v2.ttittulares.trend_hourly_runner_v2.read_feed",
+                        return_value=(empty_feed(), None)),
+                  patch("v2.ttittulares.trend_hourly_runner_v2.read_sources",
+                        return_value=(self.trends(), [], TIME))):
+                with self.assertRaisesRegex(RuntimeError, "NEWS_SUBMISSION_UNCONFIRMED_NO_RESEND"):
+                    perform(root, selection=[{"trend_id": ID, "revision": 2}],
+                            browser_factory=AmbiguousBrowser)
+            self.assertEqual(len(sent), 1)
+            journal = json.loads(next((root / "journals").glob("*.json")).read_text())
+            self.assertTrue(journal["send_intent"])
+            self.assertTrue(journal["sent"])
+            self.assertFalse(journal["submission_confirmed"])
+            self.assertFalse(journal["captured"])
+            self.assertTrue(journal["closed"])
+            self.assertEqual(journal["submission_observation"], {
+                "pages": 2, "identity_matches": 0,
+                "user_turns_max": 1, "inspection_failures": 1})
+            self.assertNotIn("chatgpt.com/c/private", json.dumps(journal))
+
+    def test_bol_submission_failure_reports_machine_readable_incident(self):
+        from .trend_hourly_runner_v2 import main
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "manual-selection.json").write_text("[]", encoding="utf-8")
+            out = io.StringIO()
+            with (patch("sys.argv", ["bulletin", "--run", "--root", tmp]),
+                  patch("v2.ttittulares.trend_hourly_runner_v2.perform",
+                        side_effect=RuntimeError("NEWS_SUBMISSION_UNCONFIRMED_NO_RESEND")),
+                  contextlib.redirect_stdout(out),
+                  self.assertRaises(SystemExit) as failure):
+                main()
+            self.assertEqual(failure.exception.code, 1)
+            self.assertEqual(json.loads(out.getvalue()),
+                {"state": "INCIDENT", "code": "NEWS_SUBMISSION_UNCONFIRMED_NO_RESEND",
+                 "created": 0})
 
     def test_bol_can_choose_only_exact_current_top30_revisions(self):
         trends = self.trends()

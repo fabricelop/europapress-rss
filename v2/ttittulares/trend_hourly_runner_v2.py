@@ -267,6 +267,22 @@ def perform(root, *, selection, browser_factory=ChromeJob):
             write_private(journal_file, journal)
         finally:
             if browser:
+                # Content-free evidence for a failed user-turn confirmation.
+                # Never persist the chat URL, prompt or browser transcript in
+                # the machine status that is later sent to the control Worker.
+                observed = getattr(browser, "recovery_diagnostic", None)
+                if isinstance(observed, dict) and not journal["submission_confirmed"]:
+                    targets = observed.get("targets", [])
+                    if isinstance(targets, list):
+                        journal["submission_observation"] = {
+                            "pages": len(targets),
+                            "identity_matches": sum(bool(x.get("exact_identity")) for x in targets
+                                                    if isinstance(x, dict)),
+                            "user_turns_max": max((x.get("user_turn_count", 0) for x in targets
+                                                   if isinstance(x, dict) and
+                                                   type(x.get("user_turn_count")) is int), default=0),
+                            "inspection_failures": sum(bool(x.get("inspection_failed")) for x in targets
+                                                       if isinstance(x, dict))}
                 browser.close()
                 journal["closed"] = browser.cleanup_verified
                 write_private(journal_file, journal)
@@ -314,9 +330,11 @@ def main():
             selection = json.loads(selection_file.read_text(encoding="utf-8-sig"))
             outcome = perform(args.root,selection=selection)
             print(json.dumps(outcome))
-        except (HourlyRuntimeError, HourlyContractError, OSError, URLError, HTTPError, ValueError) as exc:
+        except (RuntimeError, HourlyContractError, OSError, URLError, HTTPError, ValueError) as exc:
             # Secrets/chat text/URLs are never sent to stdout.
             code = str(exc) if re.fullmatch(r"[A-Z][A-Z0-9_]+", str(exc)) else type(exc).__name__.upper()
+            if type(exc) is RuntimeError and code == "RUNTIMEERROR":
+                raise  # Unexpected programmer errors retain their traceback.
             print(json.dumps({"state": "INCIDENT", "code": code, "created": 0}))
             raise SystemExit(1) from None
 
