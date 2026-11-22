@@ -18401,19 +18401,27 @@
     "trv2-4fd2d28124cae90919e4ceb9": {
       "trend_id": "trv2-4fd2d28124cae90919e4ceb9",
       "name": "Corbacho",
-      "revision": 1,
-      "status": "capture_recovery",
-      "reason": "first_explanation",
+      "revision": 2,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "aef20f8585156689",
-      "requested_at": "2026-11-18T23:03:05.234195+00:00",
-      "updated_at": "2026-11-18T23:40:45.101145+00:00",
+      "requested_at": "2026-11-22T02:03:59.493087+00:00",
+      "updated_at": "2026-11-22T02:03:59.493087+00:00",
       "previous_explanation": null,
-      "attempts": 1,
-      "send_intent": {
-        "token": "51f53637fa3e436625c5802a5dc41634d592517d9c635754",
-        "at": "2026-11-18T23:37:20.267161+00:00"
-      },
-      "capture_recovery_reason": "chat_target_identity_not_verified"
+      "attempts": 0,
+      "previous_attempts": [
+        {
+          "revision": 1,
+          "status": "capture_recovery",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": null,
+          "send_intent_at": "2026-11-18T23:37:20.267161+00:00",
+          "incident_reason": "chat_target_identity_not_verified",
+          "archived_at": "2026-11-22T02:03:59.493087+00:00"
+        }
+      ],
+      "incident_retries": 1
     },
     "trv2-2ddfd9ef83da4ae914b22fc8": {
       "trend_id": "trv2-2ddfd9ef83da4ae914b22fc8",
@@ -31951,7 +31959,6 @@
     "trv2-e2686d18eabfbf4314e3430c",
     "trv2-158095d616778e48fc27160a",
     "trv2-2ddfd9ef83da4ae914b22fc8",
-    "trv2-4fd2d28124cae90919e4ceb9",
     "trv2-52b631a76312142d5d3608e1",
     "trv2-73a6d197ee2d060a389a6f04",
     "trv2-86929e452ff5aedffe919596",
@@ -32270,7 +32277,8 @@
     "trv2-31e8f7f43f3e5e5c10b4fc01",
     "trv2-d9086065e36b580583ee6803",
     "trv2-26bc0447ddc8f6eee533cedc",
-    "trv2-4772465640f063835740f722"
+    "trv2-4772465640f063835740f722",
+    "trv2-4fd2d28124cae90919e4ceb9"
   ],
   "effects_enabled": false
 }
