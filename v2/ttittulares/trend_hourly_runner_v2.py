@@ -22,6 +22,7 @@ from urllib.request import Request, urlopen
 
 from .editorial_browser_v2 import ChromeJob, write_private
 from .editorial_consumer_v2 import github_token
+from .news_process_inspection_v2 import chrome_profile_pids
 from .trend_hourly_contract_v2 import (BRANCH, REPO, PATH, HourlyContractError,
     build_prompt, empty_feed, merge_feed, parse_answer, snapshot_trends, stable_id,
     stamp, validate_feed, select_manual_trends)
@@ -37,6 +38,23 @@ RADAR_BRANCH = "ttactualidad-v2-radar-live"
 
 class HourlyRuntimeError(RuntimeError):
     pass
+
+
+def bol_chrome_profile_pids(profile, *, inspect=chrome_profile_pids, sleep=time.sleep):
+    """Retry only transient uncertainty during BOL's exact-profile inspection.
+
+    Parallel Trends/image Chrome children can exit while psutil walks Windows
+    processes. A new full scan can safely confirm that they have disappeared.
+    Never interpret an inaccessible Chrome as foreign or return an empty set:
+    after bounded retries the original fail-closed ownership error remains.
+    """
+    for attempt in range(4):
+        try:
+            return inspect(profile)
+        except RuntimeError as exc:
+            if str(exc) != "NEWS_CHROME_PROCESS_INSPECTION_UNAVAILABLE" or attempt == 3:
+                raise
+            sleep(0.1 * (attempt + 1))
 
 
 def request_json(url, *, timeout=30, token=None, method="GET", body=None):
@@ -249,6 +267,11 @@ def perform(root, *, selection, browser_factory=ChromeJob):
         primary_failure = None
         try:
             browser = browser_factory(chrome=chrome, seed=seed, profile=profile, timeout=1800)
+            # BOL only. The same exact-profile ownership rule still applies,
+            # but a short-lived unrelated Chrome child may vanish between
+            # scans. Other News V2, Trends and images are not reconfigured.
+            if browser_factory is ChromeJob:
+                browser.find = bol_chrome_profile_pids
             browser.open()
             # Durable intent before the one and only send. This is a separate
             # hourly job, NEVER a legacy News V2 editorial claim.
