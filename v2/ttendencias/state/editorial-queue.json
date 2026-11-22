@@ -35031,12 +35031,12 @@
       "trend_id": "trv2-b96bf810341ffde7ea3531b8",
       "name": "Osasuna",
       "revision": 2,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "7b6531526aaa30da",
       "requested_at": "2026-11-22T19:45:21.283962+00:00",
       "updated_at": "2026-11-22T19:45:21.283962+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "image_incident": {
         "project": "ttendencias-v2",
         "trend_id": "trv2-b96bf810341ffde7ea3531b8",
@@ -35060,7 +35060,13 @@
         }
       ],
       "review_mode": "standard",
-      "incident_retries": 0
+      "incident_retries": 0,
+      "lease": {
+        "token": "d929d7b2ce90ff07b2d653def47162590c0661592247179b",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-22T19:46:24.833091+00:00",
+        "expires_at": "2026-11-22T20:26:24.833091+00:00"
+      }
     }
   },
   "pending_count": 909,
