@@ -7,7 +7,7 @@ from unittest.mock import patch
 import psutil
 
 from .news_process_inspection_v2 import (_profile_arg, chrome_profile_pids,
-                                         listener_pids)
+                                         chrome_profile_pids_cim, listener_pids)
 from .editorial_browser_v2 import ChromeJob, verify_endpoint_owned
 
 
@@ -19,6 +19,28 @@ def process(pid, name, *args):
 
 
 class NativeOwnershipTests(unittest.TestCase):
+    def test_cim_fallback_requires_fully_readable_chrome_and_exact_profile(self):
+        import json
+        def run(*args, **kwargs):
+            self.assertEqual(args[0][:3], ["powershell.exe", "-NoProfile", "-NonInteractive"])
+            self.assertEqual(kwargs["timeout"], 20)
+            return SimpleNamespace(returncode=0, stdout=json.dumps([
+                {"ProcessId": 31, "CommandLine": '"chrome.exe" --user-data-dir="' + PROFILE + '"'},
+                {"ProcessId": 32, "CommandLine": '"chrome.exe" --user-data-dir="' + PROFILE + '-Images"'},
+                {"ProcessId": 33, "CommandLine": '"chrome.exe" --type=renderer'},
+            ]))
+        self.assertEqual(chrome_profile_pids_cim(PROFILE, run=run), {31})
+
+    def test_cim_fallback_stops_if_any_chrome_unreadable_or_scan_fails(self):
+        import json
+        for result in [SimpleNamespace(returncode=0, stdout=json.dumps([
+                               {"ProcessId": 41, "CommandLine": None}])),
+                       SimpleNamespace(returncode=0, stdout="{}"),
+                       SimpleNamespace(returncode=1, stdout="[]")]:
+            with self.subTest(result=result), self.assertRaisesRegex(
+                    RuntimeError, "NEWS_CHROME_CIM_INSPECTION_UNAVAILABLE"):
+                chrome_profile_pids_cim(PROFILE, run=lambda *a, **kw: result)
+
     def test_quoted_exact_profile_only_never_neighbor_or_other_chrome(self):
         candidates = [
             process(21, 'chrome.exe', 'chrome.exe', '--user-data-dir=' + PROFILE),
