@@ -7,6 +7,7 @@ const one={trend_id:"trv2-"+"a".repeat(24),revision:2};
 const two={trend_id:"trv2-"+"b".repeat(24),revision:1};
 const statusJson=(body,status=200)=>({status,body});
 const top={items:[{...one,name:"Madrid",rank:1},{...two,name:"Betis",rank:2}]};
+const envForTest=()=>({MARKS_DB:db(),SESSION_SECRET:"bol-test-session-secret-"+"s".repeat(40)});
 
 function db(){
  let row=null;
@@ -64,7 +65,7 @@ test("BOL is a manual dialog in both V2 tabs; page load cannot enqueue news",()=
  const html=readFileSync(new URL("../web-source/index.html",import.meta.url),"utf8");
  const js=readFileSync(new URL("../web-source/bol.js",import.meta.url),"utf8");
  const build=readFileSync(new URL("../scripts/build.mjs",import.meta.url),"utf8");
- assert.match(html,/src="\.\/bol\.js\?v=2"/);
+ assert.match(html,/src="\.\/bol\.js\?v=3"/);
  assert.match(build,/"bol\.js"/);
  assert.match(js,/"BOL"/);
  assert.match(js,/showModal\(\)/);
@@ -73,7 +74,8 @@ test("BOL is a manual dialog in both V2 tabs; page load cannot enqueue news",()=
  assert.match(js,/dialog\.close\(\)/);
  assert.match(js,/BOL recibido:/);
  assert.match(js,/bol-inline-error/);
- assert.match(js,/current\.get\(item\.trend_id\)\?\.revision/);
+ assert.match(js,/snapshot_signature/);
+ assert.doesNotMatch(js,/fetch\("\/api\/state\/web-top30\.json"/);
  assert.match(js,/bulletin_already_requested/);
  assert.match(js,/bol-receipt/);
  const css=readFileSync(new URL("../web-source/styles.css",import.meta.url),"utf8");
@@ -82,7 +84,7 @@ test("BOL is a manual dialog in both V2 tabs; page load cannot enqueue news",()=
 });
 
 test("only a same-origin BOL click queues a request; duplicate clicks cannot duplicate jobs",async()=>{
- const env={MARKS_DB:db()},clock=()=>1000000;
+ const env=envForTest(),clock=()=>1000000;
  const opts={json,sameOrigin:()=>true,fetcher,clock};
  const initial=await userBulletin(request("GET"),env,opts);
  assert.equal(initial.body.state,"IDLE");
@@ -95,7 +97,7 @@ test("only a same-origin BOL click queues a request; duplicate clicks cannot dup
 });
 
 test("machine can claim and close only the exact pending owner request",async()=>{
- const env={MARKS_DB:db()},opts={json,fetcher,clock:()=>1000000};
+ const env=envForTest(),opts={json,fetcher,clock:()=>1000000};
  const queued=await userBulletin(request("POST",{selected:[one,two]}),env,{...opts,sameOrigin:()=>true});
  const bad=await machineBulletin(request("GET"),env,opts);assert.equal(bad.status,401);
  const ticket=await machineBulletin(request("GET",undefined,true),env,opts);
@@ -118,7 +120,7 @@ test("BOL freezes selected GitHub hints at click; later Top30 changes do not era
  const dynamicFetch=async url=>url.includes("api.github.com/user")?
   {ok:true,json:async()=>({id:7257052,login:"fabricelop"})}:
   {ok:true,text:async()=>JSON.stringify(currentTop)};
- const env={MARKS_DB:db()},opts={json,fetcher:dynamicFetch,clock:()=>1000000};
+ const env=envForTest(),opts={json,fetcher:dynamicFetch,clock:()=>1000000};
  const accepted=await userBulletin(request("POST",{selected:[one]}),env,{...opts,sameOrigin:()=>true});
  assert.equal(accepted.status,202);
  currentTop.items=[{...two,name:"Nueva tendencia",rank:1}];
@@ -127,6 +129,72 @@ test("BOL freezes selected GitHub hints at click; later Top30 changes do not era
  assert.deepEqual(ticket.body.selected,[{...one,snapshot:{rank:1,name:"Madrid",
   captured_at:"2026-11-22T17:50:00Z",explanation:"Dato inicial"}}]);
  assert.equal(freezeSelection([one],{items:[{...one,name:"Madrid",rank:1}]}).length,1);
+});
+
+test("BOL accepts signed selections even after selected trend leaves Top30 or revision changes",async()=>{
+ const original={items:[{...one,name:"Madrid",rank:1,status:"explicada",explanation:"Antes de salir",
+    captured_at:"2026-11-22T17:50:00Z"},{...two,name:"Betis",rank:2,status:"pendiente"}]};
+ let visible=original,githubReads=0;
+ const changedFetcher=async url=>{
+  if(url.includes("api.github.com/user"))return {ok:true,json:async()=>({id:7257052,login:"fabricelop"})};
+  githubReads++;
+  return {ok:true,text:async()=>JSON.stringify(visible)};
+ };
+ const env=envForTest(),opts={json,sameOrigin:()=>true,fetcher:changedFetcher,clock:()=>1000000};
+ const opened=await userBulletin(request("GET"),env,opts);
+ assert.equal(opened.status,200);
+ assert.equal(opened.body.snapshot.items.length,2);
+ assert.match(opened.body.snapshot_signature,/^[a-f0-9]{64}$/);
+ // Both IDs vanish or change after the dialog opens. A current-Top30
+ // comparison must never silently discard the original owner selection.
+ visible={items:[{...two,revision:9,name:"Otra revisión",rank:1}]};
+ const accepted=await userBulletin(request("POST",{selected:[one,two],
+   snapshot:opened.body.snapshot,snapshot_signature:opened.body.snapshot_signature}),env,opts);
+ assert.equal(accepted.status,202);
+ assert.equal(accepted.body.selected_count,2);
+ assert.equal(githubReads,1,"the signed POST must not re-fetch Github or Cloudflare");
+ const ticket=await machineBulletin(request("GET",undefined,true),env,opts);
+ assert.deepEqual(ticket.body.selected,[
+  {...one,snapshot:{rank:1,name:"Madrid",captured_at:"2026-11-22T17:50:00Z",explanation:"Antes de salir"}},
+  {...two,snapshot:{rank:2,name:"Betis",captured_at:null,explanation:""}}
+ ]);
+});
+
+test("signed BOL snapshot cannot be forged, altered, reused after expiry or expanded",async()=>{
+ const env=envForTest(),opts={json,sameOrigin:()=>true,fetcher,clock:()=>1000000};
+ const opened=(await userBulletin(request("GET"),env,opts)).body;
+ const base={selected:[one],snapshot:opened.snapshot,snapshot_signature:opened.snapshot_signature};
+ assert.equal((await userBulletin(request("POST",{...base,
+  snapshot:{...base.snapshot,items:[{...base.snapshot.items[0],name:"Inventado"},...base.snapshot.items.slice(1)]}}),env,opts)).body.error,
+  "snapshot_invalid");
+ assert.equal((await userBulletin(request("POST",{...base,snapshot_signature:"0".repeat(64)}),env,opts)).body.error,
+  "snapshot_invalid");
+ assert.equal((await userBulletin(request("POST",{...base,selected:[{...one,revision:22}]}),env,opts)).body.error,
+  "selection_outdated");
+ assert.equal((await userBulletin(request("POST",base),env,{...opts,clock:()=>1000000+3600001})).body.error,
+  "snapshot_expired");
+ // An obsolete mobile tab without a snapshot still follows the original
+ // strict path, so it cannot turn an old ID into an unverified request.
+ assert.equal((await userBulletin(request("POST",{selected:[{...one,revision:22}]}),env,opts)).body.error,
+  "selection_outdated");
+});
+
+test("all 30 explained trends fit the bounded signed selection without another source read",async()=>{
+ const items=Array.from({length:30},(_,i)=>({
+  trend_id:"trv2-"+i.toString(16).padStart(24,"0"),revision:1,rank:i+1,
+  name:"Tema "+i,status:"explicada",explanation:"Contexto verificado previamente. "+"x".repeat(1450)}));
+ let reads=0;
+ const source=async()=>{reads++;return {ok:true,text:async()=>JSON.stringify({items})};};
+ const env=envForTest(),opts={json,sameOrigin:()=>true,fetcher:source,clock:()=>2000000};
+ const opened=await userBulletin(request("GET"),env,opts);
+ assert.equal(opened.status,200);
+ const selected=items.map(({trend_id,revision})=>({trend_id,revision}));
+ const body={selected,snapshot:opened.body.snapshot,snapshot_signature:opened.body.snapshot_signature};
+ assert.ok(JSON.stringify(body).length<120000);
+ const result=await userBulletin(request("POST",body),env,opts);
+ assert.equal(result.status,202);
+ assert.equal(result.body.selected_count,30);
+ assert.equal(reads,1);
 });
 
 test("machine ownership verification has a bounded timeout and fails closed",async()=>{
@@ -147,7 +215,7 @@ test("machine ownership verification has a bounded timeout and fails closed",asy
 });
 
 test("crashed BOL watcher is not retried or released until its 45m ceiling has passed",async()=>{
- const env={MARKS_DB:db()},base={json,fetcher,clock:()=>1000000};
+ const env=envForTest(),base={json,fetcher,clock:()=>1000000};
  const queued=await userBulletin(request("POST",{selected:[one]}),env,{...base,sameOrigin:()=>true});
  await machineBulletin(request("POST",{action:"start",request_id:queued.body.request_id},true),env,base);
  const early=await machineBulletin(request("POST",{action:"expire",request_id:queued.body.request_id},true),env,{...base,clock:()=>2000000});

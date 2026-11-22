@@ -4,6 +4,9 @@ const TREND=/^trv2-[a-f0-9]{24}$/;
 const REPO="https://raw.githubusercontent.com/fabricelop/europapress-rss/feature/ttactualidad-v2-clean/";
 const TOP=REPO+"v2/ttendencias/state/web-top30.json";
 const COOLDOWN_MS=120000;
+const SNAPSHOT_TTL_MS=60*60*1000;
+const MAX_POST_CHARS=120000;
+const MAX_SNAPSHOT_CHARS=80000;
 let tableReady=false;
 const machineCache=new Map();
 
@@ -43,6 +46,63 @@ export function freezeSelection(selection,top){
  });
 }
 
+// The one BOL GET already made when opening the dialog becomes the owner of
+// its Top30 snapshot. Its HMAC proves that every later selected ID/revision
+// was in the authoritative GitHub Top30 at dialog-open time, even if the
+// ranking changes before the human presses Generar. This needs no D1 writes,
+// no new Cloudflare calls and no second GitHub fetch on signed POSTs.
+function verifiedTop(top,now){
+ if(!Array.isArray(top?.items)||top.items.length<1||top.items.length>30)return null;
+ const seen=new Set(),items=[];
+ for(const row of top.items){
+  if(!row||!TREND.test(row.trend_id)||!Number.isSafeInteger(row.revision)||row.revision<1||
+     seen.has(row.trend_id))return null;
+  seen.add(row.trend_id);
+  items.push({trend_id:row.trend_id,revision:row.revision,
+   rank:Number.isSafeInteger(row.rank)&&row.rank>=1&&row.rank<=30?row.rank:null,
+   name:typeof row.name==="string"&&row.name.trim()?row.name.slice(0,150):row.trend_id,
+   captured_at:typeof row.captured_at==="string"?row.captured_at.slice(0,100):null,
+   status:row.status==="explicada"?"explicada":"pendiente",
+   explanation:row.status==="explicada"&&typeof row.explanation==="string"?
+    row.explanation.slice(0,1500):""});
+ }
+ const snapshot={schema:1,issued_ms:now,items};
+ return JSON.stringify(snapshot).length<=MAX_SNAPSHOT_CHARS?snapshot:null;
+}
+
+const encoder=new TextEncoder();
+const signedText=snapshot=>"TTActualidad-BOL-snapshot-v1\n"+JSON.stringify(snapshot);
+async function snapshotKey(secret){
+ if(typeof secret!=="string"||secret.length<32)throw Error("BOL_SNAPSHOT_SECRET_MISSING");
+ return crypto.subtle.importKey("raw",encoder.encode(secret),{name:"HMAC",hash:"SHA-256"},false,["sign","verify"]);
+}
+const hex=bytes=>[...new Uint8Array(bytes)].map(x=>x.toString(16).padStart(2,"0")).join("");
+async function signSnapshot(snapshot,secret){
+ return hex(await crypto.subtle.sign("HMAC",await snapshotKey(secret),encoder.encode(signedText(snapshot))));
+}
+async function verifySnapshot(snapshot,signature,secret,now){
+ if(!snapshot||Object.keys(snapshot).sort().join(",")!=="issued_ms,items,schema"||
+    snapshot.schema!==1||!Number.isSafeInteger(snapshot.issued_ms)||
+    snapshot.issued_ms>now+30000||now-snapshot.issued_ms>SNAPSHOT_TTL_MS)return "snapshot_expired";
+ if(!/^[a-f0-9]{64}$/.test(signature||"")||
+    !verifiedTop(snapshot,snapshot.issued_ms)||
+    JSON.stringify(snapshot).length>MAX_SNAPSHOT_CHARS)return "snapshot_invalid";
+ const bytes=Uint8Array.from(signature.match(/.{2}/g),x=>parseInt(x,16));
+ const valid=await crypto.subtle.verify("HMAC",await snapshotKey(secret),bytes,
+                                      encoder.encode(signedText(snapshot)));
+ return valid?null:"snapshot_invalid";
+}
+
+async function readTop(fetcher){
+ const upstream=await fetcher(TOP,{headers:{Accept:"application/json"},cf:{cacheTtl:0}});
+ if(!upstream.ok)throw Error("TOP_UNAVAILABLE");
+ const raw=await upstream.text();
+ if(raw.length>2500000)throw Error("TOP_UNAVAILABLE");
+ const top=JSON.parse(raw);
+ if(!verifiedTop(top,0))throw Error("TOP_UNAVAILABLE");
+ return top;
+}
+
 async function table(db){
  if(!db)throw Error("MANUAL_BULLETIN_STORAGE_UNAVAILABLE");
  if(tableReady)return;
@@ -66,18 +126,33 @@ export function publicStatus(row){
 
 export async function userBulletin(request,env,{json,sameOrigin,fetcher=fetch,clock=Date.now}={}){
  if(request.method!=="GET"&&request.method!=="POST")return json({error:"method_not_allowed"},405);
- if(request.method==="POST"&&(!sameOrigin(request)||Number(request.headers.get("content-length")||0)>4000))
+ if(request.method==="POST"&&(!sameOrigin(request)||Number(request.headers.get("content-length")||0)>MAX_POST_CHARS))
   return json({error:"invalid_request"},403);
  try{
   await table(env.MARKS_DB);
-  if(request.method==="GET")return json(publicStatus(await current(env.MARKS_DB)));
-  let body;try{body=await request.json();}catch{return json({error:"invalid_selection"},400);}
+  if(request.method==="GET"){
+   const state=publicStatus(await current(env.MARKS_DB));
+   let top;try{top=await readTop(fetcher);}catch{return json({error:"top30_unavailable"},503);}
+   const snapshot=verifiedTop(top,clock());
+   return json({...state,snapshot,snapshot_signature:await signSnapshot(snapshot,env.SESSION_SECRET)});
+  }
+  let body;
+  try{
+   const raw=await request.text();
+   if(raw.length>MAX_POST_CHARS)return json({error:"invalid_request"},413);
+   body=JSON.parse(raw);
+  }catch{return json({error:"invalid_selection"},400);}
   if(!validSelection(body?.selected))return json({error:"invalid_selection"},400);
-  const upstream=await fetcher(TOP,{headers:{Accept:"application/json"},cf:{cacheTtl:0}});
-  if(!upstream.ok)return json({error:"top30_unavailable"},503);
-  const raw=await upstream.text();
-  if(raw.length>2500000)return json({error:"top30_unavailable"},503);
-  const top=JSON.parse(raw);
+  let top;
+  if(body.snapshot!==undefined||body.snapshot_signature!==undefined){
+   const problem=await verifySnapshot(body.snapshot,body.snapshot_signature,env.SESSION_SECRET,clock());
+   if(problem)return json({error:problem},409);
+   top=body.snapshot;
+  }else{
+   // Compatibility for an already-open older mobile tab. It stays strict;
+   // new clients send the verified snapshot and do not fetch current Top30.
+   try{top=await readTop(fetcher);}catch{return json({error:"top30_unavailable"},503);}
+  }
   if(!selectionMatches(body.selected,top))return json({error:"selection_outdated"},409);
   const now=clock(),id=crypto.randomUUID(),stored=JSON.stringify(freezeSelection(body.selected,top));
   const saved=await env.MARKS_DB.prepare(

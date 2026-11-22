@@ -39,7 +39,7 @@
   open.textContent="BOL";open.classList.toggle("is-pending",state==="QUEUED"||state==="RUNNING");
   open.title=state==="QUEUED"?"BOL solicitado · esperando al PC":state==="RUNNING"?"BOL · noticias en elaboración":"Elegir tendencias para un boletín de Noticias";
  };
- let rows=[],busy=false,blocked=false;
+ let rows=[],snapshot=null,snapshotSignature="",busy=false,blocked=false;
  const selected=()=>[...choices.querySelectorAll("input[type=checkbox]:checked")].map(input=>({trend_id:input.dataset.id,revision:Number(input.dataset.revision)}));
  const update=()=>{
   const n=selected().length;count.textContent=n+" seleccionada"+(n===1?"":"s");
@@ -59,19 +59,20 @@
   }
   update();
  }
- const messageError={bulletin_already_requested:"Ya hay una solicitud BOL reciente o en curso.",selection_outdated:"El Top 30 ha cambiado. Cierra y vuelve a abrir BOL para actualizar la selección.",top30_unavailable:"No se ha podido comprobar el Top 30 en GitHub.",bulletin_control_unavailable:"No se ha podido guardar la solicitud. No se ha lanzado ningún boletín."};
+ const messageError={bulletin_already_requested:"Ya hay una solicitud BOL reciente o en curso.",selection_outdated:"La selección ya no coincide con la copia verificada. Cierra y vuelve a abrir BOL.",snapshot_expired:"Esta selección lleva demasiado tiempo abierta. Cierra y vuelve a abrir BOL para renovarla.",snapshot_invalid:"No se ha podido verificar la selección. Cierra y vuelve a abrir BOL.",top30_unavailable:"No se ha podido comprobar el Top 30 en GitHub.",bulletin_control_unavailable:"No se ha podido guardar la solicitud. No se ha lanzado ningún boletín."};
  async function show(){
   if(dialog.open)return;
-  rows=[];blocked=true;receipt.hidden=true;inlineError.hidden=true;status.textContent="Consultando las tendencias…";choices.replaceChildren();update();dialog.showModal();
+  rows=[];snapshot=null;snapshotSignature="";blocked=true;receipt.hidden=true;inlineError.hidden=true;status.textContent="Consultando las tendencias…";choices.replaceChildren();update();dialog.showModal();
   try{
-   const [current,list]=await Promise.all([
-    fetch("/api/trend-bulletin",{credentials:"same-origin",cache:"no-store"}),
-    fetch("/api/state/web-top30.json",{credentials:"same-origin",cache:"no-store"})
-   ]);
-   if(!current.ok||!list.ok)throw Error("No se puede consultar BOL o el Top 30.");
-   const state=await current.json(),top=await list.json();
-   if(!Array.isArray(top.items)||top.items.length>30)throw Error("El Top 30 no está disponible.");
-   rows=top.items.filter(x=>/^trv2-[a-f0-9]{24}$/.test(x.trend_id)&&Number.isSafeInteger(x.revision)&&x.revision>0)
+   // The same one authenticated request returns the signed, frozen Top30
+   // and current BOL status: no second Cloudflare GET and no moving target.
+   const current=await fetch("/api/trend-bulletin",{credentials:"same-origin",cache:"no-store"});
+   if(!current.ok)throw Error("No se puede consultar BOL o el Top 30.");
+   const state=await current.json();
+   snapshot=state.snapshot;snapshotSignature=state.snapshot_signature;
+   if(!Array.isArray(snapshot?.items)||snapshot.items.length>30||
+      !/^[a-f0-9]{64}$/.test(snapshotSignature||""))throw Error("El Top 30 verificado no está disponible.");
+   rows=snapshot.items.filter(x=>/^trv2-[a-f0-9]{24}$/.test(x.trend_id)&&Number.isSafeInteger(x.revision)&&x.revision>0)
     .sort((a,b)=>a.rank-b.rank);
    blocked=state.state==="QUEUED"||state.state==="RUNNING";
    setButtonState(state.state);
@@ -91,20 +92,13 @@
   busy=true;inlineError.hidden=true;status.textContent="Validando las tendencias seleccionadas…";
   submit.textContent="Enviando orden…";update();
   try{
-   // The Top30 can change while 26 or more boxes are being ticked. Keep the
-   // owner's selected identities, but submit their *current* revisions.
-   const latest=await fetch("/api/state/web-top30.json",{credentials:"same-origin",cache:"no-store"});
-   if(!latest.ok)throw Error("No se pudo revalidar el Top 30. No se ha enviado la orden.");
-   const top=await latest.json();
-   if(!Array.isArray(top.items)||top.items.length>30)throw Error("Top 30 no disponible. No se ha enviado la orden.");
-   const current=new Map(top.items.map(row=>[row.trend_id,row]));
-   if(current.size!==top.items.length)throw Error("Top 30 inconsistente. No se ha enviado la orden.");
-   const fresh=picked.map(item=>({trend_id:item.trend_id,revision:current.get(item.trend_id)?.revision}));
-   if(fresh.some(item=>!Number.isSafeInteger(item.revision)||item.revision<1))
-    throw Error("Alguna tendencia seleccionada ha salido del Top 30. Vuelve a abrir BOL y revisa la selección.");
+   // A selected trend is a deliberate editorial choice. A subsequent rank,
+   // disappearance or revision change cannot silently replace or remove it.
+   if(!snapshot||!snapshotSignature)throw Error("No hay una selección verificada. Abre BOL de nuevo.");
    status.textContent="Guardando la orden BOL…";
    const response=await fetch("/api/trend-bulletin",{method:"POST",credentials:"same-origin",
-    headers:{"content-type":"application/json","x-ttv2-action":"1"},body:JSON.stringify({selected:fresh})});
+    headers:{"content-type":"application/json","x-ttv2-action":"1"},
+    body:JSON.stringify({selected:picked,snapshot,snapshot_signature:snapshotSignature})});
    let data;try{data=await response.json();}catch{throw Error("La sesión o el servidor no han devuelto un recibo BOL. Comprueba el estado antes de repetir.");}
    if(response.status===409&&data.error==="bulletin_already_requested"&&["QUEUED","RUNNING"].includes(data.state)){
     blocked=true;setButtonState(data.state);dialog.close();
@@ -112,9 +106,9 @@
     return;
    }
    if(!response.ok)throw Error(messageError[data.error]||"La orden no se pudo guardar. No se ha iniciado ningún boletín.");
-   if(data.ok!==true||data.selected_count!==fresh.length)throw Error("No se pudo verificar el recibo BOL. Consulta el estado antes de repetir la orden.");
+   if(data.ok!==true||data.selected_count!==picked.length)throw Error("No se pudo verificar el recibo BOL. Consulta el estado antes de repetir la orden.");
    blocked=true;setButtonState(data.state);dialog.close();
-   notify(`✓ BOL recibido: ${fresh.length} tendencias. El PC elaborará las novedades; aparecerán en Noticias al terminar, con foto visible cuando esté disponible. No se publica en X.`);
+   notify(`✓ BOL recibido: ${picked.length} tendencias. El PC elaborará las novedades; aparecerán en Noticias al terminar, con foto visible cuando esté disponible. No se publica en X.`);
   }catch(error){
    status.textContent=error.message;
    inlineError.textContent=error.message;inlineError.hidden=false;
