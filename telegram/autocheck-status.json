@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-11-22T19:52:44.104076+00:00",
+  "checked_at": "2026-11-22T20:03:09.328899+00:00",
   "before": [
     "elaborando_bloqueado_367"
   ],
@@ -7,8 +7,14 @@
   "remaining": [
     "elaborando_bloqueado_367"
   ],
-  "healthy_source_count": 19,
-  "source_failures": [],
-  "events_bytes": 3891986,
+  "healthy_source_count": 18,
+  "source_failures": [
+    {
+      "source": "Telecinco Noticias",
+      "type": "general",
+      "error": "HTTP Error 429: Too Many Requests"
+    }
+  ],
+  "events_bytes": 3889446,
   "ok": false
 }
