@@ -34273,12 +34273,12 @@
       "trend_id": "trv2-28831347086b15cb1e743bbf",
       "name": "Racing",
       "revision": 3,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "f4139d1f3fc0bae6",
       "requested_at": "2026-11-22T17:43:19.458661+00:00",
       "updated_at": "2026-11-22T17:43:19.458661+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -34300,7 +34300,13 @@
         }
       ],
       "review_mode": "standard",
-      "incident_retries": 0
+      "incident_retries": 0,
+      "lease": {
+        "token": "a8af365304da0a0c1467147860182510f22b25341a31ec25",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-22T17:44:14.794375+00:00",
+        "expires_at": "2026-11-22T18:24:14.794375+00:00"
+      }
     },
     "trv2-48be2215f63dbcefbf31aaee": {
       "trend_id": "trv2-48be2215f63dbcefbf31aaee",
