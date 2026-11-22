@@ -6850,12 +6850,12 @@
       "trend_id": "trv2-84bf7bc5c9dfda42851cd691",
       "name": "Feliz Domingo",
       "revision": 4,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "05ca8d8318f0aed7",
       "requested_at": "2026-11-22T14:32:09.770721+00:00",
       "updated_at": "2026-11-22T14:32:09.770721+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "review_mode": "x",
       "previous_explanation": {
         "revision": 2,
@@ -6875,7 +6875,13 @@
           "incident_reason": "worker_or_capture_failed",
           "archived_at": "2026-11-22T14:32:09.770721+00:00"
         }
-      ]
+      ],
+      "lease": {
+        "token": "2d3b894c9bdf08c925f20bdc83ee7d2b32f1018436de3bad",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-22T14:36:11.812707+00:00",
+        "expires_at": "2026-11-22T15:16:11.812707+00:00"
+      }
     },
     "trv2-84d1cd4e86521e31ac13d920": {
       "trend_id": "trv2-84d1cd4e86521e31ac13d920",
