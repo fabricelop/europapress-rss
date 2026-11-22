@@ -343,6 +343,25 @@ class BrowserBoundaryTests(unittest.TestCase):
         self.assertEqual(self.capture(page, clock), (answer, page.url))
         self.assertLess(clock.now, 20)
 
+    def test_manual_bol_captures_only_complete_unframed_json_with_exact_identity(self):
+        clock = Clock()
+        answer = json.dumps({"event_id": EVENT, "revision": REVISION,
+                             "command_id": COMMAND, "articles": []})
+        page = Page(clock, answers=lambda _: [answer])
+        result = capture_reply(page, event_id=EVENT, revision=REVISION,
+            command_id=COMMAND, heartbeat=lambda: None, timeout=90,
+            clock=clock, sleep=clock.sleep, allow_verified_home=True)
+        self.assertEqual(result, (answer, page.url))
+        self.assertLess(clock.now, 20)
+        for incomplete in (answer[:-1], answer.replace(COMMAND, "wrong-command")):
+            with self.subTest(incomplete=incomplete):
+                clock = Clock()
+                page = Page(clock, answers=lambda _: [incomplete])
+                with self.assertRaisesRegex(RuntimeError, 'CAPTURE_TIMEOUT_NO_RESEND'):
+                    capture_reply(page, event_id=EVENT, revision=REVISION,
+                        command_id=COMMAND, heartbeat=lambda: None, timeout=12,
+                        clock=clock, sleep=clock.sleep, allow_verified_home=True)
+
     def test_transient_auth_check_failure_is_not_reported_as_expired_login(self):
         page = SimpleNamespace(evaluate=lambda _: None)
         with self.assertRaisesRegex(RuntimeError, 'NEWS_CHATGPT_AUTH_CHECK_UNAVAILABLE'):
