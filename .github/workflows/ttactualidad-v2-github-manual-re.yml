@@ -1,0 +1,40 @@
+name: TTActualidad V2 - RE-X manual solo GitHub
+
+on:
+  push:
+    branches: [feature/ttactualidad-v2-clean]
+    paths:
+      - '.github/ttactualidad-v2-re-requests/fds22nov-r1.json'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ttactualidad-v2-manual-github-re
+  cancel-in-progress: false
+
+jobs:
+  re-request:
+    if: github.ref == 'refs/heads/feature/ttactualidad-v2-clean'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/ttactualidad-v2-clean
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Comprobar contrato RE-X sin red
+        run: |
+          python3 -m py_compile v2/ttendencias/github_manual_re_v2.py
+          python3 -m unittest -v \
+            v2.ttendencias.test_re_request_v2 \
+            v2.ttendencias.test_github_manual_re_v2
+      - name: Solicitar revisión exacta a GitHub sin Cloudflare
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >-
+          python3 -m v2.ttendencias.github_manual_re_v2
+          .github/ttactualidad-v2-re-requests/fds22nov-r1.json
