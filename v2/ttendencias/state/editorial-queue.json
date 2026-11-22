@@ -18882,12 +18882,12 @@
       "trend_id": "trv2-2ddfd9ef83da4ae914b22fc8",
       "name": "Raquel Mosquera",
       "revision": 3,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "bf6805998b1dc48f",
       "requested_at": "2026-11-22T23:06:56.769809+00:00",
       "updated_at": "2026-11-22T23:06:56.769809+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -18910,7 +18910,13 @@
         }
       ],
       "incident_retries": 0,
-      "review_mode": "standard"
+      "review_mode": "standard",
+      "lease": {
+        "token": "7a456c9400f50fc750742b556a5ab9a5552c176ea222d80d",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-22T23:08:59.206500+00:00",
+        "expires_at": "2026-11-22T23:48:59.206500+00:00"
+      }
     },
     "trv2-ae72a3740548224e16a1a274": {
       "trend_id": "trv2-ae72a3740548224e16a1a274",
