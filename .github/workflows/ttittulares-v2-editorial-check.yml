@@ -37,7 +37,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install jsonschema==4.23.0 Pillow
+      # news_process_inspection_v2 is imported by several existing suites.
+      - run: python -m pip install jsonschema==4.23.0 Pillow psutil==6.1.1
       - name: Compile and run baseline plus worker regressions without a browser or writes
         run: |
           python -m compileall -q v2/ttittulares
@@ -47,7 +48,8 @@ jobs:
         shell: powershell
         run: |
           $ErrorActionPreference='Stop'
-          foreach($file in @('Install-News-Editorial-V2.ps1','Run-News-Editorial-Auto.ps1')){
+          foreach($file in @('Install-News-Editorial-V2.ps1','Run-News-Editorial-Auto.ps1',
+                             'Install-Trend-News-Hourly-V2.ps1','Watch-Trend-News-Manual-BOL-V2.ps1')){
             $tokens=$null;$parseErrors=$null
             [Management.Automation.Language.Parser]::ParseFile((Join-Path (Get-Location) ('v2\ttittulares\'+$file)),[ref]$tokens,[ref]$parseErrors) | Out-Null
             if($parseErrors.Count){throw ($parseErrors | Out-String)}
