@@ -1,0 +1,123 @@
+"""The hourly bulletin cannot duplicate, fabricate photos or revive old jobs."""
+import unittest
+from datetime import datetime, timezone
+import json
+
+from .trend_hourly_contract_v2 import (
+    HourlyContractError, build_prompt, empty_feed, merge_feed, parse_answer,
+    snapshot_trends, stable_id, validate_feed)
+
+ID = "trv2-" + "a" * 24
+TIME = "2026-11-22T14:00:00Z"
+SHA = "f" * 64
+IMAGE = "v2/ttendencias/generated-images/" + ID + "-r2-" + SHA[:24] + ".png"
+
+
+def sources():
+    return [{"url": "https://elpais.com/espana/2026/11/22/ejemplo-actual.html",
+             "publisher": "El País", "title": "Confirmación del hecho de actualidad"},
+            {"url": "https://rtve.es/noticias/20261122/ejemplo-actual/1.shtml",
+             "publisher": "RTVE", "title": "Otra confirmación independiente del hecho"}]
+
+
+def trend_data():
+    top = {"items": [{"rank": 1, "trend_id": ID, "revision": 2,
+                      "name": "Tendencia", "status": "explicada", "image_available": True,
+                      "captured_at": TIME, "explanation": "Explicación reciente"}]}
+    queue = {"items": {ID: {"status": "captured_review", "revision": 2,
+                            "capture": {"revision": 2, "image": {"revision": 2,
+                            "status": "saved", "backend": "github_v1_style", "sha256": SHA,
+                            "mime": "image/png", "path": IMAGE}}}}}
+    return top, queue
+
+
+def article(**override):
+    item = {"story_key": "hecho-nuevo-de-hoy-22nov2026", "title": "La institución confirma un hecho nuevo este domingo",
+            "summary": "Un acontecimiento confirmado por dos fuentes distintas aporta una noticia nueva.",
+            "body": "La institución ha confirmado nuevos detalles sobre el acontecimiento. " * 10,
+            "x_text": "Se confirma un acontecimiento nuevo, con datos contrastados hoy en dos fuentes independientes.",
+            "new_fact": "Se conocen nuevos datos que no figuraban en las noticias anteriores.",
+            "trend_ids": [ID], "image_candidate_trend_id": ID, "source_evidence": sources()}
+    return {**item, **override}
+
+
+def response(items, run_id="ttn2-" + "b" * 24, command="hourly-123"):
+    return "TTN2_EDITORIAL_BEGIN\n" + json.dumps({"event_id": run_id, "revision": 1,
+           "command_id": command, "articles": items}) + "\nTTN2_EDITORIAL_END"
+
+
+class HourlyContractTests(unittest.TestCase):
+    def setUp(self):
+        self.now = datetime(2026, 11, 22, 14, tzinfo=timezone.utc)
+        self.run_id = "ttn2-" + "b" * 24
+        self.command = "hourly-123"
+        self.top, self.queue = trend_data()
+        self.visible = {"visibility": [{"trend_id": ID, "revision": 2, "visible": 1}]}
+
+    def trends(self, vis=None):
+        return snapshot_trends(self.top, self.queue, self.visible if vis is None else vis)
+
+    def parse(self, items, *, trends=None, existing=None, radar=None):
+        return parse_answer(response(items), run_id=self.run_id, command_id=self.command,
+                            trends=trends if trends is not None else self.trends(),
+                            existing=existing if existing is not None else [],
+                            radar_titles=radar if radar is not None else [], now=self.now)
+
+    def test_only_current_explained_revision_and_visible_image(self):
+        self.assertEqual(self.trends()[0]["image_path"], IMAGE)
+        self.assertIsNone(self.trends({"visibility": []})[0]["image_path"])
+        self.assertIsNone(self.trends({"visibility": [{"trend_id": ID, "revision": 2, "visible": 0}]})[0]["image_path"])
+        self.assertIsNone(self.trends({"error": "cloudflare_unavailable"})[0]["image_path"])
+        self.queue["items"][ID]["capture"]["image"]["revision"] = 1
+        self.assertIsNone(self.trends()[0]["image_path"])
+        self.top["items"][0]["status"] = "pendiente"
+        self.assertEqual(self.trends(), [])
+
+    def test_article_persisted_with_only_authorized_photo(self):
+        rows = self.parse([article()])
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["id"], stable_id(article()["story_key"]))
+        self.assertIn(IMAGE, rows[0]["image_url"])
+        rows = self.parse([article()], trends=self.trends({"visibility": []}))
+        self.assertIsNone(rows[0]["image_url"])
+        feed = merge_feed(empty_feed(), rows)
+        self.assertEqual(len(validate_feed(feed)["items"]), 1)
+        self.assertEqual(merge_feed(feed, rows), feed)
+
+    def test_zero_news_is_valid_and_does_not_change_feed(self):
+        self.assertEqual(self.parse([]), [])
+        self.assertEqual(merge_feed(empty_feed(), []), empty_feed())
+
+    def test_blocks_radar_duplicate_and_repeated_bulletin(self):
+        item = article()
+        with self.assertRaisesRegex(HourlyContractError, "DUPLICATE_EXISTING"):
+            self.parse([item], radar=[item["title"]])
+        with self.assertRaisesRegex(HourlyContractError, "DUPLICATE_STORY_KEY"):
+            self.parse([item], existing=[{"story_key": item["story_key"], "title": "Otro título"}])
+
+    def test_requires_independent_sources_and_current_origins(self):
+        with self.assertRaisesRegex(HourlyContractError, "TWO_SOURCES"):
+            self.parse([article(source_evidence=sources()[:1])])
+        with self.assertRaisesRegex(HourlyContractError, "TWO_SOURCES"):
+            self.parse([article(source_evidence=[sources()[0], {**sources()[1],
+                        "url": "https://cultura.elpais.com/noticias/otro"}])])
+        with self.assertRaisesRegex(HourlyContractError, "TREND_RELATION"):
+            self.parse([article(trend_ids=["trv2-" + "c" * 24])])
+
+    def test_rejects_wrong_session_and_more_than_four_stories(self):
+        with self.assertRaisesRegex(HourlyContractError, "IDENTITY_MISMATCH"):
+            parse_answer(response([]), run_id="ttn2-" + "c" * 24,
+                         command_id=self.command, trends=self.trends(), existing=[],
+                         radar_titles=[], now=self.now)
+        with self.assertRaisesRegex(HourlyContractError, "ARTICLE_COUNT"):
+            self.parse([article()] * 5)
+
+    def test_prompt_never_asks_for_image_generation_or_legacy_queue(self):
+        prompt = build_prompt(self.run_id, self.command, self.trends(), [], [], now=self.now)
+        self.assertIn("No invoques ImageGen", prompt)
+        self.assertIn('"revision":1', prompt)
+        self.assertNotIn("editorial-queue.json", prompt)
+
+
+if __name__ == "__main__":
+    unittest.main()

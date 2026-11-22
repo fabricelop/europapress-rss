@@ -1,0 +1,86 @@
+<#[
+  Install only the separate hourly Trends -> News pipeline.
+  Run in the user's normal Windows login (never as SYSTEM).
+  Everything is hidden by wscript, including the spawned Chrome window.
+  Does not stop existing jobs, Chrome, Trends, News image tasks or V1.
+#>
+[CmdletBinding()]
+param([string]$SeedProfile='', [switch]$PrepareOnly)
+$ErrorActionPreference='Stop'
+$root=Join-Path $env:LOCALAPPDATA 'TTActualidadTrendNewsHourly'
+$oldRoot=Join-Path $env:LOCALAPPDATA 'TTActualidadNoticiasV2'
+$name='TTActualidad-TrendNews-Hourly'
+$oldName='TTActualidadNoticiasV2-Editorial'
+$branch='feature/ttactualidad-v2-clean'
+$repo='https://github.com/fabricelop/europapress-rss.git'
+$user=[Security.Principal.WindowsIdentity]::GetCurrent().Name
+$git=(Get-Command git.exe -ErrorAction Stop).Source
+$py=(Get-Command py.exe -ErrorAction Stop).Source
+if(-not $SeedProfile){$SeedProfile=Join-Path $oldRoot 'AuthSeed'}
+if(-not (Test-Path -LiteralPath (Join-Path $SeedProfile 'Local State'))){throw 'HOURLY_AUTH_SEED_MISSING'}
+if(-not $env:GITHUB_TOKEN -and -not $env:GH_TOKEN -and -not (Get-Command gh.exe -ErrorAction SilentlyContinue)){
+ throw 'HOURLY_GITHUB_AUTH_REQUIRED'
+}
+$chrome=Join-Path $env:ProgramFiles 'Google\Chrome\Application\chrome.exe'
+if(-not (Test-Path -LiteralPath $chrome)){throw 'HOURLY_CHROME_MISSING'}
+New-Item -ItemType Directory -Path $root -Force|Out-Null
+& icacls.exe $root /inheritance:r /grant:r ($user+':(OI)(CI)F')|Out-Null
+if($LASTEXITCODE -ne 0){throw 'HOURLY_PRIVATE_DIR_ACL_FAILED'}
+$code=Join-Path $root 'code'
+# Existing installation is preserved; never replace its in-use code/profile.
+if(-not (Test-Path -LiteralPath (Join-Path $code '.git'))){
+ & $git clone --filter=blob:none --sparse --depth 1 --branch $branch $repo $code
+ if($LASTEXITCODE -ne 0){throw 'HOURLY_GIT_CLONE_FAILED'}
+ & $git -C $code sparse-checkout set --no-cone '/v2/ttittulares/*.py' '/v2/ttittulares/*.ps1' '/v2/ttittulares/*.vbs' '/v2/ttittulares/source_catalog_v2.json' '/v2/ttittulares/schemas/**' '/v2/ttendencias/*.py'
+ if($LASTEXITCODE -ne 0){throw 'HOURLY_CODE_CHECKOUT_FAILED'}
+}
+foreach($path in @('v2\ttittulares\trend_hourly_runner_v2.py','v2\ttittulares\trend_hourly_contract_v2.py',
+                   'v2\ttittulares\editorial_browser_v2.py','v2\ttittulares\Launch-News-Hidden.vbs')){
+ if(-not (Test-Path -LiteralPath (Join-Path $code $path))){throw 'HOURLY_RELEASE_NOT_READY'}
+}
+$current=& $git -C $code rev-parse HEAD
+if($LASTEXITCODE -ne 0 -or $current -notmatch '^[a-f0-9]{40}$'){throw 'HOURLY_PINNED_COMMIT_MISSING'}
+Push-Location -LiteralPath $code
+try {
+ & $py -3 -m unittest v2.ttittulares.test_trend_hourly_contract_v2
+ $testCode=$LASTEXITCODE
+} finally {
+ Pop-Location
+}
+if($testCode -ne 0){throw 'HOURLY_REGRESSION_TESTS_FAILED'}
+if($PrepareOnly){Write-Output ('TT_HOURLY_PREPARED='+$current);return}
+$settings=@{project='ttactualidad-trend-hourly-v2';seed_profile=(Resolve-Path -LiteralPath $SeedProfile).Path;
+            chrome=(Resolve-Path -LiteralPath $chrome).Path;release_sha=$current}|ConvertTo-Json
+$utf8=New-Object Text.UTF8Encoding($false)
+[IO.File]::WriteAllText((Join-Path $root 'settings.json'),$settings,$utf8)
+# All own scripts are copied from the pinned release; never mutate legacy files.
+foreach($nameFile in @('Run-Trend-News-Hourly-V2.ps1','Launch-News-Hidden.vbs')){
+ Copy-Item -LiteralPath (Join-Path $code ('v2\ttittulares\'+$nameFile)) -Destination (Join-Path $root $nameFile) -Force
+}
+[IO.File]::WriteAllText((Join-Path $root 'hourly.enabled'),'TT_HOURLY_NEWS_ENABLED=YES',$utf8)
+$existing=Get-ScheduledTask -TaskName $name -ErrorAction SilentlyContinue
+if($existing -and $existing.State -eq 'Running'){throw 'HOURLY_PREVIOUS_TASK_STILL_RUNNING'}
+$wscript=Join-Path $env:SystemRoot 'System32\wscript.exe'
+$launcher=Join-Path $root 'Launch-News-Hidden.vbs'
+$runner=Join-Path $root 'Run-Trend-News-Hourly-V2.ps1'
+$action=New-ScheduledTaskAction -Execute $wscript -Argument ('//B //Nologo "'+$launcher+'" "'+$runner+'"')
+# First future *local* HH:00, then hourly for ten years (including overnight).
+$first=(Get-Date).Date.AddHours((Get-Date).Hour+1)
+$trigger=New-ScheduledTaskTrigger -Once -At $first -RepetitionInterval (New-TimeSpan -Hours 1) -RepetitionDuration (New-TimeSpan -Days 3650)
+$principal=New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
+$options=New-ScheduledTaskSettingsSet -Hidden -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 45) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+Register-ScheduledTask -TaskName $name -Action $action -Trigger $trigger -Principal $principal -Settings $options -Force|Out-Null
+$verify=Get-ScheduledTask -TaskName $name
+if($verify.Actions.Execute -ine $wscript -or -not $verify.Settings.Hidden){throw 'HOURLY_TASK_NOT_HIDDEN'}
+# Retire old editorial scheduling without stopping any running old session.
+# Legacy radar, Noticias controls, and photo tasks remain untouched.
+$oldTask=Get-ScheduledTask -TaskName $oldName -ErrorAction SilentlyContinue
+if($oldTask){Disable-ScheduledTask -TaskName $oldName|Out-Null}
+$oldFlag=Join-Path $oldRoot 'editorial.enabled'
+if(Test-Path -LiteralPath $oldFlag){
+ $backup=Join-Path $oldRoot ('editorial.enabled.backup-'+(Get-Date -Format 'yyyyMMddHHmmss'))
+ Copy-Item -LiteralPath $oldFlag -Destination $backup
+ [IO.File]::WriteAllText($oldFlag,'TTN2_EDITORIAL_ENABLED=NO',$utf8)
+}
+Write-Output ('TT_HOURLY_INSTALLED=YES sha='+$current+' first='+$first.ToString('yyyy-MM-dd HH:mm'))
+Write-Output 'TT_LEGACY_NEWS_EDITORIAL=DISABLED_WITHOUT_STOPPING_JOBS'

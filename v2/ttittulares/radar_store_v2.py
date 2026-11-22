@@ -320,7 +320,8 @@ def _verify_receipt(store, commit, path, receipt, input_sha):
             "editorial_execution_enabled": False, "publication_enabled": False}
 
 
-def persist_snapshot(store, fetch_result, *, now, max_attempts=4, materialize_only=False):
+def persist_snapshot(store, fetch_result, *, now, max_attempts=4,
+                     materialize_only=False, create_editorial_jobs=True):
     """Recompute after every conflict; reuse the fetched input, never an old write plan."""
     if now.tzinfo is None or now.utcoffset() is None:
         raise StoreError("NOW_MUST_BE_TIMEZONE_AWARE")
@@ -347,7 +348,8 @@ def persist_snapshot(store, fetch_result, *, now, max_attempts=4, materialize_on
         previous_stamp = documents.get(PREFIX + "state/radar/current.json", {}).get("observed_at")
         if previous_stamp and datetime.fromisoformat(previous_stamp.replace("Z", "+00:00")) > now:
             raise StoreError("NEWER_RADAR_ALREADY_PERSISTED")
-        plan = plan_snapshot(fetched, documents, now=now)
+        plan = plan_snapshot(fetched, documents, now=now,
+                             create_editorial_jobs=create_editorial_jobs)
         if materialize_only:
             # A separate branch already contains the full verified radar and
             # source health. Re-sending its multi-megabyte current state AND
@@ -404,10 +406,12 @@ def main():
     store = GitHubStore(os.environ.get("GITHUB_TOKEN"))
     retry_budget = int(os.environ.get("TTN2_LIVE_RETRY_BUDGET", LIVE_RETRY_BUDGET))
     result = persist_snapshot(store, fetched, now=now, max_attempts=retry_budget,
-                              materialize_only=args.materialize_only)
+                              materialize_only=args.materialize_only,
+                              create_editorial_jobs=False)
     if args.verify_replay:
         replay = persist_snapshot(store, fetched, now=now, max_attempts=retry_budget,
-                                  materialize_only=args.materialize_only)
+                                  materialize_only=args.materialize_only,
+                                  create_editorial_jobs=False)
         if not replay["replayed"] or replay["commit_sha"] != result["commit_sha"]:
             raise StoreError("LIVE_REPLAY_VERIFICATION_FAILED")
         result["replay_verified"] = True

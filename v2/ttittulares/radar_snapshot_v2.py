@@ -150,7 +150,8 @@ def _new_event(candidate, item, existing, stamp):
     return event
 
 
-def plan_snapshot(fetch_result, documents, *, now, catalog=None):
+def plan_snapshot(fetch_result, documents, *, now, catalog=None,
+                  create_editorial_jobs=True):
     """Build changed JSON documents against a COMPLETE, commit-pinned store.
 
     Jobs, READY records, images and decisions already present are never overwritten.
@@ -169,7 +170,12 @@ def plan_snapshot(fetch_result, documents, *, now, catalog=None):
                          previous, index, now=now, catalog=catalog)
     radar, index = result["radar_state"], result["news_index"]
     stamp = radar["observed_at"]
-    candidates = result["newly_eligible"] + result["material_updates_eligible"]
+    # The former V2 Noticias ChatGPT editor has been retired. The independent
+    # radar/master feed keeps operating, but production must not create new
+    # legacy pending ChatGPT jobs. Retain the explicit opt-in only to test the
+    # historic contract; no live scheduler opts in.
+    candidates = ((result["newly_eligible"] + result["material_updates_eligible"])
+                  if create_editorial_jobs else [])
     writes = {}
     selected = []
     for candidate in candidates:

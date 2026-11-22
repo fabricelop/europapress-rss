@@ -36,6 +36,23 @@ class SnapshotTests(unittest.TestCase):
         self.assertIsNone(self.docs[self.job_path]["prompt"])
         self.assertEqual(self.plan["queue"]["pending_count"], 1)
 
+    def test_retired_chatgpt_editor_produces_no_new_jobs_but_keeps_radar(self):
+        plan = plan_snapshot(self.fetch, {}, now=BASE,
+                             create_editorial_jobs=False)
+        self.assertEqual(plan["new_job_count"], 0)
+        self.assertFalse(any("/news/" in p or "/jobs/editorial/" in p
+                             for p in plan["writes"]))
+        self.assertIn(PREFIX + "state/radar/current.json", plan["writes"])
+        self.assertIn(PREFIX + "state/news-index.json", plan["writes"])
+        self.assertEqual(plan["queue"]["pending_count"], 0)
+
+    def test_retired_editor_preserves_old_job_without_renewing_it(self):
+        plan = plan_snapshot(self.fetch, self.docs, now=BASE + timedelta(minutes=5),
+                             create_editorial_jobs=False)
+        self.assertEqual(plan["new_job_count"], 0)
+        self.assertNotIn(self.news_path, plan["writes"])
+        self.assertNotIn(self.job_path, plan["writes"])
+
     def test_under_quorum_keeps_only_radar_candidate(self):
         fetch = copy.deepcopy(self.fetch)
         fetch["rows"] = fetch["rows"][:3]

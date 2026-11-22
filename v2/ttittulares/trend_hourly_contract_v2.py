@@ -1,0 +1,287 @@
+"""Independent, fail-closed hourly news contract sourced from V2 trends.
+
+No browser, Cloudflare write, News V2 legacy job or automatic X publication.
+The model suggests articles; trusted code owns IDs, photos and persistence.
+"""
+from __future__ import annotations
+
+import hashlib
+import ipaddress
+import json
+import re
+import unicodedata
+from datetime import datetime, timedelta, timezone
+from urllib.parse import urlsplit
+
+from .selection_v1_parity_v2 import same_editorial_fact
+
+BRANCH = "feature/ttactualidad-v2-clean"
+REPO = "fabricelop/europapress-rss"
+PATH = "v2/ttittulares/state/trend-hourly-news.json"
+TREND = re.compile(r"trv2-[a-f0-9]{24}\Z")
+NEWS = re.compile(r"ttn2-[a-f0-9]{24}\Z")
+KEY = re.compile(r"[a-z0-9][a-z0-9-]{9,119}\Z")
+MARKER_BEGIN = "TTN2_EDITORIAL_BEGIN"
+MARKER_END = "TTN2_EDITORIAL_END"
+LIMIT = 4
+
+
+class HourlyContractError(ValueError):
+    pass
+
+
+def require(condition, error):
+    if not condition:
+        raise HourlyContractError(error)
+
+
+def stamp(value):
+    require(isinstance(value, str), "HOURLY_INVALID_TIMESTAMP")
+    try:
+        date = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        raise HourlyContractError("HOURLY_INVALID_TIMESTAMP") from None
+    require(date.tzinfo is not None, "HOURLY_INVALID_TIMESTAMP")
+    return date.astimezone(timezone.utc)
+
+
+def clean_text(value, min_length, max_length, error):
+    require(isinstance(value, str) and min_length <= len(value.strip()) <= max_length,
+            error)
+    require(not any(ord(c) < 32 and c not in "\n\t" for c in value), error)
+    return value.strip()
+
+
+def public_url(value):
+    require(isinstance(value, str) and len(value) <= 2500, "HOURLY_SOURCE_URL_INVALID")
+    parts = urlsplit(value)
+    host = (parts.hostname or "").lower()
+    require(parts.scheme == "https" and "." in host and not parts.username
+            and not parts.password and parts.port in (None, 443)
+            and not parts.fragment and not any(ch.isspace() for ch in value),
+            "HOURLY_SOURCE_URL_INVALID")
+    require(not host.endswith((".local", ".test", ".invalid"))
+            and host not in ("chatgpt.com", "example.com", "x.com", "twitter.com"),
+            "HOURLY_SOURCE_URL_INVALID")
+    try:
+        ipaddress.ip_address(host)
+    except ValueError:
+        pass
+    else:
+        raise HourlyContractError("HOURLY_SOURCE_URL_INVALID")
+    return value
+
+
+def source_domain(url):
+    host = urlsplit(url).hostname.lower().removeprefix("www.")
+    labels = host.split(".")
+    return ".".join(labels[-3:] if ".".join(labels[-2:]) in ("co.uk", "com.au", "com.br") else labels[-2:])
+
+
+def stable_id(key):
+    return "ttn2-" + hashlib.sha256(("trend-news-hourly-v1:" + key).encode()).hexdigest()[:24]
+
+
+def normalized_title(value):
+    value = unicodedata.normalize("NFKD", value).casefold()
+    return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9ñ]+", " ", value)).strip()
+
+
+def empty_feed():
+    return {"schema_version": 1, "project": "ttittulares-v2",
+            "kind": "trend_hourly_news", "items": []}
+
+
+def validate_feed(feed):
+    require(isinstance(feed, dict) and feed.get("schema_version") == 1
+            and feed.get("project") == "ttittulares-v2"
+            and feed.get("kind") == "trend_hourly_news"
+            and isinstance(feed.get("items"), list), "HOURLY_FEED_INVALID")
+    seen = set()
+    for row in feed["items"]:
+        require(isinstance(row, dict) and NEWS.fullmatch(str(row.get("id", "")))
+                and KEY.fullmatch(str(row.get("story_key", "")))
+                and row["id"] == stable_id(row["story_key"]), "HOURLY_FEED_ID_INVALID")
+        require(row["id"] not in seen, "HOURLY_FEED_DUPLICATE_ID")
+        seen.add(row["id"])
+    return feed
+
+
+def snapshot_trends(top30, queue, visibility):
+    """Return only current explained revisions; attach image only with visible=1.
+
+    A missing, failed or partial Cloudflare visibility read yields zero images.
+    The queue is the repository's actual latest image/sha authority.
+    """
+    require(isinstance(top30, dict) and isinstance(top30.get("items"), list),
+            "HOURLY_TOP30_INVALID")
+    require(isinstance(queue, dict) and isinstance(queue.get("items"), dict),
+            "HOURLY_TREND_QUEUE_INVALID")
+    prefs = {}
+    if isinstance(visibility, dict) and isinstance(visibility.get("visibility"), list):
+        for row in visibility["visibility"]:
+            if (isinstance(row, dict) and TREND.fullmatch(str(row.get("trend_id", "")))
+                    and type(row.get("revision")) is int and row.get("visible") in (0, 1)):
+                prefs[(row["trend_id"], row["revision"])] = row["visible"]
+    trends = []
+    for row in top30["items"][:30]:
+        tid, rev = row.get("trend_id"), row.get("revision")
+        if (not isinstance(tid, str) or not TREND.fullmatch(tid)
+                or type(rev) is not int or rev < 1 or row.get("status") != "explicada"
+                or not isinstance(row.get("explanation"), str)):
+            continue
+        record = queue["items"].get(tid) or {}
+        if record.get("revision") != rev or record.get("status") not in ("captured_review", "ready", "published"):
+            continue
+        capture = record.get("capture") or {}
+        # Images must be saved for the CURRENT explanatory revision, not a past one.
+        image = capture.get("image") or {}
+        image_path = None
+        if (prefs.get((tid, rev)) == 1 and row.get("image_available") is True
+                and capture.get("revision") == rev and image.get("revision") == rev
+                and image.get("status") == "saved" and image.get("backend") == "github_v1_style"
+                and re.fullmatch(r"[a-f0-9]{64}", str(image.get("sha256", "")))):
+            mime = image.get("mime")
+            ext = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp"}.get(mime)
+            legacy = (f"v2/ttendencias/generated-images/{tid}-r{rev}-{image['sha256'][:24]}.{ext}"
+                      if ext else "")
+            stable = f"v2/ttendencias/generated-images/{tid}.image"
+            if image.get("path") in (legacy, stable):
+                image_path = image["path"]
+        trends.append({"trend_id": tid, "revision": rev, "rank": row.get("rank"),
+                       "name": str(row.get("name", ""))[:150],
+                       "captured_at": row.get("captured_at"),
+                       "explanation": row["explanation"][:1500],
+                       "image_path": image_path})
+    return trends
+
+
+def build_prompt(run_id, command_id, trends, history, radar_titles, *, now):
+    require(NEWS.fullmatch(run_id), "HOURLY_RUN_ID_INVALID")
+    require(len(trends) <= 30, "HOURLY_TOO_MANY_TRENDS")
+    context = {"event_id": run_id, "revision": 1, "command_id": command_id,
+               "hour_utc": now.isoformat(),
+               "current_trends": [{key: row[key] for key in
+                                   ("trend_id", "revision", "rank", "name", "captured_at", "explanation")}
+                                  for row in trends],
+               "photo_candidates_visible_on_v2": [
+                   {"trend_id": row["trend_id"], "name": row["name"], "rank": row["rank"]}
+                   for row in trends if row.get("image_path")],
+               "existing_news": [{"story_key": x.get("story_key"), "title": x.get("title"),
+                                   "verified_at": x.get("verified_at"), "new_fact": x.get("new_fact")}
+                                  for x in history[-200:]],
+               "radar_news_titles": radar_titles[:250]}
+    return ("TTActualidad · BOLETÍN HORARIO DE NOTICIAS A PARTIR DE TENDENCIAS. "
+            "Una única conversación NUEVA, investigación real, y NINGUNA publicación.\n"
+            "La entrada ya está recogida de GitHub por el programa; no modifiques repositorios. "
+            "No invoques ImageGen ni generes imágenes. Las explicaciones de tendencias son PISTAS, "
+            "no fuentes verificadas. Verifica cada hecho y fecha mediante prensa o fuentes primarias actuales.\n"
+            "Agrupa términos que traten el mismo hecho, hasta 4 noticias REALMENTE nuevas. "
+            "Si no hay novedades verificables frente al historial y noticias del radar, devuelve articles: []. "
+            "No conviertas saludos, etiquetas vagas, rumores ni el propio trending en noticias. "
+            "Un partido acabado exige resultado FINAL contrastado. Dos fuentes independientes "
+            "HTTPS con URL canónica comprobable por artículo; distingue el hecho del supuesto motivo de tendencia. "
+            "No repitas noticias existentes; una actualización debe contener HECHOS NUEVOS identificados.\n"
+            "Entrega solo un JSON entre los marcadores exactos TTN2_EDITORIAL_BEGIN y "
+            "TTN2_EDITORIAL_END. Formato: {event_id,revision,command_id,articles:[{story_key," 
+            "title,summary,body,x_text,new_fact,trend_ids,source_evidence:[{url,publisher,title}]," 
+            "image_candidate_trend_id}]}. story_key: identificador semántico estable en minúsculas "
+            "y guiones (10-120 caracteres) que incluya EL HECHO concreto; reutiliza el existente "
+            "si sería la misma noticia. body: 500-4500 caracteres, artículo periodístico largo, "
+            "sin instrucciones internas, con fechas y contexto; summary <=280 caracteres; "
+            "x_text <=250 caracteres listo para @ttittulares, sin afirmar publicación. "
+            "trend_ids: IDs exactos de las tendencias que originan el artículo; "
+            "image_candidate_trend_id: el MEJOR de los photo_candidates_visible_on_v2 "
+            "que también esté en trend_ids; null solamente si no hay ninguno relacionado. "
+            "El programa comprueba de nuevo identidad y disponibilidad antes de usarlo. "
+            "Cada fuente debe acreditar los hechos con un dominio editorial independiente. "
+            "No inventes citas, enlaces ni atribuciones. Si falta evidencia, omite el artículo.\n"
+            "CONTEXTO JSON:\n" + json.dumps(context, ensure_ascii=False, separators=(",", ":")))
+
+
+def parse_answer(answer, *, run_id, command_id, trends, existing, radar_titles, now):
+    begin, end = answer.find(MARKER_BEGIN), answer.find(MARKER_END)
+    require(begin >= 0 and end > begin, "HOURLY_RESPONSE_INCOMPLETE")
+    payload = answer[begin + len(MARKER_BEGIN):end].strip()
+    if payload.startswith("```json"):
+        payload = payload[7:].strip()
+    if payload.startswith("```"):
+        payload = payload[3:].strip()
+    if payload.endswith("```"):
+        payload = payload[:-3].strip()
+    try:
+        data = json.loads(payload)
+    except (ValueError, TypeError):
+        raise HourlyContractError("HOURLY_RESPONSE_NOT_JSON") from None
+    require(isinstance(data, dict) and data.get("event_id") == run_id
+            and data.get("revision") == 1 and data.get("command_id") == command_id,
+            "HOURLY_RESPONSE_IDENTITY_MISMATCH")
+    articles = data.get("articles")
+    require(isinstance(articles, list) and len(articles) <= LIMIT,
+            "HOURLY_ARTICLE_COUNT_INVALID")
+    known = {t["trend_id"] for t in trends}
+    existing_keys = {x.get("story_key") for x in existing}
+    existing_titles = [x.get("title", "") for x in existing]
+    existing_titles += radar_titles
+    new_keys = set()
+    accepted = []
+    for item in articles:
+        require(isinstance(item, dict), "HOURLY_ARTICLE_INVALID")
+        key = item.get("story_key")
+        require(isinstance(key, str) and KEY.fullmatch(key), "HOURLY_STORY_KEY_INVALID")
+        require(key not in existing_keys and key not in new_keys,
+                "HOURLY_DUPLICATE_STORY_KEY")
+        title = clean_text(item.get("title"), 25, 200, "HOURLY_TITLE_INVALID")
+        # If the radar already reports the same fact, it is not new content.
+        require(not any(normalized_title(title) == normalized_title(old)
+                        or same_editorial_fact(title, old) for old in existing_titles if old),
+                "HOURLY_DUPLICATE_EXISTING_NEWS")
+        trend_ids = item.get("trend_ids")
+        require(isinstance(trend_ids, list) and trend_ids
+                and len(trend_ids) <= 30 and len(set(trend_ids)) == len(trend_ids)
+                and all(t in known for t in trend_ids), "HOURLY_TREND_RELATION_INVALID")
+        evidence, domains = [], set()
+        for source in item.get("source_evidence") or []:
+            require(isinstance(source, dict), "HOURLY_SOURCE_INVALID")
+            url = public_url(source.get("url"))
+            domains.add(source_domain(url))
+            evidence.append({"url": url,
+                             "publisher": clean_text(source.get("publisher"), 2, 150, "HOURLY_SOURCE_INVALID"),
+                             "title": clean_text(source.get("title"), 8, 300, "HOURLY_SOURCE_INVALID")})
+        require(2 <= len(evidence) <= 12 and len(domains) >= 2,
+                "HOURLY_TWO_SOURCES_REQUIRED")
+        candidate = item.get("image_candidate_trend_id")
+        require(candidate is None or candidate in trend_ids, "HOURLY_IMAGE_RELATION_INVALID")
+        related_with_image = [t for t in trends if t["trend_id"] in trend_ids and t.get("image_path")]
+        # Model chooses the best eligible photo; if it omitted one, choose
+        # the best-ranked related eligible trend, never an invisible photo.
+        if candidate is None and related_with_image:
+            candidate = min(related_with_image, key=lambda t: t.get("rank") or 999)["trend_id"]
+        image = next((t["image_path"] for t in related_with_image if t["trend_id"] == candidate), None)
+        x_text = clean_text(item.get("x_text"), 30, 250, "HOURLY_X_TEXT_INVALID")
+        require(len(x_text.encode("utf-16-le")) // 2 <= 250, "HOURLY_X_TEXT_INVALID")
+        accepted.append({"id": stable_id(key), "story_key": key, "origin": "trend_hourly",
+                         "title": title,
+                         "summary": clean_text(item.get("summary"), 40, 280, "HOURLY_SUMMARY_INVALID"),
+                         "body": clean_text(item.get("body"), 500, 4500, "HOURLY_BODY_INVALID"),
+                         "x_text": x_text,
+                         "new_fact": clean_text(item.get("new_fact"), 30, 500, "HOURLY_NEW_FACT_INVALID"),
+                         "trend_ids": trend_ids, "source_evidence": evidence,
+                         "image_url": ("https://raw.githubusercontent.com/" + REPO + "/" + BRANCH + "/" + image)
+                                      if image else None,
+                         "verified_at": now.isoformat().replace("+00:00", "Z")})
+        new_keys.add(key)
+        existing_titles.append(title)
+    return accepted
+
+
+def merge_feed(feed, proposals):
+    validate_feed(feed)
+    items = list(feed["items"])
+    keys = {x["story_key"] for x in items}
+    for row in proposals:
+        if row["story_key"] in keys or any(same_editorial_fact(row["title"], x["title"]) for x in items):
+            continue
+        items.append(row)
+        keys.add(row["story_key"])
+    return {**feed, "items": items}

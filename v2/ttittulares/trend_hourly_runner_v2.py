@@ -1,0 +1,306 @@
+"""Hourly Trends -> News. One fresh, hidden, disposable ChatGPT chat on Windows.
+
+Distinct from the retired Noticias V2 editorial queue and its scheduled tasks.
+Dry-run does not open Chrome, write GitHub, query Cloudflare or change state.
+"""
+from __future__ import annotations
+
+import argparse
+import base64
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import sys
+import time
+import uuid
+from datetime import datetime, timezone
+from urllib.error import HTTPError, URLError
+from urllib.parse import quote
+from urllib.request import Request, urlopen
+
+from .editorial_browser_v2 import ChromeJob, write_private
+from .editorial_consumer_v2 import github_token
+from .trend_hourly_contract_v2 import (BRANCH, REPO, PATH, HourlyContractError,
+    build_prompt, empty_feed, merge_feed, parse_answer, snapshot_trends, stable_id,
+    stamp, validate_feed)
+
+RAW = "https://raw.githubusercontent.com/" + REPO + "/"
+API = "https://api.github.com/repos/" + REPO + "/contents/" + PATH
+OVERRIDES = "https://ttactualidad-v2-private-test.fabricelop.workers.dev/api/public-editorial-overrides"
+TOP_PATH = "v2/ttendencias/state/web-top30.json"
+QUEUE_PATH = "v2/ttendencias/state/editorial-queue.json"
+RADAR_PATH = "v2/ttittulares/state/radar/master-news.json"
+RADAR_BRANCH = "ttactualidad-v2-radar-live"
+
+
+class HourlyRuntimeError(RuntimeError):
+    pass
+
+
+def request_json(url, *, timeout=30, token=None, method="GET", body=None):
+    headers = {"User-Agent": "TTActualidad-TrendHourly/1.0", "Accept": "application/vnd.github+json"}
+    if token:
+        headers["Authorization"] = "Bearer " + token
+        headers["X-GitHub-Api-Version"] = "2022-11-28"
+    if body is not None:
+        headers["Content-Type"] = "application/json"
+    req = Request(url, data=json.dumps(body).encode("utf-8") if body is not None else None,
+                  headers=headers, method=method)
+    with urlopen(req, timeout=timeout) as resp:
+        # No more than 15MB per document, and only the named fixed URLs.
+        raw = resp.read(15_000_001)
+    if len(raw) > 15_000_000:
+        raise HourlyRuntimeError("HOURLY_SOURCE_TOO_LARGE")
+    return json.loads(raw)
+
+
+def read_feed(token):
+    try:
+        data = request_json(API + "?ref=" + quote(BRANCH, safe=""), token=token)
+    except HTTPError as exc:
+        if exc.code == 404:
+            return empty_feed(), None
+        raise
+    content = base64.b64decode(data["content"].replace("\n", ""))
+    return validate_feed(json.loads(content)), data["sha"]
+
+
+def read_sources(*, include_visibility):
+    top = request_json(RAW + BRANCH + "/" + TOP_PATH)
+    queue = request_json(RAW + BRANCH + "/" + QUEUE_PATH)
+    radar = request_json(RAW + RADAR_BRANCH + "/" + RADAR_PATH)
+    if not isinstance(radar.get("items"), list):
+        raise HourlyRuntimeError("HOURLY_RADAR_MASTER_INVALID")
+    visible = None
+    if include_visibility:
+        try:
+            visible = request_json(OVERRIDES, timeout=15)
+        except (OSError, ValueError, HTTPError, URLError):
+            # Cloudflare down/quota exhausted: still create TEXT ONLY news.
+            visible = None
+    return (snapshot_trends(top, queue, visible),
+            [row["title"] for row in radar["items"] if isinstance(row.get("title"), str)],
+            top.get("captured_at"))
+
+
+def latest_identity_matches(original, latest, proposals):
+    by_id = {x["trend_id"]: x for x in latest}
+    before = {x["trend_id"]: x for x in original}
+    for article in proposals:
+        for tid in article["trend_ids"]:
+            if tid not in before or tid not in by_id:
+                return False
+            if (by_id[tid]["revision"] != before[tid]["revision"]
+                    or by_id[tid]["captured_at"] != before[tid]["captured_at"]):
+                return False
+    return True
+
+
+def commit_articles(token, proposals, original, *, retries=5):
+    """GitHub Contents SHA CAS; never resends a model prompt on conflict."""
+    for attempt in range(retries):
+        latest, radar_titles, _ = read_sources(include_visibility=False)
+        if not latest_identity_matches(original, latest, proposals):
+            raise HourlyRuntimeError("HOURLY_TREND_REVISION_CHANGED_NO_WRITE")
+        feed, sha = read_feed(token)
+        updated = merge_feed(feed, proposals)
+        if updated == feed:
+            return {"new": 0, "replayed": True}
+        # Re-check the current radar to avoid adding the same fact as a newly
+        # verified radar story between the ChatGPT pass and GitHub write.
+        from .selection_v1_parity_v2 import same_editorial_fact
+        if any(same_editorial_fact(article["title"], title)
+               for article in proposals for title in radar_titles):
+            raise HourlyRuntimeError("HOURLY_RADAR_DUPLICATE_CHANGED_NO_WRITE")
+        body = {"message": "TTNoticias: boletín horario de tendencias verificado",
+                "branch": BRANCH, "content": base64.b64encode((json.dumps(updated, ensure_ascii=False,
+                    sort_keys=True, indent=2) + "\n").encode("utf-8")).decode("ascii")}
+        if sha:
+            body["sha"] = sha
+        try:
+            response = request_json(API, token=token, method="PUT", body=body)
+        except HTTPError as exc:
+            if exc.code in (409, 422):
+                continue
+            raise
+        # Read authoritative branch AFTER commit, not merely response status.
+        stored, _ = read_feed(token)
+        added_ids = {x["id"] for x in updated["items"]} - {x["id"] for x in feed["items"]}
+        if not added_ids.issubset({x["id"] for x in stored["items"]}):
+            raise HourlyRuntimeError("HOURLY_GITHUB_READBACK_FAILED")
+        return {"new": len(added_ids), "replayed": False,
+                "commit": response.get("commit", {}).get("html_url")}
+    raise HourlyRuntimeError("HOURLY_GITHUB_CONFLICT_RETRY_EXHAUSTED")
+
+
+def exclusive_lock(root):
+    """The OS releases the lock after crashes; never delete an unknown lock."""
+    if os.name != "nt":
+        raise HourlyRuntimeError("HOURLY_WINDOWS_REQUIRED")
+    import msvcrt
+    root.mkdir(parents=True, exist_ok=True)
+    handle = (root / "hourly.lock").open("a+b")
+    handle.seek(0)
+    handle.write(b"0")
+    handle.flush()
+    handle.seek(0)
+    try:
+        msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+    except OSError:
+        handle.close()
+        raise HourlyRuntimeError("HOURLY_ANOTHER_PASS_ACTIVE") from None
+    return handle
+
+
+def recover_captured(root, token, current_trends, radar_titles):
+    """Finish an already captured answer before opening any new ChatGPT tab."""
+    journal_dir = root / "journals"
+    if not journal_dir.is_dir():
+        return 0
+    total = 0
+    for path in sorted(journal_dir.glob("*.json")):
+        try:
+            item = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if (not item.get("captured") or item.get("persisted")
+                or item.get("stale") or not item.get("closed")
+                or not isinstance(item.get("answer"), str)
+                or not isinstance(item.get("trends"), list)):
+            continue
+        original = item["trends"]
+        current_by_id = {t["trend_id"]: t for t in current_trends}
+        safe_snapshot = [{**old, "image_path": current_by_id.get(old["trend_id"], {}).get("image_path")}
+                         for old in original]
+        if not latest_identity_matches(original, current_trends,
+                [{"trend_ids": [t["trend_id"] for t in original]}]):
+            item["stale"] = True
+            write_private(path, item)
+            continue
+        feed, _ = read_feed(token)
+        proposals = parse_answer(item["answer"], run_id=item["run_id"],
+                                 command_id=item["command_id"], trends=safe_snapshot,
+                                 existing=item.get("existing", []),
+                                 radar_titles=item.get("radar_titles", []),
+                                 now=stamp(item["captured_at"]))
+        if proposals:
+            outcome = commit_articles(token, proposals, safe_snapshot)
+            total += outcome["new"]
+        item["persisted"] = True
+        item.pop("answer", None)
+        write_private(path, item)
+    return total
+
+
+def perform(root, *, browser_factory=ChromeJob):
+    """Retain the captured answer locally if GitHub is unavailable; no resend."""
+    lock = exclusive_lock(root)
+    try:
+        token = github_token()
+        feed, _ = read_feed(token)
+        trends, radar_titles, captured = read_sources(include_visibility=True)
+        recovered = recover_captured(root, token, trends, radar_titles)
+        if recovered:
+            # One hourly slot is intentionally spent recovering already
+            # researched facts instead of racing another ChatGPT session.
+            return {"state": "RECOVERED", "created": recovered, "closed": True}
+        if not trends:
+            return {"state": "NO_EXPLAINED_TRENDS", "created": 0}
+        hour = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
+        uid = uuid.uuid4().hex
+        run_id = "ttn2-" + hashlib.sha256((hour.isoformat() + uid).encode()).hexdigest()[:24]
+        command_id = "trend-hourly-" + uid
+        prompt = build_prompt(run_id, command_id, trends, feed["items"], radar_titles, now=hour)
+        profile = root / "sessions" / uid / "Profile"
+        journal_file = root / "journals" / (uid + ".json")
+        config_file = root / "settings.json"
+        config = json.loads(config_file.read_text(encoding="utf-8-sig"))
+        require_project = config.get("project") == "ttactualidad-trend-hourly-v2"
+        if not require_project:
+            raise HourlyRuntimeError("HOURLY_SETTINGS_INVALID")
+        seed = Path(config["seed_profile"])
+        chrome = Path(config["chrome"])
+        journal = {"uid": uid, "run_id": run_id, "command_id": command_id,
+                   "sent": False, "submission_confirmed": False,
+                   "captured": False, "closed": False, "persisted": False,
+                   "source_snapshot_at": captured,
+                   "trends": trends,
+                   "existing": [{"story_key": x.get("story_key"), "title": x.get("title")}
+                                for x in feed["items"]],
+                   "radar_titles": radar_titles,
+                   "prompt_hash": hashlib.sha256(prompt.encode()).hexdigest()}
+        write_private(journal_file, journal)
+        browser = None
+        try:
+            browser = browser_factory(chrome=chrome, seed=seed, profile=profile, timeout=1800)
+            browser.open()
+            # Durable intent before the one and only send. This is a separate
+            # hourly job, NEVER a legacy News V2 editorial claim.
+            journal["send_intent"] = True
+            write_private(journal_file, journal)
+            browser.send_once(prompt)
+            journal["sent"] = True
+            write_private(journal_file, journal)
+            url = browser.confirm_submission(run_id, 1, command_id)
+            journal["submission_confirmed"] = True
+            journal["conversation_url_hash"] = hashlib.sha256(url.encode()).hexdigest()
+            write_private(journal_file, journal)
+            answer, _ = browser.capture(run_id, 1, command_id, lambda: None)
+            journal["answer"] = answer
+            journal["captured"] = True
+            journal["captured_at"] = datetime.now(timezone.utc).isoformat()
+            write_private(journal_file, journal)
+        finally:
+            if browser:
+                browser.close()
+                journal["closed"] = browser.cleanup_verified
+                write_private(journal_file, journal)
+        if not journal["closed"] or not journal["submission_confirmed"]:
+            raise HourlyRuntimeError("HOURLY_CHAT_SESSION_NOT_CLEANED")
+        proposals = parse_answer(journal["answer"], run_id=run_id, command_id=command_id,
+                                 trends=trends, existing=feed["items"],
+                                 radar_titles=radar_titles, now=datetime.now(timezone.utc))
+        if not proposals:
+            journal["persisted"] = True
+            journal.pop("answer", None)
+            write_private(journal_file, journal)
+            return {"state": "NO_NEWS", "created": 0, "closed": True}
+        outcome = commit_articles(token, proposals, trends)
+        journal["persisted"] = True
+        journal["commit"] = outcome.get("commit")
+        journal.pop("answer", None)
+        write_private(journal_file, journal)
+        return {"state": "PERSISTED", "created": outcome["new"],
+                "commit": outcome.get("commit"), "closed": True}
+    finally:
+        lock.close()
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--run", action="store_true")
+    group.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--root", type=Path,
+                        default=Path(os.environ.get("LOCALAPPDATA", ".")) / "TTActualidadTrendNewsHourly")
+    args = parser.parse_args()
+    if args.dry_run:
+        top, radar, captured = read_sources(include_visibility=False)
+        print(json.dumps({"state": "DRY_RUN", "trends": len(top), "radar_titles": len(radar),
+                          "source_capture": captured, "browser_opened": False,
+                          "github_written": False, "cloudflare_queried": False}))
+    else:
+        try:
+            outcome = perform(args.root)
+            print(json.dumps(outcome))
+        except (HourlyRuntimeError, HourlyContractError, OSError, URLError, HTTPError, ValueError) as exc:
+            # Secrets/chat text/URLs are never sent to stdout.
+            code = str(exc) if re.fullmatch(r"[A-Z][A-Z0-9_]+", str(exc)) else type(exc).__name__.upper()
+            print(json.dumps({"state": "INCIDENT", "code": code, "created": 0}))
+            raise SystemExit(1) from None
+
+
+if __name__ == "__main__":
+    main()
