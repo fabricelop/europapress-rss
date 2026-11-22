@@ -2,6 +2,7 @@
 import unittest
 from datetime import datetime, timezone
 import json
+from pathlib import Path
 
 from .trend_hourly_contract_v2 import (
     HourlyContractError, build_prompt, empty_feed, merge_feed, parse_answer,
@@ -140,6 +141,19 @@ class HourlyContractTests(unittest.TestCase):
         prompt = build_prompt(self.run_id, self.command, rows, [], [], now=self.now, manual=True)
         self.assertIn("BOLETÍN MANUAL BOL", prompt)
         self.assertIn('"manual_selection":true', prompt)
+
+    def test_bol_requires_click_and_disables_previous_hourly_task(self):
+        root = Path(__file__).parent
+        install = (root / "Install-Trend-News-Hourly-V2.ps1").read_text(encoding="utf-8")
+        watcher = (root / "Watch-Trend-News-Manual-BOL-V2.ps1").read_text(encoding="utf-8")
+        runner = (root / "trend_hourly_runner_v2.py").read_text(encoding="utf-8")
+        self.assertIn("Disable-ScheduledTask -TaskName $name", install)
+        self.assertIn("New-TimeSpan -Minutes 2", install)
+        self.assertIn("TT_BOL_MANUAL_ONLY=YES", install)
+        self.assertIn("if($job.state -ne 'QUEUED'", watcher)
+        self.assertIn("-WindowStyle Hidden", watcher)
+        self.assertIn("BOL_SELECTION_REQUIRED", runner)
+        self.assertNotIn("selected=trends", watcher)
 
 
 if __name__ == "__main__":
