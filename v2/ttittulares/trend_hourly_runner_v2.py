@@ -98,11 +98,15 @@ def latest_identity_matches(original, latest, proposals):
     return True
 
 
-def commit_articles(token, proposals, original, *, retries=5):
-    """GitHub Contents SHA CAS; never resends a model prompt on conflict."""
+def commit_articles(token, proposals, original, *, retries=5, selected_snapshot=False):
+    """GitHub Contents SHA CAS; never resends a model prompt on conflict.
+
+    A BOL snapshot authorized by the owner's click can outlive its Top30 rank
+    and revision. Still verify live photo visibility and news deduplication.
+    """
     for attempt in range(retries):
         latest, radar_titles, _ = read_sources(include_visibility=True, include_pending=True)
-        if not latest_identity_matches(original, latest, proposals):
+        if not selected_snapshot and not latest_identity_matches(original, latest, proposals):
             raise HourlyRuntimeError("HOURLY_TREND_REVISION_CHANGED_NO_WRITE")
         # Mostrar Imagen may have been switched off during the ChatGPT pass.
         # A single fresh visibility snapshot per write attempt avoids exposing
@@ -214,6 +218,8 @@ def perform(root, *, selection, browser_factory=ChromeJob):
         # BOL is strictly opt-in. Never process the rest of the Top30, and do
         # not replay an unrelated old hourly journal behind the owner's back.
         trends = select_manual_trends(candidates, selection)
+        frozen_selection = all(isinstance(item, dict) and "snapshot" in item
+                               for item in selection)
         hour = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
         uid = uuid.uuid4().hex
         run_id = "ttn2-" + hashlib.sha256((hour.isoformat() + uid).encode()).hexdigest()[:24]
@@ -274,7 +280,7 @@ def perform(root, *, selection, browser_factory=ChromeJob):
             journal.pop("answer", None)
             write_private(journal_file, journal)
             return {"state": "NO_NEWS", "created": 0, "closed": True}
-        outcome = commit_articles(token, proposals, trends)
+        outcome = commit_articles(token, proposals, trends, selected_snapshot=frozen_selection)
         journal["persisted"] = True
         journal["commit"] = outcome.get("commit")
         journal.pop("answer", None)

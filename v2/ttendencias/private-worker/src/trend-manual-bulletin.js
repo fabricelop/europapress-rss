@@ -26,6 +26,23 @@ export function selectionMatches(selection,top){
  return selection.every(item=>current.get(item.trend_id)?.revision===item.revision);
 }
 
+// The user chooses *trends*, not a future mutable Top30. Freeze trusted GitHub
+// hints at click time so a revision/rank change before the Windows poll does
+// not discard the whole bulletin. This data is never taken from the POST body.
+export function freezeSelection(selection,top){
+ const byId=new Map(top.items.map(row=>[row.trend_id,row]));
+ return selection.map(item=>{
+  const row=byId.get(item.trend_id);
+  return {...item,snapshot:{
+   rank:Number.isSafeInteger(row.rank)&&row.rank>=1&&row.rank<=30?row.rank:null,
+   name:typeof row.name==="string"&&row.name.trim()?row.name.slice(0,150):item.trend_id,
+   captured_at:typeof row.captured_at==="string"?row.captured_at.slice(0,100):null,
+   explanation:row.status==="explicada"&&typeof row.explanation==="string"?
+    row.explanation.slice(0,1500):""
+  }};
+ });
+}
+
 async function table(db){
  if(!db)throw Error("MANUAL_BULLETIN_STORAGE_UNAVAILABLE");
  if(tableReady)return;
@@ -60,8 +77,9 @@ export async function userBulletin(request,env,{json,sameOrigin,fetcher=fetch,cl
   if(!upstream.ok)return json({error:"top30_unavailable"},503);
   const raw=await upstream.text();
   if(raw.length>2500000)return json({error:"top30_unavailable"},503);
-  if(!selectionMatches(body.selected,JSON.parse(raw)))return json({error:"selection_outdated"},409);
-  const now=clock(),id=crypto.randomUUID(),stored=JSON.stringify(body.selected);
+  const top=JSON.parse(raw);
+  if(!selectionMatches(body.selected,top))return json({error:"selection_outdated"},409);
+  const now=clock(),id=crypto.randomUUID(),stored=JSON.stringify(freezeSelection(body.selected,top));
   const saved=await env.MARKS_DB.prepare(
    "INSERT INTO trend_manual_bulletin(slot,request_id,state,selected,requested_ms) VALUES(1,?,'QUEUED',?,?) " +
    "ON CONFLICT(slot) DO UPDATE SET request_id=excluded.request_id,state='QUEUED',selected=excluded.selected,requested_ms=excluded.requested_ms,started_ms=NULL,finished_ms=NULL,result=NULL,created=NULL " +
