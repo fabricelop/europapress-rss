@@ -45,7 +45,20 @@ function Invoke-HourlyCommand([string]$exe,[string]$arguments,[string]$step,[str
  return (Get-Content -LiteralPath $stdout -Raw -ErrorAction SilentlyContinue)
 }
 $quotedCode='"'+$code.Replace('"','')+'"'
-# Existing installation is preserved; never replace its in-use code/profile.
+# The first hourly installation may have left local diagnostics or generated
+# files in code/. Never discard or overwrite those changes. When that checkout
+# is dirty, install BOL in its own fresh release directory and point only the
+# new manual watcher at that immutable checkout. The old task stays disabled.
+if(Test-Path -LiteralPath (Join-Path $code '.git')){
+ $originalDirty=Invoke-HourlyCommand $git ('-C '+$quotedCode+' status --porcelain') 'GIT_STATUS_ORIGINAL'
+ if($originalDirty.Trim()){
+  $code=Join-Path $root ('code-bol-'+(Get-Date -Format 'yyyyMMddHHmmssfff'))
+  $quotedCode='"'+$code.Replace('"','')+'"'
+  Write-Output 'BOL_ORIGINAL_LOCAL_CHANGES_PRESERVED=YES'
+ }
+}
+# Existing clean installation is updated by fast-forward only; any changed
+# alternate directory is likewise protected from being overwritten.
 if(-not (Test-Path -LiteralPath (Join-Path $code '.git'))){
  Invoke-HourlyCommand $git ('clone --filter=blob:none --sparse --depth 1 --branch '+$branch+' '+$repo+' '+$quotedCode) 'GIT_CLONE'|Out-Null
 }else{
@@ -69,7 +82,8 @@ if($current -notmatch '^[a-f0-9]{40}$'){throw 'HOURLY_PINNED_COMMIT_MISSING'}
 Invoke-HourlyCommand $py '-3 -m unittest v2.ttittulares.test_trend_hourly_contract_v2' 'REGRESSION_TESTS' $code|Out-Null
 if($PrepareOnly){Write-Output ('TT_HOURLY_PREPARED='+$current);return}
 $settings=@{project='ttactualidad-trend-hourly-v2';seed_profile=(Resolve-Path -LiteralPath $SeedProfile).Path;
-            chrome=(Resolve-Path -LiteralPath $chrome).Path;release_sha=$current}|ConvertTo-Json
+            chrome=(Resolve-Path -LiteralPath $chrome).Path;release_sha=$current;
+            code_path=(Resolve-Path -LiteralPath $code).Path}|ConvertTo-Json
 $utf8=New-Object Text.UTF8Encoding($false)
 [IO.File]::WriteAllText((Join-Path $root 'settings.json'),$settings,$utf8)
 # All own scripts are copied from the pinned release; never mutate legacy files.

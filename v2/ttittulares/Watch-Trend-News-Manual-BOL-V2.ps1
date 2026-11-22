@@ -9,6 +9,11 @@ $endpoint='https://ttactualidad-v2-private-test.fabricelop.workers.dev/api/trend
 $receipt=Join-Path $root 'manual-result.json'
 $selectionFile=Join-Path $root 'manual-selection.json'
 $code=Join-Path $root 'code'
+$settingsFile=Join-Path $root 'settings.json'
+if(Test-Path -LiteralPath $settingsFile){
+ $settings=Get-Content -LiteralPath $settingsFile -Raw|ConvertFrom-Json
+ if($settings.code_path){$code=[string]$settings.code_path}
+}
 $old=Get-ScheduledTask -TaskName 'TTActualidad-TrendNews-Hourly' -ErrorAction SilentlyContinue
 if($old -and $old.State -eq 'Running'){return}
 $token=$env:GITHUB_TOKEN
