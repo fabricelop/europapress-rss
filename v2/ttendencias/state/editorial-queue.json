@@ -22964,12 +22964,12 @@
       "trend_id": "trv2-74bc3dfb5b441a7ceaf621a9",
       "name": "Mourinho",
       "revision": 2,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "db359c02d6625601",
       "requested_at": "2026-11-22T00:03:27.094585+00:00",
       "updated_at": "2026-11-22T00:03:27.094585+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -22982,7 +22982,13 @@
         }
       ],
       "review_mode": "standard",
-      "incident_retries": 0
+      "incident_retries": 0,
+      "lease": {
+        "token": "ada8d8fa5ac8b89555575f3d848f23c705a69c205edc692a",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-22T00:06:07.743362+00:00",
+        "expires_at": "2026-11-22T00:46:07.743362+00:00"
+      }
     },
     "trv2-65b2e56b0dfb23ed0387444c": {
       "trend_id": "trv2-65b2e56b0dfb23ed0387444c",
