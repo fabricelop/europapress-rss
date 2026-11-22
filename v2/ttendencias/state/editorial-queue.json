@@ -5142,12 +5142,12 @@
       "trend_id": "trv2-70944ec3e819521716244293",
       "name": "Pedri",
       "revision": 110,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "4803a1c997d4b01c",
       "requested_at": "2026-11-22T19:10:14.426073+00:00",
       "updated_at": "2026-11-22T19:10:14.426073+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "review_mode": "x",
       "previous_explanation": {
         "revision": 2,
@@ -5257,7 +5257,13 @@
           "incident_reason": "worker_or_capture_failed",
           "archived_at": "2026-11-22T19:10:14.426073+00:00"
         }
-      ]
+      ],
+      "lease": {
+        "token": "932c72d1326eae5295debe326ad27185b6b2032127a0eb37",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-22T19:10:46.209412+00:00",
+        "expires_at": "2026-11-22T19:50:46.209412+00:00"
+      }
     },
     "trv2-de5739c9dd6a3ee18ff24a3e": {
       "trend_id": "trv2-de5739c9dd6a3ee18ff24a3e",
