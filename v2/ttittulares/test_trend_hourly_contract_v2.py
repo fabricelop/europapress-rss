@@ -2,7 +2,9 @@
 import unittest
 from datetime import datetime, timezone
 import json
+import base64
 from pathlib import Path
+from unittest.mock import patch
 
 from .trend_hourly_contract_v2 import (
     HourlyContractError, build_prompt, empty_feed, merge_feed, parse_answer,
@@ -154,6 +156,29 @@ class HourlyContractTests(unittest.TestCase):
         self.assertIn("-WindowStyle Hidden", watcher)
         self.assertIn("BOL_SELECTION_REQUIRED", runner)
         self.assertNotIn("selected=trends", watcher)
+
+    def test_bol_drops_photo_if_mostrar_imagen_switched_off_before_commit(self):
+        from .trend_hourly_runner_v2 import commit_articles
+        original = self.trends()
+        proposals = self.parse([article()])
+        self.assertIsNotNone(proposals[0]["image_url"])
+        saved = {"feed": empty_feed()}
+
+        def updated_sources(**kwargs):
+            self.assertTrue(kwargs["include_visibility"])
+            return [{**original[0], "image_path": None}], [], TIME
+
+        def mock_request(url, **kwargs):
+            self.assertEqual(kwargs["method"], "PUT")
+            saved["feed"] = json.loads(base64.b64decode(kwargs["body"]["content"]))
+            return {"commit": {"html_url": "https://github.com/fabricelop/europapress-rss/commit/example"}}
+
+        with (patch("v2.ttittulares.trend_hourly_runner_v2.read_sources", updated_sources),
+              patch("v2.ttittulares.trend_hourly_runner_v2.read_feed", lambda token: (saved["feed"], None)),
+              patch("v2.ttittulares.trend_hourly_runner_v2.request_json", mock_request)):
+            result = commit_articles("token", proposals, original)
+        self.assertEqual(result["new"], 1)
+        self.assertIsNone(saved["feed"]["items"][0]["image_url"])
 
 
 if __name__ == "__main__":

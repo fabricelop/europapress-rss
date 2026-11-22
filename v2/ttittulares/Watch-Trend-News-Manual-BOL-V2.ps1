@@ -16,7 +16,8 @@ if(-not $token){$token=$env:GH_TOKEN}
 if(-not $token){
  $gh=Get-Command gh.exe -ErrorAction SilentlyContinue
  if(-not $gh){throw 'BOL_GITHUB_AUTH_UNAVAILABLE'}
- $token=(& $gh.Source auth token 2>$null | Out-String).Trim()
+ $ghBin=$gh.Source
+ $token=(& $ghBin auth token 2>$null | Out-String).Trim()
  if($LASTEXITCODE -ne 0){throw 'BOL_GITHUB_AUTH_UNAVAILABLE'}
 }
 if(-not $token){throw 'BOL_GITHUB_AUTH_UNAVAILABLE'}

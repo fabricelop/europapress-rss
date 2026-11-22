@@ -101,9 +101,19 @@ def latest_identity_matches(original, latest, proposals):
 def commit_articles(token, proposals, original, *, retries=5):
     """GitHub Contents SHA CAS; never resends a model prompt on conflict."""
     for attempt in range(retries):
-        latest, radar_titles, _ = read_sources(include_visibility=False, include_pending=True)
+        latest, radar_titles, _ = read_sources(include_visibility=True, include_pending=True)
         if not latest_identity_matches(original, latest, proposals):
             raise HourlyRuntimeError("HOURLY_TREND_REVISION_CHANGED_NO_WRITE")
+        # Mostrar Imagen may have been switched off during the ChatGPT pass.
+        # A single fresh visibility snapshot per write attempt avoids exposing
+        # an image which is now hidden (or a stale revision's raster).
+        current_images = {row["trend_id"]: row.get("image_path") for row in latest}
+        for article in proposals:
+            if article.get("image_url") and not any(
+                current_images.get(tid) and article["image_url"].endswith("/"+current_images[tid])
+                for tid in article["trend_ids"]
+            ):
+                article["image_url"] = None
         feed, sha = read_feed(token)
         updated = merge_feed(feed, proposals)
         if updated == feed:
