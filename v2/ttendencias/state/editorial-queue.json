@@ -33658,13 +33658,13 @@
       "trend_id": "trv2-bfb1f608fce23e28eafc8efb",
       "name": "Pau Navarro",
       "revision": 2,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "c1b48f82fe00d4d4",
       "requested_at": "2026-11-22T15:10:10.317979+00:00",
       "updated_at": "2026-11-22T15:10:10.317979+00:00",
       "previous_explanation": null,
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -33677,7 +33677,13 @@
           "archived_at": "2026-11-22T15:10:10.317979+00:00"
         }
       ],
-      "incident_retries": 1
+      "incident_retries": 1,
+      "lease": {
+        "token": "989aa865410b03a2a38c96c6b968528c3138c290d41ca677",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-22T15:17:51.188053+00:00",
+        "expires_at": "2026-11-22T15:57:51.188053+00:00"
+      }
     },
     "trv2-3020cd69939056b9a3de24cb": {
       "trend_id": "trv2-3020cd69939056b9a3de24cb",
