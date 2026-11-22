@@ -1,7 +1,7 @@
 {
   "project": "TTendencias",
   "country": "ES",
-  "captured_at": "2026-11-22T08:01:03+01:00",
+  "captured_at": "2026-11-22T08:10:41+01:00",
   "primary_source": "getdaytrends",
   "selection_method": "getdaytrends-spain-now",
   "sources_used": [
@@ -13,66 +13,414 @@
     "xtrendsiamrohit"
   ],
   "live_verified": false,
-  "source_observation_age_minutes": 1.0,
+  "source_observation_age_minutes": 10.0,
   "freshness_note": "GetDayTrends España · Ahora: orden directo 1-30; origen X sin verificación independiente",
   "reliability": "unverified",
   "top10": [
     "#GHVIP21N",
     "Russell",
+    "#FelizDomingo",
     "Verstappen",
-    "#LasVegasGP",
-    "Hamilton",
     "Leclerc",
-    "Betis",
+    "#LasVegasGP",
     "Sanchez",
-    "hadjar",
-    "Norris"
+    "Hamilton",
+    "Betis",
+    "Celta"
   ],
   "top30": [
     "#GHVIP21N",
     "Russell",
+    "#FelizDomingo",
     "Verstappen",
-    "#LasVegasGP",
-    "Hamilton",
     "Leclerc",
-    "Betis",
+    "#LasVegasGP",
     "Sanchez",
-    "hadjar",
-    "Norris",
+    "Hamilton",
+    "Betis",
     "Celta",
     "ESPI",
     "Kike Salas",
-    "Antonelli",
-    "Safety Car",
     "Trent",
-    "Piastri",
+    "hadjar",
+    "Ferrari",
     "#ElGranDerbi",
-    "Sainz",
+    "Norris",
+    "Antonelli",
     "#MalasLenguasN",
+    "McLaren",
     "Lindblad",
     "Antony",
+    "Piastri",
     "Soria",
-    "Feijoo",
     "Lobato",
+    "Feijoo",
     "Sevilla",
-    "Ferrari",
-    "#EllaSíSeVaAtrever",
-    "McLaren",
-    "Cristina"
+    "Sainz",
+    "Cristina",
+    "Bernabéu"
   ],
   "rank_movement_version": 3,
   "rank_movement_history": {
     "betis": {
-      "rank": 7,
+      "rank": 9,
       "name": "Betis",
       "movement_version": 3,
       "movement": "down",
-      "previous_rank": 3,
-      "rank_delta": -4,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
+      "previous_rank": 7,
+      "rank_delta": -2,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
       "entered_top30_at": "2026-11-21T19:10:51+01:00",
       "first_seen_at": "2026-11-21T16:10:39+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00"
+      "last_seen_at": "2026-11-22T08:10:41+01:00"
+    },
+    "sevilla": {
+      "rank": 27,
+      "name": "Sevilla",
+      "movement_version": 3,
+      "movement": "down",
+      "previous_rank": 26,
+      "rank_delta": -1,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
+      "entered_top30_at": "2026-11-21T19:10:51+01:00",
+      "first_seen_at": "2026-11-21T19:10:51+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00"
+    },
+    "kike salas": {
+      "rank": 12,
+      "name": "Kike Salas",
+      "movement_version": 3,
+      "movement": "up",
+      "previous_rank": 13,
+      "rank_delta": 1,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
+      "entered_top30_at": "2026-11-21T19:10:51+01:00",
+      "first_seen_at": "2026-11-21T19:10:51+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00"
+    },
+    "antony": {
+      "rank": 22,
+      "name": "Antony",
+      "movement_version": 3,
+      "movement": "down",
+      "previous_rank": 15,
+      "rank_delta": -7,
+      "last_changed_at": "2026-11-22T07:10:38+01:00",
+      "entered_top30_at": "2026-11-21T20:10:40+01:00",
+      "first_seen_at": "2026-11-21T20:10:40+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00"
+    },
+    "celta": {
+      "rank": 10,
+      "name": "Celta",
+      "movement_version": 3,
+      "movement": "up",
+      "previous_rank": 11,
+      "rank_delta": 1,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
+      "entered_top30_at": "2026-11-21T21:04:11+01:00",
+      "first_seen_at": "2026-11-21T21:04:11+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00"
+    },
+    "trent": {
+      "rank": 13,
+      "name": "Trent",
+      "movement_version": 3,
+      "movement": "up",
+      "previous_rank": 16,
+      "rank_delta": 3,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
+      "entered_top30_at": "2026-11-21T22:10:41+01:00",
+      "first_seen_at": "2026-11-21T22:10:41+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00"
+    },
+    "malaslenguasn": {
+      "rank": 19,
+      "name": "#MalasLenguasN",
+      "movement_version": 3,
+      "movement": "up",
+      "previous_rank": 20,
+      "rank_delta": 1,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
+      "entered_top30_at": "2026-11-21T23:10:42+01:00",
+      "first_seen_at": "2026-10-31T23:21:01+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00"
+    },
+    "espi": {
+      "rank": 11,
+      "name": "ESPI",
+      "movement_version": 3,
+      "movement": "up",
+      "previous_rank": 12,
+      "rank_delta": 1,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
+      "entered_top30_at": "2026-11-21T23:10:42+01:00",
+      "first_seen_at": "2026-11-21T23:10:42+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00"
+    },
+    "cristina": {
+      "rank": 29,
+      "name": "Cristina",
+      "movement_version": 3,
+      "movement": "up",
+      "previous_rank": 30,
+      "rank_delta": 1,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
+      "entered_top30_at": "2026-11-22T03:10:37+01:00",
+      "first_seen_at": "2026-11-18T23:10:52+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00"
+    },
+    "elgranderbi": {
+      "rank": 16,
+      "name": "#ElGranDerbi",
+      "movement_version": 3,
+      "movement": "up",
+      "previous_rank": 18,
+      "rank_delta": 2,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
+      "entered_top30_at": "2026-11-22T04:10:42+01:00",
+      "first_seen_at": "2026-11-21T18:10:41+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00"
+    },
+    "soria": {
+      "rank": 24,
+      "name": "Soria",
+      "movement_version": 3,
+      "movement": "down",
+      "previous_rank": 23,
+      "rank_delta": -1,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
+      "entered_top30_at": "2026-11-22T04:10:42+01:00",
+      "first_seen_at": "2026-11-21T00:10:38+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00"
+    },
+    "feijoo": {
+      "rank": 26,
+      "name": "Feijoo",
+      "movement_version": 3,
+      "movement": "down",
+      "previous_rank": 24,
+      "rank_delta": -2,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
+      "entered_top30_at": "2026-11-22T04:10:42+01:00",
+      "first_seen_at": "2026-11-12T19:05:34+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00"
+    },
+    "sanchez": {
+      "rank": 7,
+      "name": "Sanchez",
+      "movement_version": 3,
+      "movement": "up",
+      "previous_rank": 8,
+      "rank_delta": 1,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
+      "entered_top30_at": "2026-11-22T04:10:42+01:00",
+      "first_seen_at": "2026-11-05T14:41:01+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00"
+    },
+    "ghvip21n": {
+      "rank": 1,
+      "name": "#GHVIP21N",
+      "movement_version": 3,
+      "movement": "flat",
+      "previous_rank": null,
+      "rank_delta": null,
+      "last_changed_at": null,
+      "entered_top30_at": "2026-11-22T06:10:44+01:00",
+      "first_seen_at": "2026-11-21T01:10:42+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00"
+    },
+    "verstappen": {
+      "rank": 4,
+      "name": "Verstappen",
+      "movement_version": 3,
+      "movement": "down",
+      "previous_rank": 3,
+      "rank_delta": -1,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
+      "entered_top30_at": "2026-11-22T06:10:44+01:00",
+      "first_seen_at": "2026-11-21T06:10:38+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00"
+    },
+    "lasvegasgp": {
+      "rank": 6,
+      "name": "#LasVegasGP",
+      "movement_version": 3,
+      "movement": "down",
+      "previous_rank": 4,
+      "rank_delta": -2,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
+      "entered_top30_at": "2026-11-22T06:10:44+01:00",
+      "first_seen_at": "2026-11-21T07:10:43+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00"
+    },
+    "hadjar": {
+      "rank": 14,
+      "name": "hadjar",
+      "movement_version": 3,
+      "movement": "down",
+      "previous_rank": 9,
+      "rank_delta": -5,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
+      "entered_top30_at": "2026-11-22T06:10:44+01:00",
+      "first_seen_at": "2026-11-22T06:10:44+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00"
+    },
+    "lindblad": {
+      "rank": 21,
+      "name": "Lindblad",
+      "movement_version": 3,
+      "movement": "down",
+      "previous_rank": 7,
+      "rank_delta": -14,
+      "last_changed_at": "2026-11-22T07:10:38+01:00",
+      "entered_top30_at": "2026-11-22T06:10:44+01:00",
+      "first_seen_at": "2026-11-22T06:10:44+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00"
+    },
+    "hamilton": {
+      "rank": 8,
+      "name": "Hamilton",
+      "movement_version": 3,
+      "movement": "down",
+      "previous_rank": 5,
+      "rank_delta": -3,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
+      "entered_top30_at": "2026-11-22T06:10:44+01:00",
+      "first_seen_at": "2026-11-22T06:10:44+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00"
+    },
+    "russell": {
+      "rank": 2,
+      "name": "Russell",
+      "movement_version": 3,
+      "movement": "up",
+      "previous_rank": 20,
+      "rank_delta": 18,
+      "last_changed_at": "2026-11-22T07:10:38+01:00",
+      "entered_top30_at": "2026-11-22T06:10:44+01:00",
+      "first_seen_at": "2026-11-22T06:10:44+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00"
+    },
+    "antonelli": {
+      "rank": 18,
+      "name": "Antonelli",
+      "movement_version": 3,
+      "movement": "down",
+      "previous_rank": 14,
+      "rank_delta": -4,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
+      "entered_top30_at": "2026-11-22T07:10:38+01:00",
+      "first_seen_at": "2026-11-21T07:10:43+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00"
+    },
+    "ferrari": {
+      "rank": 15,
+      "name": "Ferrari",
+      "movement_version": 3,
+      "movement": "up",
+      "previous_rank": 27,
+      "rank_delta": 12,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
+      "entered_top30_at": "2026-11-22T07:10:38+01:00",
+      "first_seen_at": "2026-11-21T06:10:38+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00"
+    },
+    "sainz": {
+      "rank": 28,
+      "name": "Sainz",
+      "movement_version": 3,
+      "movement": "down",
+      "previous_rank": 19,
+      "rank_delta": -9,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
+      "entered_top30_at": "2026-11-22T07:10:38+01:00",
+      "first_seen_at": "2026-11-21T07:10:43+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00"
+    },
+    "norris": {
+      "rank": 17,
+      "name": "Norris",
+      "movement_version": 3,
+      "movement": "down",
+      "previous_rank": 10,
+      "rank_delta": -7,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
+      "entered_top30_at": "2026-11-22T07:10:38+01:00",
+      "first_seen_at": "2026-11-21T06:10:38+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00"
+    },
+    "leclerc": {
+      "rank": 5,
+      "name": "Leclerc",
+      "movement_version": 3,
+      "movement": "up",
+      "previous_rank": 6,
+      "rank_delta": 1,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
+      "entered_top30_at": "2026-11-22T07:10:38+01:00",
+      "first_seen_at": "2026-11-21T07:10:43+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00"
+    },
+    "piastri": {
+      "rank": 23,
+      "name": "Piastri",
+      "movement_version": 3,
+      "movement": "down",
+      "previous_rank": 17,
+      "rank_delta": -6,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
+      "entered_top30_at": "2026-11-22T07:10:38+01:00",
+      "first_seen_at": "2026-11-22T07:10:38+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00"
+    },
+    "lobato": {
+      "rank": 25,
+      "name": "Lobato",
+      "movement_version": 3,
+      "movement": "flat",
+      "previous_rank": null,
+      "rank_delta": null,
+      "last_changed_at": null,
+      "entered_top30_at": "2026-11-22T07:10:38+01:00",
+      "first_seen_at": "2026-11-22T07:10:38+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00"
+    },
+    "mclaren": {
+      "rank": 20,
+      "name": "McLaren",
+      "movement_version": 3,
+      "movement": "up",
+      "previous_rank": 29,
+      "rank_delta": 9,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
+      "entered_top30_at": "2026-11-22T07:10:38+01:00",
+      "first_seen_at": "2026-11-22T07:10:38+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00"
+    },
+    "bernabeu": {
+      "rank": 30,
+      "name": "Bernabéu",
+      "movement_version": 3,
+      "movement": "new",
+      "previous_rank": null,
+      "rank_delta": null,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
+      "entered_top30_at": "2026-11-22T08:10:41+01:00",
+      "first_seen_at": "2026-11-21T22:10:41+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00"
+    },
+    "felizdomingo": {
+      "rank": 3,
+      "name": "#FelizDomingo",
+      "movement_version": 3,
+      "movement": "new",
+      "previous_rank": null,
+      "rank_delta": null,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
+      "entered_top30_at": "2026-11-22T08:10:41+01:00",
+      "first_seen_at": "2026-11-01T08:31:02+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00"
     },
     "ellasisevaatrever": {
       "rank": 28,
@@ -86,222 +434,6 @@
       "first_seen_at": "2026-11-21T19:10:51+01:00",
       "last_seen_at": "2026-11-22T08:01:03+01:00"
     },
-    "sevilla": {
-      "rank": 26,
-      "name": "Sevilla",
-      "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 18,
-      "rank_delta": -8,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-21T19:10:51+01:00",
-      "first_seen_at": "2026-11-21T19:10:51+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00"
-    },
-    "kike salas": {
-      "rank": 13,
-      "name": "Kike Salas",
-      "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 8,
-      "rank_delta": -5,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-21T19:10:51+01:00",
-      "first_seen_at": "2026-11-21T19:10:51+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00"
-    },
-    "antony": {
-      "rank": 22,
-      "name": "Antony",
-      "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 15,
-      "rank_delta": -7,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-21T20:10:40+01:00",
-      "first_seen_at": "2026-11-21T20:10:40+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00"
-    },
-    "celta": {
-      "rank": 11,
-      "name": "Celta",
-      "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 5,
-      "rank_delta": -6,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-21T21:04:11+01:00",
-      "first_seen_at": "2026-11-21T21:04:11+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00"
-    },
-    "trent": {
-      "rank": 16,
-      "name": "Trent",
-      "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 12,
-      "rank_delta": -4,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-21T22:10:41+01:00",
-      "first_seen_at": "2026-11-21T22:10:41+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00"
-    },
-    "malaslenguasn": {
-      "rank": 20,
-      "name": "#MalasLenguasN",
-      "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 11,
-      "rank_delta": -9,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-21T23:10:42+01:00",
-      "first_seen_at": "2026-10-31T23:21:01+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00"
-    },
-    "espi": {
-      "rank": 12,
-      "name": "ESPI",
-      "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 6,
-      "rank_delta": -6,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-21T23:10:42+01:00",
-      "first_seen_at": "2026-11-21T23:10:42+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00"
-    },
-    "cristina": {
-      "rank": 30,
-      "name": "Cristina",
-      "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 21,
-      "rank_delta": -9,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-22T03:10:37+01:00",
-      "first_seen_at": "2026-11-18T23:10:52+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00"
-    },
-    "elgranderbi": {
-      "rank": 18,
-      "name": "#ElGranDerbi",
-      "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 13,
-      "rank_delta": -5,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-22T04:10:42+01:00",
-      "first_seen_at": "2026-11-21T18:10:41+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00"
-    },
-    "soria": {
-      "rank": 23,
-      "name": "Soria",
-      "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 16,
-      "rank_delta": -7,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-22T04:10:42+01:00",
-      "first_seen_at": "2026-11-21T00:10:38+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00"
-    },
-    "feijoo": {
-      "rank": 24,
-      "name": "Feijoo",
-      "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 17,
-      "rank_delta": -7,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-22T04:10:42+01:00",
-      "first_seen_at": "2026-11-12T19:05:34+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00"
-    },
-    "sanchez": {
-      "rank": 8,
-      "name": "Sanchez",
-      "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 4,
-      "rank_delta": -4,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-22T04:10:42+01:00",
-      "first_seen_at": "2026-11-05T14:41:01+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00"
-    },
-    "ghvip21n": {
-      "rank": 1,
-      "name": "#GHVIP21N",
-      "movement_version": 3,
-      "movement": "flat",
-      "previous_rank": null,
-      "rank_delta": null,
-      "last_changed_at": null,
-      "entered_top30_at": "2026-11-22T06:10:44+01:00",
-      "first_seen_at": "2026-11-21T01:10:42+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00"
-    },
-    "verstappen": {
-      "rank": 3,
-      "name": "Verstappen",
-      "movement_version": 3,
-      "movement": "up",
-      "previous_rank": 22,
-      "rank_delta": 19,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-22T06:10:44+01:00",
-      "first_seen_at": "2026-11-21T06:10:38+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00"
-    },
-    "lasvegasgp": {
-      "rank": 4,
-      "name": "#LasVegasGP",
-      "movement_version": 3,
-      "movement": "up",
-      "previous_rank": 14,
-      "rank_delta": 10,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-22T06:10:44+01:00",
-      "first_seen_at": "2026-11-21T07:10:43+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00"
-    },
-    "hadjar": {
-      "rank": 9,
-      "name": "hadjar",
-      "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 2,
-      "rank_delta": -7,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-22T06:10:44+01:00",
-      "first_seen_at": "2026-11-22T06:10:44+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00"
-    },
-    "lindblad": {
-      "rank": 21,
-      "name": "Lindblad",
-      "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 7,
-      "rank_delta": -14,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-22T06:10:44+01:00",
-      "first_seen_at": "2026-11-22T06:10:44+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00"
-    },
-    "hamilton": {
-      "rank": 5,
-      "name": "Hamilton",
-      "movement_version": 3,
-      "movement": "up",
-      "previous_rank": 9,
-      "rank_delta": 4,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-22T06:10:44+01:00",
-      "first_seen_at": "2026-11-22T06:10:44+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00"
-    },
     "safety car": {
       "rank": 15,
       "name": "Safety Car",
@@ -312,114 +444,6 @@
       "last_changed_at": "2026-11-22T07:10:38+01:00",
       "entered_top30_at": "2026-11-22T06:10:44+01:00",
       "first_seen_at": "2026-11-22T06:10:44+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00"
-    },
-    "russell": {
-      "rank": 2,
-      "name": "Russell",
-      "movement_version": 3,
-      "movement": "up",
-      "previous_rank": 20,
-      "rank_delta": 18,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-22T06:10:44+01:00",
-      "first_seen_at": "2026-11-22T06:10:44+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00"
-    },
-    "antonelli": {
-      "rank": 14,
-      "name": "Antonelli",
-      "movement_version": 3,
-      "movement": "new",
-      "previous_rank": null,
-      "rank_delta": null,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-22T07:10:38+01:00",
-      "first_seen_at": "2026-11-21T07:10:43+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00"
-    },
-    "ferrari": {
-      "rank": 27,
-      "name": "Ferrari",
-      "movement_version": 3,
-      "movement": "new",
-      "previous_rank": null,
-      "rank_delta": null,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-22T07:10:38+01:00",
-      "first_seen_at": "2026-11-21T06:10:38+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00"
-    },
-    "sainz": {
-      "rank": 19,
-      "name": "Sainz",
-      "movement_version": 3,
-      "movement": "new",
-      "previous_rank": null,
-      "rank_delta": null,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-22T07:10:38+01:00",
-      "first_seen_at": "2026-11-21T07:10:43+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00"
-    },
-    "norris": {
-      "rank": 10,
-      "name": "Norris",
-      "movement_version": 3,
-      "movement": "new",
-      "previous_rank": null,
-      "rank_delta": null,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-22T07:10:38+01:00",
-      "first_seen_at": "2026-11-21T06:10:38+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00"
-    },
-    "leclerc": {
-      "rank": 6,
-      "name": "Leclerc",
-      "movement_version": 3,
-      "movement": "new",
-      "previous_rank": null,
-      "rank_delta": null,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-22T07:10:38+01:00",
-      "first_seen_at": "2026-11-21T07:10:43+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00"
-    },
-    "piastri": {
-      "rank": 17,
-      "name": "Piastri",
-      "movement_version": 3,
-      "movement": "new",
-      "previous_rank": null,
-      "rank_delta": null,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-22T07:10:38+01:00",
-      "first_seen_at": "2026-11-22T07:10:38+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00"
-    },
-    "lobato": {
-      "rank": 25,
-      "name": "Lobato",
-      "movement_version": 3,
-      "movement": "new",
-      "previous_rank": null,
-      "rank_delta": null,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-22T07:10:38+01:00",
-      "first_seen_at": "2026-11-22T07:10:38+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00"
-    },
-    "mclaren": {
-      "rank": 29,
-      "name": "McLaren",
-      "movement_version": 3,
-      "movement": "new",
-      "previous_rank": null,
-      "rank_delta": null,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-22T07:10:38+01:00",
-      "first_seen_at": "2026-11-22T07:10:38+01:00",
       "last_seen_at": "2026-11-22T08:01:03+01:00"
     },
     "isco": {
@@ -465,18 +489,6 @@
       "movement": "down",
       "previous_rank": 19,
       "rank_delta": -6,
-      "last_changed_at": "2026-11-22T06:10:44+01:00",
-      "entered_top30_at": "2026-11-21T22:10:41+01:00",
-      "first_seen_at": "2026-11-21T22:10:41+01:00",
-      "last_seen_at": "2026-11-22T07:01:00+01:00"
-    },
-    "bernabeu": {
-      "rank": 23,
-      "name": "Bernabéu",
-      "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 16,
-      "rank_delta": -7,
       "last_changed_at": "2026-11-22T06:10:44+01:00",
       "entered_top30_at": "2026-11-21T22:10:41+01:00",
       "first_seen_at": "2026-11-21T22:10:41+01:00",
@@ -8102,18 +8114,6 @@
       "first_seen_at": "2026-11-16T00:10:36+01:00",
       "last_seen_at": "2026-11-16T08:01:01+01:00"
     },
-    "felizdomingo": {
-      "rank": 8,
-      "name": "#FelizDomingo",
-      "movement_version": 3,
-      "movement": "up",
-      "previous_rank": 9,
-      "rank_delta": 1,
-      "last_changed_at": "2026-11-16T05:10:51+01:00",
-      "entered_top30_at": "2026-11-16T04:02:35+01:00",
-      "first_seen_at": "2026-11-01T08:31:02+01:00",
-      "last_seen_at": "2026-11-16T07:01:09+01:00"
-    },
     "isabel pantoja": {
       "rank": 29,
       "name": "Isabel Pantoja",
@@ -9205,18 +9205,6 @@
       "entered_top30_at": "2026-11-15T08:04:34+01:00",
       "first_seen_at": "2026-11-13T23:10:54+01:00",
       "last_seen_at": "2026-11-15T09:01:16+01:00"
-    },
-    "medic": {
-      "rank": 6,
-      "name": "Medic",
-      "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 4,
-      "rank_delta": -2,
-      "last_changed_at": "2026-11-15T07:10:49+01:00",
-      "entered_top30_at": "2026-11-15T06:01:54+01:00",
-      "first_seen_at": "2026-11-15T06:01:54+01:00",
-      "last_seen_at": "2026-11-15T08:01:16+01:00"
     }
   },
   "items": [
@@ -9246,219 +9234,219 @@
     },
     {
       "rank": 3,
+      "name": "#FelizDomingo",
+      "movement_version": 3,
+      "movement": "new",
+      "previous_rank": null,
+      "rank_delta": null,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
+      "entered_top30_at": "2026-11-22T08:10:41+01:00",
+      "first_seen_at": "2026-11-01T08:31:02+01:00",
+      "entered_top10_at": "2026-11-22T08:10:41+01:00"
+    },
+    {
+      "rank": 4,
       "name": "Verstappen",
       "movement_version": 3,
-      "movement": "up",
-      "previous_rank": 22,
-      "rank_delta": 19,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
+      "movement": "down",
+      "previous_rank": 3,
+      "rank_delta": -1,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
       "entered_top30_at": "2026-11-22T06:10:44+01:00",
       "first_seen_at": "2026-11-21T06:10:38+01:00",
       "entered_top10_at": "2026-11-22T07:10:38+01:00"
     },
     {
-      "rank": 4,
-      "name": "#LasVegasGP",
+      "rank": 5,
+      "name": "Leclerc",
       "movement_version": 3,
       "movement": "up",
-      "previous_rank": 14,
-      "rank_delta": 10,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-22T06:10:44+01:00",
+      "previous_rank": 6,
+      "rank_delta": 1,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
+      "entered_top30_at": "2026-11-22T07:10:38+01:00",
       "first_seen_at": "2026-11-21T07:10:43+01:00",
       "entered_top10_at": "2026-11-22T07:10:38+01:00"
     },
     {
-      "rank": 5,
-      "name": "Hamilton",
-      "movement_version": 3,
-      "movement": "up",
-      "previous_rank": 9,
-      "rank_delta": 4,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-22T06:10:44+01:00",
-      "first_seen_at": "2026-11-22T06:10:44+01:00",
-      "entered_top10_at": "2026-11-22T06:10:44+01:00"
-    },
-    {
       "rank": 6,
-      "name": "Leclerc",
+      "name": "#LasVegasGP",
       "movement_version": 3,
-      "movement": "new",
-      "previous_rank": null,
-      "rank_delta": null,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-22T07:10:38+01:00",
+      "movement": "down",
+      "previous_rank": 4,
+      "rank_delta": -2,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
+      "entered_top30_at": "2026-11-22T06:10:44+01:00",
       "first_seen_at": "2026-11-21T07:10:43+01:00",
       "entered_top10_at": "2026-11-22T07:10:38+01:00"
     },
     {
       "rank": 7,
-      "name": "Betis",
-      "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 3,
-      "rank_delta": -4,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-21T19:10:51+01:00",
-      "first_seen_at": "2026-11-21T16:10:39+01:00",
-      "entered_top10_at": "2026-11-21T19:10:51+01:00"
-    },
-    {
-      "rank": 8,
       "name": "Sanchez",
       "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 4,
-      "rank_delta": -4,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
+      "movement": "up",
+      "previous_rank": 8,
+      "rank_delta": 1,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
       "entered_top30_at": "2026-11-22T04:10:42+01:00",
       "first_seen_at": "2026-11-05T14:41:01+01:00",
       "entered_top10_at": "2026-11-22T04:10:42+01:00"
     },
     {
-      "rank": 9,
-      "name": "hadjar",
+      "rank": 8,
+      "name": "Hamilton",
       "movement_version": 3,
       "movement": "down",
-      "previous_rank": 2,
-      "rank_delta": -7,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
+      "previous_rank": 5,
+      "rank_delta": -3,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
       "entered_top30_at": "2026-11-22T06:10:44+01:00",
       "first_seen_at": "2026-11-22T06:10:44+01:00",
       "entered_top10_at": "2026-11-22T06:10:44+01:00"
     },
     {
+      "rank": 9,
+      "name": "Betis",
+      "movement_version": 3,
+      "movement": "down",
+      "previous_rank": 7,
+      "rank_delta": -2,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
+      "entered_top30_at": "2026-11-21T19:10:51+01:00",
+      "first_seen_at": "2026-11-21T16:10:39+01:00",
+      "entered_top10_at": "2026-11-21T19:10:51+01:00"
+    },
+    {
       "rank": 10,
+      "name": "Celta",
+      "movement_version": 3,
+      "movement": "up",
+      "previous_rank": 11,
+      "rank_delta": 1,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
+      "entered_top30_at": "2026-11-21T21:04:11+01:00",
+      "first_seen_at": "2026-11-21T21:04:11+01:00",
+      "entered_top10_at": "2026-11-22T08:10:41+01:00"
+    },
+    {
+      "rank": 11,
+      "name": "ESPI",
+      "movement_version": 3,
+      "movement": "up",
+      "previous_rank": 12,
+      "rank_delta": 1,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
+      "entered_top30_at": "2026-11-21T23:10:42+01:00",
+      "first_seen_at": "2026-11-21T23:10:42+01:00",
+      "entered_top10_at": "2026-11-22T08:10:41+01:00"
+    },
+    {
+      "rank": 12,
+      "name": "Kike Salas",
+      "movement_version": 3,
+      "movement": "up",
+      "previous_rank": 13,
+      "rank_delta": 1,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
+      "entered_top30_at": "2026-11-21T19:10:51+01:00",
+      "first_seen_at": "2026-11-21T19:10:51+01:00",
+      "entered_top10_at": "2026-11-22T08:10:41+01:00"
+    },
+    {
+      "rank": 13,
+      "name": "Trent",
+      "movement_version": 3,
+      "movement": "up",
+      "previous_rank": 16,
+      "rank_delta": 3,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
+      "entered_top30_at": "2026-11-21T22:10:41+01:00",
+      "first_seen_at": "2026-11-21T22:10:41+01:00",
+      "entered_top10_at": "2026-11-22T08:10:41+01:00"
+    },
+    {
+      "rank": 14,
+      "name": "hadjar",
+      "movement_version": 3,
+      "movement": "down",
+      "previous_rank": 9,
+      "rank_delta": -5,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
+      "entered_top30_at": "2026-11-22T06:10:44+01:00",
+      "first_seen_at": "2026-11-22T06:10:44+01:00",
+      "entered_top10_at": "2026-11-22T06:10:44+01:00"
+    },
+    {
+      "rank": 15,
+      "name": "Ferrari",
+      "movement_version": 3,
+      "movement": "up",
+      "previous_rank": 27,
+      "rank_delta": 12,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
+      "entered_top30_at": "2026-11-22T07:10:38+01:00",
+      "first_seen_at": "2026-11-21T06:10:38+01:00",
+      "entered_top10_at": "2026-11-22T08:10:41+01:00"
+    },
+    {
+      "rank": 16,
+      "name": "#ElGranDerbi",
+      "movement_version": 3,
+      "movement": "up",
+      "previous_rank": 18,
+      "rank_delta": 2,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
+      "entered_top30_at": "2026-11-22T04:10:42+01:00",
+      "first_seen_at": "2026-11-21T18:10:41+01:00",
+      "entered_top10_at": "2026-11-22T08:10:41+01:00"
+    },
+    {
+      "rank": 17,
       "name": "Norris",
       "movement_version": 3,
-      "movement": "new",
-      "previous_rank": null,
-      "rank_delta": null,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
+      "movement": "down",
+      "previous_rank": 10,
+      "rank_delta": -7,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
       "entered_top30_at": "2026-11-22T07:10:38+01:00",
       "first_seen_at": "2026-11-21T06:10:38+01:00",
       "entered_top10_at": "2026-11-22T07:10:38+01:00"
     },
     {
-      "rank": 11,
-      "name": "Celta",
-      "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 5,
-      "rank_delta": -6,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-21T21:04:11+01:00",
-      "first_seen_at": "2026-11-21T21:04:11+01:00",
-      "entered_top10_at": "2026-11-22T08:01:03+01:00"
-    },
-    {
-      "rank": 12,
-      "name": "ESPI",
-      "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 6,
-      "rank_delta": -6,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-21T23:10:42+01:00",
-      "first_seen_at": "2026-11-21T23:10:42+01:00",
-      "entered_top10_at": "2026-11-22T08:01:03+01:00"
-    },
-    {
-      "rank": 13,
-      "name": "Kike Salas",
-      "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 8,
-      "rank_delta": -5,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-21T19:10:51+01:00",
-      "first_seen_at": "2026-11-21T19:10:51+01:00",
-      "entered_top10_at": "2026-11-22T08:01:03+01:00"
-    },
-    {
-      "rank": 14,
+      "rank": 18,
       "name": "Antonelli",
       "movement_version": 3,
-      "movement": "new",
-      "previous_rank": null,
-      "rank_delta": null,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
+      "movement": "down",
+      "previous_rank": 14,
+      "rank_delta": -4,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
       "entered_top30_at": "2026-11-22T07:10:38+01:00",
       "first_seen_at": "2026-11-21T07:10:43+01:00",
-      "entered_top10_at": "2026-11-22T08:01:03+01:00"
-    },
-    {
-      "rank": 15,
-      "name": "Safety Car",
-      "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 10,
-      "rank_delta": -5,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-22T06:10:44+01:00",
-      "first_seen_at": "2026-11-22T06:10:44+01:00",
-      "entered_top10_at": "2026-11-22T08:01:03+01:00"
-    },
-    {
-      "rank": 16,
-      "name": "Trent",
-      "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 12,
-      "rank_delta": -4,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-21T22:10:41+01:00",
-      "first_seen_at": "2026-11-21T22:10:41+01:00",
-      "entered_top10_at": "2026-11-22T08:01:03+01:00"
-    },
-    {
-      "rank": 17,
-      "name": "Piastri",
-      "movement_version": 3,
-      "movement": "new",
-      "previous_rank": null,
-      "rank_delta": null,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-22T07:10:38+01:00",
-      "first_seen_at": "2026-11-22T07:10:38+01:00",
-      "entered_top10_at": "2026-11-22T08:01:03+01:00"
-    },
-    {
-      "rank": 18,
-      "name": "#ElGranDerbi",
-      "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 13,
-      "rank_delta": -5,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-22T04:10:42+01:00",
-      "first_seen_at": "2026-11-21T18:10:41+01:00",
-      "entered_top10_at": "2026-11-22T08:01:03+01:00"
+      "entered_top10_at": "2026-11-22T08:10:41+01:00"
     },
     {
       "rank": 19,
-      "name": "Sainz",
+      "name": "#MalasLenguasN",
       "movement_version": 3,
-      "movement": "new",
-      "previous_rank": null,
-      "rank_delta": null,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-22T07:10:38+01:00",
-      "first_seen_at": "2026-11-21T07:10:43+01:00",
-      "entered_top10_at": "2026-11-22T08:01:03+01:00"
+      "movement": "up",
+      "previous_rank": 20,
+      "rank_delta": 1,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
+      "entered_top30_at": "2026-11-21T23:10:42+01:00",
+      "first_seen_at": "2026-10-31T23:21:01+01:00",
+      "entered_top10_at": "2026-11-22T08:10:41+01:00"
     },
     {
       "rank": 20,
-      "name": "#MalasLenguasN",
+      "name": "McLaren",
       "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 11,
-      "rank_delta": -9,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-21T23:10:42+01:00",
-      "first_seen_at": "2026-10-31T23:21:01+01:00",
-      "entered_top10_at": "2026-11-22T08:01:03+01:00"
+      "movement": "up",
+      "previous_rank": 29,
+      "rank_delta": 9,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
+      "entered_top30_at": "2026-11-22T07:10:38+01:00",
+      "first_seen_at": "2026-11-22T07:10:38+01:00",
+      "entered_top10_at": "2026-11-22T08:10:41+01:00"
     },
     {
       "rank": 21,
@@ -9470,7 +9458,7 @@
       "last_changed_at": "2026-11-22T07:10:38+01:00",
       "entered_top30_at": "2026-11-22T06:10:44+01:00",
       "first_seen_at": "2026-11-22T06:10:44+01:00",
-      "entered_top10_at": "2026-11-22T08:01:03+01:00"
+      "entered_top10_at": "2026-11-22T08:10:41+01:00"
     },
     {
       "rank": 22,
@@ -9482,222 +9470,111 @@
       "last_changed_at": "2026-11-22T07:10:38+01:00",
       "entered_top30_at": "2026-11-21T20:10:40+01:00",
       "first_seen_at": "2026-11-21T20:10:40+01:00",
-      "entered_top10_at": "2026-11-22T08:01:03+01:00"
+      "entered_top10_at": "2026-11-22T08:10:41+01:00"
     },
     {
       "rank": 23,
-      "name": "Soria",
-      "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 16,
-      "rank_delta": -7,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-22T04:10:42+01:00",
-      "first_seen_at": "2026-11-21T00:10:38+01:00",
-      "entered_top10_at": "2026-11-22T08:01:03+01:00"
-    },
-    {
-      "rank": 24,
-      "name": "Feijoo",
+      "name": "Piastri",
       "movement_version": 3,
       "movement": "down",
       "previous_rank": 17,
-      "rank_delta": -7,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
+      "rank_delta": -6,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
+      "entered_top30_at": "2026-11-22T07:10:38+01:00",
+      "first_seen_at": "2026-11-22T07:10:38+01:00",
+      "entered_top10_at": "2026-11-22T08:10:41+01:00"
+    },
+    {
+      "rank": 24,
+      "name": "Soria",
+      "movement_version": 3,
+      "movement": "down",
+      "previous_rank": 23,
+      "rank_delta": -1,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
       "entered_top30_at": "2026-11-22T04:10:42+01:00",
-      "first_seen_at": "2026-11-12T19:05:34+01:00",
-      "entered_top10_at": "2026-11-22T08:01:03+01:00"
+      "first_seen_at": "2026-11-21T00:10:38+01:00",
+      "entered_top10_at": "2026-11-22T08:10:41+01:00"
     },
     {
       "rank": 25,
       "name": "Lobato",
       "movement_version": 3,
-      "movement": "new",
+      "movement": "flat",
       "previous_rank": null,
       "rank_delta": null,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
+      "last_changed_at": null,
       "entered_top30_at": "2026-11-22T07:10:38+01:00",
       "first_seen_at": "2026-11-22T07:10:38+01:00",
-      "entered_top10_at": "2026-11-22T08:01:03+01:00"
+      "entered_top10_at": "2026-11-22T08:10:41+01:00"
     },
     {
       "rank": 26,
-      "name": "Sevilla",
+      "name": "Feijoo",
       "movement_version": 3,
       "movement": "down",
-      "previous_rank": 18,
-      "rank_delta": -8,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-21T19:10:51+01:00",
-      "first_seen_at": "2026-11-21T19:10:51+01:00",
-      "entered_top10_at": "2026-11-22T08:01:03+01:00"
+      "previous_rank": 24,
+      "rank_delta": -2,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
+      "entered_top30_at": "2026-11-22T04:10:42+01:00",
+      "first_seen_at": "2026-11-12T19:05:34+01:00",
+      "entered_top10_at": "2026-11-22T08:10:41+01:00"
     },
     {
       "rank": 27,
-      "name": "Ferrari",
+      "name": "Sevilla",
       "movement_version": 3,
-      "movement": "new",
-      "previous_rank": null,
-      "rank_delta": null,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-22T07:10:38+01:00",
-      "first_seen_at": "2026-11-21T06:10:38+01:00",
-      "entered_top10_at": "2026-11-22T08:01:03+01:00"
+      "movement": "down",
+      "previous_rank": 26,
+      "rank_delta": -1,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
+      "entered_top30_at": "2026-11-21T19:10:51+01:00",
+      "first_seen_at": "2026-11-21T19:10:51+01:00",
+      "entered_top10_at": "2026-11-22T08:10:41+01:00"
     },
     {
       "rank": 28,
-      "name": "#EllaSíSeVaAtrever",
+      "name": "Sainz",
       "movement_version": 3,
       "movement": "down",
       "previous_rank": 19,
       "rank_delta": -9,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-21T19:10:51+01:00",
-      "first_seen_at": "2026-11-21T19:10:51+01:00",
-      "entered_top10_at": "2026-11-22T08:01:03+01:00"
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
+      "entered_top30_at": "2026-11-22T07:10:38+01:00",
+      "first_seen_at": "2026-11-21T07:10:43+01:00",
+      "entered_top10_at": "2026-11-22T08:10:41+01:00"
     },
     {
       "rank": 29,
-      "name": "McLaren",
+      "name": "Cristina",
+      "movement_version": 3,
+      "movement": "up",
+      "previous_rank": 30,
+      "rank_delta": 1,
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
+      "entered_top30_at": "2026-11-22T03:10:37+01:00",
+      "first_seen_at": "2026-11-18T23:10:52+01:00",
+      "entered_top10_at": "2026-11-22T08:10:41+01:00"
+    },
+    {
+      "rank": 30,
+      "name": "Bernabéu",
       "movement_version": 3,
       "movement": "new",
       "previous_rank": null,
       "rank_delta": null,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-22T07:10:38+01:00",
-      "first_seen_at": "2026-11-22T07:10:38+01:00",
-      "entered_top10_at": "2026-11-22T08:01:03+01:00"
-    },
-    {
-      "rank": 30,
-      "name": "Cristina",
-      "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 21,
-      "rank_delta": -9,
-      "last_changed_at": "2026-11-22T07:10:38+01:00",
-      "entered_top30_at": "2026-11-22T03:10:37+01:00",
-      "first_seen_at": "2026-11-18T23:10:52+01:00",
-      "entered_top10_at": "2026-11-22T08:01:03+01:00"
+      "last_changed_at": "2026-11-22T08:10:41+01:00",
+      "entered_top30_at": "2026-11-22T08:10:41+01:00",
+      "first_seen_at": "2026-11-21T22:10:41+01:00",
+      "entered_top10_at": "2026-11-22T08:10:41+01:00"
     }
   ],
-  "unchanged_from_previous": true,
-  "new_entries": [],
+  "unchanged_from_previous": false,
+  "new_entries": [
+    "#FelizDomingo",
+    "Celta"
+  ],
   "upcoming": [
-    {
-      "name": "Bernabéu",
-      "social_source_count": 4,
-      "social_sources": [
-        "fowtools",
-        "getdaytrends",
-        "trends24",
-        "xtrendsiamrohit"
-      ],
-      "best_observed_rank": 29,
-      "mean_observed_rank": 30.5,
-      "movement": "up",
-      "rank_history": [
-        {
-          "captured_at": "2026-11-21T21:50:38+01:00",
-          "best_rank": 9,
-          "source_count": 1
-        },
-        {
-          "captured_at": "2026-11-21T22:01:11+01:00",
-          "best_rank": 9,
-          "source_count": 1
-        },
-        {
-          "captured_at": "2026-11-22T07:10:38+01:00",
-          "best_rank": 23,
-          "source_count": 4
-        },
-        {
-          "captured_at": "2026-11-22T07:20:39+01:00",
-          "best_rank": 23,
-          "source_count": 4
-        },
-        {
-          "captured_at": "2026-11-22T07:31:00+01:00",
-          "best_rank": 29,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-11-22T07:40:45+01:00",
-          "best_rank": 29,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-11-22T07:50:38+01:00",
-          "best_rank": 29,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-11-22T08:01:03+01:00",
-          "best_rank": 29,
-          "source_count": 4
-        }
-      ],
-      "observations": 8,
-      "first_detected_at": "2026-11-21T21:50:38+01:00",
-      "news_source_count": 12,
-      "news_event_id": "ec010eb31109",
-      "news_title": "Real Madrid 2-1 Celta El Bernabéu ensalza a su nuevo ídolo: Espí vuelve a aparecer para salvar al Madrid laSexta Deportes 21 de noviembre de 2026, 23:04",
-      "news_status": "ELIGIBLE",
-      "news_first_seen": "2026-11-21T09:10:55.601205Z"
-    },
-    {
-      "name": "Mbappé",
-      "social_source_count": 4,
-      "social_sources": [
-        "fowtools",
-        "getdaytrends",
-        "trends24",
-        "xtrendsiamrohit"
-      ],
-      "best_observed_rank": 35,
-      "mean_observed_rank": 35.8,
-      "movement": "up",
-      "rank_history": [
-        {
-          "captured_at": "2026-11-22T07:10:38+01:00",
-          "best_rank": 25,
-          "source_count": 4
-        },
-        {
-          "captured_at": "2026-11-22T07:20:39+01:00",
-          "best_rank": 25,
-          "source_count": 4
-        },
-        {
-          "captured_at": "2026-11-22T07:31:00+01:00",
-          "best_rank": 35,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-11-22T07:40:45+01:00",
-          "best_rank": 35,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-11-22T07:50:38+01:00",
-          "best_rank": 35,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-11-22T08:01:03+01:00",
-          "best_rank": 35,
-          "source_count": 4
-        }
-      ],
-      "observations": 6,
-      "first_detected_at": "2026-11-22T07:10:38+01:00",
-      "news_source_count": 10,
-      "news_event_id": "a9e150d90503",
-      "news_title": "España se medirá a la Francia de Zidane y Mbappé en los cuartos de final de la Nations League",
-      "news_status": "ELIGIBLE",
-      "news_first_seen": "2026-11-20T11:41:02.882994Z"
-    },
     {
       "name": "Bono",
       "social_source_count": 4,
@@ -9707,15 +9584,10 @@
         "trends24",
         "xtrendsiamrohit"
       ],
-      "best_observed_rank": 38,
-      "mean_observed_rank": 38.0,
+      "best_observed_rank": 31,
+      "mean_observed_rank": 36.2,
       "movement": "up",
       "rank_history": [
-        {
-          "captured_at": "2026-11-21T21:50:38+01:00",
-          "best_rank": 33,
-          "source_count": 2
-        },
         {
           "captured_at": "2026-11-21T22:01:11+01:00",
           "best_rank": 33,
@@ -9749,6 +9621,11 @@
         {
           "captured_at": "2026-11-22T08:01:03+01:00",
           "best_rank": 38,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-11-22T08:10:41+01:00",
+          "best_rank": 31,
           "source_count": 4
         }
       ],
@@ -9761,281 +9638,6 @@
       "news_first_seen": "2026-11-21T15:01:20.336002Z"
     },
     {
-      "name": "Valles",
-      "social_source_count": 4,
-      "social_sources": [
-        "fowtools",
-        "getdaytrends",
-        "trends24",
-        "xtrendsiamrohit"
-      ],
-      "best_observed_rank": 32,
-      "mean_observed_rank": 32.0,
-      "movement": "up",
-      "rank_history": [
-        {
-          "captured_at": "2026-11-22T07:10:38+01:00",
-          "best_rank": 24,
-          "source_count": 4
-        },
-        {
-          "captured_at": "2026-11-22T07:20:39+01:00",
-          "best_rank": 24,
-          "source_count": 4
-        },
-        {
-          "captured_at": "2026-11-22T07:31:00+01:00",
-          "best_rank": 32,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-11-22T07:40:45+01:00",
-          "best_rank": 32,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-11-22T07:50:38+01:00",
-          "best_rank": 32,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-11-22T08:01:03+01:00",
-          "best_rank": 32,
-          "source_count": 4
-        }
-      ],
-      "observations": 6,
-      "first_detected_at": "2026-11-22T07:10:38+01:00",
-      "news_source_count": 0,
-      "news_event_id": null,
-      "news_title": null,
-      "news_status": null,
-      "news_first_seen": null
-    },
-    {
-      "name": "Isco",
-      "social_source_count": 4,
-      "social_sources": [
-        "fowtools",
-        "getdaytrends",
-        "trends24",
-        "xtrendsiamrohit"
-      ],
-      "best_observed_rank": 33,
-      "mean_observed_rank": 33.0,
-      "movement": "up",
-      "rank_history": [
-        {
-          "captured_at": "2026-11-22T07:10:38+01:00",
-          "best_rank": 26,
-          "source_count": 4
-        },
-        {
-          "captured_at": "2026-11-22T07:20:39+01:00",
-          "best_rank": 26,
-          "source_count": 4
-        },
-        {
-          "captured_at": "2026-11-22T07:31:00+01:00",
-          "best_rank": 33,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-11-22T07:40:45+01:00",
-          "best_rank": 33,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-11-22T07:50:38+01:00",
-          "best_rank": 33,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-11-22T08:01:03+01:00",
-          "best_rank": 33,
-          "source_count": 4
-        }
-      ],
-      "observations": 6,
-      "first_detected_at": "2026-11-22T07:10:38+01:00",
-      "news_source_count": 0,
-      "news_event_id": null,
-      "news_title": null,
-      "news_status": null,
-      "news_first_seen": null
-    },
-    {
-      "name": "Lawson",
-      "social_source_count": 4,
-      "social_sources": [
-        "fowtools",
-        "getdaytrends",
-        "trends24",
-        "xtrendsiamrohit"
-      ],
-      "best_observed_rank": 34,
-      "mean_observed_rank": 36.0,
-      "movement": "up",
-      "rank_history": [
-        {
-          "captured_at": "2026-11-22T07:10:38+01:00",
-          "best_rank": 28,
-          "source_count": 4
-        },
-        {
-          "captured_at": "2026-11-22T07:20:39+01:00",
-          "best_rank": 28,
-          "source_count": 4
-        },
-        {
-          "captured_at": "2026-11-22T07:31:00+01:00",
-          "best_rank": 34,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-11-22T07:40:45+01:00",
-          "best_rank": 34,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-11-22T07:50:38+01:00",
-          "best_rank": 34,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-11-22T08:01:03+01:00",
-          "best_rank": 34,
-          "source_count": 4
-        }
-      ],
-      "observations": 6,
-      "first_detected_at": "2026-11-22T07:10:38+01:00",
-      "news_source_count": 0,
-      "news_event_id": null,
-      "news_title": null,
-      "news_status": null,
-      "news_first_seen": null
-    },
-    {
-      "name": "Red Bull",
-      "social_source_count": 4,
-      "social_sources": [
-        "fowtools",
-        "getdaytrends",
-        "trends24",
-        "xtrendsiamrohit"
-      ],
-      "best_observed_rank": 34,
-      "mean_observed_rank": 34.8,
-      "movement": "up",
-      "rank_history": [
-        {
-          "captured_at": "2026-11-22T06:50:48+01:00",
-          "best_rank": 35,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-11-22T07:01:00+01:00",
-          "best_rank": 35,
-          "source_count": 4
-        },
-        {
-          "captured_at": "2026-11-22T07:10:38+01:00",
-          "best_rank": 35,
-          "source_count": 4
-        },
-        {
-          "captured_at": "2026-11-22T07:20:39+01:00",
-          "best_rank": 34,
-          "source_count": 4
-        },
-        {
-          "captured_at": "2026-11-22T07:31:00+01:00",
-          "best_rank": 34,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-11-22T07:40:45+01:00",
-          "best_rank": 34,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-11-22T07:50:38+01:00",
-          "best_rank": 34,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-11-22T08:01:03+01:00",
-          "best_rank": 34,
-          "source_count": 4
-        }
-      ],
-      "observations": 8,
-      "first_detected_at": "2026-11-22T06:10:44+01:00",
-      "news_source_count": 0,
-      "news_event_id": "ec6f9852964a",
-      "news_title": "Red Bull revoluciona el pádel con un torneo 1vs1 que enfrentará a seis estrellas mundiales",
-      "news_status": "WAITING",
-      "news_first_seen": "2026-11-21T15:21:05.799221Z"
-    },
-    {
-      "name": "Pellegrini",
-      "social_source_count": 4,
-      "social_sources": [
-        "fowtools",
-        "getdaytrends",
-        "trends24",
-        "xtrendsiamrohit"
-      ],
-      "best_observed_rank": 37,
-      "mean_observed_rank": 37.0,
-      "movement": "up",
-      "rank_history": [
-        {
-          "captured_at": "2026-11-21T20:01:01+01:00",
-          "best_rank": 25,
-          "source_count": 1
-        },
-        {
-          "captured_at": "2026-11-22T07:10:38+01:00",
-          "best_rank": 30,
-          "source_count": 4
-        },
-        {
-          "captured_at": "2026-11-22T07:20:39+01:00",
-          "best_rank": 30,
-          "source_count": 4
-        },
-        {
-          "captured_at": "2026-11-22T07:31:00+01:00",
-          "best_rank": 37,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-11-22T07:40:45+01:00",
-          "best_rank": 37,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-11-22T07:50:38+01:00",
-          "best_rank": 37,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-11-22T08:01:03+01:00",
-          "best_rank": 37,
-          "source_count": 4
-        }
-      ],
-      "observations": 7,
-      "first_detected_at": "2026-11-21T20:01:01+01:00",
-      "news_source_count": 0,
-      "news_event_id": null,
-      "news_title": null,
-      "news_status": null,
-      "news_first_seen": null
-    },
-    {
       "name": "Lorca",
       "social_source_count": 4,
       "social_sources": [
@@ -10044,15 +9646,10 @@
         "trends24",
         "xtrendsiamrohit"
       ],
-      "best_observed_rank": 44,
-      "mean_observed_rank": 44.2,
+      "best_observed_rank": 41,
+      "mean_observed_rank": 43.5,
       "movement": "up",
       "rank_history": [
-        {
-          "captured_at": "2026-11-22T06:50:48+01:00",
-          "best_rank": 34,
-          "source_count": 3
-        },
         {
           "captured_at": "2026-11-22T07:01:00+01:00",
           "best_rank": 34,
@@ -10086,6 +9683,11 @@
         {
           "captured_at": "2026-11-22T08:01:03+01:00",
           "best_rank": 44,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-11-22T08:10:41+01:00",
+          "best_rank": 41,
           "source_count": 4
         }
       ],
@@ -10106,8 +9708,8 @@
         "trends24",
         "xtrendsiamrohit"
       ],
-      "best_observed_rank": 39,
-      "mean_observed_rank": 39.0,
+      "best_observed_rank": 36,
+      "mean_observed_rank": 38.2,
       "movement": "up",
       "rank_history": [
         {
@@ -10139,9 +9741,14 @@
           "captured_at": "2026-11-22T08:01:03+01:00",
           "best_rank": 39,
           "source_count": 4
+        },
+        {
+          "captured_at": "2026-11-22T08:10:41+01:00",
+          "best_rank": 36,
+          "source_count": 4
         }
       ],
-      "observations": 6,
+      "observations": 7,
       "first_detected_at": "2026-11-22T07:10:38+01:00",
       "news_source_count": 0,
       "news_event_id": null,
@@ -10158,15 +9765,10 @@
         "trends24",
         "xtrendsiamrohit"
       ],
-      "best_observed_rank": 40,
-      "mean_observed_rank": 40.2,
+      "best_observed_rank": 38,
+      "mean_observed_rank": 39.8,
       "movement": "up",
       "rank_history": [
-        {
-          "captured_at": "2026-11-22T06:50:48+01:00",
-          "best_rank": 32,
-          "source_count": 3
-        },
         {
           "captured_at": "2026-11-22T07:01:00+01:00",
           "best_rank": 32,
@@ -10200,73 +9802,16 @@
         {
           "captured_at": "2026-11-22T08:01:03+01:00",
           "best_rank": 40,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-11-22T08:10:41+01:00",
+          "best_rank": 38,
           "source_count": 4
         }
       ],
       "observations": 8,
       "first_detected_at": "2026-11-21T21:50:38+01:00",
-      "news_source_count": 0,
-      "news_event_id": null,
-      "news_title": null,
-      "news_status": null,
-      "news_first_seen": null
-    },
-    {
-      "name": "Vini",
-      "social_source_count": 4,
-      "social_sources": [
-        "fowtools",
-        "getdaytrends",
-        "trends24",
-        "xtrendsiamrohit"
-      ],
-      "best_observed_rank": 40,
-      "mean_observed_rank": 40.8,
-      "movement": "up",
-      "rank_history": [
-        {
-          "captured_at": "2026-11-22T06:50:48+01:00",
-          "best_rank": 31,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-11-22T07:01:00+01:00",
-          "best_rank": 31,
-          "source_count": 4
-        },
-        {
-          "captured_at": "2026-11-22T07:10:38+01:00",
-          "best_rank": 31,
-          "source_count": 4
-        },
-        {
-          "captured_at": "2026-11-22T07:20:39+01:00",
-          "best_rank": 33,
-          "source_count": 4
-        },
-        {
-          "captured_at": "2026-11-22T07:31:00+01:00",
-          "best_rank": 40,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-11-22T07:40:45+01:00",
-          "best_rank": 40,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-11-22T07:50:38+01:00",
-          "best_rank": 40,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-11-22T08:01:03+01:00",
-          "best_rank": 40,
-          "source_count": 4
-        }
-      ],
-      "observations": 8,
-      "first_detected_at": "2026-11-22T06:10:44+01:00",
       "news_source_count": 0,
       "news_event_id": null,
       "news_title": null,
@@ -10282,15 +9827,10 @@
         "trends24",
         "xtrendsiamrohit"
       ],
-      "best_observed_rank": 42,
-      "mean_observed_rank": 42.2,
+      "best_observed_rank": 40,
+      "mean_observed_rank": 41.8,
       "movement": "up",
       "rank_history": [
-        {
-          "captured_at": "2026-11-22T03:50:39+01:00",
-          "best_rank": 31,
-          "source_count": 3
-        },
         {
           "captured_at": "2026-11-22T04:01:05+01:00",
           "best_rank": 31,
@@ -10325,6 +9865,11 @@
           "captured_at": "2026-11-22T08:01:03+01:00",
           "best_rank": 42,
           "source_count": 4
+        },
+        {
+          "captured_at": "2026-11-22T08:10:41+01:00",
+          "best_rank": 40,
+          "source_count": 4
         }
       ],
       "observations": 8,
@@ -10344,15 +9889,10 @@
         "trends24",
         "xtrendsiamrohit"
       ],
-      "best_observed_rank": 43,
-      "mean_observed_rank": 43.2,
+      "best_observed_rank": 42,
+      "mean_observed_rank": 43.0,
       "movement": "up",
       "rank_history": [
-        {
-          "captured_at": "2026-11-22T06:50:48+01:00",
-          "best_rank": 31,
-          "source_count": 3
-        },
         {
           "captured_at": "2026-11-22T07:01:00+01:00",
           "best_rank": 31,
@@ -10386,6 +9926,11 @@
         {
           "captured_at": "2026-11-22T08:01:03+01:00",
           "best_rank": 43,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-11-22T08:10:41+01:00",
+          "best_rank": 42,
           "source_count": 4
         }
       ],
@@ -10406,15 +9951,10 @@
         "trends24",
         "xtrendsiamrohit"
       ],
-      "best_observed_rank": 45,
-      "mean_observed_rank": 45.2,
+      "best_observed_rank": 44,
+      "mean_observed_rank": 45.0,
       "movement": "up",
       "rank_history": [
-        {
-          "captured_at": "2026-11-22T06:50:48+01:00",
-          "best_rank": 37,
-          "source_count": 3
-        },
         {
           "captured_at": "2026-11-22T07:01:00+01:00",
           "best_rank": 37,
@@ -10448,6 +9988,11 @@
         {
           "captured_at": "2026-11-22T08:01:03+01:00",
           "best_rank": 45,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-11-22T08:10:41+01:00",
+          "best_rank": 44,
           "source_count": 4
         }
       ],
@@ -10460,68 +10005,6 @@
       "news_first_seen": "2026-11-21T12:40:59.411705Z"
     },
     {
-      "name": "Franco",
-      "social_source_count": 4,
-      "social_sources": [
-        "fowtools",
-        "getdaytrends",
-        "trends24",
-        "xtrendsiamrohit"
-      ],
-      "best_observed_rank": 47,
-      "mean_observed_rank": 47.2,
-      "movement": "up",
-      "rank_history": [
-        {
-          "captured_at": "2026-11-22T06:50:48+01:00",
-          "best_rank": 39,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-11-22T07:01:00+01:00",
-          "best_rank": 39,
-          "source_count": 4
-        },
-        {
-          "captured_at": "2026-11-22T07:10:38+01:00",
-          "best_rank": 39,
-          "source_count": 4
-        },
-        {
-          "captured_at": "2026-11-22T07:20:39+01:00",
-          "best_rank": 39,
-          "source_count": 4
-        },
-        {
-          "captured_at": "2026-11-22T07:31:00+01:00",
-          "best_rank": 47,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-11-22T07:40:45+01:00",
-          "best_rank": 47,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-11-22T07:50:38+01:00",
-          "best_rank": 47,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-11-22T08:01:03+01:00",
-          "best_rank": 47,
-          "source_count": 4
-        }
-      ],
-      "observations": 8,
-      "first_detected_at": "2026-11-21T16:10:39+01:00",
-      "news_source_count": 2,
-      "news_event_id": "aeed256598cb",
-      "news_title": "Un grupo de personas canta el 'Cara al sol' fuera de la iglesia de Santa Bárbara (Madrid) tras una misa en honor a Franco",
-      "news_status": "WAITING",
-      "news_first_seen": "2026-11-21T12:40:59.411705Z"
-    },
-    {
       "name": "copete",
       "social_source_count": 4,
       "social_sources": [
@@ -10530,15 +10013,10 @@
         "trends24",
         "xtrendsiamrohit"
       ],
-      "best_observed_rank": 46,
-      "mean_observed_rank": 46.2,
+      "best_observed_rank": 45,
+      "mean_observed_rank": 46.0,
       "movement": "up",
       "rank_history": [
-        {
-          "captured_at": "2026-11-22T06:50:48+01:00",
-          "best_rank": 38,
-          "source_count": 3
-        },
         {
           "captured_at": "2026-11-22T07:01:00+01:00",
           "best_rank": 38,
@@ -10572,6 +10050,11 @@
         {
           "captured_at": "2026-11-22T08:01:03+01:00",
           "best_rank": 46,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-11-22T08:10:41+01:00",
+          "best_rank": 45,
           "source_count": 4
         }
       ],
@@ -10592,15 +10075,10 @@
         "trends24",
         "xtrendsiamrohit"
       ],
-      "best_observed_rank": 48,
-      "mean_observed_rank": 48.5,
+      "best_observed_rank": 46,
+      "mean_observed_rank": 48.0,
       "movement": "up",
       "rank_history": [
-        {
-          "captured_at": "2026-11-22T06:50:48+01:00",
-          "best_rank": 40,
-          "source_count": 3
-        },
         {
           "captured_at": "2026-11-22T07:01:00+01:00",
           "best_rank": 40,
@@ -10634,6 +10112,11 @@
         {
           "captured_at": "2026-11-22T08:01:03+01:00",
           "best_rank": 48,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-11-22T08:10:41+01:00",
+          "best_rank": 46,
           "source_count": 4
         }
       ],
@@ -10654,15 +10137,10 @@
         "trends24",
         "xtrendsiamrohit"
       ],
-      "best_observed_rank": 49,
-      "mean_observed_rank": 49.0,
+      "best_observed_rank": 48,
+      "mean_observed_rank": 48.8,
       "movement": "up",
       "rank_history": [
-        {
-          "captured_at": "2026-11-22T06:50:48+01:00",
-          "best_rank": 41,
-          "source_count": 3
-        },
         {
           "captured_at": "2026-11-22T07:01:00+01:00",
           "best_rank": 41,
@@ -10696,72 +10174,16 @@
         {
           "captured_at": "2026-11-22T08:01:03+01:00",
           "best_rank": 49,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-11-22T08:10:41+01:00",
+          "best_rank": 48,
           "source_count": 4
         }
       ],
       "observations": 8,
       "first_detected_at": "2026-11-21T18:20:44+01:00",
-      "news_source_count": 0,
-      "news_event_id": null,
-      "news_title": null,
-      "news_status": null,
-      "news_first_seen": null
-    },
-    {
-      "name": "Jason",
-      "social_source_count": 3,
-      "social_sources": [
-        "fowtools",
-        "getdaytrends",
-        "xtrendsiamrohit"
-      ],
-      "best_observed_rank": 50,
-      "mean_observed_rank": 50.0,
-      "movement": "up",
-      "rank_history": [
-        {
-          "captured_at": "2026-11-22T06:50:48+01:00",
-          "best_rank": 43,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-11-22T07:01:00+01:00",
-          "best_rank": 43,
-          "source_count": 4
-        },
-        {
-          "captured_at": "2026-11-22T07:10:38+01:00",
-          "best_rank": 43,
-          "source_count": 4
-        },
-        {
-          "captured_at": "2026-11-22T07:20:39+01:00",
-          "best_rank": 43,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-11-22T07:31:00+01:00",
-          "best_rank": 50,
-          "source_count": 2
-        },
-        {
-          "captured_at": "2026-11-22T07:40:45+01:00",
-          "best_rank": 50,
-          "source_count": 2
-        },
-        {
-          "captured_at": "2026-11-22T07:50:38+01:00",
-          "best_rank": 50,
-          "source_count": 2
-        },
-        {
-          "captured_at": "2026-11-22T08:01:03+01:00",
-          "best_rank": 50,
-          "source_count": 3
-        }
-      ],
-      "observations": 8,
-      "first_detected_at": "2026-11-18T15:10:37+01:00",
       "news_source_count": 0,
       "news_event_id": null,
       "news_title": null,
@@ -10817,20 +10239,15 @@
         }
       ],
       "first_detected_at": "2026-11-21T12:01:05+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
       "inside_top30": true,
       "radar_qualified": true
     },
     "lorca": {
       "name": "Lorca",
-      "best_observed_rank": 44,
+      "best_observed_rank": 41,
       "social_source_count": 4,
       "rank_history": [
-        {
-          "captured_at": "2026-11-22T06:50:48+01:00",
-          "best_rank": 34,
-          "source_count": 3
-        },
         {
           "captured_at": "2026-11-22T07:01:00+01:00",
           "best_rank": 34,
@@ -10865,10 +10282,15 @@
           "captured_at": "2026-11-22T08:01:03+01:00",
           "best_rank": 44,
           "source_count": 4
+        },
+        {
+          "captured_at": "2026-11-22T08:10:41+01:00",
+          "best_rank": 41,
+          "source_count": 4
         }
       ],
       "first_detected_at": "2026-11-21T18:10:41+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
       "inside_top30": false,
       "radar_qualified": true
     },
@@ -10914,19 +10336,30 @@
         }
       ],
       "first_detected_at": "2026-11-21T18:10:41+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
       "inside_top30": true,
       "radar_qualified": true
     },
     "ellasisevaatrever": {
       "name": "#EllaSíSeVaAtrever",
-      "inside_top30": true,
-      "last_seen_at": "2026-11-22T08:01:03+01:00"
+      "best_observed_rank": 27,
+      "social_source_count": 3,
+      "rank_history": [
+        {
+          "captured_at": "2026-11-22T08:10:41+01:00",
+          "best_rank": 27,
+          "source_count": 3
+        }
+      ],
+      "first_detected_at": "2026-11-22T08:10:41+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
+      "inside_top30": false,
+      "radar_qualified": true
     },
     "kike salas": {
       "name": "Kike Salas",
       "inside_top30": true,
-      "last_seen_at": "2026-11-22T08:01:03+01:00"
+      "last_seen_at": "2026-11-22T08:10:41+01:00"
     },
     "antony": {
       "name": "Antony",
@@ -10965,7 +10398,7 @@
         }
       ],
       "first_detected_at": "2026-11-21T19:10:51+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
       "inside_top30": true,
       "radar_qualified": true
     },
@@ -11008,10 +10441,15 @@
           "captured_at": "2026-11-22T08:01:03+01:00",
           "best_rank": 37,
           "source_count": 4
+        },
+        {
+          "captured_at": "2026-11-22T08:10:41+01:00",
+          "best_rank": 37,
+          "source_count": 4
         }
       ],
       "first_detected_at": "2026-11-21T20:01:01+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
       "inside_top30": false,
       "radar_qualified": true
     },
@@ -11049,23 +10487,23 @@
           "captured_at": "2026-11-22T08:01:03+01:00",
           "best_rank": 33,
           "source_count": 4
+        },
+        {
+          "captured_at": "2026-11-22T08:10:41+01:00",
+          "best_rank": 33,
+          "source_count": 4
         }
       ],
       "first_detected_at": "2026-11-22T07:10:38+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
       "inside_top30": false,
       "radar_qualified": true
     },
     "bono": {
       "name": "Bono",
-      "best_observed_rank": 38,
+      "best_observed_rank": 31,
       "social_source_count": 4,
       "rank_history": [
-        {
-          "captured_at": "2026-11-21T21:50:38+01:00",
-          "best_rank": 33,
-          "source_count": 2
-        },
         {
           "captured_at": "2026-11-21T22:01:11+01:00",
           "best_rank": 33,
@@ -11100,10 +10538,15 @@
           "captured_at": "2026-11-22T08:01:03+01:00",
           "best_rank": 38,
           "source_count": 4
+        },
+        {
+          "captured_at": "2026-11-22T08:10:41+01:00",
+          "best_rank": 31,
+          "source_count": 4
         }
       ],
       "first_detected_at": "2026-11-21T20:10:40+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
       "inside_top30": false,
       "radar_qualified": true
     },
@@ -11144,7 +10587,7 @@
         }
       ],
       "first_detected_at": "2026-11-21T20:10:40+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
       "inside_top30": true,
       "radar_qualified": true
     },
@@ -11182,23 +10625,23 @@
           "captured_at": "2026-11-22T08:01:03+01:00",
           "best_rank": 32,
           "source_count": 4
+        },
+        {
+          "captured_at": "2026-11-22T08:10:41+01:00",
+          "best_rank": 32,
+          "source_count": 4
         }
       ],
       "first_detected_at": "2026-11-22T07:10:38+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
       "inside_top30": false,
       "radar_qualified": true
     },
     "bartra": {
       "name": "Bartra",
-      "best_observed_rank": 43,
+      "best_observed_rank": 42,
       "social_source_count": 4,
       "rank_history": [
-        {
-          "captured_at": "2026-11-22T06:50:48+01:00",
-          "best_rank": 31,
-          "source_count": 3
-        },
         {
           "captured_at": "2026-11-22T07:01:00+01:00",
           "best_rank": 31,
@@ -11233,10 +10676,15 @@
           "captured_at": "2026-11-22T08:01:03+01:00",
           "best_rank": 43,
           "source_count": 4
+        },
+        {
+          "captured_at": "2026-11-22T08:10:41+01:00",
+          "best_rank": 42,
+          "source_count": 4
         }
       ],
       "first_detected_at": "2026-11-22T06:10:44+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
       "inside_top30": false,
       "radar_qualified": true
     },
@@ -11257,7 +10705,7 @@
         }
       ],
       "first_detected_at": "2026-11-21T21:50:38+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
       "inside_top30": true,
       "radar_qualified": false
     },
@@ -11308,20 +10756,15 @@
         }
       ],
       "first_detected_at": "2026-11-21T21:50:38+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00",
-      "inside_top30": false,
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
+      "inside_top30": true,
       "radar_qualified": true
     },
     "camavinga": {
       "name": "Camavinga",
-      "best_observed_rank": 40,
+      "best_observed_rank": 38,
       "social_source_count": 4,
       "rank_history": [
-        {
-          "captured_at": "2026-11-22T06:50:48+01:00",
-          "best_rank": 32,
-          "source_count": 3
-        },
         {
           "captured_at": "2026-11-22T07:01:00+01:00",
           "best_rank": 32,
@@ -11356,10 +10799,15 @@
           "captured_at": "2026-11-22T08:01:03+01:00",
           "best_rank": 40,
           "source_count": 4
+        },
+        {
+          "captured_at": "2026-11-22T08:10:41+01:00",
+          "best_rank": 38,
+          "source_count": 4
         }
       ],
       "first_detected_at": "2026-11-21T21:50:38+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
       "inside_top30": false,
       "radar_qualified": true
     },
@@ -11397,10 +10845,15 @@
           "captured_at": "2026-11-22T08:01:03+01:00",
           "best_rank": 35,
           "source_count": 4
+        },
+        {
+          "captured_at": "2026-11-22T08:10:41+01:00",
+          "best_rank": 35,
+          "source_count": 4
         }
       ],
       "first_detected_at": "2026-11-22T07:10:38+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
       "inside_top30": false,
       "radar_qualified": true
     },
@@ -11426,7 +10879,7 @@
         }
       ],
       "first_detected_at": "2026-11-21T22:40:41+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
       "inside_top30": true,
       "radar_qualified": false
     },
@@ -11452,7 +10905,7 @@
         }
       ],
       "first_detected_at": "2026-11-21T22:40:41+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
       "inside_top30": true,
       "radar_qualified": false
     },
@@ -11461,11 +10914,6 @@
       "best_observed_rank": 40,
       "social_source_count": 4,
       "rank_history": [
-        {
-          "captured_at": "2026-11-22T06:50:48+01:00",
-          "best_rank": 31,
-          "source_count": 3
-        },
         {
           "captured_at": "2026-11-22T07:01:00+01:00",
           "best_rank": 31,
@@ -11500,23 +10948,23 @@
           "captured_at": "2026-11-22T08:01:03+01:00",
           "best_rank": 40,
           "source_count": 4
+        },
+        {
+          "captured_at": "2026-11-22T08:10:41+01:00",
+          "best_rank": 40,
+          "source_count": 4
         }
       ],
       "first_detected_at": "2026-11-22T06:10:44+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
       "inside_top30": false,
       "radar_qualified": true
     },
     "ruibal": {
       "name": "ruibal",
-      "best_observed_rank": 49,
+      "best_observed_rank": 48,
       "social_source_count": 4,
       "rank_history": [
-        {
-          "captured_at": "2026-11-22T06:50:48+01:00",
-          "best_rank": 41,
-          "source_count": 3
-        },
         {
           "captured_at": "2026-11-22T07:01:00+01:00",
           "best_rank": 41,
@@ -11551,23 +10999,23 @@
           "captured_at": "2026-11-22T08:01:03+01:00",
           "best_rank": 49,
           "source_count": 4
+        },
+        {
+          "captured_at": "2026-11-22T08:10:41+01:00",
+          "best_rank": 48,
+          "source_count": 4
         }
       ],
       "first_detected_at": "2026-11-21T18:20:44+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
       "inside_top30": false,
       "radar_qualified": true
     },
     "diana morant": {
       "name": "Diana Morant",
-      "best_observed_rank": 42,
+      "best_observed_rank": 40,
       "social_source_count": 4,
       "rank_history": [
-        {
-          "captured_at": "2026-11-22T03:50:39+01:00",
-          "best_rank": 31,
-          "source_count": 3
-        },
         {
           "captured_at": "2026-11-22T04:01:05+01:00",
           "best_rank": 31,
@@ -11602,10 +11050,15 @@
           "captured_at": "2026-11-22T08:01:03+01:00",
           "best_rank": 42,
           "source_count": 4
+        },
+        {
+          "captured_at": "2026-11-22T08:10:41+01:00",
+          "best_rank": 40,
+          "source_count": 4
         }
       ],
       "first_detected_at": "2026-11-21T23:10:42+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
       "inside_top30": false,
       "radar_qualified": true
     },
@@ -11656,7 +11109,7 @@
         }
       ],
       "first_detected_at": "2026-11-18T22:50:39+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
       "inside_top30": true,
       "radar_qualified": false
     },
@@ -11707,7 +11160,7 @@
         }
       ],
       "first_detected_at": "2026-11-19T17:10:40+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
       "inside_top30": true,
       "radar_qualified": true
     },
@@ -11758,7 +11211,7 @@
         }
       ],
       "first_detected_at": "2026-11-21T05:10:37+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
       "inside_top30": true,
       "radar_qualified": true
     },
@@ -11809,20 +11262,15 @@
         }
       ],
       "first_detected_at": "2026-11-20T23:10:46+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
       "inside_top30": true,
       "radar_qualified": false
     },
     "noubi": {
       "name": "noubi",
-      "best_observed_rank": 48,
+      "best_observed_rank": 46,
       "social_source_count": 4,
       "rank_history": [
-        {
-          "captured_at": "2026-11-22T06:50:48+01:00",
-          "best_rank": 40,
-          "source_count": 3
-        },
         {
           "captured_at": "2026-11-22T07:01:00+01:00",
           "best_rank": 40,
@@ -11857,23 +11305,23 @@
           "captured_at": "2026-11-22T08:01:03+01:00",
           "best_rank": 48,
           "source_count": 4
+        },
+        {
+          "captured_at": "2026-11-22T08:10:41+01:00",
+          "best_rank": 46,
+          "source_count": 4
         }
       ],
       "first_detected_at": "2026-11-21T15:10:40+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
       "inside_top30": false,
       "radar_qualified": true
     },
     "copete": {
       "name": "copete",
-      "best_observed_rank": 46,
+      "best_observed_rank": 45,
       "social_source_count": 4,
       "rank_history": [
-        {
-          "captured_at": "2026-11-22T06:50:48+01:00",
-          "best_rank": 38,
-          "source_count": 3
-        },
         {
           "captured_at": "2026-11-22T07:01:00+01:00",
           "best_rank": 38,
@@ -11908,23 +11356,23 @@
           "captured_at": "2026-11-22T08:01:03+01:00",
           "best_rank": 46,
           "source_count": 4
+        },
+        {
+          "captured_at": "2026-11-22T08:10:41+01:00",
+          "best_rank": 45,
+          "source_count": 4
         }
       ],
       "first_detected_at": "2026-11-21T17:30:53+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
       "inside_top30": false,
       "radar_qualified": true
     },
     "gta vi": {
       "name": "GTA VI",
-      "best_observed_rank": 45,
+      "best_observed_rank": 44,
       "social_source_count": 4,
       "rank_history": [
-        {
-          "captured_at": "2026-11-22T06:50:48+01:00",
-          "best_rank": 37,
-          "source_count": 3
-        },
         {
           "captured_at": "2026-11-22T07:01:00+01:00",
           "best_rank": 37,
@@ -11959,10 +11407,15 @@
           "captured_at": "2026-11-22T08:01:03+01:00",
           "best_rank": 45,
           "source_count": 4
+        },
+        {
+          "captured_at": "2026-11-22T08:10:41+01:00",
+          "best_rank": 44,
+          "source_count": 4
         }
       ],
       "first_detected_at": "2026-11-17T03:10:46+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
       "inside_top30": false,
       "radar_qualified": true
     },
@@ -11972,11 +11425,6 @@
       "social_source_count": 3,
       "rank_history": [
         {
-          "captured_at": "2026-11-22T06:50:48+01:00",
-          "best_rank": 43,
-          "source_count": 3
-        },
-        {
           "captured_at": "2026-11-22T07:01:00+01:00",
           "best_rank": 43,
           "source_count": 4
@@ -12010,10 +11458,15 @@
           "captured_at": "2026-11-22T08:01:03+01:00",
           "best_rank": 50,
           "source_count": 3
+        },
+        {
+          "captured_at": "2026-11-22T08:10:41+01:00",
+          "best_rank": 50,
+          "source_count": 3
         }
       ],
       "first_detected_at": "2026-11-18T15:10:37+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
       "inside_top30": false,
       "radar_qualified": true
     },
@@ -12064,7 +11517,7 @@
         }
       ],
       "first_detected_at": "2026-11-20T06:10:40+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
       "inside_top30": true,
       "radar_qualified": true
     },
@@ -12073,11 +11526,6 @@
       "best_observed_rank": 47,
       "social_source_count": 4,
       "rank_history": [
-        {
-          "captured_at": "2026-11-22T06:50:48+01:00",
-          "best_rank": 39,
-          "source_count": 3
-        },
         {
           "captured_at": "2026-11-22T07:01:00+01:00",
           "best_rank": 39,
@@ -12112,17 +11560,22 @@
           "captured_at": "2026-11-22T08:01:03+01:00",
           "best_rank": 47,
           "source_count": 4
+        },
+        {
+          "captured_at": "2026-11-22T08:10:41+01:00",
+          "best_rank": 47,
+          "source_count": 4
         }
       ],
       "first_detected_at": "2026-11-21T16:10:39+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
       "inside_top30": false,
       "radar_qualified": true
     },
     "sanchez": {
       "name": "Sanchez",
       "inside_top30": true,
-      "last_seen_at": "2026-11-22T08:01:03+01:00"
+      "last_seen_at": "2026-11-22T08:10:41+01:00"
     },
     "verstappen": {
       "name": "Verstappen",
@@ -12171,7 +11624,7 @@
         }
       ],
       "first_detected_at": "2026-11-21T03:10:45+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
       "inside_top30": true,
       "radar_qualified": false
     },
@@ -12222,7 +11675,7 @@
         }
       ],
       "first_detected_at": "2026-11-21T07:10:43+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
       "inside_top30": true,
       "radar_qualified": false
     },
@@ -12248,7 +11701,7 @@
         }
       ],
       "first_detected_at": "2026-11-22T05:40:39+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
       "inside_top30": true,
       "radar_qualified": false
     },
@@ -12299,7 +11752,7 @@
         }
       ],
       "first_detected_at": "2026-11-21T08:10:38+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
       "inside_top30": true,
       "radar_qualified": true
     },
@@ -12350,7 +11803,7 @@
         }
       ],
       "first_detected_at": "2026-11-21T09:10:46+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
       "inside_top30": true,
       "radar_qualified": true
     },
@@ -12381,24 +11834,35 @@
         }
       ],
       "first_detected_at": "2026-11-21T08:10:38+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
       "inside_top30": true,
       "radar_qualified": false
     },
     "lindblad": {
       "name": "Lindblad",
       "inside_top30": true,
-      "last_seen_at": "2026-11-22T08:01:03+01:00"
+      "last_seen_at": "2026-11-22T08:10:41+01:00"
     },
     "hamilton": {
       "name": "Hamilton",
       "inside_top30": true,
-      "last_seen_at": "2026-11-22T08:01:03+01:00"
+      "last_seen_at": "2026-11-22T08:10:41+01:00"
     },
     "safety car": {
       "name": "Safety Car",
-      "inside_top30": true,
-      "last_seen_at": "2026-11-22T08:01:03+01:00"
+      "best_observed_rank": 15,
+      "social_source_count": 3,
+      "rank_history": [
+        {
+          "captured_at": "2026-11-22T08:10:41+01:00",
+          "best_rank": 15,
+          "source_count": 3
+        }
+      ],
+      "first_detected_at": "2026-11-22T08:10:41+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
+      "inside_top30": false,
+      "radar_qualified": true
     },
     "lawson": {
       "name": "Lawson",
@@ -12434,10 +11898,15 @@
           "captured_at": "2026-11-22T08:01:03+01:00",
           "best_rank": 34,
           "source_count": 4
+        },
+        {
+          "captured_at": "2026-11-22T08:10:41+01:00",
+          "best_rank": 34,
+          "source_count": 4
         }
       ],
       "first_detected_at": "2026-11-22T07:10:38+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
       "inside_top30": false,
       "radar_qualified": true
     },
@@ -12446,11 +11915,6 @@
       "best_observed_rank": 34,
       "social_source_count": 4,
       "rank_history": [
-        {
-          "captured_at": "2026-11-22T06:50:48+01:00",
-          "best_rank": 35,
-          "source_count": 3
-        },
         {
           "captured_at": "2026-11-22T07:01:00+01:00",
           "best_rank": 35,
@@ -12485,10 +11949,15 @@
           "captured_at": "2026-11-22T08:01:03+01:00",
           "best_rank": 34,
           "source_count": 4
+        },
+        {
+          "captured_at": "2026-11-22T08:10:41+01:00",
+          "best_rank": 34,
+          "source_count": 4
         }
       ],
       "first_detected_at": "2026-11-22T06:10:44+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
       "inside_top30": false,
       "radar_qualified": true
     },
@@ -12539,7 +12008,7 @@
         }
       ],
       "first_detected_at": "2026-11-21T06:20:41+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
       "inside_top30": true,
       "radar_qualified": false
     },
@@ -12575,7 +12044,7 @@
         }
       ],
       "first_detected_at": "2026-11-22T06:20:39+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
       "inside_top30": true,
       "radar_qualified": false
     },
@@ -12626,7 +12095,7 @@
         }
       ],
       "first_detected_at": "2026-11-21T10:10:39+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
       "inside_top30": true,
       "radar_qualified": false
     },
@@ -12647,23 +12116,23 @@
         }
       ],
       "first_detected_at": "2026-11-21T10:10:39+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
       "inside_top30": true,
       "radar_qualified": true
     },
     "piastri": {
       "name": "Piastri",
       "inside_top30": true,
-      "last_seen_at": "2026-11-22T08:01:03+01:00"
+      "last_seen_at": "2026-11-22T08:10:41+01:00"
     },
     "lobato": {
       "name": "Lobato",
       "inside_top30": true,
-      "last_seen_at": "2026-11-22T08:01:03+01:00"
+      "last_seen_at": "2026-11-22T08:10:41+01:00"
     },
     "lewis": {
       "name": "Lewis",
-      "best_observed_rank": 39,
+      "best_observed_rank": 36,
       "social_source_count": 4,
       "rank_history": [
         {
@@ -12695,10 +12164,15 @@
           "captured_at": "2026-11-22T08:01:03+01:00",
           "best_rank": 39,
           "source_count": 4
+        },
+        {
+          "captured_at": "2026-11-22T08:10:41+01:00",
+          "best_rank": 36,
+          "source_count": 4
         }
       ],
       "first_detected_at": "2026-11-22T07:10:38+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
       "inside_top30": false,
       "radar_qualified": true
     },
@@ -12731,12 +12205,73 @@
           "captured_at": "2026-11-22T08:01:03+01:00",
           "best_rank": 36,
           "source_count": 1
+        },
+        {
+          "captured_at": "2026-11-22T08:10:41+01:00",
+          "best_rank": 36,
+          "source_count": 1
         }
       ],
       "first_detected_at": "2026-11-22T07:20:39+01:00",
-      "last_seen_at": "2026-11-22T08:01:03+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
       "inside_top30": false,
       "radar_qualified": false
+    },
+    "hidalgo": {
+      "name": "Hidalgo",
+      "best_observed_rank": 49,
+      "social_source_count": 1,
+      "rank_history": [
+        {
+          "captured_at": "2026-11-22T06:20:39+01:00",
+          "best_rank": 35,
+          "source_count": 5
+        },
+        {
+          "captured_at": "2026-11-22T06:30:49+01:00",
+          "best_rank": 36,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-11-22T06:40:36+01:00",
+          "best_rank": 36,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-11-22T06:50:48+01:00",
+          "best_rank": 44,
+          "source_count": 3
+        },
+        {
+          "captured_at": "2026-11-22T07:01:00+01:00",
+          "best_rank": 44,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-11-22T07:10:38+01:00",
+          "best_rank": 44,
+          "source_count": 3
+        },
+        {
+          "captured_at": "2026-11-22T07:20:39+01:00",
+          "best_rank": 44,
+          "source_count": 2
+        },
+        {
+          "captured_at": "2026-11-22T08:10:41+01:00",
+          "best_rank": 49,
+          "source_count": 1
+        }
+      ],
+      "first_detected_at": "2026-11-21T20:10:40+01:00",
+      "last_seen_at": "2026-11-22T08:10:41+01:00",
+      "inside_top30": false,
+      "radar_qualified": false
+    },
+    "felizdomingo": {
+      "name": "#FelizDomingo",
+      "inside_top30": true,
+      "last_seen_at": "2026-11-22T08:10:41+01:00"
     },
     "parrot": {
       "name": "Parrot",
@@ -12785,57 +12320,6 @@
         }
       ],
       "first_detected_at": "2026-11-21T20:01:01+01:00",
-      "last_seen_at": "2026-11-22T07:20:39+01:00",
-      "inside_top30": false,
-      "radar_qualified": true
-    },
-    "hidalgo": {
-      "name": "Hidalgo",
-      "best_observed_rank": 44,
-      "social_source_count": 2,
-      "rank_history": [
-        {
-          "captured_at": "2026-11-22T06:10:44+01:00",
-          "best_rank": 35,
-          "source_count": 5
-        },
-        {
-          "captured_at": "2026-11-22T06:20:39+01:00",
-          "best_rank": 35,
-          "source_count": 5
-        },
-        {
-          "captured_at": "2026-11-22T06:30:49+01:00",
-          "best_rank": 36,
-          "source_count": 4
-        },
-        {
-          "captured_at": "2026-11-22T06:40:36+01:00",
-          "best_rank": 36,
-          "source_count": 4
-        },
-        {
-          "captured_at": "2026-11-22T06:50:48+01:00",
-          "best_rank": 44,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-11-22T07:01:00+01:00",
-          "best_rank": 44,
-          "source_count": 4
-        },
-        {
-          "captured_at": "2026-11-22T07:10:38+01:00",
-          "best_rank": 44,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-11-22T07:20:39+01:00",
-          "best_rank": 44,
-          "source_count": 2
-        }
-      ],
-      "first_detected_at": "2026-11-21T20:10:40+01:00",
       "last_seen_at": "2026-11-22T07:20:39+01:00",
       "inside_top30": false,
       "radar_qualified": true
@@ -24880,57 +24364,6 @@
       "last_seen_at": "2026-11-21T04:20:38+01:00",
       "inside_top30": false,
       "radar_qualified": true
-    },
-    "miguel angel": {
-      "name": "Miguel Angel",
-      "best_observed_rank": 44,
-      "social_source_count": 1,
-      "rank_history": [
-        {
-          "captured_at": "2026-11-21T02:20:37+01:00",
-          "best_rank": 25,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-11-21T02:30:53+01:00",
-          "best_rank": 25,
-          "source_count": 2
-        },
-        {
-          "captured_at": "2026-11-21T02:40:38+01:00",
-          "best_rank": 27,
-          "source_count": 1
-        },
-        {
-          "captured_at": "2026-11-21T03:40:56+01:00",
-          "best_rank": 44,
-          "source_count": 1
-        },
-        {
-          "captured_at": "2026-11-21T03:50:36+01:00",
-          "best_rank": 44,
-          "source_count": 1
-        },
-        {
-          "captured_at": "2026-11-21T04:01:04+01:00",
-          "best_rank": 44,
-          "source_count": 1
-        },
-        {
-          "captured_at": "2026-11-21T04:10:40+01:00",
-          "best_rank": 44,
-          "source_count": 1
-        },
-        {
-          "captured_at": "2026-11-21T04:20:38+01:00",
-          "best_rank": 44,
-          "source_count": 1
-        }
-      ],
-      "first_detected_at": "2026-11-21T02:10:39+01:00",
-      "last_seen_at": "2026-11-21T04:20:38+01:00",
-      "inside_top30": false,
-      "radar_qualified": false
     }
   },
   "anticipated_entries": [],
@@ -24994,73 +24427,76 @@
       "update_hint": null,
       "age_minutes": null,
       "freshness": "unknown",
-      "fetched_at": "2026-11-22T08:01:03+01:00",
+      "fetched_at": "2026-11-22T08:10:41+01:00",
       "last_list_change_at": "2026-11-22T07:20:39+01:00",
-      "list_unchanged_minutes": 40.4,
-      "relative_hint_unchanged_since": "2026-11-22T08:01:03+01:00"
+      "list_unchanged_minutes": 50.0,
+      "relative_hint_unchanged_since": "2026-11-22T08:10:41+01:00"
     },
     "getdaytrends": {
       "ok": true,
       "trends": [
         "#GHVIP21N",
         "Russell",
+        "#FelizDomingo",
         "Verstappen",
-        "#LasVegasGP",
-        "Hamilton",
         "Leclerc",
-        "Betis",
+        "#LasVegasGP",
         "Sanchez",
-        "hadjar",
-        "Norris",
+        "Hamilton",
+        "Betis",
         "Celta",
         "ESPI",
         "Kike Salas",
-        "Antonelli",
-        "Safety Car",
         "Trent",
-        "Piastri",
+        "hadjar",
+        "Ferrari",
         "#ElGranDerbi",
-        "Sainz",
+        "Norris",
+        "Antonelli",
         "#MalasLenguasN",
+        "McLaren",
         "Lindblad",
         "Antony",
+        "Piastri",
         "Soria",
-        "Feijoo",
         "Lobato",
+        "Feijoo",
         "Sevilla",
-        "Ferrari",
-        "#EllaSíSeVaAtrever",
-        "McLaren",
+        "Sainz",
         "Cristina",
         "Bernabéu",
+        "Bono",
         "Valles",
         "Isco",
         "Lawson",
-        "Red Bull",
         "Mbappe",
-        "Pellegrini",
-        "Bono",
         "Lewis",
+        "Pellegrini",
         "Camavinga",
-        "Vini",
+        "Red Bull",
         "Diana Morant",
-        "Bartra",
         "Lorca",
+        "Bartra",
+        "Vini",
         "GTA VI",
         "copete",
-        "Franco",
         "Noubi",
+        "Franco",
         "Ruibal",
+        "Hidalgo",
         "Jason"
       ],
       "error": null,
       "update_hint": null,
       "age_minutes": null,
-      "freshness": "unknown",
-      "fetched_at": "2026-11-22T08:01:03+01:00",
-      "last_list_change_at": "2026-11-22T07:10:38+01:00",
-      "list_unchanged_minutes": 50.4,
-      "relative_hint_unchanged_since": "2026-11-22T08:01:03+01:00"
+      "freshness": "corroborated-change",
+      "fetched_at": "2026-11-22T08:10:41+01:00",
+      "last_list_change_at": "2026-11-22T08:10:41+01:00",
+      "list_unchanged_minutes": 0.0,
+      "relative_hint_unchanged_since": "2026-11-22T08:10:41+01:00",
+      "corroborating_sources": [
+        "xtrendsiamrohit"
+      ]
     },
     "tweets24": {
       "ok": false,
@@ -25069,7 +24505,7 @@
       "update_hint": "Updated 1 month ago Live Twitter Trending Topics in Spain About Twitter (X) Trends in Sp",
       "age_minutes": null,
       "freshness": "invalid",
-      "fetched_at": "2026-11-22T08:01:03+01:00"
+      "fetched_at": "2026-11-22T08:10:41+01:00"
     },
     "superx": {
       "ok": true,
@@ -25129,11 +24565,11 @@
       "update_hint": null,
       "age_minutes": null,
       "freshness": "stale",
-      "fetched_at": "2026-11-22T08:01:03+01:00",
+      "fetched_at": "2026-11-22T08:10:41+01:00",
       "last_list_change_at": "2026-11-22T05:20:38+01:00",
-      "list_unchanged_minutes": 160.4,
+      "list_unchanged_minutes": 170.1,
       "freshness_note": "undated-ranking-unchanged-90m",
-      "relative_hint_unchanged_since": "2026-11-22T08:01:03+01:00"
+      "relative_hint_unchanged_since": "2026-11-22T08:10:41+01:00"
     },
     "twtdata": {
       "ok": false,
@@ -25142,7 +24578,7 @@
       "update_hint": null,
       "age_minutes": null,
       "freshness": "error",
-      "fetched_at": "2026-11-22T08:01:03+01:00"
+      "fetched_at": "2026-11-22T08:10:41+01:00"
     },
     "snaplytics": {
       "ok": false,
@@ -25151,7 +24587,7 @@
       "error": "Cuarentena: contenido no perteneciente al Top 30 de España",
       "age_minutes": null,
       "freshness": "invalid",
-      "fetched_at": "2026-11-22T08:01:03+01:00"
+      "fetched_at": "2026-11-22T08:10:41+01:00"
     },
     "whatstrends": {
       "ok": true,
@@ -25211,9 +24647,9 @@
       "update_hint": "Last updated: 8 minutes ago # Tweets 1 #GHVIP22N <10K posts 2 Betis 18.7K posts 3 Sánchez 314.",
       "age_minutes": 8.0,
       "freshness": "stale",
-      "fetched_at": "2026-11-22T08:01:03+01:00",
+      "fetched_at": "2026-11-22T08:10:41+01:00",
       "last_list_change_at": "2026-11-22T05:40:39+01:00",
-      "list_unchanged_minutes": 140.4,
+      "list_unchanged_minutes": 150.0,
       "relative_hint_unchanged_since": "2026-11-22T05:40:39+01:00",
       "freshness_note": "frozen-relative-update-label"
     },
@@ -25221,10 +24657,10 @@
       "ok": false,
       "trends": [],
       "error": "Lista no válida (5 elementos parseados)",
-      "update_hint": "Last updated 22 November 2026, 12:31 PM IST · refreshes every 30 minutes · verified by Cyber",
+      "update_hint": "Last updated 22 November 2026, 12:40 PM IST · refreshes every 30 minutes · verified by Cyber",
       "age_minutes": null,
       "freshness": "invalid",
-      "fetched_at": "2026-11-22T08:01:03+01:00"
+      "fetched_at": "2026-11-22T08:10:41+01:00"
     },
     "xtrendsiamrohit": {
       "ok": true,
@@ -25281,13 +24717,13 @@
         "Jason"
       ],
       "error": null,
-      "update_hint": "updated 1 minute ago",
-      "age_minutes": 1.0,
+      "update_hint": "updated 10 minutes ago",
+      "age_minutes": 10.0,
       "freshness": "fresh",
-      "fetched_at": "2026-11-22T08:01:04+01:00",
+      "fetched_at": "2026-11-22T08:10:42+01:00",
       "last_list_change_at": "2026-11-22T07:31:00+01:00",
-      "list_unchanged_minutes": 30.1,
-      "relative_hint_unchanged_since": "2026-11-22T08:01:03+01:00"
+      "list_unchanged_minutes": 39.7,
+      "relative_hint_unchanged_since": "2026-11-22T08:10:41+01:00"
     },
     "trendswe": {
       "ok": false,
@@ -25296,7 +24732,7 @@
       "update_hint": null,
       "age_minutes": null,
       "freshness": "error",
-      "fetched_at": "2026-11-22T08:01:04+01:00"
+      "fetched_at": "2026-11-22T08:10:42+01:00"
     },
     "xtrendssaroj": {
       "ok": false,
@@ -25305,7 +24741,7 @@
       "update_hint": null,
       "age_minutes": null,
       "freshness": "error",
-      "fetched_at": "2026-11-22T08:01:05+01:00"
+      "fetched_at": "2026-11-22T08:10:43+01:00"
     },
     "playersells": {
       "ok": true,
@@ -25342,13 +24778,13 @@
         "Lorca"
       ],
       "error": null,
-      "update_hint": "Actualizado hace 3 horas",
-      "age_minutes": 180.0,
+      "update_hint": "Actualizado hace 4 horas",
+      "age_minutes": 240.0,
       "freshness": "stale",
-      "fetched_at": "2026-11-22T08:01:05+01:00",
+      "fetched_at": "2026-11-22T08:10:43+01:00",
       "last_list_change_at": "2026-11-22T04:10:42+01:00",
-      "list_unchanged_minutes": 230.4,
-      "relative_hint_unchanged_since": "2026-11-22T08:01:03+01:00"
+      "list_unchanged_minutes": 240.0,
+      "relative_hint_unchanged_since": "2026-11-22T08:10:41+01:00"
     },
     "fowtools": {
       "ok": true,
@@ -25406,21 +24842,21 @@
       ],
       "error": null,
       "update_hint": "Updated: November 22, 2026 at 07:00 AM",
-      "age_minutes": 61.1,
+      "age_minutes": 70.7,
       "freshness": "aging",
-      "fetched_at": "2026-11-22T08:01:06+01:00",
+      "fetched_at": "2026-11-22T08:10:43+01:00",
       "last_list_change_at": "2026-11-22T08:01:03+01:00",
-      "list_unchanged_minutes": 0.0,
-      "relative_hint_unchanged_since": "2026-11-22T08:01:03+01:00"
+      "list_unchanged_minutes": 9.6,
+      "relative_hint_unchanged_since": "2026-11-22T08:10:41+01:00"
     },
     "gosocialsuite": {
       "ok": false,
       "trends": [],
       "error": "Lista no válida (0 elementos parseados)",
-      "update_hint": "actualizado hace 1 minuto",
-      "age_minutes": 1.0,
+      "update_hint": null,
+      "age_minutes": null,
       "freshness": "invalid",
-      "fetched_at": "2026-11-22T08:01:06+01:00"
+      "fetched_at": "2026-11-22T08:10:43+01:00"
     }
   }
 }
