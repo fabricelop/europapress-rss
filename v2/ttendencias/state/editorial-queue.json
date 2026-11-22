@@ -6207,13 +6207,13 @@
       "trend_id": "trv2-c6dc01776dab17e1aa666ac3",
       "name": "Fermín",
       "revision": 3,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "d732eafdd0af76b4",
       "requested_at": "2026-11-22T14:31:42.583420+00:00",
       "updated_at": "2026-11-22T14:31:42.583420+00:00",
       "previous_explanation": null,
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -6236,7 +6236,13 @@
           "archived_at": "2026-11-22T14:31:42.583420+00:00"
         }
       ],
-      "incident_retries": 2
+      "incident_retries": 2,
+      "lease": {
+        "token": "ee8c066339c58c4ec59d3fa7ff55b3d866ca1a266137465c",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-22T14:43:54.139566+00:00",
+        "expires_at": "2026-11-22T15:23:54.139566+00:00"
+      }
     },
     "trv2-fd1fffcfbcaac39c4616c208": {
       "trend_id": "trv2-fd1fffcfbcaac39c4616c208",
