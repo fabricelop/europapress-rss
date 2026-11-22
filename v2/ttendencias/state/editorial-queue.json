@@ -31678,12 +31678,12 @@
       "trend_id": "trv2-7620e3bfea9f9ef708e86058",
       "name": "Russell",
       "revision": 3,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "6c92d921234c58f4",
       "requested_at": "2026-11-22T06:18:17.242520+00:00",
       "updated_at": "2026-11-22T06:18:17.242520+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -31706,7 +31706,13 @@
         }
       ],
       "incident_retries": 0,
-      "review_mode": "standard"
+      "review_mode": "standard",
+      "lease": {
+        "token": "18b2fe54503e546df1d5be5cc14f7ec90c5cca0bc1551eba",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-22T06:19:10.261285+00:00",
+        "expires_at": "2026-11-22T06:59:10.261285+00:00"
+      }
     },
     "trv2-767dceaddf0b28567ebf0710": {
       "trend_id": "trv2-767dceaddf0b28567ebf0710",
