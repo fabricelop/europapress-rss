@@ -34569,20 +34569,27 @@
     "trv2-da2bde5d42adb765614631e9": {
       "trend_id": "trv2-da2bde5d42adb765614631e9",
       "name": "Murillo",
-      "revision": 1,
-      "status": "in_progress",
-      "reason": "first_explanation",
+      "revision": 2,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "25369d7654811c61",
-      "requested_at": "2026-11-22T18:03:47.958111+00:00",
-      "updated_at": "2026-11-22T18:03:47.958111+00:00",
+      "requested_at": "2026-11-22T18:12:33.941118+00:00",
+      "updated_at": "2026-11-22T18:12:33.941118+00:00",
       "previous_explanation": null,
-      "attempts": 1,
-      "lease": {
-        "token": "9df54fb391f5d6a7d36cc8c6b6fddac8c0abb5a6100d0ccf",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-11-22T18:09:53.603105+00:00",
-        "expires_at": "2026-11-22T18:49:53.603105+00:00"
-      }
+      "attempts": 0,
+      "previous_attempts": [
+        {
+          "revision": 1,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-11-22T18:09:53.603105+00:00",
+          "send_intent_at": null,
+          "incident_reason": "worker_or_capture_failed",
+          "archived_at": "2026-11-22T18:12:33.941118+00:00"
+        }
+      ],
+      "incident_retries": 1
     },
     "trv2-19fb5f018a4e7cd487d62ecc": {
       "trend_id": "trv2-19fb5f018a4e7cd487d62ecc",
@@ -35508,8 +35515,8 @@
     "trv2-1f9e67389aee831d0971a134",
     "trv2-a0c1c5771771a777b7fe16d3",
     "trv2-b971f18a22756be01b40c820",
-    "trv2-da2bde5d42adb765614631e9",
-    "trv2-70944ec3e819521716244293"
+    "trv2-70944ec3e819521716244293",
+    "trv2-da2bde5d42adb765614631e9"
   ],
   "effects_enabled": false
 }
