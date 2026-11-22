@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-11-22T17:53:56.975059+00:00",
+  "checked_at": "2026-11-22T18:04:26.377236+00:00",
   "before": [
     "elaborando_bloqueado_360"
   ],
@@ -7,8 +7,19 @@
   "remaining": [
     "elaborando_bloqueado_360"
   ],
-  "healthy_source_count": 19,
-  "source_failures": [],
-  "events_bytes": 3888758,
+  "healthy_source_count": 17,
+  "source_failures": [
+    {
+      "source": "Telecinco Noticias",
+      "type": "general",
+      "error": "HTTP Error 429: Too Many Requests"
+    },
+    {
+      "source": "Noticias Cuatro",
+      "type": "general",
+      "error": "HTTP Error 429: Too Many Requests"
+    }
+  ],
+  "events_bytes": 3892117,
   "ok": false
 }
