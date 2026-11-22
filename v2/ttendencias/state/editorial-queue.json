@@ -26215,12 +26215,12 @@
       "trend_id": "trv2-cda9787512d91a13699a41a1",
       "name": "Sainz",
       "revision": 2,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "eab35a93875a07ea",
       "requested_at": "2026-11-22T06:21:27.984231+00:00",
       "updated_at": "2026-11-22T06:21:27.984231+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "image_incident": {
         "project": "ttendencias-v2",
         "trend_id": "trv2-cda9787512d91a13699a41a1",
@@ -26244,7 +26244,13 @@
         }
       ],
       "review_mode": "standard",
-      "incident_retries": 0
+      "incident_retries": 0,
+      "lease": {
+        "token": "6386b6897e738b8f41fd6c6392018c71375739016ebf778f",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-22T06:29:16.354490+00:00",
+        "expires_at": "2026-11-22T07:09:16.354490+00:00"
+      }
     },
     "trv2-3a3c7f6e70c7ae4873fa9fb4": {
       "trend_id": "trv2-3a3c7f6e70c7ae4873fa9fb4",
