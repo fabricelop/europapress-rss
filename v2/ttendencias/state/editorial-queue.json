@@ -33172,15 +33172,27 @@
     "trv2-f9e0cf3946c8fe9b5d803a67": {
       "trend_id": "trv2-f9e0cf3946c8fe9b5d803a67",
       "name": "Aprilia",
-      "revision": 1,
-      "status": "capture_recovery",
-      "reason": "first_explanation",
+      "revision": 2,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "10949af18ff51069",
-      "requested_at": "2026-11-22T14:02:01.290918+00:00",
-      "updated_at": "2026-11-22T14:30:56.912246+00:00",
+      "requested_at": "2026-11-22T14:42:21.871640+00:00",
+      "updated_at": "2026-11-22T14:42:21.871640+00:00",
       "previous_explanation": null,
-      "attempts": 1,
-      "capture_recovery_reason": "session_cleanup_unverified"
+      "attempts": 0,
+      "previous_attempts": [
+        {
+          "revision": 1,
+          "status": "capture_recovery",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": null,
+          "send_intent_at": null,
+          "incident_reason": "session_cleanup_unverified",
+          "archived_at": "2026-11-22T14:42:21.871640+00:00"
+        }
+      ],
+      "incident_retries": 1
     }
   },
   "pending_count": 876,
@@ -34053,14 +34065,14 @@
     "trv2-a9434a285b35cb6f32e197be",
     "trv2-aa7f1f55f4c91e12872fc955",
     "trv2-d5915e326555644df137e4d8",
-    "trv2-f9e0cf3946c8fe9b5d803a67",
     "trv2-e7185f4a59f1878b004a94c7",
     "trv2-5416adb4e721f33722d11915",
     "trv2-4ab1e1d784e3b149e376c363",
     "trv2-201b14be66b5c0a421a620f9",
     "trv2-c6dc01776dab17e1aa666ac3",
     "trv2-653b5dd2c54623b1690e6614",
-    "trv2-84bf7bc5c9dfda42851cd691"
+    "trv2-84bf7bc5c9dfda42851cd691",
+    "trv2-f9e0cf3946c8fe9b5d803a67"
   ],
   "effects_enabled": false
 }
