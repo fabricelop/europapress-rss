@@ -6843,13 +6843,13 @@
     "trv2-84bf7bc5c9dfda42851cd691": {
       "trend_id": "trv2-84bf7bc5c9dfda42851cd691",
       "name": "Feliz Domingo",
-      "revision": 3,
-      "status": "in_progress",
-      "reason": "stale_reentry_48h",
+      "revision": 4,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "05ca8d8318f0aed7",
-      "requested_at": "2026-11-22T14:02:01.290918+00:00",
-      "updated_at": "2026-11-22T14:28:25.049390+00:00",
-      "attempts": 1,
+      "requested_at": "2026-11-22T14:32:09.770721+00:00",
+      "updated_at": "2026-11-22T14:32:09.770721+00:00",
+      "attempts": 0,
       "review_mode": "x",
       "previous_explanation": {
         "revision": 2,
@@ -6857,17 +6857,19 @@
         "completed_at": "2026-11-16T10:18:22.765061+00:00",
         "text": "Feliz Domingo — Ficha editorial\n\nCausa no confirmada Solo LISTAS Sin publicación automática\n\n16 de noviembre de 2026 · España\n\nESTADO_CAUSA: NO_CONFIRMADA\n\nESTADO_X: INACCESIBLE\n\nExplicación principal — apta para X\nWriting\n\n«Feliz Domingo» podría seguir apareciendo por los saludos compartidos ayer. Hoy ya es lunes y no se ha confirmado otra causa concreta.\n\nContexto y contraste\n\nLa explicación más plausible es que «Feliz Domingo» sea una tendencia residual del domingo 15 de noviembre, mantenida en algunas listas durante el lunes 16.\n\nLa investigación permite establecer lo siguiente:\n\nCronología confirmada: ayer fue domingo 15 de noviembre; hoy es lunes 16.\n\nUso documentado: existen publicaciones fechadas el 15 de noviembre que utilizan literalmente la expresión «Feliz domingo» como saludo cotidiano.\n\nAntecedentes: los registros históricos muestran que «Feliz Domingo» aparece recurrentemente entre las tendencias españolas, incluso en días posteriores al domingo.\n\nCausa específica: no se ha identificado ninguna noticia, campaña o acontecimiento predominante que explique su aparición actual.\n\nPresencia actual: no se ha podido verificar de forma independiente que siga figurando entre las tendencias españolas del 16 de noviembre.\n\nPor tanto, la hipótesis del arrastre temporal es razonable, pero no está demostrada. \nquepensaschacabuco.com\n+2\n\nComprobación obligatoria de X\n\nSe intentó consultar directamente la búsqueda de publicaciones recientes en X, correspondientes al 15 y 16 de noviembre de 2026.\n\nResultado: X devolvió un error de acceso que impidió leer las conversaciones directamente.\n\nLa búsqueda web también recuperó referencias indirectas a mensajes dominicales, pero no permitió verificar sus publicaciones originales, sus identificadores ni sus fechas con suficiente fiabilidad.\n\nPor ello:\n\nNo se atribuyen declaraciones a usuarios concretos.\n\nNo se presentan enlaces canónicos de publicaciones sin verificar.\n\nNo se afirma haber consultado conversaciones directamente.\n\nNo se puede confirmar si la tendencia está activa o procede de una lista desactualizada.\n\nESTADO_X: INACCESIBLE.\n\nFuentes y verificación\n\nRegistro histórico de «Feliz Domingo» en X — twtData. Documenta apariciones anteriores y recurrencia de la expresión.\n\nHistórico de tendencias españolas — Snaplytics, 9 de noviembre de 2026. Registra «Feliz Domingo» incluso en lunes. \nsnaplytics.io\n\nFeliz domingo para tod@s — 15 de noviembre de 2026. Ejemplo documentado de un saludo dominical. \nquepensaschacabuco.com\n\nÁngelus del 15 de noviembre de 2026 — Vaticano. Contiene la expresión, pero no existen pruebas de que haya provocado la tendencia. \nvatican.va\n\nHashtags\n\n#FelizDomingo #BuenosDías\n\nRemate suave\n\nEl domingo se ha marchado, pero parece que su saludo todavía no ha fichado la salida.\n\nConclusión editorial: ficha apta para LISTAS, con causa no confirmada. La explicación del retraso es plausible y coherente con antecedentes históricos, pero no hay pruebas suficientes para presentarla como un hecho.\n\nNo se autoriza publicación automática."
       },
-      "incident_retries": 0,
-      "lease": {
-        "token": "1fdb3f188b031de7af206a30147870d2d4d53c2385499cc3",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-11-22T14:25:54.025176+00:00",
-        "expires_at": "2026-11-22T15:05:54.025176+00:00"
-      },
-      "send_intent": {
-        "token": "1fdb3f188b031de7af206a30147870d2d4d53c2385499cc3",
-        "at": "2026-11-22T14:28:25.049365+00:00"
-      }
+      "incident_retries": 1,
+      "previous_attempts": [
+        {
+          "revision": 3,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-11-22T14:25:54.025176+00:00",
+          "send_intent_at": "2026-11-22T14:28:25.049365+00:00",
+          "incident_reason": "worker_or_capture_failed",
+          "archived_at": "2026-11-22T14:32:09.770721+00:00"
+        }
+      ]
     },
     "trv2-84d1cd4e86521e31ac13d920": {
       "trend_id": "trv2-84d1cd4e86521e31ac13d920",
@@ -33911,7 +33913,6 @@
     "trv2-692f41e469bb26163a368e6d",
     "trv2-768a71e84ec1ca561bbeb60d",
     "trv2-84b7eca5eb6dbbe7465b8bd3",
-    "trv2-84bf7bc5c9dfda42851cd691",
     "trv2-8869ae344747f59f91f9aff7",
     "trv2-988a39e9d85207a35a23132d",
     "trv2-a9434a285b35cb6f32e197be",
@@ -33922,7 +33923,8 @@
     "trv2-5416adb4e721f33722d11915",
     "trv2-4ab1e1d784e3b149e376c363",
     "trv2-201b14be66b5c0a421a620f9",
-    "trv2-c6dc01776dab17e1aa666ac3"
+    "trv2-c6dc01776dab17e1aa666ac3",
+    "trv2-84bf7bc5c9dfda42851cd691"
   ],
   "effects_enabled": false
 }
