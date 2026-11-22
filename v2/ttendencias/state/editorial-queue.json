@@ -32502,12 +32502,12 @@
       "trend_id": "trv2-201b14be66b5c0a421a620f9",
       "name": "Villarreal",
       "revision": 2,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "db53e0aab98142be",
       "requested_at": "2026-11-22T14:30:14.795Z",
       "updated_at": "2026-11-22T14:30:14.795Z",
-      "attempts": 0,
+      "attempts": 1,
       "previous_explanation": {
         "revision": 1,
         "status": "captured_review",
@@ -32527,7 +32527,13 @@
         }
       ],
       "review_mode": "standard",
-      "incident_retries": 0
+      "incident_retries": 0,
+      "lease": {
+        "token": "4ba177bd576d700da0b4f9be37f591310fcaf2024bc4230a",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-22T14:35:34.005062+00:00",
+        "expires_at": "2026-11-22T15:15:34.005062+00:00"
+      }
     },
     "trv2-e7185f4a59f1878b004a94c7": {
       "trend_id": "trv2-e7185f4a59f1878b004a94c7",
