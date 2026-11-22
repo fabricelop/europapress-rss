@@ -61,6 +61,39 @@ class HourlyContractTests(unittest.TestCase):
         self.top, self.queue = trend_data()
         self.visible = {"visibility": [{"trend_id": ID, "revision": 2, "visible": 1}]}
 
+    def test_bol_chrome_inspection_retries_a_disappearing_child_without_weakening_ownership(self):
+        from .trend_hourly_runner_v2 import bol_chrome_profile_pids
+        attempts, delays = [], []
+        def inspect(profile):
+            attempts.append(str(profile))
+            if len(attempts) < 3:
+                raise RuntimeError("NEWS_CHROME_PROCESS_INSPECTION_UNAVAILABLE")
+            return {12345}
+        self.assertEqual(bol_chrome_profile_pids("owned-profile", inspect=inspect,
+                                                sleep=delays.append), {12345})
+        self.assertEqual(len(attempts), 3)
+        self.assertEqual(delays, [0.1, 0.2])
+
+    def test_bol_chrome_inspection_still_fails_closed_for_persistent_or_other_errors(self):
+        from .trend_hourly_runner_v2 import bol_chrome_profile_pids
+        attempts, delays = [], []
+        def denied(profile):
+            attempts.append(profile)
+            raise RuntimeError("NEWS_CHROME_PROCESS_INSPECTION_UNAVAILABLE")
+        with self.assertRaisesRegex(RuntimeError, "NEWS_CHROME_PROCESS_INSPECTION_UNAVAILABLE"):
+            bol_chrome_profile_pids("owned-profile", inspect=denied, sleep=delays.append)
+        self.assertEqual(len(attempts), 4)
+        self.assertEqual([round(value, 2) for value in delays], [0.1, 0.2, 0.3])
+
+        other_attempts = []
+        def other_error(profile):
+            other_attempts.append(profile)
+            raise RuntimeError("NEWS_CDP_ENDPOINT_NOT_OWNED")
+        with self.assertRaisesRegex(RuntimeError, "NEWS_CDP_ENDPOINT_NOT_OWNED"):
+            bol_chrome_profile_pids("owned-profile", inspect=other_error,
+                                    sleep=lambda _: self.fail("No retry permitted"))
+        self.assertEqual(len(other_attempts), 1)
+
     def trends(self, vis=None):
         return snapshot_trends(self.top, self.queue, self.visible if vis is None else vis)
 
