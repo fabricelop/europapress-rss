@@ -214,7 +214,14 @@ def build_prompt(run_id, command_id, trends, history, radar_titles, *, now, manu
                                    "verified_at": x.get("verified_at"), "new_fact": x.get("new_fact")}
                                   for x in history[-200:]],
                "radar_news_titles": radar_titles[:250]}
-    return ("TTActualidad · BOLETÍN "+("MANUAL BOL" if manual else "HORARIO")+" DE NOTICIAS A PARTIR DE TENDENCIAS. "
+    # ChatGPT may collapse a long 30-trend user bubble to its first line. The
+    # confirmation reader must see the exact identity without expanding it.
+    # Keep it in the final context too, for the editorial response contract.
+    submission_identity = json.dumps({"event_id": run_id, "revision": 1,
+                                      "command_id": command_id},
+                                     ensure_ascii=False, separators=(",", ":"))
+    return ("TTN2_BOL_SUBMISSION_ID " + submission_identity + "\n"
+            "TTActualidad · BOLETÍN "+("MANUAL BOL" if manual else "HORARIO")+" DE NOTICIAS A PARTIR DE TENDENCIAS. "
             "Una única conversación NUEVA, investigación real, y NINGUNA publicación.\n"
             "La entrada ya está recogida de GitHub por el programa; no modifiques repositorios. "
             "No invoques ImageGen ni generes imágenes. Las explicaciones de tendencias son PISTAS, "
