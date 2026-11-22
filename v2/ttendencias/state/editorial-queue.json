@@ -32925,13 +32925,13 @@
       "trend_id": "trv2-5416adb4e721f33722d11915",
       "name": "Camp Nou",
       "revision": 2,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "2e9943a056f9d718",
       "requested_at": "2026-11-22T14:22:59.504818+00:00",
       "updated_at": "2026-11-22T14:22:59.504818+00:00",
       "previous_explanation": null,
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -32944,7 +32944,13 @@
           "archived_at": "2026-11-22T14:22:59.504818+00:00"
         }
       ],
-      "incident_retries": 1
+      "incident_retries": 1,
+      "lease": {
+        "token": "9e5223122694df160a2e8f8f59624314a4f53eef4da6988a",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-22T14:27:01.464066+00:00",
+        "expires_at": "2026-11-22T15:07:01.464066+00:00"
+      }
     },
     "trv2-8869ae344747f59f91f9aff7": {
       "trend_id": "trv2-8869ae344747f59f91f9aff7",
