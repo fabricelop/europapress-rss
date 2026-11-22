@@ -389,6 +389,7 @@ class ChromeJob:
         self.chrome_log = None
         self.recovery_diagnostic = None
         self.capture_diagnostic = None
+        self.cleanup_diagnostic = None
 
     def open(self):
         if os.name != 'nt' or not self.chrome.is_file():
@@ -536,11 +537,30 @@ class ChromeJob:
                         failures.append('process_wait')
             finally:
                 if self.process or self.profile_owned:
-                    try:
-                        cleanup = common('chrome_cleanup_v2').cleanup_v2_profile(lambda: self.find(self.profile))
-                        self.cleanup_verified = cleanup['closed'] is True
-                    except Exception:
-                        self.cleanup_verified = False
+                    # Windows may briefly refuse inspection while Chrome's
+                    # process tree is exiting. Retry the SAME exact-profile
+                    # cleaner once, and accept only its verified-empty result.
+                    # Never infer success from taskkill's exit or a dead PID.
+                    cleaner = common('chrome_cleanup_v2').cleanup_v2_profile
+                    for attempt in range(2):
+                        try:
+                            cleanup = cleaner(lambda: self.find(self.profile))
+                            self.cleanup_verified = cleanup.get('closed') is True
+                            self.cleanup_diagnostic = {
+                                'attempts': attempt + 1,
+                                'verified': self.cleanup_verified,
+                                'remaining_count': len(cleanup.get('remaining', []))}
+                        except Exception as exc:
+                            self.cleanup_verified = False
+                            detail = str(exc)
+                            code = detail if re.fullmatch(r'[A-Z][A-Z0-9_]+', detail) else type(exc).__name__.upper()
+                            self.cleanup_diagnostic = {
+                                'attempts': attempt + 1, 'verified': False,
+                                'inspection_error': code}
+                        if self.cleanup_verified:
+                            break
+                        if attempt == 0:
+                            time.sleep(2)
                 else:
                     # open() rejected before acquiring any profile/process.
                     self.cleanup_verified = True

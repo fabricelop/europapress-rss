@@ -246,6 +246,7 @@ def perform(root, *, selection, browser_factory=ChromeJob):
                    "prompt_hash": hashlib.sha256(prompt.encode()).hexdigest()}
         write_private(journal_file, journal)
         browser = None
+        primary_failure = None
         try:
             browser = browser_factory(chrome=chrome, seed=seed, profile=profile, timeout=1800)
             browser.open()
@@ -265,6 +266,9 @@ def perform(root, *, selection, browser_factory=ChromeJob):
             journal["captured"] = True
             journal["captured_at"] = datetime.now(timezone.utc).isoformat()
             write_private(journal_file, journal)
+        except Exception as exc:
+            primary_failure = exc
+            raise
         finally:
             if browser:
                 # Content-free evidence for a failed user-turn confirmation.
@@ -283,9 +287,25 @@ def perform(root, *, selection, browser_factory=ChromeJob):
                                                    type(x.get("user_turn_count")) is int), default=0),
                             "inspection_failures": sum(bool(x.get("inspection_failed")) for x in targets
                                                        if isinstance(x, dict))}
-                browser.close()
-                journal["closed"] = browser.cleanup_verified
+                if primary_failure is not None:
+                    detail = str(primary_failure)
+                    journal["pre_cleanup_error_code"] = (detail if re.fullmatch(r"[A-Z][A-Z0-9_]+", detail)
+                                                         else type(primary_failure).__name__.upper())
+                close_failure = None
+                try:
+                    browser.close()
+                except Exception as exc:
+                    close_failure = exc
+                    detail = str(exc)
+                    journal["cleanup_error_code"] = (detail if re.fullmatch(r"[A-Z][A-Z0-9_]+", detail)
+                                                      else type(exc).__name__.upper())
+                journal["closed"] = bool(browser.cleanup_verified)
+                diagnostic = getattr(browser, "cleanup_diagnostic", None)
+                if isinstance(diagnostic, dict):
+                    journal["cleanup_observation"] = diagnostic
                 write_private(journal_file, journal)
+                if close_failure is not None:
+                    raise close_failure
         if not journal["closed"] or not journal["submission_confirmed"]:
             raise HourlyRuntimeError("HOURLY_CHAT_SESSION_NOT_CLEANED")
         proposals = parse_answer(journal["answer"], run_id=run_id, command_id=command_id,
