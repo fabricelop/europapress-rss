@@ -157,6 +157,18 @@ class HourlyContractTests(unittest.TestCase):
         self.assertIn("BOL_SELECTION_REQUIRED", runner)
         self.assertNotIn("selected=trends", watcher)
 
+    def test_bol_installer_preserves_dirty_hourly_checkout(self):
+        root = Path(__file__).parent
+        install = (root / "Install-Trend-News-Hourly-V2.ps1").read_text(encoding="utf-8")
+        watcher = (root / "Watch-Trend-News-Manual-BOL-V2.ps1").read_text(encoding="utf-8")
+        self.assertIn("GIT_STATUS_ORIGINAL", install)
+        self.assertIn("if($originalDirty.Trim())", install)
+        self.assertIn("'code-bol-'", install)
+        self.assertIn("BOL_ORIGINAL_LOCAL_CHANGES_PRESERVED=YES", install)
+        self.assertIn("code_path=(Resolve-Path -LiteralPath $code).Path", install)
+        self.assertIn("if($settings.code_path){$code=[string]$settings.code_path}", watcher)
+        self.assertIn("Disable-ScheduledTask -TaskName $name", install)
+
     def test_bol_drops_photo_if_mostrar_imagen_switched_off_before_commit(self):
         from .trend_hourly_runner_v2 import commit_articles
         original = self.trends()
