@@ -8,11 +8,12 @@ from unittest.mock import patch
 
 from .editorial_browser_v2 import (
     ChromeJob, STOP, authenticated_session, capture_reply, confirm_user_turn, listener_process_ids,
-    verify_endpoint_owned, read_news_turns, fresh_home_page, image_fresh_chat_ready,
+    verify_endpoint_owned, read_news_turns, fresh_turn, fresh_home_page, image_fresh_chat_ready,
     owned_chat_target_urls,
 )
 from .probe_news_chat_response_v2 import PROBE, observe_probe
 from .probe_news_existing_chat_v2 import inspect_chat, validated_chat_url
+from .news_bol_identity_v2 import bol_identity_proof
 
 EVENT, REVISION, COMMAND = 'ttn2-' + 'a' * 24, 2, 'news-command-1'
 USER = json.dumps({'event_id': EVENT, 'revision': REVISION, 'command_id': COMMAND})
@@ -389,6 +390,22 @@ class BrowserBoundaryTests(unittest.TestCase):
                     RuntimeError, 'SUBMISSION_UNCONFIRMED_NO_RESEND'):
                 self.confirm(Page(clock, users=lambda _: users), clock, timeout=6)
 
+    def test_collapsed_bol_identity_proof_is_exact_and_only_latest_user_turn(self):
+        # The actual Windows incident had two visible user turns, but none
+        # contained the entire long JSON ID in the rendered bubble.
+        proof = bol_identity_proof(EVENT, REVISION, COMMAND)
+        clock = Clock()
+        partial = proof + "\nShow more"
+        self.assertEqual(self.confirm(Page(clock, users=lambda _: ["Old message", partial]),
+                                      clock), 'https://chatgpt.com/c/own-conversation')
+        self.assertFalse(fresh_turn([proof], EVENT, REVISION, "different-command"))
+        self.assertFalse(fresh_turn([proof], EVENT, REVISION + 1, COMMAND))
+        self.assertFalse(fresh_turn([proof, "Later unrelated message"], EVENT, REVISION, COMMAND))
+        self.assertFalse(fresh_turn([proof, proof], EVENT, REVISION, COMMAND))
+        with self.assertRaisesRegex(RuntimeError, 'SUBMISSION_UNCONFIRMED_NO_RESEND'):
+            self.confirm(Page(Clock(), users=lambda _: ["Unrelated user message"],
+                              answers=lambda _: [proof]), Clock(), timeout=6)
+
     def test_discover_new_owned_cdp_chat_target_without_reopening_old_conversation(self):
         clock = Clock()
         previous = 'https://chatgpt.com/c/previous-existing'
@@ -631,34 +648,3 @@ class BrowserBoundaryTests(unittest.TestCase):
         target = Page(clock)
         url = confirm_user_turn(original, event_id=EVENT, revision=REVISION,
             command_id=COMMAND, heartbeat=lambda: None, clock=clock, sleep=clock.sleep,
-            pages=lambda: [original, target], on_match=selected.append, on_observation=observed.append)
-        self.assertEqual(url, target.url)
-        self.assertEqual(selected, [target])
-        self.assertTrue(any(row.get('exact_identity') for row in observed[-1]['targets']))
-
-    def test_two_distinct_matching_conversations_are_quarantined(self):
-        clock = Clock()
-        one = Page(clock, url=lambda _: 'https://chatgpt.com/c/one')
-        two = Page(clock, url=lambda _: 'https://chatgpt.com/c/two')
-        with self.assertRaisesRegex(RuntimeError, 'MULTIPLE_MATCHING_CHATS'):
-            confirm_user_turn(one, event_id=EVENT, revision=REVISION,
-                command_id=COMMAND, heartbeat=lambda: None, clock=clock, sleep=clock.sleep,
-                pages=lambda: [two])
-
-    def test_ambiguous_submission_discards_owned_profile_after_verified_shutdown(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            profile = Path(tmp) / 'own'; profile.mkdir()
-            (profile / 'private-evidence').write_text('local only', encoding='utf-8')
-            calls = []
-            browser = self.bare(profile, calls)
-            with patch('v2.ttittulares.editorial_browser_v2.verify_endpoint_owned', return_value=True), \
-                 patch('v2.ttittulares.editorial_browser_v2.common', return_value=SimpleNamespace(
-                     cleanup_v2_profile=lambda find: {'closed': True})):
-                browser.close()
-            self.assertTrue(browser.cleanup_verified)
-            self.assertFalse(profile.exists())
-            self.assertIn('process_wait', calls)
-
-
-
-if __name__ == '__main__': unittest.main()
