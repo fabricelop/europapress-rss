@@ -378,6 +378,66 @@ class BrowserBoundaryTests(unittest.TestCase):
         self.assertEqual(self.confirm(page, clock), 'https://chatgpt.com/c/own-conversation')
         self.assertEqual(clock.now, 8)
 
+    def test_bol_verifies_visible_user_turn_before_chat_url_like_trends(self):
+        clock = Clock()
+        home = Page(clock, url=lambda _: 'https://chatgpt.com/',
+                    users=lambda _: ['An older prompt', bol_identity_proof(EVENT, REVISION, COMMAND)])
+        # Legacy News still requires the permanent conversation route.
+        with self.assertRaisesRegex(RuntimeError, 'SUBMISSION_UNCONFIRMED_NO_RESEND'):
+            self.confirm(home, clock, timeout=6)
+        clock = Clock()
+        home = Page(clock, url=lambda _: 'https://chatgpt.com/',
+                    users=lambda _: ['An older prompt', bol_identity_proof(EVENT, REVISION, COMMAND)])
+        self.assertEqual(confirm_user_turn(home, event_id=EVENT, revision=REVISION,
+            command_id=COMMAND, heartbeat=lambda: None, timeout=6,
+            clock=clock, sleep=clock.sleep, allow_verified_home=True), home.url)
+        self.assertEqual(capture_reply(home, event_id=EVENT, revision=REVISION,
+            command_id=COMMAND, heartbeat=lambda: None, timeout=20,
+            clock=clock, sleep=clock.sleep, allow_verified_home=True), (ANSWER, home.url))
+
+    def test_bol_home_capture_needs_proven_user_and_never_accepts_external_url(self):
+        for url in ('https://chatgpt.com/share/old', 'http://chatgpt.com/',
+                    'https://different.example/', 'https://chatgpt.com/c/old/other'):
+            with self.subTest(url=url):
+                clock = Clock()
+                page = Page(clock, url=lambda _: url)
+                with self.assertRaisesRegex(RuntimeError, 'SUBMISSION_UNCONFIRMED_NO_RESEND'):
+                    confirm_user_turn(page, event_id=EVENT, revision=REVISION,
+                        command_id=COMMAND, heartbeat=lambda: None, timeout=6,
+                        clock=clock, sleep=clock.sleep, allow_verified_home=True)
+                with self.assertRaisesRegex(RuntimeError, 'CAPTURE_TIMEOUT_NO_RESEND'):
+                    capture_reply(page, event_id=EVENT, revision=REVISION,
+                        command_id=COMMAND, heartbeat=lambda: None, timeout=8,
+                        clock=clock, sleep=clock.sleep, allow_verified_home=True)
+        clock = Clock()
+        unrelated = Page(clock, users=lambda _: ['A different prompt'],
+                         answers=lambda _: [bol_identity_proof(EVENT, REVISION, COMMAND)],
+                         url=lambda _: 'https://chatgpt.com/')
+        with self.assertRaisesRegex(RuntimeError, 'SUBMISSION_UNCONFIRMED_NO_RESEND'):
+            confirm_user_turn(unrelated, event_id=EVENT, revision=REVISION,
+                command_id=COMMAND, heartbeat=lambda: None, timeout=6,
+                clock=clock, sleep=clock.sleep, allow_verified_home=True)
+
+    def test_bol_nonpermanent_route_only_allowed_on_original_sent_tab(self):
+        clock = Clock()
+        home = Page(clock, url=lambda _: 'https://chatgpt.com/',
+                    users=lambda _: ['Not the sent turn'])
+        other_home = Page(clock, url=lambda _: 'https://chatgpt.com/',
+                          users=lambda _: [USER])
+        with self.assertRaisesRegex(RuntimeError, 'SUBMISSION_UNCONFIRMED_NO_RESEND'):
+            confirm_user_turn(home, event_id=EVENT, revision=REVISION,
+                command_id=COMMAND, heartbeat=lambda: None, timeout=6,
+                clock=clock, sleep=clock.sleep, pages=lambda: [other_home],
+                allow_verified_home=True)
+
+    def test_two_owned_tabs_with_same_chat_url_and_identity_are_ambiguous(self):
+        clock = Clock()
+        a, b = Page(clock), Page(clock)
+        with self.assertRaisesRegex(RuntimeError, 'NEWS_MULTIPLE_MATCHING_CHATS_NO_RESEND'):
+            confirm_user_turn(a, event_id=EVENT, revision=REVISION,
+                command_id=COMMAND, heartbeat=lambda: None, timeout=6,
+                clock=clock, sleep=clock.sleep, pages=lambda: [b])
+
     def test_extra_older_role_turn_can_precede_unique_latest_exact_bol_identity(self):
         clock = Clock()
         page = Page(clock, users=lambda _: ['An older nonmatching user turn', USER])
