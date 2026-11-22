@@ -197,6 +197,58 @@ class HourlyContractTests(unittest.TestCase):
                 "user_turns_max": 1, "inspection_failures": 1})
             self.assertNotIn("chatgpt.com/c/private", json.dumps(journal))
 
+    def test_chrome_cleanup_failure_keeps_first_error_and_observations_in_journal(self):
+        from .trend_hourly_runner_v2 import perform
+        sent = []
+        class UnclosedBrowser:
+            cleanup_verified = False
+            recovery_diagnostic = {"targets": [{
+                "url": "https://chatgpt.com/c/private-prompt",
+                "user_turn_count": 1, "assistant_turn_count": 1,
+                "exact_identity": False}]}
+            cleanup_diagnostic = {"attempts": 2, "verified": False,
+                                  "inspection_error": "NEWS_CHROME_PROCESS_INSPECTION_UNAVAILABLE"}
+            def __init__(self, **_): pass
+            def open(self): pass
+            def send_once(self, prompt): sent.append(prompt)
+            def confirm_submission(self, *_):
+                raise RuntimeError("NEWS_SUBMISSION_UNCONFIRMED_NO_RESEND")
+            def close(self):
+                raise RuntimeError("NEWS_OWN_CHROME_CLEANUP_UNVERIFIED")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "settings.json").write_text(json.dumps({
+                "project": "ttactualidad-trend-hourly-v2", "seed_profile": "fake-seed",
+                "chrome": "fake-chrome"}), encoding="utf-8")
+            with (patch("v2.ttittulares.trend_hourly_runner_v2.exclusive_lock",
+                        return_value=io.BytesIO()),
+                  patch("v2.ttittulares.trend_hourly_runner_v2.github_token",
+                        return_value="test-token"),
+                  patch("v2.ttittulares.trend_hourly_runner_v2.read_feed",
+                        return_value=(empty_feed(), None)),
+                  patch("v2.ttittulares.trend_hourly_runner_v2.read_sources",
+                        return_value=(self.trends(), [], TIME))):
+                with self.assertRaisesRegex(RuntimeError, "NEWS_OWN_CHROME_CLEANUP_UNVERIFIED"):
+                    perform(root, selection=[{"trend_id": ID, "revision": 2}],
+                            browser_factory=UnclosedBrowser)
+            self.assertEqual(len(sent), 1)
+            journal = json.loads(next((root / "journals").glob("*.json")).read_text())
+            self.assertTrue(journal["sent"])
+            self.assertFalse(journal["submission_confirmed"])
+            self.assertFalse(journal["captured"])
+            self.assertFalse(journal["closed"])
+            self.assertFalse(journal["persisted"])
+            self.assertEqual(journal["pre_cleanup_error_code"],
+                             "NEWS_SUBMISSION_UNCONFIRMED_NO_RESEND")
+            self.assertEqual(journal["cleanup_error_code"],
+                             "NEWS_OWN_CHROME_CLEANUP_UNVERIFIED")
+            self.assertEqual(journal["submission_observation"], {
+                "pages": 1, "identity_matches": 0, "user_turns_max": 1,
+                "inspection_failures": 0})
+            self.assertEqual(journal["cleanup_observation"],
+                             UnclosedBrowser.cleanup_diagnostic)
+            self.assertNotIn("chatgpt.com/c/private-prompt", json.dumps(journal))
+
     def test_bol_submission_failure_reports_machine_readable_incident(self):
         from .trend_hourly_runner_v2 import main
         with tempfile.TemporaryDirectory() as tmp:

@@ -493,6 +493,50 @@ class BrowserBoundaryTests(unittest.TestCase):
                     browser.close()
             self.assertTrue(profile.exists())
 
+    def test_transient_exact_profile_inspection_failure_gets_one_safe_retry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            profile = Path(tmp) / 'own'; profile.mkdir()
+            calls = []
+            browser = self.bare(profile, calls)
+            attempts = []
+            def cleanup(find):
+                attempts.append('inspect_exact_profile')
+                if len(attempts) == 1:
+                    raise RuntimeError('NEWS_CHROME_PROCESS_INSPECTION_UNAVAILABLE')
+                return {'closed': True, 'remaining': []}
+            with patch('v2.ttittulares.editorial_browser_v2.verify_endpoint_owned',
+                       return_value=True), \
+                 patch('v2.ttittulares.editorial_browser_v2.common',
+                       return_value=SimpleNamespace(cleanup_v2_profile=cleanup)), \
+                 patch('v2.ttittulares.editorial_browser_v2.time.sleep', lambda _: None):
+                browser.close()
+            self.assertEqual(len(attempts), 2)
+            self.assertTrue(browser.cleanup_verified)
+            self.assertEqual(browser.cleanup_diagnostic,
+                             {'attempts': 2, 'verified': True, 'remaining_count': 0})
+            self.assertFalse(profile.exists())
+
+    def test_persistent_inspection_failure_never_claims_cleanup_or_removes_profile(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            profile = Path(tmp) / 'own'; profile.mkdir()
+            browser = self.bare(profile, [])
+            attempts = []
+            def cleanup(find):
+                attempts.append(1)
+                raise RuntimeError('NEWS_CHROME_PROCESS_INSPECTION_UNAVAILABLE')
+            with patch('v2.ttittulares.editorial_browser_v2.verify_endpoint_owned',
+                       return_value=False), \
+                 patch('v2.ttittulares.editorial_browser_v2.common',
+                       return_value=SimpleNamespace(cleanup_v2_profile=cleanup)), \
+                 patch('v2.ttittulares.editorial_browser_v2.time.sleep', lambda _: None):
+                with self.assertRaisesRegex(RuntimeError, 'NEWS_OWN_CHROME_CLEANUP_UNVERIFIED'):
+                    browser.close()
+            self.assertEqual(len(attempts), 2)
+            self.assertFalse(browser.cleanup_verified)
+            self.assertEqual(browser.cleanup_diagnostic['inspection_error'],
+                             'NEWS_CHROME_PROCESS_INSPECTION_UNAVAILABLE')
+            self.assertTrue(profile.exists())
+
     def test_rejected_existing_profile_is_never_deleted_by_close(self):
         with tempfile.TemporaryDirectory() as tmp:
             profile = Path(tmp) / 'preexisting'; profile.mkdir()
