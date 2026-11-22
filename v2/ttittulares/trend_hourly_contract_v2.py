@@ -13,6 +13,7 @@ import unicodedata
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlsplit
 
+from .news_bol_identity_v2 import bol_identity_proof
 from .selection_v1_parity_v2 import same_editorial_fact
 
 BRANCH = "feature/ttactualidad-v2-clean"
@@ -214,13 +215,15 @@ def build_prompt(run_id, command_id, trends, history, radar_titles, *, now, manu
                                    "verified_at": x.get("verified_at"), "new_fact": x.get("new_fact")}
                                   for x in history[-200:]],
                "radar_news_titles": radar_titles[:250]}
-    # ChatGPT may collapse a long 30-trend user bubble to its first line. The
-    # confirmation reader must see the exact identity without expanding it.
-    # Keep it in the final context too, for the editorial response contract.
+    # ChatGPT may collapse a long user bubble to the first few visible words.
+    # Use a compact 128-bit proof as the FIRST line so that the existing
+    # confirmation reader can identify this exact send even in that layout.
+    # Keep the full identity for the model's editorial response contract.
     submission_identity = json.dumps({"event_id": run_id, "revision": 1,
                                       "command_id": command_id},
                                      ensure_ascii=False, separators=(",", ":"))
-    return ("TTN2_BOL_SUBMISSION_ID " + submission_identity + "\n"
+    return (bol_identity_proof(run_id, 1, command_id) + "\n"
+            "TTN2_BOL_SUBMISSION_ID " + submission_identity + "\n"
             "TTActualidad · BOLETÍN "+("MANUAL BOL" if manual else "HORARIO")+" DE NOTICIAS A PARTIR DE TENDENCIAS. "
             "Una única conversación NUEVA, investigación real, y NINGUNA publicación.\n"
             "La entrada ya está recogida de GitHub por el programa; no modifiques repositorios. "
