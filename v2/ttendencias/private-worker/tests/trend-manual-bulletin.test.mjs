@@ -108,6 +108,23 @@ test("machine can claim and close only the exact pending owner request",async()=
  assert.equal((await machineBulletin(request("POST",{action:"finish",request_id:queued.body.request_id,result:"NO_NEWS",created:0},true),env,opts)).status,409);
 });
 
+test("machine ownership verification has a bounded timeout and fails closed",async()=>{
+ let checked=false;
+ const authTimeout=async (url,options)=>{
+  assert.match(url,/api\.github\.com\/user/);
+  assert.ok(options.signal instanceof AbortSignal);
+  checked=true;
+  throw new Error("The operation has timed out");
+ };
+ const probe=request("GET",undefined,true);
+ probe.headers.set("authorization","Bearer "+"u".repeat(35));
+ const answer=await machineBulletin(probe,{MARKS_DB:db()},
+  {json,fetcher:authTimeout,clock:()=>123});
+ assert.equal(checked,true);
+ assert.equal(answer.status,503);
+ assert.equal(answer.body.error,"machine_auth_unavailable");
+});
+
 test("crashed BOL watcher is not retried or released until its 45m ceiling has passed",async()=>{
  const env={MARKS_DB:db()},base={json,fetcher,clock:()=>1000000};
  const queued=await userBulletin(request("POST",{selected:[one]}),env,{...base,sameOrigin:()=>true});

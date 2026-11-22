@@ -78,7 +78,12 @@ export async function ownerMachineAuthorized(request,{fetcher=fetch,clock=Date.n
  if(!/^Bearer [A-Za-z0-9_.-]{20,512}$/.test(auth))return false;
  const hash=[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(auth)))].map(n=>n.toString(16).padStart(2,"0")).join("");
  if((machineCache.get(hash)||0)>clock())return true;
- const response=await fetcher("https://api.github.com/user",{headers:{Authorization:auth,Accept:"application/vnd.github+json","User-Agent":"TTActualidadBOL-Windows"}});
+ // GitHub ownership verification must not hold a Windows poll open until its
+ // own HTTP timeout. Cache a successful validation, never a failed one.
+ const response=await fetcher("https://api.github.com/user",{
+  headers:{Authorization:auth,Accept:"application/vnd.github+json","User-Agent":"TTActualidadBOL-Windows"},
+  signal:AbortSignal.timeout(6000)
+ });
  if(!response.ok)return false;
  const user=await response.json();
  if(user.id!==7257052||user.login!=="fabricelop")return false;

@@ -157,6 +157,17 @@ class HourlyContractTests(unittest.TestCase):
         self.assertIn("BOL_SELECTION_REQUIRED", runner)
         self.assertNotIn("selected=trends", watcher)
 
+    def test_bol_control_timeout_is_visible_and_does_not_relaunch_news(self):
+        watcher = (Path(__file__).parent / "Watch-Trend-News-Manual-BOL-V2.ps1").read_text(encoding="utf-8")
+        self.assertIn("manual-control-status.json", watcher)
+        self.assertIn("Set-BolHealth 'CONTROL_UNAVAILABLE'", watcher)
+        self.assertIn("throw 'BOL_CONTROL_UNAVAILABLE'", watcher)
+        self.assertIn("'CLAIM_UNCONFIRMED'", watcher)
+        self.assertIn("'FINISH_ACK_PENDING'", watcher)
+        self.assertIn("$known.request_id -eq $pending.request_id", watcher)
+        self.assertNotIn("try{$job=Invoke-BolApi 'GET'}catch{return}", watcher)
+        self.assertNotIn("try{$null=Invoke-BolApi 'POST' @{action='start';request_id=$job.request_id}}catch{return}", watcher)
+
     def test_bol_installer_preserves_dirty_hourly_checkout(self):
         root = Path(__file__).parent
         install = (root / "Install-Trend-News-Hourly-V2.ps1").read_text(encoding="utf-8")
