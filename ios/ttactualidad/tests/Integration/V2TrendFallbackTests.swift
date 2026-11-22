@@ -109,7 +109,13 @@ final class V2TrendFallbackTests: XCTestCase {
         XCTAssertTrue(prompt.contains("\"trend_id\":\"" + trendID + "\",\"base_revision\":3,\"intent\":\"rei-t\""))
         XCTAssertTrue(prompt.contains("reiniciar la revisión a 4"))
         XCTAssertTrue(prompt.contains("ALREADY_APPLIED"))
-        XCTAssertTrue(prompt.contains("no puedes escribir en GitHub"))
+        XCTAssertTrue(prompt.contains("REI-T APLICADO EN V2"))
+        XCTAssertTrue(prompt.contains("PENDIENTE DE RECIBO"))
+        XCTAssertTrue(prompt.contains("no la dupliques"))
+        XCTAssertTrue(prompt.contains("NO sustituyas el REI-T por una investigación"))
+        XCTAssertTrue(prompt.contains("La marca roja privada de D1 no se cambia"))
+        XCTAssertTrue(prompt.contains("state=APPLIED o ALREADY_APPLIED"))
+        XCTAssertFalse(prompt.contains("NO se ha encolado ni asociado a V2"))
         XCTAssertFalse(prompt.contains("trends/editorial-queue.json"))
     }
 }

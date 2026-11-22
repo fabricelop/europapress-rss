@@ -177,21 +177,24 @@ enum V2TrendXDraft {
 enum V2MobileRePrompt {
     static func build(_ item: V2TrendRecord) -> String {
         """
-        TT_ACTUALIDAD_V2_REI_T_GITHUB_V1 | Ejecuta la solicitud REI-T REAL de V2 para «\(item.name)» desde ChatGPT, sin Cloudflare y sin usar el PC como transporte.
+        TT_ACTUALIDAD_V2_REI_T_GITHUB_V1 | ORDEN OPERATIVA: ejecuta para «\(item.name)» el mismo reinicio REI-T que el botón de TTActualidad V2. NO basta con investigar, redactar una ficha o decir que Cloudflare es inaccesible: debes activar y verificar la operación en GitHub.
 
         Repositorio EXCLUSIVO: fabricelop/europapress-rss. Rama de datos EXCLUSIVA: feature/ttactualidad-v2-clean.
         Identificador V2 EXACTO: \(item.id). Revisión base EXACTA: \(item.revision). Posición informativa del móvil: \(item.rank).
 
-        1. Relee en GitHub v2/ttendencias/state/web-top30.json, editorial-queue.json e history.json. Confirma que este ID aparece UNA SOLA VEZ en el Top30 y que tanto la cola como el Top30 siguen en revisión \(item.revision). Si no coincide, DETENTE y explica la revisión actual. No uses ningún archivo trends/ de main ni la cola de V1.
-        2. Solicita el mismo REI-T que el botón oficial V2: reiniciar la revisión a \(item.revision + 1), conservar el antecedente, dejarla priorizada para investigación nueva e imagen nueva. NO redactes ni sustituyas directamente la explicación. El ChatGPT editorial V2 del PC hará después la investigación y guardará el resultado en GitHub. No publiques en X y no invoques ImageGen.
-        3. Con el conector GitHub, escribe UN SOLO comentario nuevo en el issue EXCLUSIVO #538 del repositorio anterior, con este cuerpo exacto y ninguna otra línea:
+        El botón REI-T de V2 es asíncrono: reinicia y prioriza una revisión; el elaborador V2 investiga desde cero y genera después explicación e imagen nuevas. Este chat debe causar ESE reinicio real a través de GitHub (sin solicitar acceso a Cloudflare ni usar el PC como transporte), no simular el resultado editorial.
+
+        1. Usa el conector GitHub. Relee en la rama indicada v2/ttendencias/state/web-top30.json, editorial-queue.json e history.json. Confirma que este ID aparece UNA SOLA VEZ en el Top 30 y que tanto la cola como el Top 30 siguen en revisión \(item.revision). Si no coincide, DETENTE y explica la revisión actual. No uses ningún archivo trends/ de main ni la cola de V1.
+        2. Revisa los comentarios del issue EXCLUSIVO #538 del repositorio: si ya hay una solicitud de fabricelop para ESTE identificador y ESTA revisión, no la dupliques. Comprueba su recibo vinculado y el estado canónico; si sigue pendiente, indícalo y espera o consulta el workflow, sin publicar otra solicitud.
+        3. Si no hay solicitud previa, escribe UN SOLO comentario nuevo como fabricelop en ese issue, con este cuerpo exacto y ninguna otra línea:
         TT_V2_MOBILE_RE_REQUEST_V1
         {"trend_id":"\(item.id)","base_revision":\(item.revision),"intent":"rei-t"}
-        No edites directamente la cola, el historial, el Top30, la rama main, las decisiones privadas, Noticias ni V1. No reutilices el issue de otra tendencia ni los PR de control #2/#7.
-        4. Conserva el enlace e ID del comentario que enviaste. El workflow oficial «TTActualidad V2 - aplicar REI-T manual del iPhone sin Cloudflare» publicará allí un recibo TT_V2_MOBILE_RE_RECEIPT_V1 con source_comment_id igual al de tu comentario. Lee ESE recibo, comprueba que state=APPLIED o ALREADY_APPLIED y relee en la rama V2 la cola y web-top30 con la nueva revisión. Si el recibo falta, es de error, la revisión cambió o no puedes escribir en GitHub, declara expresamente NO APLICADO y no afirmes éxito.
-        5. Distingue «REI-T encolado y verificado en GitHub» de «nueva explicación e imagen terminadas»: estas últimas solo se confirman cuando el elaborador V2 acabe y aparezcan persistidas en el Top30. La marca roja privada de D1 no se cambia con esta vía sin Cloudflare.
+        No edites directamente la cola, el historial, el Top 30, la rama main, las decisiones privadas, Noticias ni V1. No reutilices los PR de control #2/#7. El aplicador oficial debe reiniciar la revisión a \(item.revision + 1), conservar el antecedente y priorizar investigación e imagen nuevas.
+        4. Conserva el enlace e ID del comentario de solicitud (nuevo o previo). El workflow oficial «TTActualidad V2 - aplicar REI-T manual del iPhone sin Cloudflare» publicará en el mismo issue un recibo TT_V2_MOBILE_RE_RECEIPT_V1 con source_comment_id igual al de esa solicitud. Lee el recibo, comprueba state=APPLIED o ALREADY_APPLIED y relee en la rama V2 la cola y web-top30 para verificar la nueva revisión. Si aún no hay recibo, consulta el workflow y no proclames éxito.
+        5. Termina con un resultado inequívoco: «REI-T APLICADO EN V2» únicamente con recibo válido y nueva revisión comprobada, indicando ID, revisión anterior→nueva y enlaces de solicitud/recibo; en otro caso «REI-T NO APLICADO» o «PENDIENTE DE RECIBO», con motivo. No presentes un texto investigado en este chat como si estuviera persistido. No publiques en X ni invoques ImageGen manualmente.
+        6. Distingue «REI-T aplicado en GitHub» de «explicación e imagen nuevas terminadas»: estas últimas solo se confirman cuando el elaborador V2 las haya persistido. La marca roja privada de D1 no se cambia con esta vía sin Cloudflare; no afirmes equivalencia en ese detalle.
 
-        Nunca bloquees la solicitud por falta de investigación en este chat; lo que se pide es activar el circuito editorial REAL de V2 con un recibo de GitHub verificable.
+        Si el conector GitHub no está disponible, falta autorización, aparece un conflicto de revisión o falla la comprobación, informa del bloqueo sin inventar acciones. NO sustituyas el REI-T por una investigación ni una petición genérica de actualización en Cloudflare.
         """
     }
 }
