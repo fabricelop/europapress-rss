@@ -212,6 +212,54 @@ class HourlyContractTests(unittest.TestCase):
                 "user_turns_max": 1, "inspection_failures": 1})
             self.assertNotIn("chatgpt.com/c/private", json.dumps(journal))
 
+    def test_confirmed_bol_incomplete_reply_records_private_metadata_without_resend(self):
+        from .trend_hourly_runner_v2 import perform
+        sent = []
+        class IncompleteBrowser:
+            cleanup_verified = False
+            capture_diagnostic = {
+                "user_turn_count": 1, "assistant_turn_count": 1,
+                "exact_identity": True, "stop_visible": False,
+                "reply_chars": 73, "has_begin": True, "has_end": False,
+                "elapsed_seconds": 244, "stable_seconds": 242,
+                "private_chat_url": "https://chatgpt.com/c/never-publish",
+                "private_reply": "An incomplete editorial draft"}
+            def __init__(self, **_): pass
+            def open(self): pass
+            def send_once(self, prompt): sent.append(prompt)
+            def confirm_submission(self, *_):
+                return "https://chatgpt.com/c/never-publish"
+            def capture(self, *_):
+                raise RuntimeError("NEWS_EDITORIAL_INCOMPLETE_NO_RESEND")
+            def close(self): self.cleanup_verified = True
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "settings.json").write_text(json.dumps({
+                "project": "ttactualidad-trend-hourly-v2", "seed_profile": "fake-seed",
+                "chrome": "fake-chrome"}), encoding="utf-8")
+            with (patch("v2.ttittulares.trend_hourly_runner_v2.exclusive_lock",
+                        return_value=io.BytesIO()),
+                  patch("v2.ttittulares.trend_hourly_runner_v2.github_token",
+                        return_value="test-token"),
+                  patch("v2.ttittulares.trend_hourly_runner_v2.read_feed",
+                        return_value=(empty_feed(), None)),
+                  patch("v2.ttittulares.trend_hourly_runner_v2.read_sources",
+                        return_value=(self.trends(), [], TIME))):
+                with self.assertRaisesRegex(RuntimeError, "NEWS_EDITORIAL_INCOMPLETE_NO_RESEND"):
+                    perform(root, selection=[{"trend_id": ID, "revision": 2}],
+                            browser_factory=IncompleteBrowser)
+            journal = json.loads(next((root / "journals").glob("*.json")).read_text())
+            self.assertEqual(len(sent), 1)
+            self.assertTrue(journal["submission_confirmed"])
+            self.assertTrue(journal["closed"])
+            self.assertFalse(journal["captured"])
+            self.assertFalse(journal["persisted"])
+            self.assertEqual(journal["pre_cleanup_error_code"],
+                             "NEWS_EDITORIAL_INCOMPLETE_NO_RESEND")
+            self.assertEqual(journal["capture_observation"]["reply_chars"], 73)
+            self.assertFalse(journal["capture_observation"]["has_end"])
+            self.assertNotIn("private", json.dumps(journal))
+
     def test_chrome_cleanup_failure_keeps_first_error_and_observations_in_journal(self):
         from .trend_hourly_runner_v2 import perform
         sent = []

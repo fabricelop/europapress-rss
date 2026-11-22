@@ -303,12 +303,27 @@ class BrowserBoundaryTests(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError, 'CAPTURE_TIMEOUT_NO_RESEND'):
                     self.capture(Page(clock, **values), clock, timeout=12)
 
-    def test_idle_partial_reply_fails_explicitly_without_eight_minute_watchdog(self):
+    def test_idle_partial_reply_fails_only_after_waiting_for_research(self):
         clock = Clock()
         page = Page(clock, answers=lambda _: ['TTN2_EDITORIAL_BEGIN'])
         with self.assertRaisesRegex(RuntimeError, 'NEWS_EDITORIAL_INCOMPLETE_NO_RESEND'):
             self.capture(page, clock, timeout=300)
-        self.assertLess(clock.now, 70)
+        self.assertGreaterEqual(clock.now, 240)
+        self.assertLess(clock.now, 260)
+
+    def test_idle_partial_reply_can_finish_after_long_research_pause(self):
+        clock = Clock()
+        page = Page(clock,
+            answers=lambda seconds: ['TTN2_EDITORIAL_BEGIN'] if seconds < 180 else [ANSWER])
+        observed = []
+        actual = capture_reply(page, event_id=EVENT, revision=REVISION,
+            command_id=COMMAND, heartbeat=lambda: None, timeout=300,
+            clock=clock, sleep=clock.sleep, on_observation=observed.append)
+        self.assertEqual(actual, (ANSWER, page.url))
+        self.assertGreaterEqual(clock.now, 186)
+        self.assertTrue(any(x['has_begin'] and not x['has_end'] for x in observed))
+        self.assertTrue(observed[-1]['has_end'])
+        self.assertNotIn('answer', observed[-1])
 
     def test_actively_streaming_reply_can_finish_after_partial_marker(self):
         clock = Clock()

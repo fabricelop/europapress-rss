@@ -366,6 +366,9 @@ def confirm_user_turn(page, *, event_id, revision, command_id, heartbeat,
 def capture_reply(page, *, event_id, revision, command_id, heartbeat,
                   timeout=300, clock=time.monotonic, sleep=time.sleep,
                   on_observation=None, allow_verified_home=False):
+    # ChatGPT can pause between research and the final JSON for minutes. A
+    # partial idle bubble is not proof that its editorial reply has finished.
+    incomplete_stable_limit = 240
     started = clock()
     last_heartbeat = started
     previous = ''
@@ -377,14 +380,23 @@ def capture_reply(page, *, event_id, revision, command_id, heartbeat,
             heartbeat()
             last_heartbeat = clock()
         users, answers = read_news_turns(page)
+        exact_identity = fresh_turn(users, event_id, revision, command_id)
+        answer = answers[-1].strip() if answers else ''
+        stop_visible = page.locator(STOP).count() > 0
+        idle = not stop_visible
         if on_observation:
+            # Content-free capture evidence stays in the private Windows
+            # journal; no user prompt, draft, chat URL or article text.
             on_observation({'user_turn_count': len(users),
                             'assistant_turn_count': len(answers),
-                            'exact_identity': fresh_turn(users, event_id, revision, command_id),
-                            'stop_visible': page.locator(STOP).count() > 0})
-        if fresh_turn(users, event_id, revision, command_id):
-            answer = answers[-1].strip() if answers else ''
-            idle = page.locator(STOP).count() == 0
+                            'exact_identity': exact_identity,
+                            'stop_visible': stop_visible,
+                            'reply_chars': len(answer),
+                            'has_begin': 'TTN2_EDITORIAL_BEGIN' in answer,
+                            'has_end': 'TTN2_EDITORIAL_END' in answer,
+                            'elapsed_seconds': int(now - started),
+                            'stable_seconds': int(now - stable_since) if idle else 0})
+        if exact_identity:
             if answer != previous or not idle or not previous_idle:
                 previous, stable_since = answer, now
             elif verified_chat_or_home(page.url, allow_home=allow_verified_home):
@@ -409,10 +421,9 @@ def capture_reply(page, *, event_id, revision, command_id, heartbeat,
                             all(key in payload for key in
                                 ('title', 'factual_summary', 'explanation', 'source_evidence', 'tweet'))):
                         return answer, page.url.split('?', 1)[0]
-                # An idle partial answer used to hold a slot until the 8-min
-                # watchdog killed Chrome. After a conservative stable period,
-                # report an explicit incident; never accept or resend it.
-                if stable_for >= 45 and answer and 'TTN2_EDITORIAL_END' not in answer:
+                # Only report a persistent incomplete answer after a long
+                # idle period. Never publish an unfinished draft or resend.
+                if stable_for >= incomplete_stable_limit and answer and 'TTN2_EDITORIAL_END' not in answer:
                     raise RuntimeError('NEWS_EDITORIAL_INCOMPLETE_NO_RESEND')
             previous_idle = idle
         else:

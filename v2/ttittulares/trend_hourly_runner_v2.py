@@ -303,6 +303,17 @@ def perform(root, *, selection, browser_factory=ChromeJob):
                                                    type(x.get("user_turn_count")) is int), default=0),
                             "inspection_failures": sum(bool(x.get("inspection_failed")) for x in targets
                                                        if isinstance(x, dict))}
+                if journal["submission_confirmed"] and not journal["captured"]:
+                    captured_observation = getattr(browser, "capture_diagnostic", None)
+                    if isinstance(captured_observation, dict):
+                        # Capture only scalar metadata, never editorial prose.
+                        allowed = ("user_turn_count", "assistant_turn_count", "exact_identity",
+                                   "stop_visible", "reply_chars", "has_begin", "has_end",
+                                   "elapsed_seconds", "stable_seconds")
+                        journal["capture_observation"] = {
+                            key: captured_observation[key] for key in allowed
+                            if key in captured_observation and
+                            type(captured_observation[key]) in (bool, int)}
                 if primary_failure is not None:
                     detail = str(primary_failure)
                     journal["pre_cleanup_error_code"] = (detail if re.fullmatch(r"[A-Z][A-Z0-9_]+", detail)
