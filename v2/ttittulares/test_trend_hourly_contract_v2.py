@@ -174,8 +174,9 @@ class HourlyContractTests(unittest.TestCase):
         prompt = build_prompt(self.run_id, self.command, trends, [], [],
                               now=self.now, manual=True)
         first_line = prompt.splitlines()[0]
-        self.assertLess(len(first_line), 180)
-        self.assertTrue(first_line.startswith("TTN2_BOL_SUBMISSION_ID "))
+        self.assertLess(len(first_line), 60)
+        self.assertTrue(first_line.startswith("TTN2_BOL_PROOF "))
+        self.assertTrue(prompt.splitlines()[1].startswith("TTN2_BOL_SUBMISSION_ID "))
         from .editorial_browser_v2 import fresh_turn
         self.assertTrue(fresh_turn([first_line], self.run_id, 1, self.command))
         self.assertFalse(fresh_turn([first_line], self.run_id, 1, "unrelated-command"))
