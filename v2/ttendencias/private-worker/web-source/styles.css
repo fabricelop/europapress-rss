@@ -235,6 +235,7 @@
 /* BOL: manually selected trends, never an hourly/automatic news run. */
 .bol-header-button{flex:none;border:1px solid #67bec1;border-radius:9px;background:#154349;color:#c9ffff;font-size:13px;font-weight:900;letter-spacing:.06em;padding:8px 13px;cursor:pointer}
 .bol-header-button:hover,.bol-header-button:focus-visible{background:#23656d;outline-color:#9ff4ed}
+.bol-header-button.is-pending{border-color:#f1c46a;box-shadow:inset 0 0 0 1px #f1c46a}
 .bol-dialog{width:min(640px,calc(100vw - 20px));max-height:min(86dvh,850px);box-sizing:border-box;overflow:auto;border-radius:15px;border:1px solid #5e8499;padding:19px;background:#152031;color:#f4f7fc;box-shadow:0 20px 60px #000c}
 .bol-dialog::backdrop{background:#010814d9}
 .bol-heading{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -253,4 +254,8 @@
 .bol-footer{justify-content:space-between;border-top:1px solid #415769;padding-top:12px}
 .bol-counter{font-size:13px;color:#d2e7f3}
 .bol-dialog .bol-submit{background:#146357;border-color:#5fd1b5;font-weight:800;min-height:43px}
+.bol-inline-error{flex-basis:100%;margin:4px 0 0;padding:10px 12px;border:1px solid #c97a65;border-radius:8px;background:#532b32;color:#fff0e9;font-size:13px;line-height:1.45}
+.bol-inline-error[hidden],.bol-receipt[hidden]{display:none}
+.bol-receipt{position:fixed;z-index:1300;top:calc(env(safe-area-inset-top) + 72px);left:12px;right:12px;width:max-content;max-width:calc(100vw - 24px);margin:0 auto;padding:14px 18px;border:2px solid #69d9c1;border-radius:12px;background:#123b3b;color:#f3fff9;font-size:15px;font-weight:700;line-height:1.45;box-shadow:0 12px 45px #000c;pointer-events:none}
+.bol-receipt.is-error{border-color:#f4a38b;background:#532b32;color:#fff0e9}
 @media(max-width:450px){.bol-header-button{font-size:12px;padding:7px 9px}.bol-dialog{padding:14px}.bol-heading h2{font-size:18px}.bol-option{padding:9px}.bol-dialog button{padding:8px 10px}}
