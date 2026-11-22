@@ -29069,12 +29069,12 @@
       "trend_id": "trv2-7232df6ead5a1ccfb9776c2b",
       "name": "Carlitos",
       "revision": 2,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "bc0c9372b1b90cad",
       "requested_at": "2026-11-22T21:37:08.680217+00:00",
       "updated_at": "2026-11-22T21:37:08.680217+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -29087,7 +29087,13 @@
         }
       ],
       "review_mode": "standard",
-      "incident_retries": 0
+      "incident_retries": 0,
+      "lease": {
+        "token": "65f3fc480fd647cd749d07f19aa1f08e040013045f398186",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-22T21:37:41.717432+00:00",
+        "expires_at": "2026-11-22T22:17:41.717432+00:00"
+      }
     },
     "trv2-eee2e45c9239cca101427f93": {
       "trend_id": "trv2-eee2e45c9239cca101427f93",
