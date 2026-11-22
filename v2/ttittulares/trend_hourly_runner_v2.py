@@ -275,6 +275,9 @@ def perform(root, *, selection, browser_factory=ChromeJob):
             # scans. Other News V2, Trends and images are not reconfigured.
             if browser_factory is ChromeJob:
                 browser.find = bol_chrome_profile_pids
+                # Trends V2 binds the visible sent turn before ChatGPT assigns
+                # a /c/ URL. BOL is the only News flow opting into that rule.
+                browser.allow_verified_home = True
             browser.open()
             # Durable intent before the one and only send. This is a separate
             # hourly job, NEVER a legacy News V2 editorial claim.

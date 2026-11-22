@@ -209,6 +209,25 @@ def fresh_turn(user_turns, event_id, revision, command_id):
     return len(matched) == 1 and matched[0] == len(user_turns) - 1
 
 
+def verified_chat_or_home(url, *, allow_home=False):
+    """A BOL-bound user turn may precede ChatGPT's permanent conversation URL.
+
+    Only our own chatgpt.com fresh page or GPT landing page is eligible;
+    identity is still proven separately from the actual user turn. Legacy
+    News V2 keeps the stricter permanent-conversation requirement.
+    """
+    try:
+        location = urlsplit(url)
+    except (TypeError, ValueError):
+        return False
+    if location.scheme != 'https' or location.netloc != 'chatgpt.com':
+        return False
+    path = location.path.rstrip('/') or '/'
+    if CHAT.fullmatch('https://chatgpt.com' + path):
+        return True
+    return bool(allow_home and (path == '/' or re.fullmatch(r'/g/[A-Za-z0-9_-]+', path)))
+
+
 def owned_chat_target_urls(browser):
     """Inspect this Chrome's CDP page targets; never trust page titles or text."""
     session = None
@@ -304,7 +323,8 @@ def verify_endpoint_owned(port, profile, *, find_pids, listeners=news_listener_p
 
 def confirm_user_turn(page, *, event_id, revision, command_id, heartbeat,
                       timeout=90, clock=time.monotonic, sleep=time.sleep,
-                      pages=None, on_match=None, on_observation=None):
+                      pages=None, on_match=None, on_observation=None,
+                      allow_verified_home=False):
     """Find the exact sent turn among owned pages; never click or send here."""
     started = last_heartbeat = clock()
     while clock() - started < timeout:
@@ -323,8 +343,11 @@ def confirm_user_turn(page, *, event_id, revision, command_id, heartbeat,
                 identity = fresh_turn(users, event_id, revision, command_id)
                 observed.append({'url': url, 'user_turn_count': len(users),
                                  'assistant_turn_count': len(answers), 'exact_identity': identity})
-                if identity and CHAT.fullmatch(url):
-                    matches[url] = candidate
+                if identity and verified_chat_or_home(
+                        url, allow_home=allow_verified_home and candidate is page):
+                    # Pages, not URLs, are the identity-bearing targets. Two
+                    # different tabs with the same URL are still ambiguous.
+                    matches[id(candidate)] = (url, candidate)
             except Exception:
                 observed.append({'inspection_failed': True})
         if on_observation:
@@ -332,7 +355,7 @@ def confirm_user_turn(page, *, event_id, revision, command_id, heartbeat,
         if len(matches) > 1:
             raise RuntimeError('NEWS_MULTIPLE_MATCHING_CHATS_NO_RESEND')
         if matches:
-            url, target = next(iter(matches.items()))
+            url, target = next(iter(matches.values()))
             if on_match:
                 on_match(target)
             return url
@@ -342,7 +365,7 @@ def confirm_user_turn(page, *, event_id, revision, command_id, heartbeat,
 
 def capture_reply(page, *, event_id, revision, command_id, heartbeat,
                   timeout=300, clock=time.monotonic, sleep=time.sleep,
-                  on_observation=None):
+                  on_observation=None, allow_verified_home=False):
     started = clock()
     last_heartbeat = started
     previous = ''
@@ -364,7 +387,7 @@ def capture_reply(page, *, event_id, revision, command_id, heartbeat,
             idle = page.locator(STOP).count() == 0
             if answer != previous or not idle or not previous_idle:
                 previous, stable_since = answer, now
-            elif CHAT.fullmatch(page.url.split('?', 1)[0]):
+            elif verified_chat_or_home(page.url, allow_home=allow_verified_home):
                 stable_for = now - stable_since
                 if stable_for >= 6 and re.match(r'^\s*TTN2_EDITORIAL_BLOCKED\b', answer):
                     raise RuntimeError('NEWS_EDITORIAL_BLOCKED_NO_RESEND')
@@ -418,6 +441,7 @@ class ChromeJob:
         self.cleanup_diagnostic = None
         self.baseline_chat_urls = None
         self.chat_probe_pages = {}
+        self.allow_verified_home = False
 
     def open(self):
         if os.name != 'nt' or not self.chrome.is_file():
@@ -513,7 +537,8 @@ class ChromeJob:
         self.capture_diagnostic = None
         return capture_reply(self.page, event_id=event_id, revision=revision,
                              command_id=command_id, heartbeat=heartbeat, timeout=self.timeout,
-                             on_observation=lambda observation: setattr(self, 'capture_diagnostic', observation))
+                             on_observation=lambda observation: setattr(self, 'capture_diagnostic', observation),
+                             allow_verified_home=getattr(self, 'allow_verified_home', False))
 
     def confirm_submission(self, event_id, revision, command_id, heartbeat=lambda: None):
         def select(target):
@@ -545,7 +570,8 @@ class ChromeJob:
         return confirm_user_turn(self.page, event_id=event_id, revision=revision,
             command_id=command_id, heartbeat=heartbeat,
             pages=candidates,
-            on_match=select, on_observation=observe)
+            on_match=select, on_observation=observe,
+            allow_verified_home=getattr(self, 'allow_verified_home', False))
 
     def close(self):
         # Layer failures must never skip the exact-profile process cleanup.
