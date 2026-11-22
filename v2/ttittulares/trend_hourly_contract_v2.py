@@ -222,6 +222,15 @@ def build_prompt(run_id, command_id, trends, history, radar_titles, *, now, manu
     submission_identity = json.dumps({"event_id": run_id, "revision": 1,
                                       "command_id": command_id},
                                      ensure_ascii=False, separators=(",", ":"))
+    output_rule = (
+        "Devuelve una única respuesta que sea EXCLUSIVAMENTE un objeto JSON completo. "
+        "Comienza directamente con { y termina con }. Sin marcadores de apertura o cierre, "
+        "sin bloque Markdown, prólogos ni mensajes parciales. Si no hay noticias verificadas, "
+        "el JSON completo debe incluir articles: []. "
+        if manual else
+        "Entrega solo un JSON entre los marcadores exactos TTN2_EDITORIAL_BEGIN y "
+        "TTN2_EDITORIAL_END. "
+    )
     return (bol_identity_proof(run_id, 1, command_id) + "\n"
             "TTN2_BOL_SUBMISSION_ID " + submission_identity + "\n"
             "TTActualidad · BOLETÍN "+("MANUAL BOL" if manual else "HORARIO")+" DE NOTICIAS A PARTIR DE TENDENCIAS. "
@@ -235,8 +244,7 @@ def build_prompt(run_id, command_id, trends, history, radar_titles, *, now, manu
             "Un partido acabado exige resultado FINAL contrastado. Dos fuentes independientes "
             "HTTPS con URL canónica comprobable por artículo; distingue el hecho del supuesto motivo de tendencia. "
             "No repitas noticias existentes; una actualización debe contener HECHOS NUEVOS identificados.\n"
-            "Entrega solo un JSON entre los marcadores exactos TTN2_EDITORIAL_BEGIN y "
-            "TTN2_EDITORIAL_END. Formato: {event_id,revision,command_id,articles:[{story_key," 
+            + output_rule + "Formato: {event_id,revision,command_id,articles:[{story_key," 
             "title,summary,body,x_text,new_fact,trend_ids,source_evidence:[{url,publisher,title}]," 
             "image_candidate_trend_id}]}. story_key: identificador semántico estable en minúsculas "
             "y guiones (10-120 caracteres) que incluya EL HECHO concreto; reutiliza el existente "
@@ -254,8 +262,13 @@ def build_prompt(run_id, command_id, trends, history, radar_titles, *, now, manu
 
 def parse_answer(answer, *, run_id, command_id, trends, existing, radar_titles, now):
     begin, end = answer.find(MARKER_BEGIN), answer.find(MARKER_END)
-    require(begin >= 0 and end > begin, "HOURLY_RESPONSE_INCOMPLETE")
-    payload = answer[begin + len(MARKER_BEGIN):end].strip()
+    if begin >= 0 or end >= 0:
+        require(begin >= 0 and end > begin, "HOURLY_RESPONSE_INCOMPLETE")
+        payload = answer[begin + len(MARKER_BEGIN):end].strip()
+    else:
+        # Manual BOL returns a complete, unmarked JSON document. Retain the
+        # legacy framed form, but never accept a half-written framed reply.
+        payload = answer.strip()
     if payload.startswith("```json"):
         payload = payload[7:].strip()
     if payload.startswith("```"):
