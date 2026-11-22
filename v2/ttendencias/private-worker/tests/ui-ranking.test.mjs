@@ -112,6 +112,23 @@ test("REI-T requested has visible pending state and hides previous explanation a
  assert.match(css,/\.review-state/);
 });
 
+test("successful REI-T clears only its red mark in both normal and incident cards",()=>{
+ const normal=app.slice(app.indexOf("function appendEditorialReButtons(editing,item){"),
+  app.indexOf("\nfunction makePublishButtons(",app.indexOf("function appendEditorialReButtons(editing,item){")));
+ const incident=app.slice(app.indexOf('if(item.status==="incidencia"){'),
+  app.indexOf('if(item.status==="pendiente"||item.status==="en_elaboracion"){'));
+ for(const block of [normal,incident]){
+  assert.match(block,/if\(!response\.ok\)throw Error/);
+  assert.match(block,/result\.queued!==true\|\|result\.marked_red!==false/);
+  assert.match(block,/state\.reRequests\.push\(/);
+  assert.match(block,/delete redMarks\[item\.trend_id\]/);
+  assert.match(block,/Marca roja retirada/);
+  assert.match(block,/render\(\)/);
+ }
+ assert.match(built,/delete redMarks\[item\.trend_id\]/);
+ assert.match(app,/root\.append\(card\);\s*}\s*updateTopicIcons\(\);\s*updateTop30WithoutRCounter\(\)/);
+});
+
 test("REI-T is distinct from RE-X and a diagnostic is visible without leaking logs",()=>{
  assert.match(app,/"publish-action re-explain-action","REI-T"/);
  assert.match(app,/"publish-action re-x-action","RE-X"/);

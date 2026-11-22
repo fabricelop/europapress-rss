@@ -360,13 +360,26 @@ async function reRequests(request,env) {
       await reXTable(env.MARKS_DB);
       await env.MARKS_DB.prepare("INSERT INTO re_x_context(trend_id,base_revision,hints) VALUES(?,?,?) ON CONFLICT(trend_id,base_revision) DO UPDATE SET hints=excluded.hints").bind(trend_id,revision,hints).run();
     }
-    await env.MARKS_DB.prepare(
+    const enqueue=env.MARKS_DB.prepare(
       "INSERT INTO re_requests (trend_id, base_revision, entered_top30_at, status) VALUES (?,?,?,'requested') " +
       "ON CONFLICT(trend_id,base_revision) DO NOTHING"
-    ).bind(trend_id,revision,entered_top30_at).run();
+    ).bind(trend_id,revision,entered_top30_at);
+    if(mode==="standard"){
+      // REI-T starts a new editorial episode: remove only this trend's R.
+      // D1 commits the request and the removal together, or neither one.
+      await env.MARKS_DB.batch([
+        enqueue,
+        env.MARKS_DB.prepare("DELETE FROM red_marks WHERE trend_id=?").bind(trend_id)
+      ]);
+      await invalidateMarksSnapshot(env.MARKS_DB);
+    }else{
+      // RE-X adds research hints; it must not alter the owner's R marks.
+      await enqueue.run();
+    }
     await clearEditorialOverridesCache(env.MARKS_DB);
     try{await invalidateTrendTopicLinks(env.MARKS_DB,trend_id);}catch(error){console.warn("TT_V2_TOPIC_LINK_INVALIDATION_PENDING",String(error));}
-    return json({ok:true,queued:true,trend_id,base_revision:revision,mode},202);
+    return json({ok:true,queued:true,trend_id,base_revision:revision,mode,
+      ...(mode==="standard"?{marked_red:false}:{})},202);
   }catch{return json({error:"re_storage_unavailable"},503);}
 }
 
