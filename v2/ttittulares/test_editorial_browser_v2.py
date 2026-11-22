@@ -481,6 +481,59 @@ class BrowserBoundaryTests(unittest.TestCase):
             self.confirm(Page(Clock(), users=lambda _: ["Unrelated user message"],
                               answers=lambda _: [proof]), Clock(), timeout=6)
 
+    def test_bol_recovers_exact_proof_from_visible_last_user_if_role_is_clipped(self):
+        clock = Clock()
+        proof = bol_identity_proof(EVENT, REVISION, COMMAND)
+        transcript = ('You said:\nA previous unrelated request\n'
+                      'ChatGPT said:\nA previous unrelated answer\n'
+                      'You said:\n' + proof + '\n' + USER + '\n'
+                      'ChatGPT said:\n' + ANSWER)
+        page = TranscriptPage(clock, transcript)
+        page.users = lambda _: ['A previous unrelated request', 'TTN2_BOL_PROOF\nShow more']
+        page.answers = lambda _: ['A previous unrelated answer', ANSWER]
+        self.assertEqual(confirm_user_turn(page, event_id=EVENT, revision=REVISION,
+            command_id=COMMAND, heartbeat=lambda: None, clock=clock,
+            sleep=clock.sleep, allow_verified_home=True), page.url)
+        self.assertEqual(capture_reply(page, event_id=EVENT, revision=REVISION,
+            command_id=COMMAND, heartbeat=lambda: None, clock=clock,
+            sleep=clock.sleep, allow_verified_home=True), (ANSWER, page.url))
+        # Legacy News may not opt into this alternate visible-user proof.
+        with self.assertRaisesRegex(RuntimeError, 'SUBMISSION_UNCONFIRMED_NO_RESEND'):
+            confirm_user_turn(page, event_id=EVENT, revision=REVISION,
+                command_id=COMMAND, heartbeat=lambda: None, clock=clock,
+                sleep=clock.sleep, timeout=6)
+
+    def test_bol_visible_fallback_rejects_echo_later_turn_and_unrelated_role(self):
+        proof = bol_identity_proof(EVENT, REVISION, COMMAND)
+        cases = [
+            dict(transcript='You said:\nOther message\nChatGPT said:\n' +
+                 'You said:\n' + proof + '\n' + USER,
+                 users=['Other message', 'TTN2_BOL_PROOF'],
+                 answers=['You said:\n' + proof + '\n' + USER]),
+            dict(transcript='You said:\n' + proof + '\n' + USER +
+                 '\nChatGPT said:\n' + ANSWER + '\nYou said:\nLater unrelated user',
+                 users=['TTN2_BOL_PROOF', 'Later unrelated user'], answers=[ANSWER]),
+            dict(transcript='You said:\n' + proof + '\n' + USER +
+                 '\nChatGPT said:\n' + ANSWER,
+                 users=['Earlier message', 'Different later user'], answers=[ANSWER]),
+            dict(transcript='You said:\n' + proof + '\n' + USER +
+                 '\nChatGPT said:\n' + ANSWER,
+                 users=['Earlier', 'Another', 'TTN2_BOL_PROOF'], answers=[ANSWER]),
+            dict(transcript='You said:\n' + proof + '\n' + proof + '\n' + USER +
+                 '\nChatGPT said:\n' + ANSWER,
+                 users=['Earlier message', 'TTN2_BOL_PROOF'], answers=[ANSWER]),
+        ]
+        for case in cases:
+            with self.subTest(case=case):
+                clock = Clock()
+                page = TranscriptPage(clock, case['transcript'])
+                page.users = lambda _, values=case['users']: values
+                page.answers = lambda _, values=case['answers']: values
+                with self.assertRaisesRegex(RuntimeError, 'SUBMISSION_UNCONFIRMED_NO_RESEND'):
+                    confirm_user_turn(page, event_id=EVENT, revision=REVISION,
+                        command_id=COMMAND, heartbeat=lambda: None, clock=clock,
+                        sleep=clock.sleep, timeout=6, allow_verified_home=True)
+
     def test_discover_new_owned_cdp_chat_target_without_reopening_old_conversation(self):
         clock = Clock()
         previous = 'https://chatgpt.com/c/previous-existing'

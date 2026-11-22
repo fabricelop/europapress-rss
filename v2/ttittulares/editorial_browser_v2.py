@@ -209,6 +209,53 @@ def fresh_turn(user_turns, event_id, revision, command_id):
     return len(matched) == 1 and matched[0] == len(user_turns) - 1
 
 
+def visible_bol_last_user_turn(page, users, answers, event_id, revision, command_id):
+    """Recover an exact BOL proof from a clipped *last user* bubble.
+
+    The visible transcript can carry the full first line while role text is
+    collapsed. Require a matching prefix in the last role user, one exact
+    proof in the latest visible user section and no assistant echo. This is
+    deliberately unavailable to legacy News and never trusts assistant text.
+    """
+    if not users or len(users) > 2:
+        return False
+    proof = bol_identity_proof(event_id, revision, command_id)
+    if any(proof in answer for answer in answers):
+        return False
+    try:
+        body = '\n' + page.locator('body').inner_text(timeout=4500)
+    except Exception:
+        return False
+    markers = list(re.finditer(r'(?m)^\s*(?:You said|Tú dijiste|Has dicho):\s*$', body))
+    if not markers:
+        return False
+    visible = body[markers[-1].end():]
+    assistant = re.search(
+        r'(?m)^\s*(?:ChatGPT said|ChatGPT dijo|ChatGPT ha dicho|ChatGPT respondió):\s*$',
+        visible)
+    if assistant:
+        visible = visible[:assistant.start()]
+    for footer in ('ChatGPT can make mistakes.', 'ChatGPT puede cometer errores.',
+                   'Latest response', 'Última respuesta'):
+        visible = visible.split(footer, 1)[0]
+    visible = visible.strip()
+    if body.count(proof) != 1 or not fresh_turn([visible], event_id, revision, command_id):
+        return False
+    clipped = re.sub(r'(?i)\b(?:show more|ver más|mostrar más)\b.*$', '',
+                     users[-1]).strip()
+    normalize = lambda value: re.sub(r'\s+', ' ', value).strip()
+    clipped, full = normalize(clipped), normalize(visible)
+    return len(clipped) >= 12 and full.startswith(clipped)
+
+
+def exact_bol_user_turn(page, users, answers, event_id, revision, command_id,
+                        *, allow_visible_fallback=False):
+    if fresh_turn(users, event_id, revision, command_id):
+        return True
+    return bool(allow_visible_fallback and visible_bol_last_user_turn(
+        page, users, answers, event_id, revision, command_id))
+
+
 def verified_chat_or_home(url, *, allow_home=False):
     """A BOL-bound user turn may precede ChatGPT's permanent conversation URL.
 
@@ -340,7 +387,9 @@ def confirm_user_turn(page, *, event_id, revision, command_id, heartbeat,
             try:
                 url = candidate.url.split('?', 1)[0].split('#', 1)[0]
                 users, answers = read_news_turns(candidate)
-                identity = fresh_turn(users, event_id, revision, command_id)
+                identity = exact_bol_user_turn(candidate, users, answers,
+                    event_id, revision, command_id,
+                    allow_visible_fallback=allow_verified_home)
                 observed.append({'url': url, 'user_turn_count': len(users),
                                  'assistant_turn_count': len(answers), 'exact_identity': identity})
                 if identity and verified_chat_or_home(
@@ -380,7 +429,9 @@ def capture_reply(page, *, event_id, revision, command_id, heartbeat,
             heartbeat()
             last_heartbeat = clock()
         users, answers = read_news_turns(page)
-        exact_identity = fresh_turn(users, event_id, revision, command_id)
+        exact_identity = exact_bol_user_turn(page, users, answers,
+            event_id, revision, command_id,
+            allow_visible_fallback=allow_verified_home)
         answer = answers[-1].strip() if answers else ''
         stop_visible = page.locator(STOP).count() > 0
         idle = not stop_visible
