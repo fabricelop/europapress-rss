@@ -18402,13 +18402,13 @@
       "trend_id": "trv2-4fd2d28124cae90919e4ceb9",
       "name": "Corbacho",
       "revision": 2,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "aef20f8585156689",
       "requested_at": "2026-11-22T02:03:59.493087+00:00",
       "updated_at": "2026-11-22T02:03:59.493087+00:00",
       "previous_explanation": null,
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -18421,7 +18421,13 @@
           "archived_at": "2026-11-22T02:03:59.493087+00:00"
         }
       ],
-      "incident_retries": 1
+      "incident_retries": 1,
+      "lease": {
+        "token": "604154c06375465147696a96cba769fc844d0375a1172e15",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-22T02:04:26.980264+00:00",
+        "expires_at": "2026-11-22T02:44:26.980264+00:00"
+      }
     },
     "trv2-2ddfd9ef83da4ae914b22fc8": {
       "trend_id": "trv2-2ddfd9ef83da4ae914b22fc8",
