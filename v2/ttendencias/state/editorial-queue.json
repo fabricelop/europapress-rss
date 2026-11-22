@@ -32474,12 +32474,12 @@
       "trend_id": "trv2-653b5dd2c54623b1690e6614",
       "name": "#FDS22nov",
       "revision": 3,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "d978c49790e275f7",
       "requested_at": "2026-11-22T14:36:18.901912+00:00",
       "updated_at": "2026-11-22T14:36:18.901912+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "review_mode": "standard",
       "incident_retries": 0,
       "manual_github_re_request_id": "v2-re-fds22nov-20261122-r1",
@@ -32493,7 +32493,13 @@
           "reset_at": "2026-11-22T14:36:18.901912+00:00",
           "reason": "explicit_RE_reset"
         }
-      ]
+      ],
+      "lease": {
+        "token": "87eeeff4a6e7d09ff9229d5f864288f45395aef59ed8a0cd",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-22T14:42:59.247966+00:00",
+        "expires_at": "2026-11-22T15:22:59.247966+00:00"
+      }
     },
     "trv2-201b14be66b5c0a421a620f9": {
       "trend_id": "trv2-201b14be66b5c0a421a620f9",
