@@ -128,10 +128,10 @@
       "name": "Pedri",
       "entered_top30_at": "2026-11-22T16:07:36.275437+00:00",
       "trend_id": "trv2-70944ec3e819521716244293",
-      "revision": 4,
-      "status": "en_elaboracion",
-      "status_label": "En elaboración",
-      "editorial_status": "in_progress",
+      "revision": 5,
+      "status": "pendiente",
+      "status_label": "Pendiente",
+      "editorial_status": "pending",
       "editorial_failure": {
         "code": "worker_or_capture_failed",
         "label": "Fallo técnico sin causa exacta",
@@ -735,11 +735,11 @@
       "captured_at": "2026-11-22T16:11:36.993319+00:00",
       "image_available": false,
       "image_retry": {
-        "state": "unknown",
+        "state": "generating",
         "remaining": null,
         "attempts": null
       },
-      "image_in_progress": false,
+      "image_in_progress": true,
       "image_incident_available": false,
       "movement": "entry",
       "previous_rank": null,
