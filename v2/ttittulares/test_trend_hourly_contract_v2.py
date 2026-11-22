@@ -80,10 +80,19 @@ class HourlyContractTests(unittest.TestCase):
         def denied(profile):
             attempts.append(profile)
             raise RuntimeError("NEWS_CHROME_PROCESS_INSPECTION_UNAVAILABLE")
-        with self.assertRaisesRegex(RuntimeError, "NEWS_CHROME_PROCESS_INSPECTION_UNAVAILABLE"):
-            bol_chrome_profile_pids("owned-profile", inspect=denied, sleep=delays.append)
+        fallbacks = []
+        def denied_cim(profile):
+            fallbacks.append(profile)
+            raise RuntimeError("NEWS_CHROME_CIM_INSPECTION_UNAVAILABLE")
+        with self.assertRaisesRegex(RuntimeError, "NEWS_CHROME_CIM_INSPECTION_UNAVAILABLE"):
+            bol_chrome_profile_pids("owned-profile", inspect=denied,
+                                    inspect_cim=denied_cim, sleep=delays.append)
         self.assertEqual(len(attempts), 4)
+        self.assertEqual(fallbacks, ["owned-profile"])
         self.assertEqual([round(value, 2) for value in delays], [0.1, 0.2, 0.3])
+
+        self.assertEqual(bol_chrome_profile_pids("owned-profile", inspect=denied,
+                         inspect_cim=lambda _: {12345}, sleep=lambda _: None), {12345})
 
         other_attempts = []
         def other_error(profile):

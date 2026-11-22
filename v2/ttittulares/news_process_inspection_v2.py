@@ -6,9 +6,13 @@ may be closed. Access errors fail closed rather than returning an empty set.
 """
 from __future__ import annotations
 
+import json
 import ntpath
+import subprocess
 
 import psutil
+
+from ..ttendencias.chrome_profile_process_v2 import command_line_profile
 
 
 def _profile_arg(argv):
@@ -53,6 +57,44 @@ def chrome_profile_pids(profile, *, process_iter=None):
     except (OSError, psutil.Error):
         raise RuntimeError('NEWS_CHROME_PROCESS_INSPECTION_UNAVAILABLE') from None
     return owned
+
+
+def chrome_profile_pids_cim(profile, *, run=subprocess.run):
+    """BOL-only fallback: independently inspect *every* Chrome via Windows CIM.
+
+    An inaccessible Chrome remains a hard error; an incomplete enumeration
+    cannot prove a profile unused. No command lines are logged or persisted.
+    The PowerShell child is hidden and cannot launch/close Chrome.
+    """
+    script = (
+        "$ErrorActionPreference='Stop';"
+        "$processes=@(Get-CimInstance Win32_Process -Filter \"Name='chrome.exe'\");"
+        "$rows=@(foreach($p in $processes){"
+        "[pscustomobject]@{ProcessId=[int]$p.ProcessId;CommandLine=$p.CommandLine}"
+        "});"
+        "ConvertTo-Json -InputObject $rows -Compress -Depth 2"
+    )
+    try:
+        result = run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script],
+                     capture_output=True, text=True, timeout=20,
+                     creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        if result.returncode:
+            raise ValueError("CIM failed")
+        rows = json.loads(result.stdout)
+        if not isinstance(rows, list):
+            raise ValueError("CIM did not return an array")
+        expected = ntpath.normcase(ntpath.normpath(str(profile)))
+        owned = set()
+        for row in rows:
+            if (not isinstance(row, dict) or type(row.get("ProcessId")) is not int
+                    or row["ProcessId"] <= 0 or not isinstance(row.get("CommandLine"), str)
+                    or not row["CommandLine"].strip()):
+                raise ValueError("CIM returned an unreadable Chrome process")
+            if command_line_profile(row["CommandLine"]) == expected:
+                owned.add(row["ProcessId"])
+        return owned
+    except (OSError, subprocess.SubprocessError, ValueError, TypeError):
+        raise RuntimeError("NEWS_CHROME_CIM_INSPECTION_UNAVAILABLE") from None
 
 
 def listener_pids(port, *, connections=None):

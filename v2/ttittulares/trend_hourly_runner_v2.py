@@ -22,7 +22,7 @@ from urllib.request import Request, urlopen
 
 from .editorial_browser_v2 import ChromeJob, write_private
 from .editorial_consumer_v2 import github_token
-from .news_process_inspection_v2 import chrome_profile_pids
+from .news_process_inspection_v2 import chrome_profile_pids, chrome_profile_pids_cim
 from .trend_hourly_contract_v2 import (BRANCH, REPO, PATH, HourlyContractError,
     build_prompt, empty_feed, merge_feed, parse_answer, snapshot_trends, stable_id,
     stamp, validate_feed, select_manual_trends)
@@ -40,20 +40,23 @@ class HourlyRuntimeError(RuntimeError):
     pass
 
 
-def bol_chrome_profile_pids(profile, *, inspect=chrome_profile_pids, sleep=time.sleep):
-    """Retry only transient uncertainty during BOL's exact-profile inspection.
+def bol_chrome_profile_pids(profile, *, inspect=chrome_profile_pids,
+                            inspect_cim=chrome_profile_pids_cim, sleep=time.sleep):
+    """Try native exact-profile inspection, then independently verify via CIM.
 
     Parallel Trends/image Chrome children can exit while psutil walks Windows
-    processes. A new full scan can safely confirm that they have disappeared.
-    Never interpret an inaccessible Chrome as foreign or return an empty set:
-    after bounded retries the original fail-closed ownership error remains.
+    processes. After bounded retries, Windows CIM may recover full command lines
+    when psutil cannot. Never interpret an inaccessible Chrome as foreign or
+    return an empty set without independently verifying *all* Chrome processes.
     """
     for attempt in range(4):
         try:
             return inspect(profile)
         except RuntimeError as exc:
-            if str(exc) != "NEWS_CHROME_PROCESS_INSPECTION_UNAVAILABLE" or attempt == 3:
+            if str(exc) != "NEWS_CHROME_PROCESS_INSPECTION_UNAVAILABLE":
                 raise
+            if attempt == 3:
+                return inspect_cim(profile)
             sleep(0.1 * (attempt + 1))
 
 
