@@ -148,6 +148,31 @@ class Top30WebTests(unittest.TestCase):
         self.assertTrue(first["pending_editorial_review"])
         self.assertTrue(first["chat_url"].startswith("https://chatgpt.com/c/"))
 
+    def test_previous_and_current_explanation_dates_are_projected_without_old_text(self):
+        h,q=fixtures()
+        row=q["items"]["trv2-id-01"]
+        row.update(status="ready",revision=2,completed_at="2026-11-22T07:20:00+00:00",
+                   text="La explicación actual ha sido verificada.",
+                   previous_explanation={"revision":1,"status":"captured_review",
+                      "completed_at":"2026-11-15T09:10:00+00:00",
+                      "text":"TEXTO_ANTERIOR_NO_PROYECTAR"})
+        first=build(h,q)["items"][0]
+        self.assertEqual(first["previous_explained_at"],"2026-11-15T09:10:00+00:00")
+        self.assertEqual(first["captured_at"],"2026-11-22T07:20:00+00:00")
+        self.assertNotIn("TEXTO_ANTERIOR_NO_PROYECTAR",str(first))
+
+    def test_pending_automatic_rework_has_old_date_but_no_stale_explanation(self):
+        h,q=fixtures()
+        row=q["items"]["trv2-id-01"]
+        row.update(status="review_pending",revision=2,reason="stale_reentry_48h",
+                   previous_explanation={"revision":1,"completed_at":"2026-11-15T09:10:00Z",
+                                         "text":"TEXTO_ANTIGUO"})
+        first=build(h,q)["items"][0]
+        self.assertTrue(first["automatic_reexplanation"])
+        self.assertTrue(first["re_in_progress"])
+        self.assertEqual(first["previous_explained_at"],"2026-11-15T09:10:00Z")
+        self.assertEqual(first["explanation"],"")
+
     def test_incomplete_capture_is_incident_not_explained(self):
         h, q = fixtures()
         q["items"]["trv2-id-01"].update(status="captured_review",

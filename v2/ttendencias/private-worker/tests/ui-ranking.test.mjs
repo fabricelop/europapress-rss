@@ -79,6 +79,20 @@ test("date labels distinguish current Top 30 entry from editorial capture and ag
  assert.match(css,/\.age-old/);
  assert.match(built,/function explanationAgeIndicator\(item\)/);
 });
+test("a re-explained trend shows both the previous and current explanation dates",()=>{
+ const begin=app.indexOf("function spanishStamp(value)");
+ const end=app.indexOf("\nfunction explanationAgeIndicator(item)",begin);
+ const {previousExplanationTime,explanationTime}=new Function("el",app.slice(begin,end)+
+  "\nreturn {previousExplanationTime,explanationTime};")(el);
+ const row={status:"explicada",captured_at:"2026-11-22T07:20:00Z",
+  previous_explained_at:"2026-11-15T09:10:00Z"};
+ assert.match(previousExplanationTime(row).textContent,/Explicación anterior: 15\/11.*10:10/);
+ assert.match(explanationTime(row).textContent,/Explicada el: 22\/11.*08:20/);
+ assert.equal(previousExplanationTime({...row,previous_explained_at:""}),null);
+ assert.match(app,/if\(previousTime\)title\.append\(previousTime\)/);
+ assert.match(built,/function previousExplanationTime\(item\)/);
+ assert.match(app,/Reelaboración automática · explicación anterior de más de 48 horas/);
+});
 test("private app only loads state through its authorized Worker proxy",()=>{
  assert.match(built,/const BASE="\/api\/state\/"/);
  assert.doesNotMatch(built,/const BASE="https:\/\/raw\.githubusercontent\.com/);

@@ -52,6 +52,19 @@ class ReRequestTest(unittest.TestCase):
         self.assertEqual(status, "ENQUEUED")
         self.assertEqual(updated["items"][ID]["revision"], 2)
 
+    def test_rei_t_keeps_prior_explanation_date_without_reusing_old_chat(self):
+        old=self.queue["items"][ID]
+        old["capture"].update(captured_at="2026-11-08T10:15:00Z",
+                              answer="Un dossier editorial anterior.",
+                              sha256="a"*64,verified_complete=True)
+        updated,action=self.invoke()
+        self.assertEqual(action,"ENQUEUED")
+        row=updated["items"][ID]
+        self.assertEqual(row["previous_explanation"]["completed_at"],"2026-11-08T10:15:00Z")
+        self.assertEqual(row["previous_explanation"]["revision"],1)
+        self.assertEqual(row["previous_attempts"][-1]["captured_at"],"2026-11-08T10:15:00Z")
+        self.assertNotIn("capture",row)
+
     def test_idempotent(self):
         updated, _ = self.invoke()
         again, status = request_reexplanation(updated, self.history, trend_id=ID,

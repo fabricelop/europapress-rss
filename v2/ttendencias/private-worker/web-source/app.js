@@ -409,6 +409,16 @@ function explanationTime(item){
  e.setAttribute("aria-label",e.title);
  return e;
 }
+function previousExplanationTime(item){
+ if(!item.previous_explained_at)return null;
+ const stamp=spanishStamp(item.previous_explained_at);
+ if(!stamp)return null;
+ const e=el("time","previous-explained-at","Explicación anterior: "+stamp);
+ e.dateTime=item.previous_explained_at;
+ e.title="Explicación de una revisión anterior: "+stamp+" (hora peninsular)";
+ e.setAttribute("aria-label",e.title);
+ return e;
+}
 function explanationAgeIndicator(item){
  if(item.status!=="explicada"||!item.captured_at||!item.entered_top30_at)return null;
  const entered=Date.parse(item.entered_top30_at),explained=Date.parse(item.captured_at);
@@ -1000,12 +1010,14 @@ function render(){
    title.append(warning);
   }
   if(reset){
-   const note=el("span","review-state",item.re_in_progress?"En revisión · nueva explicación en preparación":"REI-T solicitada · reinicio pendiente");
+   const note=el("span","review-state",item.automatic_reexplanation?"Reelaboración automática · explicación anterior de más de 48 horas":item.re_in_progress?"En revisión · nueva explicación en preparación":"REI-T solicitada · reinicio pendiente");
    note.setAttribute("role","status");
    title.append(note);
   }
   const entered=top30Since(item);
   if(entered)title.append(entered);
+  const previousTime=previousExplanationTime(item);
+  if(previousTime)title.append(previousTime);
   const time=reset?null:explanationTime(item);
   if(time)title.append(time);
   const age=reset?null:explanationAgeIndicator(item);
