@@ -25,7 +25,20 @@
  const footer=make("div","bol-footer");
  const count=make("span","bol-counter","0 seleccionadas");
  const submit=make("button","bol-submit","Generar boletín");submit.type="button";submit.disabled=true;
- footer.append(count,submit);dialog.append(footer);document.body.append(dialog);
+ const inlineError=make("p","bol-inline-error");inlineError.setAttribute("role","alert");inlineError.hidden=true;
+ footer.append(count,submit,inlineError);dialog.append(footer);document.body.append(dialog);
+ const receipt=make("div","bol-receipt");receipt.id="bol-receipt";
+ receipt.setAttribute("role","status");receipt.setAttribute("aria-live","polite");receipt.hidden=true;document.body.append(receipt);
+ let receiptTimer;
+ const notify=(message,error=false)=>{
+  clearTimeout(receiptTimer);receipt.textContent=message;
+  receipt.classList.toggle("is-error",error);receipt.hidden=false;
+  receiptTimer=setTimeout(()=>{receipt.hidden=true;},12000);
+ };
+ const setButtonState=state=>{
+  open.textContent="BOL";open.classList.toggle("is-pending",state==="QUEUED"||state==="RUNNING");
+  open.title=state==="QUEUED"?"BOL solicitado · esperando al PC":state==="RUNNING"?"BOL · noticias en elaboración":"Elegir tendencias para un boletín de Noticias";
+ };
  let rows=[],busy=false,blocked=false;
  const selected=()=>[...choices.querySelectorAll("input[type=checkbox]:checked")].map(input=>({trend_id:input.dataset.id,revision:Number(input.dataset.revision)}));
  const update=()=>{
@@ -49,7 +62,7 @@
  const messageError={bulletin_already_requested:"Ya hay una solicitud BOL reciente o en curso.",selection_outdated:"El Top 30 ha cambiado. Cierra y vuelve a abrir BOL para actualizar la selección.",top30_unavailable:"No se ha podido comprobar el Top 30 en GitHub.",bulletin_control_unavailable:"No se ha podido guardar la solicitud. No se ha lanzado ningún boletín."};
  async function show(){
   if(dialog.open)return;
-  rows=[];blocked=true;status.textContent="Consultando las tendencias…";choices.replaceChildren();update();dialog.showModal();
+  rows=[];blocked=true;receipt.hidden=true;inlineError.hidden=true;status.textContent="Consultando las tendencias…";choices.replaceChildren();update();dialog.showModal();
   try{
    const [current,list]=await Promise.all([
     fetch("/api/trend-bulletin",{credentials:"same-origin",cache:"no-store"}),
@@ -61,10 +74,11 @@
    rows=top.items.filter(x=>/^trv2-[a-f0-9]{24}$/.test(x.trend_id)&&Number.isSafeInteger(x.revision)&&x.revision>0)
     .sort((a,b)=>a.rank-b.rank);
    blocked=state.state==="QUEUED"||state.state==="RUNNING";
+   setButtonState(state.state);
    status.textContent=blocked?"Ya hay un boletín "+(state.state==="RUNNING"?"en elaboración":"solicitado")+". Espera a que termine antes de crear otro.":
     (state.finished_at?"Último resultado: "+(state.result==="PERSISTED"?`${state.created} noticias creadas`:state.result==="NO_NEWS"?"sin novedades":state.result==="INCIDENT"?"incidencia; consulta registros Windows":state.result||"completado")+". ":"")+"Elige de 1 a 30 tendencias.";
    renderRows();
-  }catch(error){blocked=true;status.textContent=error.message;update();}
+  }catch(error){blocked=true;status.textContent=error.message;inlineError.textContent=error.message;inlineError.hidden=false;update();}
  }
  open.addEventListener("click",()=>void show());
  all.addEventListener("click",()=>{choices.querySelectorAll("input").forEach(x=>x.checked=true);update();});
@@ -72,14 +86,41 @@
  submit.addEventListener("click",async()=>{
   if(busy||blocked)return;
   const picked=selected();if(!picked.length)return;
-  if(!confirm(`¿Solicitar ahora un boletín a partir de ${picked.length} tendencias seleccionadas? Se investigarán noticias nuevas y no se publicará nada automáticamente.`))return;
-  busy=true;status.textContent="Guardando la orden BOL…";update();
+  // The explicit Generar boletín click is the owner's confirmation. Do not
+  // add a native confirm() that can appear behind mobile browser chrome.
+  busy=true;inlineError.hidden=true;status.textContent="Validando las tendencias seleccionadas…";
+  submit.textContent="Enviando orden…";update();
   try{
+   // The Top30 can change while 26 or more boxes are being ticked. Keep the
+   // owner's selected identities, but submit their *current* revisions.
+   const latest=await fetch("/api/state/web-top30.json",{credentials:"same-origin",cache:"no-store"});
+   if(!latest.ok)throw Error("No se pudo revalidar el Top 30. No se ha enviado la orden.");
+   const top=await latest.json();
+   if(!Array.isArray(top.items)||top.items.length>30)throw Error("Top 30 no disponible. No se ha enviado la orden.");
+   const current=new Map(top.items.map(row=>[row.trend_id,row]));
+   if(current.size!==top.items.length)throw Error("Top 30 inconsistente. No se ha enviado la orden.");
+   const fresh=picked.map(item=>({trend_id:item.trend_id,revision:current.get(item.trend_id)?.revision}));
+   if(fresh.some(item=>!Number.isSafeInteger(item.revision)||item.revision<1))
+    throw Error("Alguna tendencia seleccionada ha salido del Top 30. Vuelve a abrir BOL y revisa la selección.");
+   status.textContent="Guardando la orden BOL…";
    const response=await fetch("/api/trend-bulletin",{method:"POST",credentials:"same-origin",
-    headers:{"content-type":"application/json","x-ttv2-action":"1"},body:JSON.stringify({selected:picked})});
-   const data=await response.json();
+    headers:{"content-type":"application/json","x-ttv2-action":"1"},body:JSON.stringify({selected:fresh})});
+   let data;try{data=await response.json();}catch{throw Error("La sesión o el servidor no han devuelto un recibo BOL. Comprueba el estado antes de repetir.");}
+   if(response.status===409&&data.error==="bulletin_already_requested"&&["QUEUED","RUNNING"].includes(data.state)){
+    blocked=true;setButtonState(data.state);dialog.close();
+    notify(`Ya existe un boletín ${data.state==="QUEUED"?"en cola":"en elaboración"} con ${data.selected_count} tendencias. No se ha enviado otro. Consulta Noticias al terminar.`);
+    return;
+   }
    if(!response.ok)throw Error(messageError[data.error]||"La orden no se pudo guardar. No se ha iniciado ningún boletín.");
-   blocked=true;status.textContent=`BOL solicitado para ${picked.length} tendencias. El PC lo recogerá cuando esté encendido y la tarea BOL instalada. Consulta el estado al abrir BOL de nuevo.`;
-  }catch(error){status.textContent=error.message;}finally{busy=false;update();}
+   if(data.ok!==true||data.selected_count!==fresh.length)throw Error("No se pudo verificar el recibo BOL. Consulta el estado antes de repetir la orden.");
+   blocked=true;setButtonState(data.state);dialog.close();
+   notify(`✓ BOL recibido: ${fresh.length} tendencias. El PC elaborará las novedades; aparecerán en Noticias al terminar, con foto visible cuando esté disponible. No se publica en X.`);
+  }catch(error){
+   status.textContent=error.message;
+   inlineError.textContent=error.message;inlineError.hidden=false;
+   // Errors remain visible beside the launch button, even after scrolling
+   // down through a 30-trend list on an iPhone.
+   notify(error.message,true);
+  }finally{busy=false;submit.textContent="Generar boletín";update();}
  });
 })();

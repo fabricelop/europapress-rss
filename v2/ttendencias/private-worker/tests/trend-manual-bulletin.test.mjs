@@ -47,6 +47,9 @@ const request=(method,body,token=false)=>new Request("https://ttactualidad-v2-pr
 
 test("BOL accepts only 1-30 unique typed revisions in current Top30",()=>{
  assert.equal(validSelection([one,two]),true);
+ const chosen26=Array.from({length:26},(_,i)=>({trend_id:"trv2-"+i.toString(16).padStart(24,"0"),revision:1}));
+ assert.equal(validSelection(chosen26),true);
+ assert.ok(JSON.stringify({selected:chosen26}).length<4000);
  assert.equal(validSelection([]),false);
  assert.equal(validSelection([one,one]),false);
  assert.equal(validSelection([{...one,revision:"2"}]),false);
@@ -60,12 +63,20 @@ test("BOL is a manual dialog in both V2 tabs; page load cannot enqueue news",()=
  const html=readFileSync(new URL("../web-source/index.html",import.meta.url),"utf8");
  const js=readFileSync(new URL("../web-source/bol.js",import.meta.url),"utf8");
  const build=readFileSync(new URL("../scripts/build.mjs",import.meta.url),"utf8");
- assert.match(html,/src="\.\/bol\.js\?v=1"/);
+ assert.match(html,/src="\.\/bol\.js\?v=2"/);
  assert.match(build,/"bol\.js"/);
  assert.match(js,/"BOL"/);
  assert.match(js,/showModal\(\)/);
  assert.match(js,/"\/api\/trend-bulletin"/);
- assert.match(js,/confirm\(/);
+ assert.doesNotMatch(js,/if\(!confirm\(/);
+ assert.match(js,/dialog\.close\(\)/);
+ assert.match(js,/BOL recibido:/);
+ assert.match(js,/bol-inline-error/);
+ assert.match(js,/current\.get\(item\.trend_id\)\?\.revision/);
+ assert.match(js,/bulletin_already_requested/);
+ assert.match(js,/bol-receipt/);
+ const css=readFileSync(new URL("../web-source/styles.css",import.meta.url),"utf8");
+ assert.match(css,/\.bol-receipt\{position:fixed/);
  assert.doesNotMatch(js,/setInterval\s*\(/);
 });
 
