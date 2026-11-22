@@ -27,27 +27,36 @@ New-Item -ItemType Directory -Path $root -Force|Out-Null
 & icacls.exe $root /inheritance:r /grant:r ($user+':(OI)(CI)F')|Out-Null
 if($LASTEXITCODE -ne 0){throw 'HOURLY_PRIVATE_DIR_ACL_FAILED'}
 $code=Join-Path $root 'code'
+# Git normally prints progress to stderr ("Cloning into...") and unittest does
+# likewise. Windows PowerShell may promote those harmless lines into fatal
+# NativeCommandError when the caller has ErrorActionPreference=Stop. Capture
+# both streams privately while preserving actual process exit codes.
+function Invoke-HourlyCommand([string]$exe,[string]$arguments,[string]$step,[string]$cwd='') {
+ $stdout=Join-Path $root ('install-'+$step+'.stdout.log')
+ $stderr=Join-Path $root ('install-'+$step+'.stderr.log')
+ $params=@{FilePath=$exe;ArgumentList=$arguments;Wait=$true;PassThru=$true;
+            WindowStyle='Hidden';RedirectStandardOutput=$stdout;RedirectStandardError=$stderr}
+ if($cwd){$params.WorkingDirectory=$cwd}
+ $process=Start-Process @params
+ if($process.ExitCode -ne 0){throw ('HOURLY_'+$step+'_FAILED; LOG='+$stderr)}
+ return (Get-Content -LiteralPath $stdout -Raw -ErrorAction SilentlyContinue)
+}
+$quotedCode='"'+$code.Replace('"','')+'"'
 # Existing installation is preserved; never replace its in-use code/profile.
 if(-not (Test-Path -LiteralPath (Join-Path $code '.git'))){
- & $git clone --filter=blob:none --sparse --depth 1 --branch $branch $repo $code
- if($LASTEXITCODE -ne 0){throw 'HOURLY_GIT_CLONE_FAILED'}
- & $git -C $code sparse-checkout set --no-cone '/v2/ttittulares/*.py' '/v2/ttittulares/*.ps1' '/v2/ttittulares/*.vbs' '/v2/ttittulares/source_catalog_v2.json' '/v2/ttittulares/schemas/**' '/v2/ttendencias/*.py'
- if($LASTEXITCODE -ne 0){throw 'HOURLY_CODE_CHECKOUT_FAILED'}
+ Invoke-HourlyCommand $git ('clone --filter=blob:none --sparse --depth 1 --branch '+$branch+' '+$repo+' '+$quotedCode) 'GIT_CLONE'|Out-Null
 }
+# Safe to rerun after an interrupted clone: sparse-checkout is idempotent.
+Invoke-HourlyCommand $git ('-C '+$quotedCode+' sparse-checkout set --no-cone '+
+ '/v2/ttittulares/*.py /v2/ttittulares/*.ps1 /v2/ttittulares/*.vbs '+
+ '/v2/ttittulares/source_catalog_v2.json /v2/ttittulares/schemas/** /v2/ttendencias/*.py') 'SPARSE_CHECKOUT'|Out-Null
 foreach($path in @('v2\ttittulares\trend_hourly_runner_v2.py','v2\ttittulares\trend_hourly_contract_v2.py',
                    'v2\ttittulares\editorial_browser_v2.py','v2\ttittulares\Launch-News-Hidden.vbs')){
  if(-not (Test-Path -LiteralPath (Join-Path $code $path))){throw 'HOURLY_RELEASE_NOT_READY'}
 }
-$current=& $git -C $code rev-parse HEAD
-if($LASTEXITCODE -ne 0 -or $current -notmatch '^[a-f0-9]{40}$'){throw 'HOURLY_PINNED_COMMIT_MISSING'}
-Push-Location -LiteralPath $code
-try {
- & $py -3 -m unittest v2.ttittulares.test_trend_hourly_contract_v2
- $testCode=$LASTEXITCODE
-} finally {
- Pop-Location
-}
-if($testCode -ne 0){throw 'HOURLY_REGRESSION_TESTS_FAILED'}
+$current=(Invoke-HourlyCommand $git ('-C '+$quotedCode+' rev-parse HEAD') 'GIT_REV_PARSE').Trim()
+if($current -notmatch '^[a-f0-9]{40}$'){throw 'HOURLY_PINNED_COMMIT_MISSING'}
+Invoke-HourlyCommand $py '-3 -m unittest v2.ttittulares.test_trend_hourly_contract_v2' 'REGRESSION_TESTS' $code|Out-Null
 if($PrepareOnly){Write-Output ('TT_HOURLY_PREPARED='+$current);return}
 $settings=@{project='ttactualidad-trend-hourly-v2';seed_profile=(Resolve-Path -LiteralPath $SeedProfile).Path;
             chrome=(Resolve-Path -LiteralPath $chrome).Path;release_sha=$current}|ConvertTo-Json
