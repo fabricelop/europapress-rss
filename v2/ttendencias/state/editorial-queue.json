@@ -33180,13 +33180,13 @@
       "trend_id": "trv2-f9e0cf3946c8fe9b5d803a67",
       "name": "Aprilia",
       "revision": 2,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "10949af18ff51069",
       "requested_at": "2026-11-22T14:42:21.871640+00:00",
       "updated_at": "2026-11-22T14:42:21.871640+00:00",
       "previous_explanation": null,
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -33199,7 +33199,13 @@
           "archived_at": "2026-11-22T14:42:21.871640+00:00"
         }
       ],
-      "incident_retries": 1
+      "incident_retries": 1,
+      "lease": {
+        "token": "8b84ae7b2720f7aeec3f453a58ce3c00e19cfa14d8946da6",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-22T14:43:16.257786+00:00",
+        "expires_at": "2026-11-22T15:23:16.257786+00:00"
+      }
     }
   },
   "pending_count": 876,
