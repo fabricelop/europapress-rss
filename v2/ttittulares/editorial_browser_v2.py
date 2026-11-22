@@ -197,11 +197,35 @@ def read_news_turns(page):
 
 
 def fresh_turn(user_turns, event_id, revision, command_id):
-    if len(user_turns) != 1:
-        return False
-    text = user_turns[0]
-    revision_match = re.search(r'"revision"\s*:\s*' + str(revision) + r'\s*[,}]', text)
-    return event_id in text and command_id in text and bool(revision_match)
+    # An owned, initially empty tab can expose an unrelated earlier user
+    # node after ChatGPT moves the submitted message to its conversation.
+    # Bind only a UNIQUE exact identity in the LAST user turn. Never select
+    # an earlier turn followed by a different message, or duplicated sends.
+    matched = [index for index, text in enumerate(user_turns)
+               if event_id in text and command_id in text and re.search(
+                   r'"revision"\s*:\s*' + str(revision) + r'\s*[,}]', text)]
+    return len(matched) == 1 and matched[0] == len(user_turns) - 1
+
+
+def owned_chat_target_urls(browser):
+    """Inspect this Chrome's CDP page targets; never trust page titles or text."""
+    session = None
+    try:
+        session = browser.new_browser_cdp_session()
+        targets = session.send('Target.getTargets').get('targetInfos', [])
+        return {url for target in targets if target.get('type') == 'page'
+                for url in [target.get('url', '').split('?', 1)[0].split('#', 1)[0]]
+                if CHAT.fullmatch(url)}
+    except Exception:
+        # Unknown baseline is NOT an empty baseline: never reopen old chats
+        # as if they were freshly created by this send.
+        return None
+    finally:
+        if session is not None:
+            try:
+                session.detach()
+            except Exception:
+                pass
 
 
 def fresh_home_page(context):
@@ -390,6 +414,8 @@ class ChromeJob:
         self.recovery_diagnostic = None
         self.capture_diagnostic = None
         self.cleanup_diagnostic = None
+        self.baseline_chat_urls = None
+        self.chat_probe_pages = {}
 
     def open(self):
         if os.name != 'nt' or not self.chrome.is_file():
@@ -472,6 +498,9 @@ class ChromeJob:
     def send_once(self, prompt):
         if self.sent or self.composer is None:
             raise RuntimeError('NEWS_SEND_NOT_AUTHORIZED')
+        # Target discovery must distinguish conversations already present in
+        # the disposable profile from any conversation created by this Enter.
+        self.baseline_chat_urls = owned_chat_target_urls(getattr(self, 'browser', None))
         self.sent = True  # Enter is never retried even if the transport raises.
         self.page.bring_to_front()
         self.composer.fill(prompt)
@@ -490,9 +519,30 @@ class ChromeJob:
         def observe(diagnostic):
             # Private local journal only: never include chat URLs in GitHub errors.
             self.recovery_diagnostic = diagnostic
+        def candidates():
+            pages = [p for context in self.browser.contexts for p in context.pages]
+            associated = {p.url.split('?', 1)[0].split('#', 1)[0] for p in pages}
+            # ChatGPT can open a new CDP target before Playwright attaches it.
+            # Probe only NEW exact conversation routes in our OWN Chrome, and
+            # only by read-only navigation. Never resend or reopen old chats.
+            currently_owned = owned_chat_target_urls(self.browser)
+            new_urls = sorted(currently_owned - self.baseline_chat_urls) if (
+                currently_owned is not None and self.baseline_chat_urls is not None) else []
+            for url in new_urls[:4]:
+                if url in associated or url in self.chat_probe_pages:
+                    continue
+                probe = self.browser.contexts[0].new_page()
+                self.chat_probe_pages[url] = probe
+                try:
+                    probe.goto(url, wait_until='domcontentloaded', timeout=15000)
+                except Exception:
+                    # Its URL and user turn still require exact verification.
+                    pass
+                pages.append(probe)
+            return pages
         return confirm_user_turn(self.page, event_id=event_id, revision=revision,
             command_id=command_id, heartbeat=heartbeat,
-            pages=lambda: [p for context in self.browser.contexts for p in context.pages],
+            pages=candidates,
             on_match=select, on_observation=observe)
 
     def close(self):
