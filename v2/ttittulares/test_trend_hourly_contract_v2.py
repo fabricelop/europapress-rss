@@ -132,6 +132,25 @@ class HourlyContractTests(unittest.TestCase):
         with self.assertRaisesRegex(HourlyContractError, "BOL_SELECTION_INVALID"):
             select_manual_trends(trends, [])
 
+    def test_bol_frozen_selection_survives_top30_changes_without_reusing_old_photos(self):
+        frozen = {"trend_id": ID, "revision": 2, "snapshot": {
+            "rank": 1, "name": "Tendencia elegida", "captured_at": TIME,
+            "explanation": "Pista editorial en el momento de pulsar BOL"}}
+        # Even if the chosen trend is no longer in Top30, its authorized
+        # original selection remains eligible for fresh reporting.
+        chosen = select_manual_trends([], [frozen])
+        self.assertEqual(chosen[0]["name"], "Tendencia elegida")
+        self.assertEqual(chosen[0]["explanation"], frozen["snapshot"]["explanation"])
+        self.assertIsNone(chosen[0]["image_path"])
+        # A newer revision of the same trend may not supply an old photo.
+        newer = [{**self.trends()[0], "revision": 3}]
+        self.assertIsNone(select_manual_trends(newer, [frozen])[0]["image_path"])
+        # An unchanged authorized revision may still supply its visible photo.
+        self.assertEqual(select_manual_trends(self.trends(), [frozen])[0]["image_path"], IMAGE)
+        with self.assertRaisesRegex(HourlyContractError, "BOL_SELECTION_INVALID"):
+            select_manual_trends([], [{**frozen, "snapshot": {**frozen["snapshot"],
+                                   "image_path": "ruta-no-autorizada"}}])
+
     def test_bol_pending_selected_trend_has_no_stale_explanation_or_photo(self):
         self.top["items"][0]["status"] = "pendiente"
         self.top["items"][0]["explanation"] = "ANTIGUA"
@@ -200,6 +219,29 @@ class HourlyContractTests(unittest.TestCase):
               patch("v2.ttittulares.trend_hourly_runner_v2.read_feed", lambda token: (saved["feed"], None)),
               patch("v2.ttittulares.trend_hourly_runner_v2.request_json", mock_request)):
             result = commit_articles("token", proposals, original)
+        self.assertEqual(result["new"], 1)
+        self.assertIsNone(saved["feed"]["items"][0]["image_url"])
+
+    def test_bol_frozen_selection_can_commit_after_revision_changes_with_no_old_photo(self):
+        from .trend_hourly_runner_v2 import commit_articles
+        original = self.trends()
+        proposals = self.parse([article()])
+        saved = {"feed": empty_feed()}
+
+        def changed_sources(**kwargs):
+            self.assertTrue(kwargs["include_visibility"])
+            return [{**original[0], "revision": 3, "image_path": None}], [], TIME
+
+        def mock_request(url, **kwargs):
+            saved["feed"] = json.loads(base64.b64decode(kwargs["body"]["content"]))
+            return {"commit": {"html_url": "https://github.com/fabricelop/europapress-rss/commit/example"}}
+
+        with (patch("v2.ttittulares.trend_hourly_runner_v2.read_sources", changed_sources),
+              patch("v2.ttittulares.trend_hourly_runner_v2.read_feed", lambda token: (saved["feed"], None)),
+              patch("v2.ttittulares.trend_hourly_runner_v2.request_json", mock_request)):
+            with self.assertRaisesRegex(RuntimeError, "HOURLY_TREND_REVISION_CHANGED_NO_WRITE"):
+                commit_articles("token", [dict(proposals[0])], original)
+            result = commit_articles("token", proposals, original, selected_snapshot=True)
         self.assertEqual(result["new"], 1)
         self.assertIsNone(saved["feed"]["items"][0]["image_url"])
 

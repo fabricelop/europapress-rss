@@ -160,19 +160,40 @@ def snapshot_trends(top30, queue, visibility, *, include_pending=False):
 
 
 def select_manual_trends(trends, selection):
-    """Fail closed if even one of the owner's chosen current revisions changed."""
+    """Use the trusted snapshot frozen at the click, not a later mutable Top30.
+
+    Legacy two-field tickets retain their strict revision check. A frozen
+    snapshot contains hints, not verified news; ChatGPT must investigate anew.
+    Only the current exact revision may contribute a visible photo.
+    """
     require(isinstance(selection, list) and 1 <= len(selection) <= 30,
             "BOL_SELECTION_INVALID")
     by_id = {row["trend_id"]: row for row in trends}
     seen, chosen = set(), []
     for item in selection:
-        require(isinstance(item, dict) and set(item) == {"trend_id", "revision"}
+        require(isinstance(item, dict) and set(item) in ({"trend_id", "revision"},
+                                                        {"trend_id", "revision", "snapshot"})
                 and isinstance(item["trend_id"], str) and TREND.fullmatch(item["trend_id"])
                 and type(item["revision"]) is int and item["revision"] > 0
                 and item["trend_id"] not in seen, "BOL_SELECTION_INVALID")
         row = by_id.get(item["trend_id"])
-        require(row is not None and row["revision"] == item["revision"],
-                "BOL_SELECTION_OUTDATED")
+        if "snapshot" in item:
+            snap = item["snapshot"]
+            require(isinstance(snap, dict) and set(snap) ==
+                    {"rank", "name", "captured_at", "explanation"}
+                    and (snap["rank"] is None or
+                         type(snap["rank"]) is int and 1 <= snap["rank"] <= 30)
+                    and isinstance(snap["name"], str) and 1 <= len(snap["name"]) <= 150
+                    and (snap["captured_at"] is None or isinstance(snap["captured_at"], str)
+                         and len(snap["captured_at"]) <= 100)
+                    and isinstance(snap["explanation"], str)
+                    and len(snap["explanation"]) <= 1500, "BOL_SELECTION_INVALID")
+            row = {"trend_id": item["trend_id"], "revision": item["revision"],
+                   **snap, "image_path": (row.get("image_path") if row is not None
+                       and row["revision"] == item["revision"] else None)}
+        else:
+            require(row is not None and row["revision"] == item["revision"],
+                    "BOL_SELECTION_OUTDATED")
         seen.add(item["trend_id"])
         chosen.append(row)
     return chosen

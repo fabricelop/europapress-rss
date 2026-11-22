@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {validSelection,selectionMatches,userBulletin,machineBulletin} from "../src/trend-manual-bulletin.js";
+import {validSelection,selectionMatches,freezeSelection,userBulletin,machineBulletin} from "../src/trend-manual-bulletin.js";
 
 const one={trend_id:"trv2-"+"a".repeat(24),revision:2};
 const two={trend_id:"trv2-"+"b".repeat(24),revision:1};
@@ -54,6 +54,7 @@ test("BOL accepts only 1-30 unique typed revisions in current Top30",()=>{
  assert.equal(validSelection([one,one]),false);
  assert.equal(validSelection([{...one,revision:"2"}]),false);
  assert.equal(validSelection([{...one,title:"untrusted"}]),false);
+ assert.equal(validSelection([{...one,snapshot:{name:"Ataque inyectado"}}]),false);
  assert.equal(selectionMatches([one],top),true);
  assert.equal(selectionMatches([{...one,revision:1}],top),false);
  assert.equal(selectionMatches([one],{items:[...top.items,top.items[0]]}),false);
@@ -98,7 +99,10 @@ test("machine can claim and close only the exact pending owner request",async()=
  const queued=await userBulletin(request("POST",{selected:[one,two]}),env,{...opts,sameOrigin:()=>true});
  const bad=await machineBulletin(request("GET"),env,opts);assert.equal(bad.status,401);
  const ticket=await machineBulletin(request("GET",undefined,true),env,opts);
- assert.equal(ticket.body.state,"QUEUED");assert.deepEqual(ticket.body.selected,[one,two]);
+ assert.equal(ticket.body.state,"QUEUED");
+ assert.deepEqual(ticket.body.selected.map(({trend_id,revision})=>({trend_id,revision})),[one,two]);
+ assert.deepEqual(ticket.body.selected[0].snapshot,
+  {rank:1,name:"Madrid",captured_at:null,explanation:""});
  const claim=await machineBulletin(request("POST",{action:"start",request_id:queued.body.request_id},true),env,opts);
  assert.equal(claim.body.state,"RUNNING");
  const duplicate=await machineBulletin(request("POST",{action:"start",request_id:queued.body.request_id},true),env,opts);
@@ -106,6 +110,23 @@ test("machine can claim and close only the exact pending owner request",async()=
  const finished=await machineBulletin(request("POST",{action:"finish",request_id:queued.body.request_id,result:"NO_NEWS",created:0},true),env,opts);
  assert.equal(finished.body.state,"NO_NEWS");
  assert.equal((await machineBulletin(request("POST",{action:"finish",request_id:queued.body.request_id,result:"NO_NEWS",created:0},true),env,opts)).status,409);
+});
+
+test("BOL freezes selected GitHub hints at click; later Top30 changes do not erase them",async()=>{
+ const currentTop={items:[{...one,name:"Madrid",rank:1,status:"explicada",
+  captured_at:"2026-11-22T17:50:00Z",explanation:"Dato inicial"}]};
+ const dynamicFetch=async url=>url.includes("api.github.com/user")?
+  {ok:true,json:async()=>({id:7257052,login:"fabricelop"})}:
+  {ok:true,text:async()=>JSON.stringify(currentTop)};
+ const env={MARKS_DB:db()},opts={json,fetcher:dynamicFetch,clock:()=>1000000};
+ const accepted=await userBulletin(request("POST",{selected:[one]}),env,{...opts,sameOrigin:()=>true});
+ assert.equal(accepted.status,202);
+ currentTop.items=[{...two,name:"Nueva tendencia",rank:1}];
+ const ticket=await machineBulletin(request("GET",undefined,true),env,opts);
+ assert.equal(ticket.body.state,"QUEUED");
+ assert.deepEqual(ticket.body.selected,[{...one,snapshot:{rank:1,name:"Madrid",
+  captured_at:"2026-11-22T17:50:00Z",explanation:"Dato inicial"}}]);
+ assert.equal(freezeSelection([one],{items:[{...one,name:"Madrid",rank:1}]}).length,1);
 });
 
 test("machine ownership verification has a bounded timeout and fails closed",async()=>{
