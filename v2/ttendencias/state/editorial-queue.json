@@ -31515,13 +31515,13 @@
     "trv2-09b3f663aec66705933905a7": {
       "trend_id": "trv2-09b3f663aec66705933905a7",
       "name": "Hamilton",
-      "revision": 2,
-      "status": "in_progress",
-      "reason": "user_reset",
+      "revision": 3,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "6ae2e9019ab756d7",
-      "requested_at": "2026-11-22T06:19:56.091780+00:00",
-      "updated_at": "2026-11-22T06:19:56.091780+00:00",
-      "attempts": 1,
+      "requested_at": "2026-11-22T06:25:03.256102+00:00",
+      "updated_at": "2026-11-22T06:25:03.256102+00:00",
+      "attempts": 0,
       "previous_attempts": [
         {
           "revision": 1,
@@ -31531,16 +31531,20 @@
           "sent_at": null,
           "reset_at": "2026-11-22T06:19:56.091780+00:00",
           "reason": "explicit_RE_reset"
+        },
+        {
+          "revision": 2,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-11-22T06:22:49.505843+00:00",
+          "send_intent_at": null,
+          "incident_reason": "worker_or_capture_failed",
+          "archived_at": "2026-11-22T06:25:03.256102+00:00"
         }
       ],
       "review_mode": "standard",
-      "incident_retries": 0,
-      "lease": {
-        "token": "11c0252f49a6f142e1bb02a9652a64e00cc14c3b479bed1b",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-11-22T06:22:49.505843+00:00",
-        "expires_at": "2026-11-22T07:02:49.505843+00:00"
-      }
+      "incident_retries": 1
     },
     "trv2-806957052cbc2a8673b626b8": {
       "trend_id": "trv2-806957052cbc2a8673b626b8",
@@ -32655,7 +32659,6 @@
     "trv2-83966bc05d239122873874ae",
     "trv2-7620e3bfea9f9ef708e86058",
     "trv2-cf5d1f0bff08b8423d1d57f4",
-    "trv2-09b3f663aec66705933905a7",
     "trv2-2bae5d5f60aa52e986ac5a3a",
     "trv2-3a3c7f6e70c7ae4873fa9fb4",
     "trv2-45a2a4546638cecd1ca41d35",
@@ -32663,7 +32666,8 @@
     "trv2-f060f08e23c964c24d5dd8fb",
     "trv2-8f3629a89aa07f31ff2124c2",
     "trv2-cda9787512d91a13699a41a1",
-    "trv2-d525274b88fce4ddec12d9bc"
+    "trv2-d525274b88fce4ddec12d9bc",
+    "trv2-09b3f663aec66705933905a7"
   ],
   "effects_enabled": false
 }
