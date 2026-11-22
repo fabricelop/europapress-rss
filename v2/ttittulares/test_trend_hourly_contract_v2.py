@@ -109,6 +109,18 @@ class HourlyContractTests(unittest.TestCase):
         self.assertEqual(self.parse([]), [])
         self.assertEqual(merge_feed(empty_feed(), []), empty_feed())
 
+    def test_manual_bol_accepts_complete_bare_json_including_zero_news(self):
+        raw = json.dumps({"event_id": self.run_id, "revision": 1,
+                          "command_id": self.command, "articles": []})
+        kwargs = dict(run_id=self.run_id, command_id=self.command,
+                      trends=self.trends(), existing=[], radar_titles=[], now=self.now)
+        self.assertEqual(parse_answer(raw, **kwargs), [])
+        self.assertEqual(parse_answer("```json\n" + raw + "\n```", **kwargs), [])
+        with self.assertRaisesRegex(HourlyContractError, "IDENTITY_MISMATCH"):
+            parse_answer(raw.replace(self.command, "wrong-command"), **kwargs)
+        with self.assertRaisesRegex(HourlyContractError, "RESPONSE_INCOMPLETE"):
+            parse_answer("TTN2_EDITORIAL_BEGIN\n" + raw, **kwargs)
+
     def test_blocks_radar_duplicate_and_repeated_bulletin(self):
         item = article()
         with self.assertRaisesRegex(HourlyContractError, "DUPLICATE_EXISTING"):
@@ -138,6 +150,14 @@ class HourlyContractTests(unittest.TestCase):
         self.assertIn("No invoques ImageGen", prompt)
         self.assertIn('"revision":1', prompt)
         self.assertNotIn("editorial-queue.json", prompt)
+
+    def test_manual_bol_prompt_requires_a_single_unframed_json(self):
+        prompt = build_prompt(self.run_id, self.command, self.trends(), [], [],
+                              now=self.now, manual=True)
+        self.assertIn("EXCLUSIVAMENTE un objeto JSON completo", prompt)
+        self.assertIn("Si no hay noticias verificadas", prompt)
+        self.assertNotIn("TTN2_EDITORIAL_BEGIN", prompt)
+        self.assertNotIn("TTN2_EDITORIAL_END", prompt)
 
     def test_bol_identity_is_visible_before_long_30_trend_prompt(self):
         trends = [dict(self.trends()[0], trend_id="trv2-" + format(i, "024x"),
