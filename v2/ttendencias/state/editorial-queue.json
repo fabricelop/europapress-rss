@@ -1500,12 +1500,12 @@
       "trend_id": "trv2-408b033fa24c5fbe95b27668",
       "name": "Feijoo",
       "revision": 3,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "b77c09ca15bc86c7",
       "requested_at": "2026-11-22T12:26:30.445925+00:00",
       "updated_at": "2026-11-22T12:26:30.445925+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -1527,7 +1527,13 @@
         }
       ],
       "review_mode": "standard",
-      "incident_retries": 0
+      "incident_retries": 0,
+      "lease": {
+        "token": "6492ab3508f22c09787417d29a24e6cde8f41b7a60273824",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-22T12:27:04.615477+00:00",
+        "expires_at": "2026-11-22T13:07:04.615477+00:00"
+      }
     },
     "trv2-e6c085c66abefb4fa5660db5": {
       "trend_id": "trv2-e6c085c66abefb4fa5660db5",
