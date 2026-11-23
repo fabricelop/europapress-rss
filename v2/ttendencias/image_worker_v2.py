@@ -95,7 +95,7 @@ IMAGE_FAILURE_DETAILS = {
 }
 
 
-def safe_image_failure(exc):
+def safe_image_failure(exc, *, reframe_attempted=False):
     """Map only exact known codes; never publish arbitrary exception text."""
     raw = str(exc)
     if raw in IMAGE_FAILURE_DETAILS:
@@ -107,7 +107,8 @@ def safe_image_failure(exc):
     else:
         code = "V2_IMAGE_WORKER_FAILED"
     return {"code": code, "detail_safe": IMAGE_FAILURE_DETAILS[code],
-            "retry_mode": "none" if code == "V2_IMAGE_THIRD_PARTY_SIMILARITY_REFUSAL"
+            "retry_mode": ("none" if reframe_attempted else "original_metaphor_once")
+            if code == "V2_IMAGE_THIRD_PARTY_SIMILARITY_REFUSAL"
             else "new_chat_replace_previous" if code in (
                 "V2_IMAGE_SEND_UNVERIFIED_NO_RESEND", "V2_IMAGE_SEND_UNCERTAIN_NO_RESEND",
                 "V2_IMAGE_NEW_CHAT_ID_NOT_VERIFIED", "V2_IMAGE_ATTEMPT_ALREADY_RECORDED_NO_RESEND",
@@ -132,7 +133,8 @@ def persist_image_incident(api, auth, job, exc, *, at=None):
         raise RuntimeError("V2_IMAGE_INCIDENT_TIMESTAMP_INVALID")
     incident = {"project": "ttendencias-v2", "trend_id": tid, "revision": rev,
                 "editorial_sha256": expected_hash, "command_id": command,
-                "at": when.astimezone(timezone.utc).isoformat(), **safe_image_failure(exc)}
+                "at": when.astimezone(timezone.utc).isoformat(),
+                 **safe_image_failure(exc, reframe_attempted=job.get("prompt_variant") == "original_metaphor")}
     for retry in range(6):
         queue, sha = editorial.queue_read(api, auth)
         row = (queue.get("items") or {}).get(tid) or {}
@@ -409,11 +411,24 @@ def next_attempt(row, *, now=None, manual_request=None):
     statuses = [record.get("status") for _, record in attempts]
     if statuses[-1] in ("saved", "bound_by_other"):
         return None
+    refusal = "V2_IMAGE_THIRD_PARTY_SIMILARITY_REFUSAL"
+    # Only one submitted original metaphor per editorial revision, even
+    # when someone requests further manual retries.
+    prior_reframe = [record for _, record in attempts
+                     if record.get("prompt_variant") == "original_metaphor"]
+    if any(record.get("status") != "pre_send_failed" for record in prior_reframe):
+        return None
     allowed = {"starting", "pre_send_failed", "send_intent_recorded",
                "sent_waiting_for_image", "send_unverified", "failed"}
-    if any(status not in allowed and status not in ("saved", "bound_by_other")
-           for status in statuses):
-        return None
+    for _, record in attempts:
+        status = record.get("status")
+        if status == "policy_blocked":
+            # Legacy first rejection, recorded before original-reframe support.
+            if (record is not last or record.get("error") != refusal
+                or prior_reframe):
+                return None
+        elif status not in allowed and status not in ("saved", "bound_by_other"):
+            return None
     if any(status in ("saved", "bound_by_other") for status in statuses):
         return None
     pre_send_count = sum(status == "pre_send_failed" for status in statuses)
@@ -473,6 +488,28 @@ def publish_image_retry_summary(api, auth, job):
                 raise
             time.sleep(retry + 1)
     return False
+
+
+def image_prompt_variant_for(trend_id, revision, attempt):
+    """Use a different original concept only after a verified likeness refusal."""
+    refusal = "V2_IMAGE_THIRD_PARTY_SIMILARITY_REFUSAL"
+    if attempt <= 1:
+        return "editorial"
+    for path in JOURNALS.glob("%s-r%d-attempt-*.json" % (trend_id, revision)):
+        try:
+            prior = int(path.stem.rsplit("-", 1)[1])
+            if prior >= attempt:
+                continue
+            record = json.loads(path.read_text(encoding="utf-8"))
+            if (record.get("trend_id") not in (None, trend_id)
+                or record.get("revision") not in (None, revision)):
+                raise ValueError("identity changed")
+            if (record.get("error") == refusal
+                and record.get("status") in ("failed", "policy_blocked")):
+                return "original_metaphor"
+        except (OSError, ValueError, TypeError, json.JSONDecodeError):
+            raise RuntimeError("V2_IMAGE_JOURNAL_IDENTITY_INVALID") from None
+    return "editorial"
 
 
 def pick_next(queue, history, *, now=None):
@@ -545,8 +582,9 @@ def run_one(row, attempt, *, api, auth, manual_request=None):
     tid, rev = row["trend_id"], row["revision"]
     # The job is immutable for this attempt. Its destination chat URL will be
     # updated only after ChatGPT's new conversation is proven to contain it.
-    job = jobs.proposed_job(row, attempt=attempt,
-                            nonce=secrets.token_hex(12))
+    job = jobs.proposed_job(
+        row, attempt=attempt, nonce=secrets.token_hex(12),
+        prompt_variant=image_prompt_variant_for(tid, rev, attempt))
     try:
         if image_profile_pids():
             raise RuntimeError("V2_IMAGE_OWN_PROFILE_ALREADY_RUNNING")
@@ -567,6 +605,7 @@ def run_one(row, attempt, *, api, auth, manual_request=None):
     record = {"at": datetime.now(timezone.utc).isoformat(),
               "trend_id": tid, "revision": rev, "attempt": attempt,
               "command_id": job["command_id"], "status": "starting",
+              "prompt_variant": job["prompt_variant"],
               "send_protocol": IMAGE_SEND_PROTOCOL,
               "publication_allowed": False}
     if manual_request:
@@ -708,7 +747,9 @@ def run_one(row, attempt, *, api, auth, manual_request=None):
         # If submission or capture was uncertain, the next bounded attempt
         # uses a new chat and command; the latest successful raster replaces the old one.
         if str(exc) == "V2_IMAGE_THIRD_PARTY_SIMILARITY_REFUSAL":
-            record["status"] = "policy_blocked"
+            record["status"] = (
+                "policy_blocked" if job["prompt_variant"] == "original_metaphor"
+                else "failed")
         elif (record.get("status") == "starting"
                 and str(exc) in ("V2_IMAGE_SEND_BUTTON_UNAVAILABLE",
                                  "V2_IMAGE_SEND_BUTTON_DISABLED",
