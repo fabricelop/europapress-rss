@@ -314,6 +314,12 @@ def perform(root, *, selection, browser_factory=ChromeJob):
                             key: captured_observation[key] for key in allowed
                             if key in captured_observation and
                             type(captured_observation[key]) in (bool, int)}
+                # Metadata only: show whether a verified, same-chat completion
+                # was attempted, without storing its prompt or conversation URL.
+                journal["continuation_attempted"] = bool(
+                    getattr(browser, "continuation_attempted", False))
+                journal["continuation_sent"] = bool(
+                    getattr(browser, "continuation_sent", False))
                 if primary_failure is not None:
                     detail = str(primary_failure)
                     journal["pre_cleanup_error_code"] = (detail if re.fullmatch(r"[A-Z][A-Z0-9_]+", detail)

@@ -9,7 +9,7 @@ from unittest.mock import patch
 from .editorial_browser_v2 import (
     ChromeJob, STOP, authenticated_session, capture_reply, confirm_user_turn, listener_process_ids,
     verify_endpoint_owned, read_news_turns, fresh_turn, fresh_home_page, image_fresh_chat_ready,
-    owned_chat_target_urls,
+    owned_chat_target_urls, bol_continuation_marker,
 )
 from .probe_news_chat_response_v2 import PROBE, observe_probe
 from .probe_news_existing_chat_v2 import inspect_chat, validated_chat_url
@@ -361,6 +361,87 @@ class BrowserBoundaryTests(unittest.TestCase):
                     capture_reply(page, event_id=EVENT, revision=REVISION,
                         command_id=COMMAND, heartbeat=lambda: None, timeout=12,
                         clock=clock, sleep=clock.sleep, allow_verified_home=True)
+
+    def test_manual_bol_continuation_accepts_only_second_reply_with_exact_identity(self):
+        clock = Clock()
+        marker = bol_continuation_marker(EVENT, REVISION, COMMAND)
+        complete = json.dumps({"event_id": EVENT, "revision": REVISION,
+                               "command_id": COMMAND, "articles": []})
+        page = Page(clock, users=lambda _: [USER, marker + " Termina la respuesta"],
+                    answers=lambda _: ['TTN2_EDITORIAL_BEGIN', complete])
+        result = capture_reply(page, event_id=EVENT, revision=REVISION,
+            command_id=COMMAND, heartbeat=lambda: None, timeout=20,
+            clock=clock, sleep=clock.sleep, allow_verified_home=True,
+            continuation=True)
+        self.assertEqual(result, (complete, page.url))
+        self.assertLess(clock.now, 20)
+        for users, answers in [
+            ([USER, "Un usuario diferente"], ['TTN2_EDITORIAL_BEGIN', complete]),
+            (['otro contexto', marker], ['TTN2_EDITORIAL_BEGIN', complete]),
+            ([USER, marker], ['TTN2_EDITORIAL_BEGIN']),
+            ([USER, marker], ['TTN2_EDITORIAL_BEGIN', marker + complete]),
+        ]:
+            with self.subTest(users=users, answers=answers):
+                clock = Clock()
+                page = Page(clock, users=lambda _: users, answers=lambda _: answers)
+                with self.assertRaisesRegex(RuntimeError, 'NEWS_CAPTURE_TIMEOUT_NO_RESEND'):
+                    capture_reply(page, event_id=EVENT, revision=REVISION,
+                        command_id=COMMAND, heartbeat=lambda: None, timeout=8,
+                        clock=clock, sleep=clock.sleep, allow_verified_home=True,
+                        continuation=True)
+
+    def test_manual_bol_recovers_idle_incomplete_reply_only_once_in_same_chat(self):
+        from . import editorial_browser_v2 as mod
+        filled, pressed, hidden = [], [], []
+        composer = SimpleNamespace(
+            count=lambda: 1, is_visible=lambda: True,
+            is_enabled=lambda: True, fill=filled.append, press=pressed.append)
+        class RecoveryPage:
+            url = 'https://chatgpt.com/c/owned-chat'
+            def locator(self, selector):
+                if selector == STOP:
+                    return SimpleNamespace(count=lambda: 0)
+                return SimpleNamespace(first=composer)
+            def bring_to_front(self): pass
+        job = object.__new__(ChromeJob)
+        job.page = RecoveryPage()
+        job.allow_verified_home = True
+        job.timeout = 1800
+        job.hider = SimpleNamespace(ensure_hidden=lambda: hidden.append(True))
+        complete = json.dumps({"event_id": EVENT, "revision": REVISION,
+                               "command_id": COMMAND, "articles": []})
+        with patch.object(mod, 'read_news_turns', return_value=([USER], ['TTN2_EDITORIAL_BEGIN'])), \
+             patch.object(mod, 'capture_reply', side_effect=[
+                 RuntimeError('NEWS_EDITORIAL_INCOMPLETE_NO_RESEND'),
+                 (complete, job.page.url)]) as capture:
+            result = job.capture(EVENT, REVISION, COMMAND, lambda: None)
+        self.assertEqual(result, (complete, job.page.url))
+        self.assertTrue(job.continuation_attempted)
+        self.assertTrue(job.continuation_sent)
+        self.assertEqual(pressed, ['Enter'])
+        self.assertEqual(len(filled), 1)
+        self.assertEqual(hidden, [True])
+        self.assertIn(bol_continuation_marker(EVENT, REVISION, COMMAND), filled[0])
+        self.assertIn('"event_id":', filled[0])
+        self.assertNotIn('CONTEXTO JSON:', filled[0])
+        self.assertEqual(capture.call_count, 2)
+        self.assertTrue(capture.call_args_list[-1].kwargs['continuation'])
+
+    def test_manual_bol_never_continues_an_unverified_original_chat(self):
+        from . import editorial_browser_v2 as mod
+        job = object.__new__(ChromeJob)
+        job.page = SimpleNamespace(url='https://chatgpt.com/c/owned-chat')
+        job.allow_verified_home = True
+        job.timeout = 1800
+        with patch.object(mod, 'read_news_turns',
+                          return_value=(['Another unrelated message'],
+                                        ['TTN2_EDITORIAL_BEGIN'])), \
+             patch.object(mod, 'capture_reply',
+                          side_effect=RuntimeError('NEWS_EDITORIAL_INCOMPLETE_NO_RESEND')):
+            with self.assertRaisesRegex(RuntimeError, 'NEWS_CONTINUATION_UNSAFE_NO_RESEND'):
+                job.capture(EVENT, REVISION, COMMAND, lambda: None)
+        self.assertTrue(job.continuation_attempted)
+        self.assertFalse(job.continuation_sent)
 
     def test_transient_auth_check_failure_is_not_reported_as_expired_login(self):
         page = SimpleNamespace(evaluate=lambda _: None)
