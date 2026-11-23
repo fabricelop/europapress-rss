@@ -3,6 +3,8 @@
 const MASTER_URL="https://raw.githubusercontent.com/fabricelop/europapress-rss/ttactualidad-v2-radar-live/v2/ttittulares/state/radar/master-news.json";
 const HOURLY_URL="https://raw.githubusercontent.com/fabricelop/europapress-rss/feature/ttactualidad-v2-clean/v2/ttittulares/state/trend-hourly-news.json";
 const IMAGE_PREFIX="https://raw.githubusercontent.com/fabricelop/europapress-rss/feature/ttactualidad-v2-clean/v2/ttendencias/generated-images/";
+// Site news routes are stable per BOL news ID; source URLs remain evidence only.
+const BOL_NEWS_PERMALINK_BASE="https://ttactualidad.rainyraven22.chatgpt.site/noticias/";
 const ID=/^ttn2-[a-f0-9]{24}$/;
 const TREND=/^trv2-[a-f0-9]{24}$/;
 const KEY=/^[a-z0-9][a-z0-9-]{9,119}$/;
@@ -77,7 +79,8 @@ export function validateHourly(raw){
   items.push({id:x.id,origin:"trend_hourly",story_key:x.story_key,title:x.title,
    summary:x.summary,body:x.body,x_text:x.x_text,new_fact:x.new_fact,
    trend_ids:x.trend_ids,verified_at:x.verified_at,first_seen_at:x.verified_at,
-   last_seen_at:x.verified_at,url:sources[0].url,source_count:families.size,
+   last_seen_at:x.verified_at,url:sources[0].url,
+   permalink:BOL_NEWS_PERMALINK_BASE+x.id,source_count:families.size,
    sources,image_url:x.image_url||null});
  }
  return items;
