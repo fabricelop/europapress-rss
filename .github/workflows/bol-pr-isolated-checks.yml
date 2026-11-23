@@ -1,5 +1,7 @@
 name: BOL - isolated pull request validation
 on:
+  push:
+    branches: [fix/bol-own-dedupe-pia-20261123]
   pull_request:
     branches: [feature/ttactualidad-v2-clean]
     paths:
