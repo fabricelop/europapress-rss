@@ -37193,25 +37193,15 @@
     "trv2-52430e974e1c3f299c46bef4": {
       "trend_id": "trv2-52430e974e1c3f299c46bef4",
       "name": "#VotaConFuerza",
-      "revision": 18,
-      "status": "in_progress",
+      "revision": 19,
+      "status": "pending",
       "reason": "retry_after_incident",
       "episode_token": "feab913a5fb100c1",
-      "requested_at": "2026-11-23T05:58:46.841477+00:00",
-      "updated_at": "2026-11-23T05:58:46.841477+00:00",
+      "requested_at": "2026-11-23T06:01:53.353555+00:00",
+      "updated_at": "2026-11-23T06:01:53.353555+00:00",
       "previous_explanation": null,
-      "attempts": 1,
+      "attempts": 0,
       "previous_attempts": [
-        {
-          "revision": 8,
-          "status": "in_progress",
-          "attempts": 1,
-          "chat_url": null,
-          "started_at": "2026-11-23T05:27:17.017134+00:00",
-          "send_intent_at": null,
-          "incident_reason": "chat_not_ready",
-          "archived_at": "2026-11-23T05:29:34.001965+00:00"
-        },
         {
           "revision": 9,
           "status": "in_progress",
@@ -37301,15 +37291,19 @@
           "send_intent_at": null,
           "incident_reason": "chat_not_ready",
           "archived_at": "2026-11-23T05:58:46.841477+00:00"
+        },
+        {
+          "revision": 18,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-11-23T05:59:36.869650+00:00",
+          "send_intent_at": null,
+          "incident_reason": "chat_not_ready",
+          "archived_at": "2026-11-23T06:01:53.353555+00:00"
         }
       ],
-      "incident_retries": 17,
-      "lease": {
-        "token": "cfc14915e3ca5dd6223a8b20f30590ffca70de96be33fb73",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-11-23T05:59:36.869650+00:00",
-        "expires_at": "2026-11-23T06:39:36.869650+00:00"
-      }
+      "incident_retries": 18
     }
   },
   "pending_count": 943,
@@ -38255,8 +38249,8 @@
     "trv2-52b631a76312142d5d3608e1",
     "trv2-d143e1db808fba3d69e5fd63",
     "trv2-54a1e2c35200c8a787f967ad",
-    "trv2-52430e974e1c3f299c46bef4",
-    "trv2-662c47996b6d374a0367e4d6"
+    "trv2-662c47996b6d374a0367e4d6",
+    "trv2-52430e974e1c3f299c46bef4"
   ],
   "effects_enabled": false
 }
