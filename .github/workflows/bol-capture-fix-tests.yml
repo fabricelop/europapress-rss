@@ -13,6 +13,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /v2/ttittulares/*.py
+            /v2/ttittulares/*.ps1
+            /v2/ttittulares/*.vbs
+            /v2/ttittulares/source_catalog_v2.json
+            /v2/ttittulares/schemas/**
+            /v2/ttendencias/*.py
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
