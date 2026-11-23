@@ -133,6 +133,31 @@ class HourlyContractTests(unittest.TestCase):
         with self.assertRaisesRegex(HourlyContractError, "RESPONSE_INCOMPLETE"):
             parse_answer("TTN2_EDITORIAL_BEGIN\n" + raw, **kwargs)
 
+    def test_manual_bol_corrects_only_escaped_punctuation_inside_https_url_fields(self):
+        # Reproduces BOL's 23-Nov-2026 reply: https\://www\.europapress.es
+        payload = json.dumps({"event_id": self.run_id, "revision": 1,
+                              "command_id": self.command, "articles": [article()]},
+                             ensure_ascii=False)
+        escaped = payload.replace("https://elpais.com", r"https\://elpais\.com")
+        escaped = escaped.replace("https://rtve.es", r"https\://rtve\.es")
+        with self.assertRaises(json.JSONDecodeError):
+            json.loads(escaped)
+        kwargs = {"run_id": self.run_id, "command_id": self.command,
+                  "trends": self.trends(), "existing": [], "radar_titles": [],
+                  "now": self.now}
+        rows = parse_answer(escaped, **kwargs)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual([s["url"] for s in rows[0]["source_evidence"]],
+                         [s["url"] for s in sources()])
+        self.assertEqual(rows[0]["summary"], article()["summary"])
+
+        # No rescue of malformed body/summary, syntax, fabricated URLs or ID.
+        other_escape = escaped.replace("Un acontecimiento", r"Un\ acontecimiento", 1)
+        with self.assertRaisesRegex(HourlyContractError, "RESPONSE_NOT_JSON"):
+            parse_answer(other_escape, **kwargs)
+        with self.assertRaisesRegex(HourlyContractError, "IDENTITY_MISMATCH"):
+            parse_answer(escaped.replace(self.command, "different-command"), **kwargs)
+
     def test_radar_is_allowed_but_the_same_bol_story_is_not_rewritten(self):
         item = article()
         # Radar only links a short alert. A detailed BOL report may coexist.

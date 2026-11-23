@@ -637,7 +637,8 @@ def capture_reply(page, *, event_id, revision, command_id, heartbeat,
                     if candidate.endswith('```'):
                         candidate = candidate[:-3].strip()
                     try:
-                        bol_reply = json.loads(candidate)
+                        from .trend_hourly_contract_v2 import load_bol_json
+                        bol_reply = load_bol_json(candidate)
                     except (ValueError, TypeError):
                         bol_reply = None
                     if (isinstance(bol_reply, dict) and

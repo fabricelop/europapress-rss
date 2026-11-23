@@ -256,8 +256,32 @@ def build_prompt(run_id, command_id, trends, history, radar_titles, *, now, manu
             "que también esté en trend_ids; null solamente si no hay ninguno relacionado. "
             "El programa comprueba de nuevo identidad y disponibilidad antes de usarlo. "
             "Cada fuente debe acreditar los hechos con un dominio editorial independiente. "
-            "No inventes citas, enlaces ni atribuciones. Si falta evidencia, omite el artículo.\n"
+            "No inventes citas, enlaces ni atribuciones. Si falta evidencia, omite el artículo. "
+            "Escribe las URL como https://dominio/ruta, sin escapes Markdown ante : o .; "
+            "verifica que el JSON sea válido.\n"
             "CONTEXTO JSON:\n" + json.dumps(context, ensure_ascii=False, separators=(",", ":")))
+
+
+# Accept only Markdown-style \: and \. accidentally inserted into HTTPS
+# source URLs by ChatGPT. Never rewrite editorial prose or other JSON fields.
+_BOL_HTTPS_URL_FIELD = re.compile(
+    r'("url"\s*:\s*")(https(?:\\:|:)(?:\\/|/){2}[^"\r\n]{0,2500})(")'
+)
+
+
+def load_bol_json(payload):
+    try:
+        return json.loads(payload)
+    except json.JSONDecodeError:
+        pass
+
+    def fix_url(match):
+        link = match.group(2).replace(r"\:", ":").replace(r"\.", ".")
+        return match.group(1) + link + match.group(3)
+
+    repaired = _BOL_HTTPS_URL_FIELD.sub(fix_url, payload)
+    # Other bad escapes, incomplete JSON, and wrong identity remain rejected.
+    return json.loads(repaired)
 
 
 def parse_answer(answer, *, run_id, command_id, trends, existing, radar_titles, now):
@@ -276,7 +300,7 @@ def parse_answer(answer, *, run_id, command_id, trends, existing, radar_titles, 
     if payload.endswith("```"):
         payload = payload[:-3].strip()
     try:
-        data = json.loads(payload)
+        data = load_bol_json(payload)
     except (ValueError, TypeError):
         raise HourlyContractError("HOURLY_RESPONSE_NOT_JSON") from None
     require(isinstance(data, dict) and data.get("event_id") == run_id
