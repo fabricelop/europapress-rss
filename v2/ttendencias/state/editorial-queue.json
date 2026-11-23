@@ -37433,14 +37433,14 @@
     "trv2-db4a3b6ad6770cc4cb92534f": {
       "trend_id": "trv2-db4a3b6ad6770cc4cb92534f",
       "name": "#LaHora23N",
-      "revision": 2,
-      "status": "in_progress",
+      "revision": 3,
+      "status": "pending",
       "reason": "retry_after_incident",
       "episode_token": "9ce88c14b07170a2",
-      "requested_at": "2026-11-23T08:06:44.951106+00:00",
-      "updated_at": "2026-11-23T08:06:44.951106+00:00",
+      "requested_at": "2026-11-23T08:11:04.828771+00:00",
+      "updated_at": "2026-11-23T08:11:04.828771+00:00",
       "previous_explanation": null,
-      "attempts": 1,
+      "attempts": 0,
       "previous_attempts": [
         {
           "revision": 1,
@@ -37451,15 +37451,19 @@
           "send_intent_at": null,
           "incident_reason": "chat_not_ready",
           "archived_at": "2026-11-23T08:06:44.951106+00:00"
+        },
+        {
+          "revision": 2,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-11-23T08:08:48.949485+00:00",
+          "send_intent_at": null,
+          "incident_reason": "chat_not_ready",
+          "archived_at": "2026-11-23T08:11:04.828771+00:00"
         }
       ],
-      "incident_retries": 1,
-      "lease": {
-        "token": "5080fd18d2404d60fdc8b7e7b28530f9cb39f97cfe02ec5f",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-11-23T08:08:48.949485+00:00",
-        "expires_at": "2026-11-23T08:48:48.949485+00:00"
-      }
+      "incident_retries": 2
     },
     "trv2-9e7d8e0b929cdcbfeabd1fbc": {
       "trend_id": "trv2-9e7d8e0b929cdcbfeabd1fbc",
@@ -38500,10 +38504,10 @@
     "trv2-662c47996b6d374a0367e4d6",
     "trv2-1542f4712e897fa721934714",
     "trv2-28c19fa4b7af28fcce5d074e",
-    "trv2-db4a3b6ad6770cc4cb92534f",
     "trv2-9e7d8e0b929cdcbfeabd1fbc",
     "trv2-189bfbcab9257173abc9e5a5",
-    "trv2-0c9c6aacfa75635afc2fce37"
+    "trv2-0c9c6aacfa75635afc2fce37",
+    "trv2-db4a3b6ad6770cc4cb92534f"
   ],
   "effects_enabled": false
 }
