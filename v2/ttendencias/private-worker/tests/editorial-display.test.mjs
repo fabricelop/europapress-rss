@@ -3,7 +3,13 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const app=readFileSync(new URL('../web-source/app.js',import.meta.url),'utf8');
 const code=app.slice(app.indexOf('function withoutInternalProvenance(text)'),app.indexOf('// Server-side marks:'));
-const {editorial,tweetText,explanationText,publishableText,xLength}=new Function(code+';return {editorial,tweetText,explanationText,publishableText,xLength};')();
+const {editorial,tweetText:originalTweetText,explanationText:originalExplanationText,publishableText,xLength}=new Function(code+';return {editorial,tweetText,explanationText,publishableText,xLength};')();
+// Formatting tests use a validated Top30 identity, just like the live Worker.
+// A distinct fail-closed test checks invalid trend IDs separately.
+const fixtureTrendId='trv2-'+'d'.repeat(24);
+const withIdentity=item=>({trend_id:fixtureTrendId,...item});
+const tweetText=(raw,item)=>originalTweetText(raw,withIdentity(item));
+const explanationText=(raw,item)=>originalExplanationText(raw,withIdentity(item));
 const tem=JSON.parse(readFileSync(new URL('./fixtures/tem16n.json',import.meta.url),'utf8'));
 test('TEM16N real capture becomes short publishable X copy, identical in V2',()=>{
  const shown=explanationText(tem.explanation,tem);
