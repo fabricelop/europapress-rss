@@ -23,6 +23,16 @@ from .news_bol_identity_v2 import bol_identity_proof
 
 COMPOSERS = ('#prompt-textarea', '[data-testid="prompt-textarea"]',
              '[contenteditable="true"][role="textbox"]')
+# BOL-only, narrowly scoped alternatives observed in newer ChatGPT UIs.
+# Do not use a page-wide generic contenteditable selector: it could target a
+# search bar, an old draft or another widget. No send is allowed without a
+# verified fresh URL, zero prior user turns and a uniquely usable editor.
+BOL_MODERN_COMPOSERS = (
+    '[data-composer-input] [contenteditable="true"]',
+    '[data-composer-input][contenteditable="true"]',
+    'textarea[name="prompt-textarea"]',
+    'textarea#mobile-composer-prompt',
+)
 STOP = '[data-testid="stop-button"],button[aria-label*="Stop"],button[aria-label*="Detener"]'
 # The same account can open a fresh conversation under a custom GPT route.
 # Its identity still has to be proven from exactly one USER turn below.
@@ -347,8 +357,35 @@ def image_fresh_chat_ready(page):
         return False
 
 
+def read_fresh_ui_signals(page):
+    """Return ONLY safe, aggregate DOM facts; never content, URLs or auth data."""
+    try:
+        info = page.evaluate("""() => ({
+            dom_complete: document.readyState === 'complete',
+            app_shell: Boolean(document.querySelector('main')),
+            legacy_editor: Boolean(document.querySelector(
+                '#prompt-textarea,[data-testid="prompt-textarea"]')),
+            modern_editor: Boolean(document.querySelector(
+                '[data-composer-input] [contenteditable="true"],'
+                + '[data-composer-input][contenteditable="true"]')),
+            any_editable: Boolean(document.querySelector(
+                '[contenteditable="true"],textarea')),
+            login_ui: Boolean(document.querySelector(
+                'a[href*="/auth/login"],button[data-testid="login-button"]')),
+            challenge_ui: Boolean(document.querySelector(
+                '#challenge-running,.cf-turnstile,[data-testid="challenge"]'))
+        })""")
+        if isinstance(info, dict):
+            allowed = ('dom_complete', 'app_shell', 'legacy_editor',
+                       'modern_editor', 'any_editable', 'login_ui', 'challenge_ui')
+            return {key: info[key] for key in allowed if type(info.get(key)) is bool}
+    except Exception:
+        pass
+    return {}
+
+
 def wait_fresh_chat_composer(page, *, timeout=90, clock=time.monotonic,
-                             sleep=time.sleep):
+                             sleep=time.sleep, modern=False):
     """Wait until a brand-new chat is BOTH empty and writable.
 
     A composer that appears during a redirect is not enough: require the
@@ -362,7 +399,8 @@ def wait_fresh_chat_composer(page, *, timeout=90, clock=time.monotonic,
             reason = 'NONEMPTY_OR_UNSAFE_FRESH_TAB'
         else:
             reason = 'COMPOSER_MISSING'
-            for selector in COMPOSERS:
+            selectors = COMPOSERS + BOL_MODERN_COMPOSERS if modern else COMPOSERS
+            for selector in selectors:
                 try:
                     candidate = page.locator(selector).first
                     if (candidate.count() and candidate.is_visible()
@@ -584,6 +622,7 @@ class ChromeJob:
         self.allow_verified_home = False
         self.fresh_chat_attempts = 0
         self.fresh_chat_diagnostic = 'NOT_STARTED'
+        self.fresh_ui_signals = {}
 
     def open(self):
         if os.name != 'nt' or not self.chrome.is_file():
@@ -640,7 +679,9 @@ class ChromeJob:
             self.page.goto('https://chatgpt.com/', wait_until='domcontentloaded', timeout=60000)
             self.page.bring_to_front()
             self.composer, self.fresh_chat_diagnostic = wait_fresh_chat_composer(
-                self.page, timeout=90)
+                self.page, timeout=90,
+                modern=bool(getattr(self, 'allow_verified_home', False)))
+            self.fresh_ui_signals = read_fresh_ui_signals(self.page)
             if self.composer is not None:
                 break
             if attempt == 0:
