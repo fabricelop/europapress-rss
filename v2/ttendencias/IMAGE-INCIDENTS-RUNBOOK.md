@@ -29,12 +29,16 @@ se guardó la imagen o hay un reintento vigente, no se muestra el error anterior
 Cuando el propio chat de imagen, después del comando exacto, muestra la negativa
 explícita de ImageGen por similitud con terceros, el capturador termina de
 inmediato con `V2_IMAGE_THIRD_PARTY_SIMILARITY_REFUSAL`. No consume los 480 s
-de espera de raster. El journal queda `policy_blocked`, el resumen `blocked`
-y la incidencia para la revisión conserva `retry_mode=none`; el planificador
-salta a la siguiente tendencia explicada. No se reenvía el mismo encargo ni se
-intenta eludir la restricción. Puede añadirse una ilustración alternativa
-original de forma manual a la revisión. Una revisión editorial nueva es una
-identidad distinta y no queda bloqueada por el journal anterior.
+de espera de raster. El primer rechazo registra una incidencia
+`retry_mode=original_metaphor_once` y permite un único segundo envío
+**distinto**, con una metáfora cotidiana y personajes inventados; nunca copia
+el diseño que originó el rechazo. Se usa otro chat, comando y journal
+tras el cooldown establecido, sin bloquear otros candidatos. Si también
+fracasa ese nuevo concepto, el journal queda `policy_blocked`,
+el resumen `blocked` y la incidencia `retry_mode=none`, sin tercer envío.
+El texto editorial y su hash no cambian; una revisión nueva sigue siendo
+una identidad diferente. Las incidencias históricas terminales del primer
+rechazo admiten exactamente una alternativa cuando queda presupuesto de envíos.
 
 El prompt inicial prohíbe reproducir literalmente personajes/franquicias y pide
 arquetipos originales y metáforas visuales, preservando el contexto editorial.
