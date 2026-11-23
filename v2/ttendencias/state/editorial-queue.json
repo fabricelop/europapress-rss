@@ -36574,14 +36574,14 @@
     "trv2-54a1e2c35200c8a787f967ad": {
       "trend_id": "trv2-54a1e2c35200c8a787f967ad",
       "name": "#ElChiringuitoenCuatro",
-      "revision": 3,
-      "status": "in_progress",
+      "revision": 4,
+      "status": "pending",
       "reason": "retry_after_incident",
       "episode_token": "0b77fda417ff756d",
-      "requested_at": "2026-11-23T01:10:25.232123+00:00",
-      "updated_at": "2026-11-23T01:10:25.232123+00:00",
+      "requested_at": "2026-11-23T01:14:46.126008+00:00",
+      "updated_at": "2026-11-23T01:14:46.126008+00:00",
       "previous_explanation": null,
-      "attempts": 1,
+      "attempts": 0,
       "previous_attempts": [
         {
           "revision": 1,
@@ -36602,15 +36602,19 @@
           "send_intent_at": null,
           "incident_reason": "chat_not_ready",
           "archived_at": "2026-11-23T01:10:25.232123+00:00"
+        },
+        {
+          "revision": 3,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-11-23T01:12:12.974245+00:00",
+          "send_intent_at": null,
+          "incident_reason": "chat_not_ready",
+          "archived_at": "2026-11-23T01:14:46.126008+00:00"
         }
       ],
-      "incident_retries": 2,
-      "lease": {
-        "token": "a73604831b060216b11d9ebedd64092e74ed4d797b724fd8",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-11-23T01:12:12.974245+00:00",
-        "expires_at": "2026-11-23T01:52:12.974245+00:00"
-      }
+      "incident_retries": 3
     }
   },
   "pending_count": 941,
@@ -37551,11 +37555,11 @@
     "trv2-2ddfd9ef83da4ae914b22fc8",
     "trv2-016010eecb161b3c8a9a1a57",
     "trv2-3a4e19bce2f120a158fcff32",
-    "trv2-54a1e2c35200c8a787f967ad",
     "trv2-bb0dae270d41eeaa76aac702",
     "trv2-52b631a76312142d5d3608e1",
     "trv2-d143e1db808fba3d69e5fd63",
-    "trv2-611a651bc32d12a6366ae9ce"
+    "trv2-611a651bc32d12a6366ae9ce",
+    "trv2-54a1e2c35200c8a787f967ad"
   ],
   "effects_enabled": false
 }
