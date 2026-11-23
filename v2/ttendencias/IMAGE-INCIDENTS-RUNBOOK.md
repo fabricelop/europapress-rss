@@ -45,3 +45,19 @@ arquetipos originales y metáforas visuales, preservando el contexto editorial.
 La detección examina solo mensajes del asistente posteriores al encargo verificado,
 no un texto antiguo o una cita en el prompt del usuario. Otras esperas de ImageGen
 y errores técnicos conservan sus plazos y reintentos existentes.
+
+## Relevancia editorial obligatoria (23/11/2026)
+
+La variante `original_metaphor` no debe rellenar el hueco con metáforas
+intercambiables. El prompt exige conservar el tipo de noticia y al menos dos
+hechos concretos de la ficha editorial, sin inventar afirmaciones ni copiar
+personajes de terceros. Si no existe una escena original con vínculo visual
+reconocible, instruye a NO generar imagen y responder solamente
+`TT_V2_IMAGE_SKIP_NO_RELEVANT_GAG`. El lector detecta esa respuesta solo
+cuando proviene del asistente posterior al comando propio; registra el error
+`V2_IMAGE_NO_RELEVANT_GAG`, incidente con `retry_mode=none` y journal
+`policy_blocked`, continúa con otras tendencias y conserva la explicación.
+No hay una verificación semántica automática de los píxeles: la revisión
+editorial humana sigue siendo necesaria para descartar imágenes incongruentes
+que el generador llegue a producir. La ausencia de imagen es preferible a
+ilustrar una tendencia con un gag que no significa nada sobre su noticia.
