@@ -39594,12 +39594,12 @@
       "trend_id": "trv2-300dd068d2df99afcc41bfd9",
       "name": "Thor",
       "revision": 2,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "2b5a3307728d51e8",
       "requested_at": "2026-11-23T19:17:13.727806+00:00",
       "updated_at": "2026-11-23T19:17:13.727806+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "capture_recovery_reason": "captured_locally_needs_persist",
       "previous_attempts": [
         {
@@ -39613,7 +39613,13 @@
         }
       ],
       "review_mode": "standard",
-      "incident_retries": 0
+      "incident_retries": 0,
+      "lease": {
+        "token": "6e99f62e7e3d96f301af83a681fa2739265184b36eba3081",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-23T19:18:06.121101+00:00",
+        "expires_at": "2026-11-23T19:58:06.121101+00:00"
+      }
     },
     "trv2-2204370f0a85b2e9310bea27": {
       "trend_id": "trv2-2204370f0a85b2e9310bea27",
