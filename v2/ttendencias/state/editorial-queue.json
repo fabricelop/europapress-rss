@@ -38055,20 +38055,27 @@
     "trv2-42cbc6b14dfb835208496d15": {
       "trend_id": "trv2-42cbc6b14dfb835208496d15",
       "name": "Margarita Robles",
-      "revision": 1,
-      "status": "in_progress",
-      "reason": "first_explanation",
+      "revision": 2,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "47815cc42920cbb5",
-      "requested_at": "2026-11-23T10:02:08.847195+00:00",
-      "updated_at": "2026-11-23T10:02:08.847195+00:00",
+      "requested_at": "2026-11-23T10:12:57.292200+00:00",
+      "updated_at": "2026-11-23T10:12:57.292200+00:00",
       "previous_explanation": null,
-      "attempts": 1,
-      "lease": {
-        "token": "7c4e2de3469af11beb9aeced260197fed00b02967bd36dc4",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-11-23T10:09:20.520680+00:00",
-        "expires_at": "2026-11-23T10:49:20.520680+00:00"
-      }
+      "attempts": 0,
+      "previous_attempts": [
+        {
+          "revision": 1,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-11-23T10:09:20.520680+00:00",
+          "send_intent_at": null,
+          "incident_reason": "worker_or_capture_failed",
+          "archived_at": "2026-11-23T10:12:57.292200+00:00"
+        }
+      ],
+      "incident_retries": 1
     },
     "trv2-0e45626e8d8d95dc25a34f9f": {
       "trend_id": "trv2-0e45626e8d8d95dc25a34f9f",
@@ -39060,9 +39067,9 @@
     "trv2-1542f4712e897fa721934714",
     "trv2-db4a3b6ad6770cc4cb92534f",
     "trv2-0e45626e8d8d95dc25a34f9f",
-    "trv2-42cbc6b14dfb835208496d15",
     "trv2-75be5ba2ba0e0cfa1badbda7",
-    "trv2-8dd433bee1077a474223ada5"
+    "trv2-8dd433bee1077a474223ada5",
+    "trv2-42cbc6b14dfb835208496d15"
   ],
   "effects_enabled": false
 }
