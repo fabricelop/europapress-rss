@@ -505,7 +505,8 @@ def confirm_user_turn(page, *, event_id, revision, command_id, heartbeat,
 
 def capture_reply(page, *, event_id, revision, command_id, heartbeat,
                   timeout=300, clock=time.monotonic, sleep=time.sleep,
-                  on_observation=None, allow_verified_home=False, continuation=False):
+                  on_observation=None, allow_verified_home=False, continuation=False,
+                  confirmed_chat_url=None):
     # ChatGPT can pause between research and the final JSON for minutes. A
     # partial idle bubble is not proof that its editorial reply has finished.
     incomplete_stable_limit = 240
@@ -514,6 +515,11 @@ def capture_reply(page, *, event_id, revision, command_id, heartbeat,
     previous = ''
     previous_idle = False
     stable_since = started
+    # Proven before capture on an owned tab; never trust a different chat.
+    verified_route = (confirmed_chat_url.split('?', 1)[0].split('#', 1)[0].rstrip('/')
+                      if isinstance(confirmed_chat_url, str) else '')
+    if not CHAT.fullmatch(verified_route):
+        verified_route = ''
     while clock() - started < timeout:
         now = clock()
         if now - last_heartbeat >= 45:
@@ -525,6 +531,19 @@ def capture_reply(page, *, event_id, revision, command_id, heartbeat,
             if continuation else exact_bol_user_turn(
                 page, users, answers, event_id, revision, command_id,
                 allow_visible_fallback=allow_verified_home))
+        current_route = page.url.split('?', 1)[0].split('#', 1)[0].rstrip('/')
+        if exact_identity and not continuation and CHAT.fullmatch(current_route):
+            verified_route = current_route
+        # ChatGPT may collapse or drop the user bubble while rendering an
+        # answer. Only a missing/explicitly collapsed turn is eligible.
+        collapsed_user = (not users or
+                          (len(users) == 1 and users[0].strip().casefold() in
+                           ('show more', 'ver más', 'mostrar más')))
+        trusted_confirmation = bool(
+            not continuation and not exact_identity and collapsed_user
+            and verified_route and current_route == verified_route)
+        if trusted_confirmation:
+            exact_identity = True
         answer = answers[-1].strip() if answers else ''
         stop_visible = page.locator(STOP).count() > 0
         idle = not stop_visible
@@ -534,6 +553,8 @@ def capture_reply(page, *, event_id, revision, command_id, heartbeat,
             on_observation({'user_turn_count': len(users),
                             'assistant_turn_count': len(answers),
                             'exact_identity': exact_identity,
+                            'trusted_route_bound': bool(verified_route and current_route == verified_route),
+                            'used_confirmed_identity': trusted_confirmation,
                             'stop_visible': stop_visible,
                             'reply_chars': len(answer),
                             'has_begin': 'TTN2_EDITORIAL_BEGIN' in answer,
@@ -616,6 +637,8 @@ class ChromeJob:
         self.chrome_log = None
         self.recovery_diagnostic = None
         self.capture_diagnostic = None
+        self.confirmed_chat_url = None
+        self.capture_refresh_attempted = False
         self.cleanup_diagnostic = None
         self.baseline_chat_urls = None
         self.chat_probe_pages = {}
@@ -718,14 +741,37 @@ class ChromeJob:
         self.capture_diagnostic = None
         self.continuation_attempted = False
         self.continuation_sent = False
+        self.capture_refresh_attempted = False
         def observe(observation):
             self.capture_diagnostic = observation
         try:
             return capture_reply(self.page, event_id=event_id, revision=revision,
                                  command_id=command_id, heartbeat=heartbeat, timeout=self.timeout,
                                  on_observation=observe,
-                                 allow_verified_home=getattr(self, 'allow_verified_home', False))
+                                 allow_verified_home=getattr(self, 'allow_verified_home', False),
+                                 confirmed_chat_url=getattr(self, 'confirmed_chat_url', None))
         except RuntimeError as exc:
+            # On an idle timeout, re-read the SAME proven chat once. No
+            # message, publication or new conversation is sent or opened.
+            observed = self.capture_diagnostic or {}
+            route = self.page.url.split('?', 1)[0].split('#', 1)[0].rstrip('/')
+            if (str(exc) == 'NEWS_CAPTURE_TIMEOUT_NO_RESEND'
+                    and getattr(self, 'allow_verified_home', False)
+                    and CHAT.fullmatch(route)
+                    and observed.get('trusted_route_bound') is True
+                    and observed.get('stop_visible') is False):
+                self.capture_refresh_attempted = True
+                try:
+                    self.page.reload(wait_until='domcontentloaded', timeout=60000)
+                    if self.page.url.split('?', 1)[0].split('#', 1)[0].rstrip('/') != route:
+                        raise RuntimeError('NEWS_CAPTURE_ROUTE_CHANGED_NO_RESEND')
+                    return capture_reply(
+                        self.page, event_id=event_id, revision=revision,
+                        command_id=command_id, heartbeat=heartbeat,
+                        timeout=120, on_observation=observe,
+                        allow_verified_home=True, confirmed_chat_url=route)
+                except Exception:
+                    raise RuntimeError('NEWS_CAPTURE_TIMEOUT_NO_RESEND') from None
             # Only manual BOL, and only after a VERIFIED original user turn
             # received an idle incomplete assistant answer. NEVER resend the
             # original selection or start a new conversation.
@@ -801,11 +847,15 @@ class ChromeJob:
                     pass
                 pages.append(probe)
             return pages
-        return confirm_user_turn(self.page, event_id=event_id, revision=revision,
+        url = confirm_user_turn(self.page, event_id=event_id, revision=revision,
             command_id=command_id, heartbeat=heartbeat,
             pages=candidates,
             on_match=select, on_observation=observe,
             allow_verified_home=getattr(self, 'allow_verified_home', False))
+        # In-memory trust anchor only. Never persist a private chat URL.
+        canonical = url.split('?', 1)[0].split('#', 1)[0].rstrip('/')
+        self.confirmed_chat_url = canonical if CHAT.fullmatch(canonical) else None
+        return url
 
     def close(self):
         # Layer failures must never skip the exact-profile process cleanup.
