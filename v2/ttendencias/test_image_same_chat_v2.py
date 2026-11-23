@@ -81,6 +81,22 @@ class SameChatTests(unittest.TestCase):
         self.assertEqual(original,raw)
         self.assertEqual(replies,[])
 
+    def test_third_party_similarity_refusal_is_detected_without_waiting_or_resending(self):
+        class RefusalPage:
+            url=CHAT
+            def evaluate(self, script):
+                self_outer.assertIn('data-message-author-role="assistant"', script)
+                self_outer.assertIn('similarity to third.party content', script)
+                self_outer.assertIn('compareDocumentPosition', script)
+                return {"ready": False, "reason": "third_party_similarity_refusal"}
+        self_outer=self
+        ticks=itertools.count()
+        with self.assertRaisesRegex(RuntimeError, "V2_IMAGE_THIRD_PARTY_SIMILARITY_REFUSAL"):
+            same.original_from_same_page(
+                RefusalPage(), {"command_id": "v2-img-test", "conversation_url": CHAT},
+                timeout=480, clock=lambda: next(ticks),
+                sleep=lambda _: self.fail("No debe esperar ni reintentar tras un rechazo"))
+    
     def test_wrong_chat_url_is_rejected_immediately(self):
         class WrongPage:
             url="https://chatgpt.com/c/not-the-original"

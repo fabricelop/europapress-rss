@@ -71,6 +71,7 @@ IMAGE_FAILURE_DETAILS = {
     "V2_IMAGE_SEND_UNVERIFIED_NO_RESEND": "El envío quedó sin confirmar. No se repetirá a ciegas.",
     "V2_IMAGE_SEND_UNCERTAIN_NO_RESEND": "El envío quedó sin confirmar. Debe recuperarse la misma conversación.",
     "V2_IMAGE_NOT_READY": "No se recuperó una imagen terminada dentro del tiempo de espera.",
+    "V2_IMAGE_THIRD_PARTY_SIMILARITY_REFUSAL": "ImageGen rechazó esta ilustración por parecido con contenido de terceros. Se conserva el texto y se continúa con las demás imágenes.",
     "V2_IMAGE_CHAT_CHANGED": "La conversación no coincide con la asignada a esta imagen.",
     "V2_IMAGE_WRONG_CHAT_JOB": "La conversación no contiene el encargo exacto de esta imagen.",
     "V2_IMAGE_EDITORIAL_CHAT_NOT_VERIFIED": "No se pudo verificar el contexto editorial de la imagen.",
@@ -106,7 +107,8 @@ def safe_image_failure(exc):
     else:
         code = "V2_IMAGE_WORKER_FAILED"
     return {"code": code, "detail_safe": IMAGE_FAILURE_DETAILS[code],
-            "retry_mode": "new_chat_replace_previous" if code in (
+            "retry_mode": "none" if code == "V2_IMAGE_THIRD_PARTY_SIMILARITY_REFUSAL"
+            else "new_chat_replace_previous" if code in (
                 "V2_IMAGE_SEND_UNVERIFIED_NO_RESEND", "V2_IMAGE_SEND_UNCERTAIN_NO_RESEND",
                 "V2_IMAGE_NEW_CHAT_ID_NOT_VERIFIED", "V2_IMAGE_ATTEMPT_ALREADY_RECORDED_NO_RESEND",
                 "V2_IMAGE_PROMPT_NOT_SUBMITTED", "V2_IMAGE_NOT_READY")
@@ -705,7 +707,9 @@ def run_one(row, attempt, *, api, auth, manual_request=None):
     except Exception as exc:
         # If submission or capture was uncertain, the next bounded attempt
         # uses a new chat and command; the latest successful raster replaces the old one.
-        if (record.get("status") == "starting"
+        if str(exc) == "V2_IMAGE_THIRD_PARTY_SIMILARITY_REFUSAL":
+            record["status"] = "policy_blocked"
+        elif (record.get("status") == "starting"
                 and str(exc) in ("V2_IMAGE_SEND_BUTTON_UNAVAILABLE",
                                  "V2_IMAGE_SEND_BUTTON_DISABLED",
                                  "V2_IMAGE_PROMPT_NOT_IN_COMPOSER")):
