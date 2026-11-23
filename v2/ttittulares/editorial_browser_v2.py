@@ -135,23 +135,76 @@ def read_news_turns(page):
         '[data-message-author-role="assistant"]').all_text_contents() if text.strip()]
     if users and answers:
         return users, answers
-    # Some ChatGPT layouts expose user bubbles without the role attribute.
-    # Never inspect assistant prose for submission identity: an echo is not a send.
+    # ChatGPT can omit all author-role attributes. Use specifically identified
+    # user bubbles and assistant-only Markdown, never generic page text alone.
     try:
-        bubbles = page.locator('[data-user-message-bubble="true"]').all_text_contents()
-        if bubbles and answers:
-            return bubbles, answers
+        bubbles = [text.strip() for text in page.locator(
+            '[data-user-message-bubble="true"]').all_text_contents() if text.strip()]
         if bubbles and not users:
             users = bubbles
     except Exception:
         pass
+    if not answers and users:
+        for selector in ('[data-markdown-text-style="assistant-message"]',
+                         '[data-assistant-markdown]'):
+            try:
+                candidates = [text.strip() for text in page.locator(
+                    selector).all_text_contents() if text.strip()]
+            except Exception:
+                continue
+            # Matching cardinality is mandatory: fragmented Markdown and
+            # missing assistant turns must not be treated as complete pairs.
+            if len(candidates) == len(users):
+                answers = candidates
+                break
+    if users and answers:
+        return users, answers
     try:
         body = page.locator('body').inner_text(timeout=4500)
     except Exception:
         return [], answers
     user_markers = list(re.finditer(r'(?m)^\s*(?:You said|Tú dijiste|Has dicho):\s*$', body))
-    # Without role-verified user nodes, only one *complete* visible chat pair
-    # can establish provenance. Do not guess among sidebar/echoed turn labels.
+    # A real BOL continuation has exactly TWO actual user bubbles, each
+    # followed by one visibly labelled assistant turn. Some ChatGPT layouts
+    # have no assistant role attributes: that was the observed 2-user/0-reply
+    # capture timeout. The first user must carry the original proof, the
+    # second the exact continuation marker. More turns/labels fail closed.
+    if len(user_markers) == 2 and len(users) == 2 and not answers:
+        parts = []
+        for index, marker in enumerate(user_markers):
+            start = marker.end()
+            limit = (user_markers[index + 1].start()
+                     if index + 1 < 2 else len(body))
+            section = body[start:limit]
+            labels = list(re.finditer(
+                r'(?m)^\s*(?:ChatGPT said|ChatGPT dijo|ChatGPT ha dicho|ChatGPT respondió):\s*$', section))
+            if len(labels) != 1:
+                break
+            visible_user = section[:labels[0].start()].strip()
+            visible_answer = section[labels[0].end():].strip()
+            bubble = re.sub(r'(?i)\b(?:show more|ver más|mostrar más)\b.*$',
+                            '', users[index]).strip()
+            if (len(visible_user) < 30 or not visible_answer or
+                    (bubble and not re.sub(r'\s+', ' ', visible_user).startswith(
+                        re.sub(r'\s+', ' ', bubble)))):
+                break
+            parts.append((visible_user, visible_answer))
+        if (len(parts) == 2
+                and 'TTN2_BOL_PROOF ' in parts[0][0]
+                and 'TTN2_BOL_CONTINUE_' in parts[1][0]
+                and not any('TTN2_BOL_CONTINUE_' in reply for _, reply in parts)
+                and not re.search(
+                    r'(?m)^\s*(?:ChatGPT said|ChatGPT dijo|ChatGPT ha dicho|ChatGPT respondió):\s*$',
+                    body[:user_markers[0].start()])):
+            def trim_reply(text):
+                for footer in ('ChatGPT can make mistakes.',
+                               'ChatGPT puede cometer errores.',
+                               'Latest response', 'Última respuesta'):
+                    text = text.split(footer, 1)[0]
+                return text.strip()
+            return [user for user, _ in parts], [trim_reply(reply) for _, reply in parts]
+    # With no role-verified user turn, an unpaired list of user markers may
+    # reflect assistant quotations or sidebar text. Never guess which is ours.
     if not user_markers or (not role_users and len(user_markers) != 1):
         return users, answers
     if not role_users and re.search(
