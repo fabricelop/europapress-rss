@@ -20,6 +20,14 @@
  const date=value=>{const d=new Date(value);return Number.isFinite(d.getTime())?new Intl.DateTimeFormat("es-ES",{timeZone:"Europe/Madrid",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}).format(d):"Sin fecha";};
  const filter=$("news-filters");filter.replaceChildren(node("span","news-meta","Noticias del radar verificadas"));
  const publicSite="https://ttactualidad.rainyraven22.chatgpt.site/";
+ // Validated API records expose per-news Site permalinks. For cached records
+ // the same stable BOL ID deterministically identifies its permanent route.
+ // item.url is a source article, not a TTActualidad Site URL.
+ const publicationUrl=item=>{
+  if(item.origin!=="trend_hourly")return publicSite;
+  const expected=publicSite+"noticias/"+item.id;
+  return item.permalink===expected?item.permalink:expected;
+ };
  const errorText={news_suppressed:"Esta noticia ya está suprimida.",news_already_published:"La noticia ya se ha registrado como publicada.",news_changed:"El registro ha cambiado. Actualiza la lista.",news_not_current:"La noticia ya no figura en la lista maestra.",method_not_allowed:"El servidor ha rechazado la solicitud de seguridad.",news_master_action_unavailable:"No se ha podido guardar el cambio. Inténtalo de nuevo."};
  async function action(item,choice){
   const question=choice==="suppress"?"¿Suprimir esta noticia de V1 y V2?":"¿Confirmas que ya has publicado esta noticia en X? Se sumará al contador de 24 horas y quedará marcada en rojo.";
@@ -88,8 +96,9 @@
    const post=node("button","publish-action","P-X");post.type="button";post.disabled=!!item.published_at;
    post.title="Abrir X con la noticia preparada; confirma la publicación allí";
    post.addEventListener("click",()=>{
-    const caption=item.title.slice(0,280-publicSite.length-1)+" "+publicSite;
-    const prepared=item.origin==="trend_hourly"?(item.x_text+" "+publicSite):caption;
+    const link=publicationUrl(item);
+    const caption=item.title.slice(0,280-link.length-1)+" "+link;
+    const prepared=item.origin==="trend_hourly"?(item.x_text+"\n"+link):caption;
     window.open("https://twitter.com/intent/tweet?text="+encodeURIComponent(prepared),"_blank","noopener,noreferrer");
    });
    const published=node("button","publish-action",item.published_at?"PU ✓":"PU");
@@ -111,7 +120,7 @@
       const ext={"image/png":"png","image/jpeg":"jpg","image/webp":"webp"}[blob.type];
       if(!ext)throw Error("La imagen no tiene un formato compatible.");
       const file=new File([blob],item.id+"."+ext,{type:blob.type});
-      const text=item.x_text+"\n"+publicSite;
+      const text=item.x_text+"\n"+publicationUrl(item);
       if(navigator.canShare?.({files:[file]})&&navigator.share){
        await navigator.share({files:[file],text});
       }else{
@@ -135,7 +144,7 @@
    if(item.origin==="trend_hourly"){
     const extra=node("div","news-derived-tools");
     const copy=node("button","publish-action","Copiar texto X");copy.type="button";
-    copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(item.x_text+" "+publicSite);copy.textContent="Copiado ✓";}catch{copy.textContent="No se pudo copiar";}});
+    copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(item.x_text+"\n"+publicationUrl(item));copy.textContent="Copiado ✓";}catch{copy.textContent="No se pudo copiar";}});
     extra.append(copy);
     card.append(extra);
    }
