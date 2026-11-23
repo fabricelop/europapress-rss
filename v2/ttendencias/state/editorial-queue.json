@@ -38468,24 +38468,26 @@
     "trv2-698e794329c684680a596f98": {
       "trend_id": "trv2-698e794329c684680a596f98",
       "name": "Noelia",
-      "revision": 1,
-      "status": "in_progress",
-      "reason": "first_explanation",
+      "revision": 2,
+      "status": "review_pending",
+      "reason": "user_reset",
       "episode_token": "0bb5aa50df31768b",
-      "requested_at": "2026-11-23T14:56:26.472966+00:00",
-      "updated_at": "2026-11-23T14:59:22.432351+00:00",
-      "previous_explanation": null,
-      "attempts": 1,
-      "lease": {
-        "token": "b3057d41d9e1d9fe07799eabd4730be4af4363ea83ead5b2",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-11-23T14:58:37.800245+00:00",
-        "expires_at": "2026-11-23T15:38:37.800245+00:00"
-      },
-      "send_intent": {
-        "token": "b3057d41d9e1d9fe07799eabd4730be4af4363ea83ead5b2",
-        "at": "2026-11-23T14:59:22.432320+00:00"
-      }
+      "requested_at": "2026-11-23T14:59:55.564197+00:00",
+      "updated_at": "2026-11-23T14:59:55.564197+00:00",
+      "attempts": 0,
+      "previous_attempts": [
+        {
+          "revision": 1,
+          "status": "in_progress",
+          "chat_url": "",
+          "capture_sha256": "",
+          "sent_at": "2026-11-23T14:59:22.432320+00:00",
+          "reset_at": "2026-11-23T14:59:55.564197+00:00",
+          "reason": "explicit_RE_reset"
+        }
+      ],
+      "review_mode": "standard",
+      "incident_retries": 0
     },
     "trv2-827bb31cb8b1fae735fbbcf1": {
       "trend_id": "trv2-827bb31cb8b1fae735fbbcf1",
@@ -39462,8 +39464,8 @@
     "trv2-7cdabf122f28eeb9c3e46cf4",
     "trv2-2dc1a203849f0a4b47e47d62",
     "trv2-70d31bf26a5b613200a2c997",
-    "trv2-698e794329c684680a596f98",
-    "trv2-827bb31cb8b1fae735fbbcf1"
+    "trv2-827bb31cb8b1fae735fbbcf1",
+    "trv2-698e794329c684680a596f98"
   ],
   "effects_enabled": false
 }
