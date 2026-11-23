@@ -244,6 +244,7 @@ class BrowserBoundaryTests(unittest.TestCase):
         job.composer = SimpleNamespace()
         job.sent = False
         job.browser = None
+        job.allow_verified_home = True
         with patch.object(mod, 'owned_chat_target_urls', return_value=set()):
             with self.assertRaisesRegex(RuntimeError, 'NEWS_FRESH_CHAT_CHANGED_NO_SEND'):
                 job.send_once('Do not send')
