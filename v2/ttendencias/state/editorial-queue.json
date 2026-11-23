@@ -37597,14 +37597,14 @@
     "trv2-189bfbcab9257173abc9e5a5": {
       "trend_id": "trv2-189bfbcab9257173abc9e5a5",
       "name": "San Clemente",
-      "revision": 7,
-      "status": "in_progress",
+      "revision": 8,
+      "status": "pending",
       "reason": "retry_after_incident",
       "episode_token": "2474a8cc275ea6d9",
-      "requested_at": "2026-11-23T08:28:28.968395+00:00",
-      "updated_at": "2026-11-23T08:28:28.968395+00:00",
+      "requested_at": "2026-11-23T08:33:28.883394+00:00",
+      "updated_at": "2026-11-23T08:33:28.883394+00:00",
       "previous_explanation": null,
-      "attempts": 1,
+      "attempts": 0,
       "previous_attempts": [
         {
           "revision": 1,
@@ -37665,15 +37665,19 @@
           "send_intent_at": null,
           "incident_reason": "chat_not_ready",
           "archived_at": "2026-11-23T08:28:28.968395+00:00"
+        },
+        {
+          "revision": 7,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-11-23T08:31:09.418367+00:00",
+          "send_intent_at": null,
+          "incident_reason": "chat_not_ready",
+          "archived_at": "2026-11-23T08:33:28.883394+00:00"
         }
       ],
-      "incident_retries": 6,
-      "lease": {
-        "token": "5eed0c1bd57bd88f1d55624c58a821ea1d9d3e0d36099966",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-11-23T08:31:09.418367+00:00",
-        "expires_at": "2026-11-23T09:11:09.418367+00:00"
-      }
+      "incident_retries": 7
     },
     "trv2-0c9c6aacfa75635afc2fce37": {
       "trend_id": "trv2-0c9c6aacfa75635afc2fce37",
@@ -38695,11 +38699,11 @@
     "trv2-52430e974e1c3f299c46bef4",
     "trv2-662c47996b6d374a0367e4d6",
     "trv2-1542f4712e897fa721934714",
-    "trv2-189bfbcab9257173abc9e5a5",
     "trv2-0c9c6aacfa75635afc2fce37",
     "trv2-28c19fa4b7af28fcce5d074e",
     "trv2-db4a3b6ad6770cc4cb92534f",
-    "trv2-9e7d8e0b929cdcbfeabd1fbc"
+    "trv2-9e7d8e0b929cdcbfeabd1fbc",
+    "trv2-189bfbcab9257173abc9e5a5"
   ],
   "effects_enabled": false
 }
