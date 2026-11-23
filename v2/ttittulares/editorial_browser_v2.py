@@ -347,6 +347,37 @@ def image_fresh_chat_ready(page):
         return False
 
 
+def wait_fresh_chat_composer(page, *, timeout=90, clock=time.monotonic,
+                             sleep=time.sleep):
+    """Wait until a brand-new chat is BOTH empty and writable.
+
+    A composer that appears during a redirect is not enough: require the
+    *same* tab still has no user turns when the composer becomes ready.
+    No conversation is sent or reopened by this preflight.
+    """
+    deadline = clock() + timeout
+    reason = 'COMPOSER_MISSING'
+    while clock() < deadline:
+        if not image_fresh_chat_ready(page):
+            reason = 'NONEMPTY_OR_UNSAFE_FRESH_TAB'
+        else:
+            reason = 'COMPOSER_MISSING'
+            for selector in COMPOSERS:
+                try:
+                    candidate = page.locator(selector).first
+                    if (candidate.count() and candidate.is_visible()
+                            and candidate.is_enabled()):
+                        if image_fresh_chat_ready(page):
+                            return candidate, 'FRESH_CHAT_VERIFIED'
+                        reason = 'NONEMPTY_OR_UNSAFE_FRESH_TAB'
+                        break
+                except Exception:
+                    # ChatGPT may redraw its composer during navigation.
+                    reason = 'COMPOSER_INSPECTION_UNAVAILABLE'
+        sleep(2)
+    return None, reason
+
+
 def authenticated_session(page):
     """Return only a boolean: never transfer session objects/tokens to Python."""
     try:
@@ -551,6 +582,8 @@ class ChromeJob:
         self.baseline_chat_urls = None
         self.chat_probe_pages = {}
         self.allow_verified_home = False
+        self.fresh_chat_attempts = 0
+        self.fresh_chat_diagnostic = 'NOT_STARTED'
 
     def open(self):
         if os.name != 'nt' or not self.chrome.is_file():
@@ -598,34 +631,26 @@ class ChromeJob:
         # Reusing a restored home tab can retain a stale, composer-less UI;
         # opening any prior /c/ conversation would be unsafe.
         context = self.browser.contexts[0]
-        self.page = context.new_page()
-        self.page.goto('https://chatgpt.com/', wait_until='domcontentloaded', timeout=60000)
-        self.page.bring_to_front()
-        until = time.monotonic() + 90
-        while time.monotonic() < until:
-            # The background hider can record a transient Win32 error and
-            # recover on its next cycle. Verify real HWND visibility at the
-            # send boundary, as the now-working Trends V2 consumer does.
-            for selector in COMPOSERS:
-                candidate = self.page.locator(selector).first
-                if candidate.count() and candidate.is_visible() and candidate.is_enabled():
-                    self.composer = candidate
-                    break
+        # This entire boundary is BEFORE send_intent. A transient unloaded or
+        # redirected home tab can be discarded ONCE; never reuse an existing /c/
+        # conversation and never send a prompt as part of the recovery.
+        for attempt in range(2):
+            self.fresh_chat_attempts = attempt + 1
+            self.page = context.new_page()
+            self.page.goto('https://chatgpt.com/', wait_until='domcontentloaded', timeout=60000)
+            self.page.bring_to_front()
+            self.composer, self.fresh_chat_diagnostic = wait_fresh_chat_composer(
+                self.page, timeout=90)
             if self.composer is not None:
                 break
-            time.sleep(2)
+            if attempt == 0:
+                # Only close the tab we just created in this disposable profile.
+                self.page.close()
         if not authenticated_session(self.page):
             raise RuntimeError('NEWS_CHATGPT_AUTHENTICATED_ACCOUNT_REQUIRED')
-        # A logged-in ChatGPT session may redirect a fresh editorial tab to
-        # the GPT home route (https://chatgpt.com/g/<id>) without starting a
-        # conversation. Older News V2 required an *exact* "/" URL even when
-        # the composer was ready. Use the already tested fresh-tab rule from
-        # News images: same origin, no /c/ conversation, zero user turns.
-        if self.composer is None:
-            self.fresh_chat_diagnostic = 'COMPOSER_MISSING'
-            raise RuntimeError('NEWS_FRESH_CHAT_NOT_READY')
-        if not image_fresh_chat_ready(self.page):
-            self.fresh_chat_diagnostic = 'NONEMPTY_OR_UNSAFE_FRESH_TAB'
+        if self.composer is None or not image_fresh_chat_ready(self.page):
+            if self.composer is not None:
+                self.fresh_chat_diagnostic = 'NONEMPTY_OR_UNSAFE_FRESH_TAB'
             raise RuntimeError('NEWS_FRESH_CHAT_NOT_READY')
         self.fresh_chat_diagnostic = 'FRESH_CHAT_VERIFIED'
         self.hider.ensure_hidden()
@@ -637,6 +662,11 @@ class ChromeJob:
         # the disposable profile from any conversation created by this Enter.
         self.baseline_chat_urls = owned_chat_target_urls(getattr(self, 'browser', None))
         self.sent = True  # Enter is never retried even if the transport raises.
+        # Do not type into a stale tab whose route or user turns changed after
+        # the original preflight. This is a fail-closed boundary, not a retry.
+        if not image_fresh_chat_ready(self.page):
+            self.fresh_chat_diagnostic = 'NONEMPTY_OR_UNSAFE_AT_SEND'
+            raise RuntimeError('NEWS_FRESH_CHAT_CHANGED_NO_SEND')
         self.page.bring_to_front()
         self.composer.fill(prompt)
         self.hider.ensure_hidden()  # Never press Enter with a visible own HWND.
