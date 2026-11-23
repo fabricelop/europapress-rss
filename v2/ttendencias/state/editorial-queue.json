@@ -37098,13 +37098,13 @@
       "trend_id": "trv2-662c47996b6d374a0367e4d6",
       "name": "Mosquera",
       "revision": 43,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "2377afeda4d20920",
       "requested_at": "2026-11-23T06:12:00.334880+00:00",
       "updated_at": "2026-11-23T06:12:00.334880+00:00",
       "previous_explanation": null,
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 33,
@@ -37207,7 +37207,13 @@
           "archived_at": "2026-11-23T06:12:00.334880+00:00"
         }
       ],
-      "incident_retries": 42
+      "incident_retries": 42,
+      "lease": {
+        "token": "96a146318d6dde806b451a6b2fbfa2b4a8c497e59fcae872",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-23T06:13:02.117194+00:00",
+        "expires_at": "2026-11-23T06:53:02.117194+00:00"
+      }
     },
     "trv2-52430e974e1c3f299c46bef4": {
       "trend_id": "trv2-52430e974e1c3f299c46bef4",
