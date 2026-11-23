@@ -574,7 +574,7 @@ class SplitTest(unittest.TestCase):
         row["name"] = "Ciclope"
         editorial_text = ("Cíclope convoca a los X-Men en el tráiler final de "
                           "Marvel Studios. James Marsden interpreta al héroe. "
-                          "El equipo lucha contra Doctor Doom. " * 8)
+                          "El equipo lucha contra Doctor Doom. " * 30)
         row["capture"]["answer"] = editorial_text
         row["capture"]["sha256"] = fingerprint(editorial_text)
         initial = image_jobs.proposed_job(row, nonce="firstnonce123456")
@@ -583,7 +583,7 @@ class SplitTest(unittest.TestCase):
             prompt_variant="original_metaphor")
         self.assertNotEqual(initial["prompt"], second["prompt"])
         self.assertEqual(initial["editorial_sha256"], second["editorial_sha256"])
-        self.assertIn("DIRECCIÓN CREATIVA DIFERENTE", second["prompt"])
+        self.assertIn("DIRECCIÓN CREATIVA ALTERNATIVA", second["prompt"])
         self.assertIn("AL MENOS DOS ELEMENTOS CONCRETOS", second["prompt"])
         self.assertIn("TT_V2_IMAGE_SKIP_NO_RELEVANT_GAG", second["prompt"])
         self.assertIn("El vínculo con esta tendencia", second["prompt"])
