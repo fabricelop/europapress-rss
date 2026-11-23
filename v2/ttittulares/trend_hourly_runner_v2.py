@@ -326,6 +326,17 @@ def perform(root, *, selection, browser_factory=ChromeJob):
                 fresh_count = getattr(browser, "fresh_chat_attempts", None)
                 if type(fresh_count) is int and 0 <= fresh_count <= 2:
                     journal["fresh_chat_attempts"] = fresh_count
+                # Only predetermined booleans. No DOM fragments, prompts,
+                # addresses, cookies, headers or user information.
+                signals = getattr(browser, "fresh_ui_signals", None)
+                if isinstance(signals, dict):
+                    keys = ("dom_complete", "app_shell", "legacy_editor",
+                            "modern_editor", "any_editable", "login_ui",
+                            "challenge_ui")
+                    journal["fresh_ui_signals"] = {
+                        key: signals[key] for key in keys
+                        if type(signals.get(key)) is bool
+                    }
                 # Metadata only: show whether a verified, same-chat completion
                 # was attempted, without storing its prompt or conversation URL.
                 journal["continuation_attempted"] = bool(
