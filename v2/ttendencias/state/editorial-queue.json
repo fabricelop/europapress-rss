@@ -37549,13 +37549,13 @@
       "trend_id": "trv2-9e7d8e0b929cdcbfeabd1fbc",
       "name": "iGraal",
       "revision": 13,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "a5320c537cbd7b10",
       "requested_at": "2026-11-23T09:02:46.307830+00:00",
       "updated_at": "2026-11-23T09:02:46.307830+00:00",
       "previous_explanation": null,
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 3,
@@ -37658,7 +37658,13 @@
           "archived_at": "2026-11-23T09:02:46.307830+00:00"
         }
       ],
-      "incident_retries": 12
+      "incident_retries": 12,
+      "lease": {
+        "token": "fa41d6690493a003d8157143fdb62c5d4ef830d9a1aea30f",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-23T09:08:34.434527+00:00",
+        "expires_at": "2026-11-23T09:48:34.434527+00:00"
+      }
     },
     "trv2-189bfbcab9257173abc9e5a5": {
       "trend_id": "trv2-189bfbcab9257173abc9e5a5",
