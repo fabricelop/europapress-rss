@@ -37188,13 +37188,13 @@
       "trend_id": "trv2-52430e974e1c3f299c46bef4",
       "name": "#VotaConFuerza",
       "revision": 7,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "feab913a5fb100c1",
       "requested_at": "2026-11-23T05:23:13.060373+00:00",
       "updated_at": "2026-11-23T05:23:13.060373+00:00",
       "previous_explanation": null,
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -37257,7 +37257,13 @@
           "archived_at": "2026-11-23T05:23:13.060373+00:00"
         }
       ],
-      "incident_retries": 6
+      "incident_retries": 6,
+      "lease": {
+        "token": "438cc804eb523f10f350dfbbc08da455c90f1794298f9a2c",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-23T05:24:10.033521+00:00",
+        "expires_at": "2026-11-23T06:04:10.033521+00:00"
+      }
     }
   },
   "pending_count": 943,
