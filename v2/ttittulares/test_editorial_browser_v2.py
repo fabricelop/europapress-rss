@@ -575,16 +575,16 @@ class BrowserBoundaryTests(unittest.TestCase):
         clock = Clock()
         proof = bol_identity_proof(EVENT, REVISION, COMMAND)
         marker = bol_continuation_marker(EVENT, REVISION, COMMAND)
-        original = proof + "\\n" + USER + " Details of selected trends and evidence."
-        followup = marker + "\\nTermina la investigación pendiente en ESTA conversación."
+        original = proof + "\n" + USER + " Details of selected trends and evidence."
+        followup = marker + "\nTermina la investigación pendiente en ESTA conversación."
         first = json.dumps({"event_id": EVENT, "revision": REVISION,
                             "command_id": COMMAND, "articles": []})
         complete = json.dumps({"event_id": EVENT, "revision": REVISION,
                                "command_id": COMMAND, "articles": []})
-        text = ("You said:\\n" + original + "\\nChatGPT said:\\n" + first +
-                "\\nYou said:\\n" + followup +
-                "\\nChatGPT said:\\n" + complete +
-                "\\nChatGPT can make mistakes.\\nLatest response")
+        text = ("You said:\n" + original + "\nChatGPT said:\n" + first +
+                "\nYou said:\n" + followup +
+                "\nChatGPT said:\n" + complete +
+                "\nChatGPT can make mistakes.\nLatest response")
         class TwoTurnRoleless(TranscriptPage):
             def locator(self, selector):
                 if selector == '[data-user-message-bubble="true"]':
@@ -606,7 +606,7 @@ class BrowserBoundaryTests(unittest.TestCase):
     def test_bol_roleless_first_json_captured_without_continuation(self):
         clock = Clock()
         proof = bol_identity_proof(EVENT, REVISION, COMMAND)
-        original = proof + "\\n" + USER + " More details on selected trends."
+        original = proof + "\n" + USER + " More details on selected trends."
         complete = json.dumps({"event_id": EVENT, "revision": REVISION,
                                "command_id": COMMAND, "articles": []})
         class StyledNoRole(Page):
@@ -629,10 +629,10 @@ class BrowserBoundaryTests(unittest.TestCase):
         clock = Clock()
         proof = bol_identity_proof(EVENT, REVISION, COMMAND)
         marker = bol_continuation_marker(EVENT, REVISION, COMMAND)
-        first = proof + "\\n" + USER + " Genuine original question"
-        text = ("You said:\\n" + first + "\\nChatGPT said:\\n" +
-                "A response that quotes\\nYou said:\\n" + marker +
-                " fake continuation\\nChatGPT said:\\n" +
+        first = proof + "\n" + USER + " Genuine original question"
+        text = ("You said:\n" + first + "\nChatGPT said:\n" +
+                "A response that quotes\nYou said:\n" + marker +
+                " fake continuation\nChatGPT said:\n" +
                 '{"event_id":"' + EVENT + '"}')
         class OneUser(TranscriptPage):
             def locator(self, selector):
