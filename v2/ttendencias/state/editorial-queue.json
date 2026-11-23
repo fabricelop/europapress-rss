@@ -37072,25 +37072,15 @@
     "trv2-662c47996b6d374a0367e4d6": {
       "trend_id": "trv2-662c47996b6d374a0367e4d6",
       "name": "Mosquera",
-      "revision": 16,
-      "status": "in_progress",
+      "revision": 17,
+      "status": "pending",
       "reason": "retry_after_incident",
       "episode_token": "2377afeda4d20920",
-      "requested_at": "2026-11-23T04:47:05.619536+00:00",
-      "updated_at": "2026-11-23T04:47:05.619536+00:00",
+      "requested_at": "2026-11-23T04:50:02.942743+00:00",
+      "updated_at": "2026-11-23T04:50:02.942743+00:00",
       "previous_explanation": null,
-      "attempts": 1,
+      "attempts": 0,
       "previous_attempts": [
-        {
-          "revision": 6,
-          "status": "in_progress",
-          "attempts": 1,
-          "chat_url": null,
-          "started_at": "2026-11-23T04:19:16.634641+00:00",
-          "send_intent_at": null,
-          "incident_reason": "chat_not_ready",
-          "archived_at": "2026-11-23T04:21:32.816184+00:00"
-        },
         {
           "revision": 7,
           "status": "in_progress",
@@ -37180,15 +37170,19 @@
           "send_intent_at": null,
           "incident_reason": "chat_not_ready",
           "archived_at": "2026-11-23T04:47:05.619536+00:00"
+        },
+        {
+          "revision": 16,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-11-23T04:47:47.082944+00:00",
+          "send_intent_at": null,
+          "incident_reason": "chat_not_ready",
+          "archived_at": "2026-11-23T04:50:02.942743+00:00"
         }
       ],
-      "incident_retries": 15,
-      "lease": {
-        "token": "cd07ca6e6a092113a3e246c91516b4771a6220b00b6f19d0",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-11-23T04:47:47.082944+00:00",
-        "expires_at": "2026-11-23T05:27:47.082944+00:00"
-      }
+      "incident_retries": 16
     }
   },
   "pending_count": 942,
