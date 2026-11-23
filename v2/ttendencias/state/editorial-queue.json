@@ -40335,13 +40335,13 @@
       "trend_id": "trv2-c5e3d0c92781462dd23677a3",
       "name": "Marvel",
       "revision": 2,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "295ddd6568543778",
       "requested_at": "2026-11-23T22:23:26.372691+00:00",
       "updated_at": "2026-11-23T22:23:26.372691+00:00",
       "previous_explanation": null,
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -40354,7 +40354,13 @@
           "archived_at": "2026-11-23T22:23:26.372691+00:00"
         }
       ],
-      "incident_retries": 1
+      "incident_retries": 1,
+      "lease": {
+        "token": "7bb9c5f934b2c9926f57db2b04b3ed4e8bce4f6b76e85dba",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-23T22:26:34.826031+00:00",
+        "expires_at": "2026-11-23T23:06:34.826031+00:00"
+      }
     }
   },
   "pending_count": 997,
