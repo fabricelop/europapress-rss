@@ -37488,14 +37488,14 @@
     "trv2-9e7d8e0b929cdcbfeabd1fbc": {
       "trend_id": "trv2-9e7d8e0b929cdcbfeabd1fbc",
       "name": "iGraal",
-      "revision": 4,
-      "status": "in_progress",
+      "revision": 5,
+      "status": "pending",
       "reason": "retry_after_incident",
       "episode_token": "a5320c537cbd7b10",
-      "requested_at": "2026-11-23T08:15:36.064944+00:00",
-      "updated_at": "2026-11-23T08:15:36.064944+00:00",
+      "requested_at": "2026-11-23T08:20:06.511275+00:00",
+      "updated_at": "2026-11-23T08:20:06.511275+00:00",
       "previous_explanation": null,
-      "attempts": 1,
+      "attempts": 0,
       "previous_attempts": [
         {
           "revision": 1,
@@ -37526,15 +37526,19 @@
           "send_intent_at": null,
           "incident_reason": "chat_not_ready",
           "archived_at": "2026-11-23T08:15:36.064944+00:00"
+        },
+        {
+          "revision": 4,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-11-23T08:17:43.658933+00:00",
+          "send_intent_at": null,
+          "incident_reason": "chat_not_ready",
+          "archived_at": "2026-11-23T08:20:06.511275+00:00"
         }
       ],
-      "incident_retries": 3,
-      "lease": {
-        "token": "f06dce32acb535c4e7c28245fb3bc8167532e6dc81ae66ee",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-11-23T08:17:43.658933+00:00",
-        "expires_at": "2026-11-23T08:57:43.658933+00:00"
-      }
+      "incident_retries": 4
     },
     "trv2-189bfbcab9257173abc9e5a5": {
       "trend_id": "trv2-189bfbcab9257173abc9e5a5",
@@ -38584,10 +38588,10 @@
     "trv2-662c47996b6d374a0367e4d6",
     "trv2-1542f4712e897fa721934714",
     "trv2-28c19fa4b7af28fcce5d074e",
-    "trv2-9e7d8e0b929cdcbfeabd1fbc",
     "trv2-189bfbcab9257173abc9e5a5",
     "trv2-0c9c6aacfa75635afc2fce37",
-    "trv2-db4a3b6ad6770cc4cb92534f"
+    "trv2-db4a3b6ad6770cc4cb92534f",
+    "trv2-9e7d8e0b929cdcbfeabd1fbc"
   ],
   "effects_enabled": false
 }
