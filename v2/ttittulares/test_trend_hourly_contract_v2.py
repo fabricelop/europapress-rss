@@ -189,6 +189,43 @@ class HourlyContractTests(unittest.TestCase):
             revision=1, command_id=self.command, heartbeat=lambda: None),
             CollapsedPage.url)
 
+    def test_unready_bol_records_safe_preflight_reason_without_sending(self):
+        from .trend_hourly_runner_v2 import perform
+        sent = []
+        class UnreadyBrowser:
+            cleanup_verified = False
+            fresh_chat_diagnostic = "COMPOSER_MISSING"
+            fresh_chat_attempts = 2
+            def __init__(self, **_): pass
+            def open(self): raise RuntimeError("NEWS_FRESH_CHAT_NOT_READY")
+            def send_once(self, prompt): sent.append(prompt)
+            def close(self): self.cleanup_verified = True
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "settings.json").write_text(json.dumps({
+                "project": "ttactualidad-trend-hourly-v2",
+                "seed_profile": "fake-seed", "chrome": "fake-chrome"
+            }), encoding="utf-8")
+            with (patch("v2.ttittulares.trend_hourly_runner_v2.exclusive_lock",
+                        return_value=io.BytesIO()),
+                  patch("v2.ttittulares.trend_hourly_runner_v2.github_token",
+                        return_value="test-token"),
+                  patch("v2.ttittulares.trend_hourly_runner_v2.read_feed",
+                        return_value=(empty_feed(), None)),
+                  patch("v2.ttittulares.trend_hourly_runner_v2.read_sources",
+                        return_value=(self.trends(), [], TIME))):
+                with self.assertRaisesRegex(RuntimeError, "NEWS_FRESH_CHAT_NOT_READY"):
+                    perform(root, selection=[{"trend_id": ID, "revision": 2}],
+                            browser_factory=UnreadyBrowser)
+            journal = json.loads(next((root / "journals").glob("*.json")).read_text())
+            self.assertEqual(sent, [])
+            self.assertFalse(journal["sent"])
+            self.assertFalse(journal["submission_confirmed"])
+            self.assertTrue(journal["closed"])
+            self.assertEqual(journal["fresh_chat_diagnostic"], "COMPOSER_MISSING")
+            self.assertEqual(journal["fresh_chat_attempts"], 2)
+            self.assertNotIn("fake-seed", json.dumps(journal))
+
     def test_unconfirmed_bol_records_observation_without_resending_or_leaking_chat(self):
         from .trend_hourly_runner_v2 import perform
         sent = []
