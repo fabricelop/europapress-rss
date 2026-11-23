@@ -304,6 +304,7 @@ def perform(root, *, selection, browser_factory=ChromeJob):
                     if isinstance(captured_observation, dict):
                         # Capture only scalar metadata, never editorial prose.
                         allowed = ("user_turn_count", "assistant_turn_count", "exact_identity",
+                                   "trusted_route_bound", "used_confirmed_identity",
                                    "stop_visible", "reply_chars", "has_begin", "has_end",
                                    "elapsed_seconds", "stable_seconds")
                         journal["capture_observation"] = {
@@ -335,6 +336,8 @@ def perform(root, *, selection, browser_factory=ChromeJob):
                     }
                 # Metadata only: show whether a verified, same-chat completion
                 # was attempted, without storing its prompt or conversation URL.
+                journal["capture_refresh_attempted"] = bool(
+                    getattr(browser, "capture_refresh_attempted", False))
                 journal["continuation_attempted"] = bool(
                     getattr(browser, "continuation_attempted", False))
                 journal["continuation_sent"] = bool(
