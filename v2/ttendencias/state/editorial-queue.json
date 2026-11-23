@@ -37773,25 +37773,15 @@
     "trv2-0c9c6aacfa75635afc2fce37": {
       "trend_id": "trv2-0c9c6aacfa75635afc2fce37",
       "name": "Formentor",
-      "revision": 14,
-      "status": "in_progress",
+      "revision": 15,
+      "status": "pending",
       "reason": "retry_after_incident",
       "episode_token": "2a5999135c2333a9",
-      "requested_at": "2026-11-23T09:11:19.292987+00:00",
-      "updated_at": "2026-11-23T09:11:19.292987+00:00",
+      "requested_at": "2026-11-23T09:15:43.086788+00:00",
+      "updated_at": "2026-11-23T09:15:43.086788+00:00",
       "previous_explanation": null,
-      "attempts": 1,
+      "attempts": 0,
       "previous_attempts": [
-        {
-          "revision": 4,
-          "status": "in_progress",
-          "attempts": 1,
-          "chat_url": null,
-          "started_at": "2026-11-23T08:18:26.646929+00:00",
-          "send_intent_at": null,
-          "incident_reason": "chat_not_ready",
-          "archived_at": "2026-11-23T08:20:52.460035+00:00"
-        },
         {
           "revision": 5,
           "status": "in_progress",
@@ -37881,15 +37871,19 @@
           "send_intent_at": null,
           "incident_reason": "chat_not_ready",
           "archived_at": "2026-11-23T09:11:19.292987+00:00"
+        },
+        {
+          "revision": 14,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-11-23T09:13:18.360422+00:00",
+          "send_intent_at": null,
+          "incident_reason": "chat_not_ready",
+          "archived_at": "2026-11-23T09:15:43.086788+00:00"
         }
       ],
-      "incident_retries": 13,
-      "lease": {
-        "token": "04d311d381714198e9d1d7fbd71be7ca349bcefbbacb0f21",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-11-23T09:13:18.360422+00:00",
-        "expires_at": "2026-11-23T09:53:18.360422+00:00"
-      }
+      "incident_retries": 14
     }
   },
   "pending_count": 947,
@@ -38836,11 +38830,11 @@
     "trv2-52430e974e1c3f299c46bef4",
     "trv2-662c47996b6d374a0367e4d6",
     "trv2-189bfbcab9257173abc9e5a5",
-    "trv2-0c9c6aacfa75635afc2fce37",
     "trv2-1542f4712e897fa721934714",
     "trv2-28c19fa4b7af28fcce5d074e",
     "trv2-db4a3b6ad6770cc4cb92534f",
-    "trv2-9e7d8e0b929cdcbfeabd1fbc"
+    "trv2-9e7d8e0b929cdcbfeabd1fbc",
+    "trv2-0c9c6aacfa75635afc2fce37"
   ],
   "effects_enabled": false
 }
