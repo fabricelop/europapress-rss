@@ -3,15 +3,19 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 
 const app=readFileSync(new URL("../web-source/app.js",import.meta.url),"utf8");
-const start=app.indexOf("function xLength(value)");
+const start=app.indexOf("function trendPermalink(item)");
 const end=app.indexOf("// Server-side marks:",start);
 const editorStart=app.indexOf("function withoutInternalProvenance(text)");
 const editorEnd=app.indexOf("const WEB_URL=",editorStart);
 assert.ok(start>0&&end>start&&editorEnd>editorStart);
 const {editorial,capturedEditorial,hasEditorialMetadata}=new Function(app.slice(editorStart,editorEnd)+
   "\nreturn {editorial,capturedEditorial,hasEditorialMetadata};")();
-const {tweetText,xLength}=new Function("editorial","WEB_URL","capturedEditorial","hasEditorialMetadata",
-  app.slice(start,end)+"\nreturn {tweetText,xLength};")(editorial,"https://ttactualidad.rainyraven22.chatgpt.site/",capturedEditorial,hasEditorialMetadata);
+const {tweetText:makeTweetText,xLength,trendPermalink}=new Function("editorial","WEB_URL","capturedEditorial","hasEditorialMetadata",
+  app.slice(start,end)+"\nreturn {tweetText,xLength,trendPermalink};")(editorial,"https://ttactualidad.rainyraven22.chatgpt.site/tendencias/",capturedEditorial,hasEditorialMetadata);
+const defaultTrendId='trv2-'+'f'.repeat(24);
+// The UI always has a stable trend_id; keep the editorial formatting tests
+// focused on their original concerns while passing a realistic identity.
+const tweetText=(raw,item)=>makeTweetText(raw,{trend_id:defaultTrendId,...item});
 
 const answer=(prose,tags,joke)=>[
   "ESTADO_CAUSA: CONFIRMADA","Explicación periodística",
@@ -35,7 +39,7 @@ test("retain complete explanation, then entire punchline, then tags and URL when
  assert.ok(got.includes(prose));
  assert.ok(got.includes(shortJoke));
  assert.ok(got.includes("#Caso"));
- assert.ok(got.includes("https://ttactualidad.rainyraven22.chatgpt.site/"));
+ assert.ok(got.includes("https://ttactualidad.rainyraven22.chatgpt.site/tendencias/"+defaultTrendId));
 });
 
 test("omit the lower priority elements whole, never half an explanation or a gag",()=>{
@@ -179,3 +183,41 @@ test("inline writing markers are removed without deleting the factual lead",()=>
  assert.match(tweetText(raw,{rank:7,name:"Bellingham"}),/Jude Bellingham destaca/);
 });
 
+
+test("Silvia P-X and P-IA share the canonical V1 trend page, not the old GitHub Pages link",()=>{
+ const id="trv2-ff89953bd6d2477f303df07b";
+ const raw=answer("Silvia Intxaurrondo es protagonista de nuevas conversaciones televisivas y políticas.", "#Television");
+ const got=tweetText(raw,{trend_id:id,name:"Silvia",rank:1,cause_status:"no_confirmada"});
+ const expected="https://ttactualidad.rainyraven22.chatgpt.site/tendencias/"+id;
+ assert.equal(trendPermalink({trend_id:id}),expected);
+ assert.ok(got.endsWith("\n"+expected),got);
+ assert.ok(!got.includes("fabricelop.github.io"));
+ assert.ok(xLength(got)<=280);
+ assert.match(app,/const text=tweetText\(item\.explanation,item\);/);
+ assert.match(app,/encodeURIComponent\(text\)/);
+ assert.match(app,/navigator\.share\(\{text,files:\[file\]\}\)/);
+ assert.match(app,/const link="https:\/\/twitter.com\/intent\/tweet\?text="\+encodeURIComponent\(text\)/);
+});
+
+test("permanent link has reserved space and survives a long explanation, joke and hashtags",()=>{
+ const id="trv2-ff89953bd6d2477f303df07b";
+ const prose="Esta es una noticia contrastada sobre una importante decisión pública. "+
+  "Otra oración añade muchas declaraciones, fechas y antecedentes adicionales para explicar una discusión que tuvo lugar durante la jornada electoral. "+
+  "Una tercera oración añade más información y nombres propios sin cambiar el hecho principal.";
+ const got=tweetText(answer(prose,"#Silvia #Television #Informativos #Politica",
+  "🌶️ Este es un remate que se publicará entero o no se publicará."),
+  {trend_id:id,rank:7,name:"Silvia"});
+ assert.ok(got.endsWith("\nhttps://ttactualidad.rainyraven22.chatgpt.site/tendencias/"+id));
+ assert.ok(xLength(got)<=280,"weighted X count: "+xLength(got));
+ assert.ok(got.includes("decisión pública."));
+ assert.doesNotMatch(got,/…|\.\.\./);
+ assert.doesNotMatch(got,/https:\/\/fabricelop\.github\.io/);
+});
+
+test("an unverified trend ID cannot create a malformed or misleading V1 permalink",()=>{
+ assert.equal(trendPermalink({trend_id:"trv2-malformed"}),null);
+ const text=makeTweetText(answer("Se confirma un hecho de interés público informado por varias fuentes."),
+  {rank:1,name:"Silvia",trend_id:"trv2-malformed"});
+ assert.match(text,/^Explicación capturada/);
+ assert.ok(!text.includes("https://"));
+});
