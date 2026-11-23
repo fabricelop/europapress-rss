@@ -1,0 +1,29 @@
+name: Trend permalink build verification (staging)
+on:
+  push:
+    branches: [fix/trends-permalink-build-20261123]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /v2/ttendencias/private-worker/web-source/**
+            /v2/ttendencias/private-worker/scripts/build.mjs
+            /v2/ttendencias/private-worker/tests/trend-permalink-build.test.mjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build private worker static frontend
+        run: node v2/ttendencias/private-worker/scripts/build.mjs
+      - name: Verify emitted X links and never rewrite to homepage
+        run: |
+          node --test v2/ttendencias/private-worker/tests/trend-permalink-build.test.mjs
+          grep -Fq 'const WEB_URL="https://ttactualidad.rainyraven22.chatgpt.site/tendencias/";' v2/ttendencias/private-worker/dist/app.js
+          if grep -Fq 'fabricelop.github.io/europapress-rss/v2/' v2/ttendencias/private-worker/dist/app.js; then exit 1; fi
