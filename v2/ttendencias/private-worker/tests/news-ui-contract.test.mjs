@@ -17,11 +17,23 @@ test('news uses fixed cards, without source links or green Noticia status',()=>{
  assert.doesNotMatch(js,/"news-status ready"/);
 });
 
-test('P-X links to the Site, never to the original article',()=>{
- assert.match(js,/const publicSite="https:\/\/ttactualidad\.rainyraven22\.chatgpt\.site\/"/);
- assert.match(js,/const caption=item\.title\.slice\([^\n]+\+publicSite/);
- assert.doesNotMatch(js,/const caption=[^\n]+item\.url/);
+test('P-X uses the BOL story permanent URL, while radar keeps the Site home',()=>{
+ assert.ok(js.includes('const publicSite="https://ttactualidad.rainyraven22.chatgpt.site/";'));
+ assert.ok(js.includes('if(item.origin!=="trend_hourly")return publicSite;'));
+ assert.ok(js.includes('const expected=publicSite+"noticias/"+item.id;'));
+ assert.ok(js.includes('return item.permalink===expected?item.permalink:expected;'));
+ assert.ok(js.includes('const link=publicationUrl(item);'));
+ assert.ok(js.includes('item.x_text+"\\n"+link'));
+ assert.ok(js.includes('const caption=item.title.slice(0,280-link.length-1)+" "+link;'));
+ assert.ok(!js.includes('item.x_text+" "+publicSite'));
+ assert.ok(!js.includes('const caption=item.title.slice(0,280-publicSite.length'));
+ assert.ok(!js.includes('const link=item.url;'));
  assert.match(js,/"PU ✓":"PU"/);
+});
+test('P-IA and Copy X share exactly the same BOL permalink as P-X',()=>{
+ assert.ok(js.includes('const text=item.x_text+"\\n"+publicationUrl(item);'));
+ assert.ok(js.includes('navigator.clipboard.writeText(item.x_text+"\\n"+publicationUrl(item))'));
+ assert.ok(!js.includes('navigator.clipboard.writeText(item.x_text+" "+publicSite)'));
 });
 
 test('BOL cards offer manual P-IA with their already-authorized image and X copy',()=>{
