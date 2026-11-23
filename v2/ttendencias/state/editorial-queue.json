@@ -18672,12 +18672,12 @@
       "trend_id": "trv2-1542f4712e897fa721934714",
       "name": "Cristina",
       "revision": 11,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "dd618330ddf21a2f",
       "requested_at": "2026-11-23T07:43:05.917382+00:00",
       "updated_at": "2026-11-23T07:43:05.917382+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -18780,6 +18780,12 @@
         "code": "V2_IMAGE_GITHUB_CONFLICT_NO_REPLAY",
         "detail_safe": "El guardado coincidió con otro cambio y necesita revisión.",
         "retry_mode": "manual_only"
+      },
+      "lease": {
+        "token": "3caa10da88b39a0a18f1c0839ae9ea4040653b70fd25c8dd",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-23T07:44:15.350997+00:00",
+        "expires_at": "2026-11-23T08:24:15.350997+00:00"
       }
     },
     "trv2-7523783ed08049a82b31874b": {
