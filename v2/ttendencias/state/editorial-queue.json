@@ -37664,13 +37664,13 @@
       "trend_id": "trv2-189bfbcab9257173abc9e5a5",
       "name": "San Clemente",
       "revision": 11,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "2474a8cc275ea6d9",
       "requested_at": "2026-11-23T08:50:23.726896+00:00",
       "updated_at": "2026-11-23T08:50:23.726896+00:00",
       "previous_explanation": null,
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -37773,7 +37773,13 @@
           "archived_at": "2026-11-23T08:50:23.726896+00:00"
         }
       ],
-      "incident_retries": 10
+      "incident_retries": 10,
+      "lease": {
+        "token": "e7ec394f8ba67062a0cfcd2b25e6bf760e5542265c8a7d9b",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-23T08:55:30.304061+00:00",
+        "expires_at": "2026-11-23T09:35:30.304061+00:00"
+      }
     },
     "trv2-0c9c6aacfa75635afc2fce37": {
       "trend_id": "trv2-0c9c6aacfa75635afc2fce37",
