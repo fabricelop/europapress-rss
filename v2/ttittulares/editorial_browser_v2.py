@@ -256,6 +256,28 @@ def exact_bol_user_turn(page, users, answers, event_id, revision, command_id,
         page, users, answers, event_id, revision, command_id))
 
 
+def bol_continuation_marker(event_id, revision, command_id):
+    """One distinct recovery proof for the SAME verified BOL conversation."""
+    digest = hashlib.sha256(
+        f"{event_id}|{revision}|{command_id}|single-continuation-v1".encode()
+    ).hexdigest()[:32]
+    return "TTN2_BOL_CONTINUE_" + digest
+
+
+def exact_bol_continuation_turn(users, answers, event_id, revision, command_id):
+    """Require original confirmed user turn followed by exactly one owned follow-up.
+
+    Never treat assistant echoes as a new user turn or accept an old response
+    before the assistant has answered the follow-up.
+    """
+    marker = bol_continuation_marker(event_id, revision, command_id)
+    return (2 <= len(users) <= 3 and len(answers) >= 2
+            and fresh_turn(users[:-1], event_id, revision, command_id)
+            and sum(marker in user for user in users) == 1
+            and marker in users[-1]
+            and not any(marker in reply for reply in answers))
+
+
 def verified_chat_or_home(url, *, allow_home=False):
     """A BOL-bound user turn may precede ChatGPT's permanent conversation URL.
 
@@ -414,7 +436,7 @@ def confirm_user_turn(page, *, event_id, revision, command_id, heartbeat,
 
 def capture_reply(page, *, event_id, revision, command_id, heartbeat,
                   timeout=300, clock=time.monotonic, sleep=time.sleep,
-                  on_observation=None, allow_verified_home=False):
+                  on_observation=None, allow_verified_home=False, continuation=False):
     # ChatGPT can pause between research and the final JSON for minutes. A
     # partial idle bubble is not proof that its editorial reply has finished.
     incomplete_stable_limit = 240
@@ -429,9 +451,11 @@ def capture_reply(page, *, event_id, revision, command_id, heartbeat,
             heartbeat()
             last_heartbeat = clock()
         users, answers = read_news_turns(page)
-        exact_identity = exact_bol_user_turn(page, users, answers,
-            event_id, revision, command_id,
-            allow_visible_fallback=allow_verified_home)
+        exact_identity = (exact_bol_continuation_turn(
+            users, answers, event_id, revision, command_id)
+            if continuation else exact_bol_user_turn(
+                page, users, answers, event_id, revision, command_id,
+                allow_visible_fallback=allow_verified_home))
         answer = answers[-1].strip() if answers else ''
         stop_visible = page.locator(STOP).count() > 0
         idle = not stop_visible
@@ -620,10 +644,63 @@ class ChromeJob:
 
     def capture(self, event_id, revision, command_id, heartbeat):
         self.capture_diagnostic = None
-        return capture_reply(self.page, event_id=event_id, revision=revision,
-                             command_id=command_id, heartbeat=heartbeat, timeout=self.timeout,
-                             on_observation=lambda observation: setattr(self, 'capture_diagnostic', observation),
-                             allow_verified_home=getattr(self, 'allow_verified_home', False))
+        self.continuation_attempted = False
+        self.continuation_sent = False
+        def observe(observation):
+            self.capture_diagnostic = observation
+        try:
+            return capture_reply(self.page, event_id=event_id, revision=revision,
+                                 command_id=command_id, heartbeat=heartbeat, timeout=self.timeout,
+                                 on_observation=observe,
+                                 allow_verified_home=getattr(self, 'allow_verified_home', False))
+        except RuntimeError as exc:
+            # Only manual BOL, and only after a VERIFIED original user turn
+            # received an idle incomplete assistant answer. NEVER resend the
+            # original selection or start a new conversation.
+            if (str(exc) != 'NEWS_EDITORIAL_INCOMPLETE_NO_RESEND'
+                    or not getattr(self, 'allow_verified_home', False)):
+                raise
+        self.continuation_attempted = True
+        users, answers = read_news_turns(self.page)
+        if (not exact_bol_user_turn(self.page, users, answers,
+                                   event_id, revision, command_id,
+                                   allow_visible_fallback=True)
+                or not answers or self.page.locator(STOP).count()
+                or not verified_chat_or_home(self.page.url, allow_home=True)):
+            raise RuntimeError('NEWS_CONTINUATION_UNSAFE_NO_RESEND')
+        composer = None
+        for selector in COMPOSERS:
+            candidate = self.page.locator(selector).first
+            if candidate.count() and candidate.is_visible() and candidate.is_enabled():
+                composer = candidate
+                break
+        if composer is None:
+            raise RuntimeError('NEWS_CONTINUATION_COMPOSER_UNAVAILABLE')
+        marker = bol_continuation_marker(event_id, revision, command_id)
+        prompt = (
+            marker + "\n"
+            "La respuesta anterior ha quedado incompleta. NO repitas la solicitud "
+            "ni publiques nada. Termina la investigación pendiente en ESTA conversación. "
+            "Responde con UN SOLO objeto JSON completo, sin marcadores ni Markdown, "
+            "que empiece con { y termine con }. La identidad debe ser EXACTAMENTE: "
+            + json.dumps({"event_id": event_id, "revision": revision,
+                          "command_id": command_id}, ensure_ascii=False) +
+            ". Incluye articles con un máximo de cuatro noticias nuevas, cada una "
+            "contrastada con dos fuentes independientes HTTPS. Conserva los campos "
+            "editoriales solicitados antes. Si no hay hechos nuevos que puedas "
+            "verificar, contesta el JSON completo con articles: []. "
+            "No menciones el marcador de continuación en la respuesta."
+        )
+        self.page.bring_to_front()
+        composer.fill(prompt)
+        self.hider.ensure_hidden()
+        self.continuation_sent = True  # Never press Enter twice even on error.
+        composer.press('Enter')
+        return capture_reply(
+            self.page, event_id=event_id, revision=revision,
+            command_id=command_id, heartbeat=heartbeat,
+            timeout=min(self.timeout, 600), on_observation=observe,
+            allow_verified_home=True, continuation=True)
 
     def confirm_submission(self, event_id, revision, command_id, heartbeat=lambda: None):
         def select(target):
