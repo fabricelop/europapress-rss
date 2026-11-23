@@ -584,10 +584,36 @@ class SplitTest(unittest.TestCase):
         self.assertNotEqual(initial["prompt"], second["prompt"])
         self.assertEqual(initial["editorial_sha256"], second["editorial_sha256"])
         self.assertIn("DIRECCIÓN CREATIVA DIFERENTE", second["prompt"])
-        self.assertIn("coordinador inventado", second["prompt"])
+        self.assertIn("AL MENOS DOS ELEMENTOS CONCRETOS", second["prompt"])
+        self.assertIn("TT_V2_IMAGE_SKIP_NO_RELEVANT_GAG", second["prompt"])
+        self.assertIn("El vínculo con esta tendencia", second["prompt"])
+        self.assertNotIn("coordinador inventado", second["prompt"])
         self.assertNotIn(editorial_text, second["prompt"])
         self.assertEqual(second["prompt_variant"], "original_metaphor")
         validate_job(second)
+
+    def test_no_relevant_gag_is_terminal_and_next_trend_is_not_blocked(self):
+        code = "V2_IMAGE_NO_RELEVANT_GAG"
+        self.assertEqual(image.safe_image_failure(RuntimeError(code),
+                         reframe_attempted=True)["retry_mode"], "none")
+        queue, history = fixture()
+        row = queue["items"]["trv2-%024x" % 1]
+        now = datetime.now(timezone.utc)
+        with tempfile.TemporaryDirectory() as folder:
+            with patch.object(image, "JOURNALS", pathlib.Path(folder)):
+                image.JOURNALS.mkdir(exist_ok=True)
+                editorial.store(image.journal_path(row["trend_id"], 1, 1),
+                                {"at": now.isoformat(), "trend_id": row["trend_id"],
+                                 "revision": 1, "status": "failed",
+                                 "error": "V2_IMAGE_THIRD_PARTY_SIMILARITY_REFUSAL"})
+                editorial.store(image.journal_path(row["trend_id"], 1, 2),
+                                {"at": now.isoformat(), "trend_id": row["trend_id"],
+                                 "revision": 1, "status": "policy_blocked",
+                                 "prompt_variant": "original_metaphor",
+                                 "error": code})
+                self.assertIsNone(image.next_attempt(row, now=now+timedelta(days=1)))
+                new_row, attempt = image.pick_next(queue, history)
+                self.assertEqual((new_row["name"], attempt), ("Explicada 02", 1))
 
     def test_similarity_guardrail_blocks_only_current_image_and_keeps_queue_moving(self):
         code = "V2_IMAGE_THIRD_PARTY_SIMILARITY_REFUSAL"
