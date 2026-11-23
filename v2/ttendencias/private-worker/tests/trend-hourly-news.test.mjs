@@ -53,9 +53,12 @@ test('if hourly feed fails or has not deployed, radar remains available',async()
  assert.equal(result.items[0].id,radarId);
 });
 
-test('radar duplication and repeated hourly IDs cannot create extra cards',()=>{
+test('BOL can appear alongside the same radar title, while duplicate BOL IDs are suppressed',()=>{
  const base=validateMaster(radar());
  const a=validateHourly(hourly())[0];
  assert.equal(mergeHourly(base,[a,a]).items.length,2);
- assert.equal(mergeHourly(base,[{...a,title:base.items[0].title}]).items.length,1);
+ // The radar report is brief: a long-form BOL article should not disappear.
+ const together=mergeHourly(base,[{...a,title:base.items[0].title}]);
+ assert.equal(together.items.length,2);
+ assert.equal(together.items.filter(x=>x.origin==="trend_hourly").length,1);
 });
