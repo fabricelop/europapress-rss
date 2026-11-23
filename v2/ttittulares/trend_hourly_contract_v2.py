@@ -213,8 +213,7 @@ def build_prompt(run_id, command_id, trends, history, radar_titles, *, now, manu
                    for row in trends if row.get("image_path")],
                "existing_news": [{"story_key": x.get("story_key"), "title": x.get("title"),
                                    "verified_at": x.get("verified_at"), "new_fact": x.get("new_fact")}
-                                  for x in history[-200:]],
-               "radar_news_titles": radar_titles[:250]}
+                                  for x in history[-200:]]}
     # ChatGPT may collapse a long user bubble to the first few visible words.
     # Use a compact 128-bit proof as the FIRST line so that the existing
     # confirmation reader can identify this exact send even in that layout.
@@ -239,11 +238,12 @@ def build_prompt(run_id, command_id, trends, history, radar_titles, *, now, manu
             "No invoques ImageGen ni generes imágenes. Las explicaciones de tendencias son PISTAS, "
             "no fuentes verificadas. Verifica cada hecho y fecha mediante prensa o fuentes primarias actuales.\n"
             "Agrupa términos que traten el mismo hecho, hasta 4 noticias REALMENTE nuevas. "
-            "Si no hay novedades verificables frente al historial y noticias del radar, devuelve articles: []. "
+            "Puedes desarrollar noticias del radar: el radar no es el historial de BOL. "
+            "Si no hay hechos nuevos frente a noticias ya escritas por BOL, devuelve articles: []. "
             "No conviertas saludos, etiquetas vagas, rumores ni el propio trending en noticias. "
             "Un partido acabado exige resultado FINAL contrastado. Dos fuentes independientes "
             "HTTPS con URL canónica comprobable por artículo; distingue el hecho del supuesto motivo de tendencia. "
-            "No repitas noticias existentes; una actualización debe contener HECHOS NUEVOS identificados.\n"
+            "No repitas noticias ya redactadas por BOL; una actualización debe contener HECHOS NUEVOS identificados.\n"
             + output_rule + "Formato: {event_id,revision,command_id,articles:[{story_key," 
             "title,summary,body,x_text,new_fact,trend_ids,source_evidence:[{url,publisher,title}]," 
             "image_candidate_trend_id}]}. story_key: identificador semántico estable en minúsculas "
@@ -287,21 +287,21 @@ def parse_answer(answer, *, run_id, command_id, trends, existing, radar_titles, 
             "HOURLY_ARTICLE_COUNT_INVALID")
     known = {t["trend_id"] for t in trends}
     existing_keys = {x.get("story_key") for x in existing}
+    # Radar coverage is a short alert, not a previously written BOL article.
     existing_titles = [x.get("title", "") for x in existing]
-    existing_titles += radar_titles
     new_keys = set()
     accepted = []
     for item in articles:
         require(isinstance(item, dict), "HOURLY_ARTICLE_INVALID")
         key = item.get("story_key")
         require(isinstance(key, str) and KEY.fullmatch(key), "HOURLY_STORY_KEY_INVALID")
-        require(key not in existing_keys and key not in new_keys,
-                "HOURLY_DUPLICATE_STORY_KEY")
+        # Skip a prior BOL article without losing other independently new ones.
+        if key in existing_keys or key in new_keys:
+            continue
         title = clean_text(item.get("title"), 25, 200, "HOURLY_TITLE_INVALID")
-        # If the radar already reports the same fact, it is not new content.
-        require(not any(normalized_title(title) == normalized_title(old)
-                        or same_editorial_fact(title, old) for old in existing_titles if old),
-                "HOURLY_DUPLICATE_EXISTING_NEWS")
+        if any(normalized_title(title) == normalized_title(old)
+               or same_editorial_fact(title, old) for old in existing_titles if old):
+            continue
         trend_ids = item.get("trend_ids")
         require(isinstance(trend_ids, list) and trend_ids
                 and len(trend_ids) <= 30 and len(set(trend_ids)) == len(trend_ids)

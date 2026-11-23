@@ -86,11 +86,13 @@ export function validateHourly(raw){
 export function mergeHourly(master,hourly){
  const ids=new Set(master.items.map(x=>x.id));
  const titleKey=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
- const titles=new Set(master.items.map(x=>titleKey(x.title)));
+ // A short radar alert must not hide a long, independently researched BOL article.
+ // Only deduplicate BOL articles against other BOL articles.
+ const bolTitles=new Set(master.items.filter(x=>x.origin==="trend_hourly").map(x=>titleKey(x.title)));
  const additions=[];
  for(const row of hourly){
-  if(ids.has(row.id)||titles.has(titleKey(row.title)))continue;
-  ids.add(row.id);titles.add(titleKey(row.title));additions.push(row);
+  if(ids.has(row.id)||bolTitles.has(titleKey(row.title)))continue;
+  ids.add(row.id);bolTitles.add(titleKey(row.title));additions.push(row);
  }
  return {...master,items:[...master.items,...additions].sort((a,b)=>Date.parse(b.verified_at)-Date.parse(a.verified_at)||a.id.localeCompare(b.id))};
 }

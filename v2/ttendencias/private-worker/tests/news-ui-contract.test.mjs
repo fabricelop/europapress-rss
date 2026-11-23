@@ -23,3 +23,14 @@ test('P-X links to the Site, never to the original article',()=>{
  assert.doesNotMatch(js,/const caption=[^\n]+item\.url/);
  assert.match(js,/"PU ✓":"PU"/);
 });
+
+test('BOL cards offer manual P-IA with their already-authorized image and X copy',()=>{
+ assert.match(js,/item\.origin==="trend_hourly"&&item\.image_url/);
+ assert.match(js,/node\("button","publish-action","P-IA"\)/);
+ assert.match(js,/navigator\.share\(\{files:\[file\],text\}\)/);
+ assert.match(js,/navigator\.clipboard\.writeText\(text\)/);
+ assert.match(js,/item\.id\+"\."\+ext/);
+ assert.match(js,/pia\.disabled=!!item\.published_at/);
+ assert.doesNotMatch(js,/P-IA[^\n]*action\(item,"published"\)/);
+ assert.doesNotMatch(js,/P-IA[^\n]*\/api\/news-master-action/);
+});

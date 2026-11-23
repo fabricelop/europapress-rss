@@ -133,12 +133,32 @@ class HourlyContractTests(unittest.TestCase):
         with self.assertRaisesRegex(HourlyContractError, "RESPONSE_INCOMPLETE"):
             parse_answer("TTN2_EDITORIAL_BEGIN\n" + raw, **kwargs)
 
-    def test_blocks_radar_duplicate_and_repeated_bulletin(self):
+    def test_radar_is_allowed_but_the_same_bol_story_is_not_rewritten(self):
         item = article()
-        with self.assertRaisesRegex(HourlyContractError, "DUPLICATE_EXISTING"):
-            self.parse([item], radar=[item["title"]])
-        with self.assertRaisesRegex(HourlyContractError, "DUPLICATE_STORY_KEY"):
-            self.parse([item], existing=[{"story_key": item["story_key"], "title": "Otro título"}])
+        # Radar only links a short alert. A detailed BOL report may coexist.
+        self.assertEqual(len(self.parse([item], radar=[item["title"]])), 1)
+        self.assertEqual(self.parse([item], existing=[
+            {"story_key": item["story_key"], "title": "Otro título"}]), [])
+
+    def test_repeated_bol_title_skips_only_the_duplicate_in_a_mixed_batch(self):
+        item = article()
+        new = article(story_key="otra-noticia-nueva-que-no-esta-en-bol",
+                      title="Una empresa confirma otra novedad completamente independiente")
+        already = [{"story_key": item["story_key"], "title": item["title"]}]
+        kept = self.parse([item, new], existing=already, radar=[new["title"]])
+        self.assertEqual(len(kept), 1)
+        self.assertEqual(kept[0]["story_key"], new["story_key"])
+        # Also skip a changed key with the same title, not the next article.
+        changed_key = article(story_key="otro-identificador-para-el-mismo-hecho")
+        self.assertEqual(self.parse([changed_key, new], existing=already)[0]["story_key"], new["story_key"])
+
+    def test_bol_prompt_distinguishes_existing_bol_from_radar(self):
+        prompt = build_prompt(self.run_id, self.command, self.trends(),
+                              [{"story_key": "previa", "title": "Anterior BOL"}],
+                              ["Titular radar"], now=self.now, manual=True)
+        self.assertIn("Puedes desarrollar noticias del radar", prompt)
+        self.assertNotIn('"radar_news_titles"', prompt)
+        self.assertIn('"existing_news"', prompt)
 
     def test_requires_independent_sources_and_current_origins(self):
         with self.assertRaisesRegex(HourlyContractError, "TWO_SOURCES"):
