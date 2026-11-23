@@ -105,6 +105,18 @@ export async function fetchCombined(fetcher=fetch){
  return mergeHourly(master,additional);
 }
 
+// PU/R/SUPRIMIR must not treat a stale or missing cached BOL feed as proof
+// that a long-form BOL article was removed. A single authoritative recheck
+// runs ONLY on a missing ID, never during ordinary page loads.
+export async function verifyCurrentBOLId(id,fetcher=fetch){
+ const response=await fetcher(HOURLY_URL+"?fresh_action_verify="+Date.now(),{
+  headers:{Accept:"application/json"},cf:{cacheTtl:0}});
+ if(!response.ok)throw Error("HOURLY_ACTION_SOURCE_UNAVAILABLE");
+ const raw=await response.text();
+ if(raw.length>8000000)throw Error("HOURLY_ACTION_SOURCE_TOO_LARGE");
+ return validateHourly(JSON.parse(raw)).some(item=>item.id===id);
+}
+
 export async function newsMasterTable(db){
  if(!db)throw Error("MASTER_NEWS_STORAGE_UNAVAILABLE");
  if(masterTableReady)return;
@@ -147,8 +159,17 @@ export async function actOnMaster(request,env,{json,sameOrigin}){
  if(!ID.test(id||"")||!["suppress","published","red"].includes(action)||
     (action==="red"&&typeof body.value!=="boolean"))return json({error:"invalid_payload"},400);
  try{
-  const master=await fetchCombined();
-  if(!master.items.some(item=>item.id===id))return json({error:"news_not_current"},409);
+  // The normal combined read may omit BOL temporarily because it uses a
+  // cached GitHub response and intentionally tolerates an unavailable BOL
+  // source. Verify the exact current BOL identity before returning 409.
+  let present=false;
+  try{present=(await fetchCombined()).items.some(item=>item.id===id);}catch{}
+  if(!present){
+   try{present=await verifyCurrentBOLId(id);}catch{
+    return json({error:"news_identity_verification_unavailable"},503);
+   }
+   if(!present)return json({error:"news_not_current"},409);
+  }
   await newsMasterTable(env.MARKS_DB);
   const previous=await env.MARKS_DB.prepare("SELECT suppressed_at,published_at,marked_red FROM news_master_flags WHERE event_id=?").bind(id).first();
   if(previous?.suppressed_at)return json({error:"news_suppressed"},409);
