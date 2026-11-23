@@ -568,6 +568,25 @@ class SplitTest(unittest.TestCase):
         self.assertEqual((row["trend_id"], row["revision"], attempt),
                          (first["trend_id"], 2, 1))
 
+    def test_similarity_guardrail_blocks_only_current_image_and_keeps_queue_moving(self):
+        code = "V2_IMAGE_THIRD_PARTY_SIMILITY_REFUSAL"
+        code = code.replace("SIMILITY", "SIMILARITY")
+        failure = image.safe_image_failure(RuntimeError(code))
+        self.assertEqual(failure["code"], code)
+        self.assertEqual(failure["retry_mode"], "none")
+        queue, history = fixture()
+        with tempfile.TemporaryDirectory() as folder:
+            with patch.object(image, "JOURNALS", pathlib.Path(folder)):
+                row, attempt = image.pick_next(queue, history)
+                image.JOURNALS.mkdir(exist_ok=True)
+                editorial.store(image.journal_path(row["trend_id"], row["revision"], attempt),
+                                {"at": datetime.now(timezone.utc).isoformat(),
+                                 "trend_id": row["trend_id"], "revision": row["revision"],
+                                 "status": "policy_blocked", "error": code})
+                self.assertIsNone(image.next_attempt(row, now=datetime.now(timezone.utc)+timedelta(days=1)))
+                next_row, next_attempt = image.pick_next(queue, history)
+                self.assertEqual((next_row["name"], next_attempt), ("Explicada 02", 1))
+
     def test_retry_cooldown_does_not_stop_other_ranks(self):
         queue, history = fixture()
         with tempfile.TemporaryDirectory() as folder:

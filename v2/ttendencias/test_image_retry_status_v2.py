@@ -59,6 +59,13 @@ class ImageRetryStatusTests(unittest.TestCase):
         self.assertEqual(result["state"], "retry_pending")
         self.assertEqual(result["send_attempts"], 1)
 
+    def test_explicit_similarity_refusal_is_blocked_without_further_attempts(self):
+        rows = [{"attempt": 1, "status": "policy_blocked",
+                 "error": "V2_IMAGE_THIRD_PARTY_SIMILARITY_REFUSAL"}]
+        result = retry_status(rows)
+        self.assertEqual(result["state"], "blocked")
+        self.assertEqual(result["send_attempts"], 1)
+
     def test_three_send_attempts_are_exhausted(self):
         rows = [{"attempt": i, "status": "failed"} for i in (1, 2, 3)]
         self.assertEqual(retry_status(rows)["state"], "exhausted")

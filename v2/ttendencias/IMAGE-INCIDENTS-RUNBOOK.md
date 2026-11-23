@@ -23,3 +23,21 @@ Su consumidor de imágenes todavía debe construirse; no se simulan incidencias.
 
 El detalle se vuelve a validar en el servidor al pulsar I: si cambió revisión,
 se guardó la imagen o hay un reintento vigente, no se muestra el error anterior.
+
+## Rechazo de similitud con contenido de terceros (23/11/2026)
+
+Cuando el propio chat de imagen, después del comando exacto, muestra la negativa
+explícita de ImageGen por similitud con terceros, el capturador termina de
+inmediato con `V2_IMAGE_THIRD_PARTY_SIMILARITY_REFUSAL`. No consume los 480 s
+de espera de raster. El journal queda `policy_blocked`, el resumen `blocked`
+y la incidencia para la revisión conserva `retry_mode=none`; el planificador
+salta a la siguiente tendencia explicada. No se reenvía el mismo encargo ni se
+intenta eludir la restricción. Puede añadirse una ilustración alternativa
+original de forma manual a la revisión. Una revisión editorial nueva es una
+identidad distinta y no queda bloqueada por el journal anterior.
+
+El prompt inicial prohíbe reproducir literalmente personajes/franquicias y pide
+arquetipos originales y metáforas visuales, preservando el contexto editorial.
+La detección examina solo mensajes del asistente posteriores al encargo verificado,
+no un texto antiguo o una cita en el prompt del usuario. Otras esperas de ImageGen
+y errores técnicos conservan sus plazos y reintentos existentes.

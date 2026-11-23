@@ -38,6 +38,15 @@ def probe(command):
         return {ready:false,reason:'wrong_image_job_or_conversation'};
       if(document.querySelector('[data-testid="stop-button"]'))
         return {ready:false,reason:'still_generating'};
+      // Only inspect assistant replies AFTER this exact user command.
+      // A third-party likeness refusal is terminal for the current revision;
+      // waiting for a raster or resending the same subject cannot help.
+      const replies=[...document.querySelectorAll('[data-message-author-role="assistant"]')]
+        .filter(node=>Boolean(last.compareDocumentPosition(node)&Node.DOCUMENT_POSITION_FOLLOWING))
+        .map(node=>String(node.innerText||node.textContent||''));
+      if(replies.some(text=>/guardrails/i.test(text)
+         &&/similarity to third.party content/i.test(text)))
+        return {ready:false,reason:'third_party_similarity_refusal'};
       const images=[...document.querySelectorAll('img')].filter(img=>
         img.complete&&img.naturalWidth>=1024&&img.naturalHeight>=576
         &&Boolean(last.compareDocumentPosition(img)&Node.DOCUMENT_POSITION_FOLLOWING)
@@ -87,6 +96,8 @@ def original_from_same_page(page, job, *, timeout=WAIT_SECONDS, clock=time.monot
                 raise RuntimeError("V2_IMAGE_BROWSER_RASTER_MISMATCH")
             return raw
         reason=str((result or {}).get("reason") or "probe_empty")
+        if reason=="third_party_similarity_refusal":
+            raise RuntimeError("V2_IMAGE_THIRD_PARTY_SIMILARITY_REFUSAL")
         if reason=="wrong_image_job_or_conversation":
             # Enter can return before ChatGPT inserts the new user bubble.
             # Wait briefly for DOM reconciliation without ever resending it.
