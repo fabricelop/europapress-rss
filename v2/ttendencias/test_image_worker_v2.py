@@ -568,11 +568,60 @@ class SplitTest(unittest.TestCase):
         self.assertEqual((row["trend_id"], row["revision"], attempt),
                          (first["trend_id"], 2, 1))
 
+    def test_original_metaphor_prompt_preserves_editorial_identity_without_copying(self):
+        queue, _ = fixture()
+        row = queue["items"]["trv2-%024x" % 1]
+        row["name"] = "Ciclope"
+        editorial_text = ("Cíclope convoca a los X-Men en el tráiler final de "
+                          "Marvel Studios. James Marsden interpreta al héroe. "
+                          "El equipo lucha contra Doctor Doom. " * 30)
+        row["capture"]["answer"] = editorial_text
+        row["capture"]["sha256"] = fingerprint(editorial_text)
+        initial = image_jobs.proposed_job(row, nonce="firstnonce123456")
+        second = image_jobs.proposed_job(
+            row, attempt=2, nonce="secondnonce12345",
+            prompt_variant="original_metaphor")
+        self.assertNotEqual(initial["prompt"], second["prompt"])
+        self.assertEqual(initial["editorial_sha256"], second["editorial_sha256"])
+        self.assertIn("DIRECCIÓN CREATIVA ALTERNATIVA", second["prompt"])
+        self.assertIn("AL MENOS DOS ELEMENTOS CONCRETOS", second["prompt"])
+        self.assertIn("TT_V2_IMAGE_SKIP_NO_RELEVANT_GAG", second["prompt"])
+        self.assertIn("El vínculo con esta tendencia", second["prompt"])
+        self.assertNotIn("coordinador inventado", second["prompt"])
+        self.assertNotIn(editorial_text, second["prompt"])
+        self.assertEqual(second["prompt_variant"], "original_metaphor")
+        validate_job(second)
+
+    def test_no_relevant_gag_is_terminal_and_next_trend_is_not_blocked(self):
+        code = "V2_IMAGE_NO_RELEVANT_GAG"
+        self.assertEqual(image.safe_image_failure(RuntimeError(code),
+                         reframe_attempted=True)["retry_mode"], "none")
+        queue, history = fixture()
+        row = queue["items"]["trv2-%024x" % 1]
+        now = datetime.now(timezone.utc)
+        with tempfile.TemporaryDirectory() as folder:
+            with patch.object(image, "JOURNALS", pathlib.Path(folder)):
+                image.JOURNALS.mkdir(exist_ok=True)
+                editorial.store(image.journal_path(row["trend_id"], 1, 1),
+                                {"at": now.isoformat(), "trend_id": row["trend_id"],
+                                 "revision": 1, "status": "failed",
+                                 "error": "V2_IMAGE_THIRD_PARTY_SIMILARITY_REFUSAL"})
+                editorial.store(image.journal_path(row["trend_id"], 1, 2),
+                                {"at": now.isoformat(), "trend_id": row["trend_id"],
+                                 "revision": 1, "status": "policy_blocked",
+                                 "prompt_variant": "original_metaphor",
+                                 "error": code})
+                self.assertIsNone(image.next_attempt(row, now=now+timedelta(days=1)))
+                new_row, attempt = image.pick_next(queue, history)
+                self.assertEqual((new_row["name"], attempt), ("Explicada 02", 1))
+
     def test_similarity_guardrail_blocks_only_current_image_and_keeps_queue_moving(self):
         code = "V2_IMAGE_THIRD_PARTY_SIMILARITY_REFUSAL"
         failure = image.safe_image_failure(RuntimeError(code))
         self.assertEqual(failure["code"], code)
-        self.assertEqual(failure["retry_mode"], "none")
+        self.assertEqual(failure["retry_mode"], "original_metaphor_once")
+        self.assertEqual(image.safe_image_failure(
+            RuntimeError(code), reframe_attempted=True)["retry_mode"], "none")
         queue, history = fixture()
         with tempfile.TemporaryDirectory() as folder:
             with patch.object(image, "JOURNALS", pathlib.Path(folder)):
@@ -582,9 +631,41 @@ class SplitTest(unittest.TestCase):
                                 {"at": datetime.now(timezone.utc).isoformat(),
                                  "trend_id": row["trend_id"], "revision": row["revision"],
                                  "status": "policy_blocked", "error": code})
-                self.assertIsNone(image.next_attempt(row, now=datetime.now(timezone.utc)+timedelta(days=1)))
+                later = datetime.now(timezone.utc) + timedelta(minutes=5)
+                self.assertEqual(image.next_attempt(row, now=later), 2)
+                self.assertEqual(image.image_prompt_variant_for(
+                    row["trend_id"], row["revision"], 2), "original_metaphor")
+                # The alternative has already been sent and also failed.
+                editorial.store(image.journal_path(row["trend_id"], 1, 2),
+                                {"at": later.isoformat(), "trend_id": row["trend_id"],
+                                 "revision": row["revision"], "status": "policy_blocked",
+                                 "error": code, "prompt_variant": "original_metaphor"})
+                self.assertIsNone(image.next_attempt(row, now=later+timedelta(days=1)))
                 next_row, next_attempt = image.pick_next(queue, history)
                 self.assertEqual((next_row["name"], next_attempt), ("Explicada 02", 1))
+
+    def test_first_similarity_refusal_has_one_bounded_alternate_send(self):
+        queue, history = fixture()
+        row = queue["items"]["trv2-%024x" % 1]
+        at = datetime.now(timezone.utc)
+        with tempfile.TemporaryDirectory() as folder:
+            with patch.object(image, "JOURNALS", pathlib.Path(folder)):
+                image.JOURNALS.mkdir(exist_ok=True)
+                editorial.store(image.journal_path(row["trend_id"], 1, 1),
+                                {"at": at.isoformat(), "trend_id": row["trend_id"],
+                                 "revision": 1, "status": "failed",
+                                 "prompt_variant": "editorial",
+                                 "error": "V2_IMAGE_THIRD_PARTY_SIMILARITY_REFUSAL"})
+                self.assertIsNone(image.next_attempt(row, now=at))
+                self.assertEqual(image.next_attempt(row, now=at+timedelta(minutes=5)), 2)
+                editorial.store(image.journal_path(row["trend_id"], 1, 2),
+                                {"at": at.isoformat(), "trend_id": row["trend_id"],
+                                 "revision": 1, "status": "failed",
+                                 "prompt_variant": "original_metaphor",
+                                 "error": "V2_IMAGE_NOT_READY"})
+                self.assertIsNone(image.next_attempt(row, now=at+timedelta(days=2)))
+                next_row, _ = image.pick_next(queue, history)
+                self.assertEqual(next_row["name"], "Explicada 02")
 
     def test_retry_cooldown_does_not_stop_other_ranks(self):
         queue, history = fixture()

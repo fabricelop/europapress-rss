@@ -47,6 +47,10 @@ def probe(command):
       if(replies.some(text=>/guardrails/i.test(text)
          &&/similarity to third.party content/i.test(text)))
         return {ready:false,reason:'third_party_similarity_refusal'};
+      // The alternate prompt is allowed to decline an irrelevant visual gag.
+      // Inspect the assistant after this command only, not the user prompt.
+      if(replies.some(text=>/(?:^|\\n)\\s*TT_V2_IMAGE_SKIP_NO_RELEVANT_GAG\\b/m.test(text)))
+        return {ready:false,reason:'no_relevant_original_gag'};
       const images=[...document.querySelectorAll('img')].filter(img=>
         img.complete&&img.naturalWidth>=1024&&img.naturalHeight>=576
         &&Boolean(last.compareDocumentPosition(img)&Node.DOCUMENT_POSITION_FOLLOWING)
@@ -98,6 +102,8 @@ def original_from_same_page(page, job, *, timeout=WAIT_SECONDS, clock=time.monot
         reason=str((result or {}).get("reason") or "probe_empty")
         if reason=="third_party_similarity_refusal":
             raise RuntimeError("V2_IMAGE_THIRD_PARTY_SIMILARITY_REFUSAL")
+        if reason=="no_relevant_original_gag":
+            raise RuntimeError("V2_IMAGE_NO_RELEVANT_GAG")
         if reason=="wrong_image_job_or_conversation":
             # Enter can return before ChatGPT inserts the new user bubble.
             # Wait briefly for DOM reconciliation without ever resending it.

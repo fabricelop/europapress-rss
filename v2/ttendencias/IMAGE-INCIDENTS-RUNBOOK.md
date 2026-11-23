@@ -29,15 +29,35 @@ se guardó la imagen o hay un reintento vigente, no se muestra el error anterior
 Cuando el propio chat de imagen, después del comando exacto, muestra la negativa
 explícita de ImageGen por similitud con terceros, el capturador termina de
 inmediato con `V2_IMAGE_THIRD_PARTY_SIMILARITY_REFUSAL`. No consume los 480 s
-de espera de raster. El journal queda `policy_blocked`, el resumen `blocked`
-y la incidencia para la revisión conserva `retry_mode=none`; el planificador
-salta a la siguiente tendencia explicada. No se reenvía el mismo encargo ni se
-intenta eludir la restricción. Puede añadirse una ilustración alternativa
-original de forma manual a la revisión. Una revisión editorial nueva es una
-identidad distinta y no queda bloqueada por el journal anterior.
+de espera de raster. El primer rechazo registra una incidencia
+`retry_mode=original_metaphor_once` y permite un único segundo envío
+**distinto**, con una metáfora cotidiana y personajes inventados; nunca copia
+el diseño que originó el rechazo. Se usa otro chat, comando y journal
+tras el cooldown establecido, sin bloquear otros candidatos. Si también
+fracasa ese nuevo concepto, el journal queda `policy_blocked`,
+el resumen `blocked` y la incidencia `retry_mode=none`, sin tercer envío.
+El texto editorial y su hash no cambian; una revisión nueva sigue siendo
+una identidad diferente. Las incidencias históricas terminales del primer
+rechazo admiten exactamente una alternativa cuando queda presupuesto de envíos.
 
 El prompt inicial prohíbe reproducir literalmente personajes/franquicias y pide
 arquetipos originales y metáforas visuales, preservando el contexto editorial.
 La detección examina solo mensajes del asistente posteriores al encargo verificado,
 no un texto antiguo o una cita en el prompt del usuario. Otras esperas de ImageGen
 y errores técnicos conservan sus plazos y reintentos existentes.
+
+## Relevancia editorial obligatoria (23/11/2026)
+
+La variante `original_metaphor` no debe rellenar el hueco con metáforas
+intercambiables. El prompt exige conservar el tipo de noticia y al menos dos
+hechos concretos de la ficha editorial, sin inventar afirmaciones ni copiar
+personajes de terceros. Si no existe una escena original con vínculo visual
+reconocible, instruye a NO generar imagen y responder solamente
+`TT_V2_IMAGE_SKIP_NO_RELEVANT_GAG`. El lector detecta esa respuesta solo
+cuando proviene del asistente posterior al comando propio; registra el error
+`V2_IMAGE_NO_RELEVANT_GAG`, incidente con `retry_mode=none` y journal
+`policy_blocked`, continúa con otras tendencias y conserva la explicación.
+No hay una verificación semántica automática de los píxeles: la revisión
+editorial humana sigue siendo necesaria para descartar imágenes incongruentes
+que el generador llegue a producir. La ausencia de imagen es preferible a
+ilustrar una tendencia con un gag que no significa nada sobre su noticia.

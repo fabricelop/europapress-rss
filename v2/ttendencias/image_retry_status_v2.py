@@ -20,8 +20,16 @@ def retry_status(records, *, now=None):
         last = statuses[-1]
         if last in ("saved", "bound_by_other") or "saved" in statuses or "bound_by_other" in statuses:
             state = "saved"
+        elif any(r.get("prompt_variant") == "original_metaphor"
+                 and r.get("status") != "pre_send_failed" for r in ordered):
+            state = "blocked"  # one alternate concept has already been submitted
         elif any(status not in KNOWN for status in statuses):
-            state = "blocked"
+            if (last == "policy_blocked"
+                and ordered[-1].get("error") == "V2_IMAGE_THIRD_PARTY_SIMILARITY_REFUSAL"
+                and all(s in KNOWN for s in statuses[:-1]) and sends < MAX_SENDS):
+                state = "retry_pending"  # legacy first refusal may be reframed once
+            else:
+                state = "blocked"
         elif sends >= MAX_SENDS or (last == "pre_send_failed" and presends >= MAX_PRE_SEND):
             state = "exhausted"
         else:

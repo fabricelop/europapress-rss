@@ -17,7 +17,7 @@ try:
 except ImportError:
     from image_intake_v2 import validate_job, fingerprint
 
-def proposed_job(row, *, attempt=1, nonce=None):
+def proposed_job(row, *, attempt=1, nonce=None, prompt_variant="editorial"):
     if row.get("status") not in ("captured_review","ready"):
         raise ValueError("V2_IMAGE_EDITORIAL_NOT_CAPTURED")
     tid=row.get("trend_id")
@@ -33,6 +33,8 @@ def proposed_job(row, *, attempt=1, nonce=None):
     # 100+, preserving each prior command ID rather than overwriting it.
     if type(attempt) is not int or not 1<=attempt<=9999:
         raise ValueError("V2_IMAGE_ATTEMPT_INVALID")
+    if prompt_variant not in ("editorial", "original_metaphor"):
+        raise ValueError("V2_IMAGE_PROMPT_VARIANT_INVALID")
     if nonce is None:nonce=secrets.token_hex(12)
     if not isinstance(nonce,str) or not 8<=len(nonce)<=60 or not all(ch.isalnum() or ch in "_-" for ch in nonce):
         raise ValueError("V2_IMAGE_NONCE_INVALID")
@@ -69,10 +71,46 @@ def proposed_job(row, *, attempt=1, nonce=None):
             "En sucesos graves no hagas humor a costa de víctimas. Si la causa "
             "de la tendencia no está confirmada, evita presentar hipótesis como hechos. "
             "No publiques en redes ni modifiques GitHub.")
+    if prompt_variant == "original_metaphor":
+        # One alternate concept, grounded in the EXACT news story; never make
+        # an unrelated generic gag simply to fill an empty image slot.
+        context=" ".join(answer.split())[:1800]
+        prompt=("TT_V2_IMAGE_JOB_V1 "+command+" "+tid+" | "
+                "Este es un chat nuevo. Usa ImageGen para generar UNA imagen "
+                "editorial ORIGINAL (mínimo 1024px) SOLO si la ilustración "
+                "puede representar fielmente esta tendencia y su noticia. "
+                "Tendencia: "+str(row.get("name") or tid)+". "
+                "HECHOS YA CONTRASTADOS (no investigar, no cambiar): "+context+". "
+                "DIRECCIÓN CREATIVA ALTERNATIVA: Inventa una escena nueva "
+                "y visualmente distinta de cualquier escena, personaje o "
+                "material de una franquicia. Mantén visibles el TIPO DE HECHO "
+                "(estreno, decisión judicial, partido, declaración, accidente, "
+                "etc.) y AL MENOS DOS ELEMENTOS CONCRETOS extraídos de estos "
+                "hechos, mediante acciones, contexto o personajes por su "
+                "función, sin inventar datos. El vínculo con esta tendencia "
+                "debe resultar evidente, incluso sin rótulos. Si el público "
+                "no podría relacionar el gag con el acontecimiento descrito, "
+                "la imagen NO sirve: jamás sustituyas la noticia por una "
+                "escena genérica de personas desorganizadas, reuniones, "
+                "oficinas, aplausos o superhéroes inventados sin contexto. "
+                "No copies rostros de actores, personajes, atuendos, "
+                "símbolos distintivos, poses, fotogramas, ilustraciones "
+                "ni composiciones de terceros. Puedes representar el "
+                "acontecimiento desde un ángulo independiente, como sus "
+                "consecuencias, el público o el entorno reconocible, "
+                "con personas completamente originales. "
+                "Una sola escena, humor relacionado con la noticia, "
+                "tinta y acuarela, profundidad, expresiones, sin texto, "
+                "collage ni marcas de agua; nunca humor a costa de víctimas. "
+                "DECISIÓN: Si no existe una idea visual original que respete "
+                "simultáneamente la noticia y estas condiciones, NO crees "
+                "una imagen: responde SOLO con el código exacto "
+                "TT_V2_IMAGE_SKIP_NO_RELEVANT_GAG. "
+                "No publiques, no modifiques GitHub ni investigues más.")
     result={"version":1,"trend_id":tid,"revision":revision,"attempt":attempt,
             "command_id":command,
             "editorial_sha256":fingerprint(answer),"prompt":prompt,
-            "state":"pending_imagegen"}
+            "prompt_variant":prompt_variant,"state":"pending_imagegen"}
     validate_job(result)
     return result
 

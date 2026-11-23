@@ -97,6 +97,21 @@ class SameChatTests(unittest.TestCase):
                 timeout=480, clock=lambda: next(ticks),
                 sleep=lambda _: self.fail("No debe esperar ni reintentar tras un rechazo"))
     
+    def test_relevant_gag_skip_is_explicit_terminal_not_timeout(self):
+        class NoGagPage:
+            url=CHAT
+            def evaluate(self, script):
+                self_outer.assertIn("TT_V2_IMAGE_SKIP_NO_RELEVANT_GAG", script)
+                self_outer.assertIn("data-message-author-role", script)
+                return {"ready": False, "reason": "no_relevant_original_gag"}
+        self_outer=self
+        with self.assertRaisesRegex(RuntimeError,"V2_IMAGE_NO_RELEVANT_GAG"):
+            same.original_from_same_page(
+                NoGagPage(), {"command_id":"v2-img-test",
+                               "conversation_url": CHAT},
+                timeout=480, clock=itertools.count().__next__,
+                sleep=lambda _: self.fail("No se esperan imágenes irrelevantes"))
+
     def test_wrong_chat_url_is_rejected_immediately(self):
         class WrongPage:
             url="https://chatgpt.com/c/not-the-original"
