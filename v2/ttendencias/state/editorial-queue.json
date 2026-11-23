@@ -37072,25 +37072,15 @@
     "trv2-662c47996b6d374a0367e4d6": {
       "trend_id": "trv2-662c47996b6d374a0367e4d6",
       "name": "Mosquera",
-      "revision": 27,
-      "status": "in_progress",
+      "revision": 28,
+      "status": "pending",
       "reason": "retry_after_incident",
       "episode_token": "2377afeda4d20920",
-      "requested_at": "2026-11-23T05:20:28.501770+00:00",
-      "updated_at": "2026-11-23T05:20:28.501770+00:00",
+      "requested_at": "2026-11-23T05:23:34.421418+00:00",
+      "updated_at": "2026-11-23T05:23:34.421418+00:00",
       "previous_explanation": null,
-      "attempts": 1,
+      "attempts": 0,
       "previous_attempts": [
-        {
-          "revision": 17,
-          "status": "in_progress",
-          "attempts": 1,
-          "chat_url": null,
-          "started_at": "2026-11-23T04:50:46.197559+00:00",
-          "send_intent_at": null,
-          "incident_reason": "chat_not_ready",
-          "archived_at": "2026-11-23T04:53:03.455248+00:00"
-        },
         {
           "revision": 18,
           "status": "in_progress",
@@ -37180,15 +37170,19 @@
           "send_intent_at": null,
           "incident_reason": "chat_not_ready",
           "archived_at": "2026-11-23T05:20:28.501770+00:00"
+        },
+        {
+          "revision": 27,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-11-23T05:21:10.966536+00:00",
+          "send_intent_at": null,
+          "incident_reason": "chat_not_ready",
+          "archived_at": "2026-11-23T05:23:34.421418+00:00"
         }
       ],
-      "incident_retries": 26,
-      "lease": {
-        "token": "6cfddf6480a9ecdc055b4355d56c89c2794bf0dde596bee6",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-11-23T05:21:10.966536+00:00",
-        "expires_at": "2026-11-23T06:01:10.966536+00:00"
-      }
+      "incident_retries": 27
     },
     "trv2-52430e974e1c3f299c46bef4": {
       "trend_id": "trv2-52430e974e1c3f299c46bef4",
@@ -38209,8 +38203,8 @@
     "trv2-52b631a76312142d5d3608e1",
     "trv2-d143e1db808fba3d69e5fd63",
     "trv2-54a1e2c35200c8a787f967ad",
-    "trv2-662c47996b6d374a0367e4d6",
-    "trv2-52430e974e1c3f299c46bef4"
+    "trv2-52430e974e1c3f299c46bef4",
+    "trv2-662c47996b6d374a0367e4d6"
   ],
   "effects_enabled": false
 }
