@@ -96,24 +96,47 @@
    published.type="button";published.disabled=!!item.published_at;
    published.title="Registrar una publicación ya realizada en X";
    published.addEventListener("click",()=>void action(item,"published"));
-   controls.append(red,remove,post,published);card.append(controls);list.append(card);
+   controls.append(red,remove,post);
+   // BOL uses the approved related trend image. No publication or PU action.
+   if(item.origin==="trend_hourly"&&item.image_url){
+    const pia=node("button","publish-action","P-IA");pia.type="button";
+    pia.disabled=!!item.published_at;
+    pia.title="Compartir imagen IA y texto preparado para X";
+    pia.addEventListener("click",async()=>{
+     pia.disabled=true;
+     try{
+      const response=await fetch(item.image_url,{cache:"no-store"});
+      if(!response.ok)throw Error("No se ha podido obtener la imagen.");
+      const blob=await response.blob();
+      const ext={"image/png":"png","image/jpeg":"jpg","image/webp":"webp"}[blob.type];
+      if(!ext)throw Error("La imagen no tiene un formato compatible.");
+      const file=new File([blob],item.id+"."+ext,{type:blob.type});
+      const text=item.x_text+"\n"+publicSite;
+      if(navigator.canShare?.({files:[file]})&&navigator.share){
+       await navigator.share({files:[file],text});
+      }else{
+       const url=URL.createObjectURL(blob),link=node("a");
+       link.href=url;link.download=file.name;document.body.append(link);link.click();link.remove();
+       setTimeout(()=>URL.revokeObjectURL(url),60000);
+       let message="Imagen descargada. Adjunta el archivo al publicar en X.";
+       try{await navigator.clipboard.writeText(text);message="Imagen descargada y texto copiado. Adjunta la imagen al publicar en X.";}catch{}
+       $("news-error").textContent=message;$("news-error").hidden=false;
+      }
+     }catch(error){
+      if(error?.name!=="AbortError"){
+       $("news-error").textContent=error?.message||"No se ha podido compartir la imagen IA.";
+       $("news-error").hidden=false;
+      }
+     }finally{pia.disabled=!!item.published_at;}
+    });
+    controls.append(pia);
+   }
+   controls.append(published);card.append(controls);list.append(card);
    if(item.origin==="trend_hourly"){
     const extra=node("div","news-derived-tools");
     const copy=node("button","publish-action","Copiar texto X");copy.type="button";
     copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(item.x_text+" "+publicSite);copy.textContent="Copiado ✓";}catch{copy.textContent="No se pudo copiar";}});
     extra.append(copy);
-    if(item.image_url){
-     const photo=node("button","publish-action","Compartir imagen");photo.type="button";
-     photo.addEventListener("click",async()=>{
-      try{
-       const response=await fetch(item.image_url);if(!response.ok)throw Error("Fallo de imagen");
-       const blob=await response.blob();if(!blob.type.startsWith("image/"))throw Error("Formato de imagen");
-       const file=new File([blob],"ttactualidad."+(blob.type==="image/jpeg"?"jpg":"png"),{type:blob.type});
-       if(navigator.canShare?.({files:[file]}))await navigator.share({files:[file],text:item.x_text+" "+publicSite});
-       else window.open(item.image_url,"_blank","noopener,noreferrer");
-      }catch{window.open(item.image_url,"_blank","noopener,noreferrer");}
-     });extra.append(photo);
-    }
     card.append(extra);
    }
   }
