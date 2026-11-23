@@ -1,0 +1,26 @@
+name: Trend permalink full private Worker regression (staging)
+on:
+  push:
+    branches: [fix/trends-permalink-full-tests-20261123]
+permissions:
+  contents: read
+jobs:
+  node-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /v2/ttendencias/private-worker/**
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Same full npm suite as the production deployment, without Cloudflare
+        working-directory: v2/ttendencias/private-worker
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+          npm test
