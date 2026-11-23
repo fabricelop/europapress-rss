@@ -39648,12 +39648,12 @@
       "trend_id": "trv2-2204370f0a85b2e9310bea27",
       "name": "Telemadrid",
       "revision": 2,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reexplanation",
       "episode_token": "9f907e9504cf79f2",
       "requested_at": "2026-11-23T19:25:32.121695+00:00",
       "updated_at": "2026-11-23T19:25:32.121695+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "image_incident": {
         "project": "ttendencias-v2",
         "trend_id": "trv2-2204370f0a85b2e9310bea27",
@@ -39667,7 +39667,13 @@
       },
       "review_mode": "x",
       "review_hints": "Es por comparar Telemadrid con RTVE por las críticas de Feijóo a televisión española",
-      "incident_retries": 0
+      "incident_retries": 0,
+      "lease": {
+        "token": "0101e124c9b1c312871a70eeb2edeae7e0831b85e412e2bc",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-23T19:26:26.547283+00:00",
+        "expires_at": "2026-11-23T20:06:26.547283+00:00"
+      }
     }
   },
   "pending_count": 982,
