@@ -36957,25 +36957,15 @@
     "trv2-54a1e2c35200c8a787f967ad": {
       "trend_id": "trv2-54a1e2c35200c8a787f967ad",
       "name": "#ElChiringuitoenCuatro",
-      "revision": 22,
-      "status": "in_progress",
+      "revision": 23,
+      "status": "pending",
       "reason": "retry_after_incident",
       "episode_token": "0b77fda417ff756d",
-      "requested_at": "2026-11-23T02:54:54.643475+00:00",
-      "updated_at": "2026-11-23T02:54:54.643475+00:00",
+      "requested_at": "2026-11-23T02:59:23.885017+00:00",
+      "updated_at": "2026-11-23T02:59:23.885017+00:00",
       "previous_explanation": null,
-      "attempts": 1,
+      "attempts": 0,
       "previous_attempts": [
-        {
-          "revision": 12,
-          "status": "in_progress",
-          "attempts": 1,
-          "chat_url": null,
-          "started_at": "2026-11-23T01:54:30.072225+00:00",
-          "send_intent_at": null,
-          "incident_reason": "chat_not_ready",
-          "archived_at": "2026-11-23T01:56:54.340965+00:00"
-        },
         {
           "revision": 13,
           "status": "in_progress",
@@ -37065,15 +37055,19 @@
           "send_intent_at": null,
           "incident_reason": "chat_not_ready",
           "archived_at": "2026-11-23T02:54:54.643475+00:00"
+        },
+        {
+          "revision": 22,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-11-23T02:57:00.637958+00:00",
+          "send_intent_at": null,
+          "incident_reason": "chat_not_ready",
+          "archived_at": "2026-11-23T02:59:23.885017+00:00"
         }
       ],
-      "incident_retries": 21,
-      "lease": {
-        "token": "fed01810214d0a61b2f1722e0cbe3dac20ac9c12a4c7e2df",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-11-23T02:57:00.637958+00:00",
-        "expires_at": "2026-11-23T03:37:00.637958+00:00"
-      }
+      "incident_retries": 22
     }
   },
   "pending_count": 941,
@@ -38013,12 +38007,12 @@
     "trv2-2ddfd9ef83da4ae914b22fc8",
     "trv2-016010eecb161b3c8a9a1a57",
     "trv2-3a4e19bce2f120a158fcff32",
-    "trv2-54a1e2c35200c8a787f967ad",
     "trv2-bb0dae270d41eeaa76aac702",
     "trv2-52b631a76312142d5d3608e1",
     "trv2-9463d64bc8f511f6da8b9c31",
     "trv2-d143e1db808fba3d69e5fd63",
-    "trv2-611a651bc32d12a6366ae9ce"
+    "trv2-611a651bc32d12a6366ae9ce",
+    "trv2-54a1e2c35200c8a787f967ad"
   ],
   "effects_enabled": false
 }
