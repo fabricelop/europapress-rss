@@ -37792,13 +37792,13 @@
       "trend_id": "trv2-0c9c6aacfa75635afc2fce37",
       "name": "Formentor",
       "revision": 14,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "2a5999135c2333a9",
       "requested_at": "2026-11-23T09:11:19.292987+00:00",
       "updated_at": "2026-11-23T09:11:19.292987+00:00",
       "previous_explanation": null,
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 4,
@@ -37901,7 +37901,13 @@
           "archived_at": "2026-11-23T09:11:19.292987+00:00"
         }
       ],
-      "incident_retries": 13
+      "incident_retries": 13,
+      "lease": {
+        "token": "04d311d381714198e9d1d7fbd71be7ca349bcefbbacb0f21",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-23T09:13:18.360422+00:00",
+        "expires_at": "2026-11-23T09:53:18.360422+00:00"
+      }
     }
   },
   "pending_count": 947,
