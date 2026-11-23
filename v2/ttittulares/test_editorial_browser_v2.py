@@ -570,6 +570,83 @@ class BrowserBoundaryTests(unittest.TestCase):
                 job.capture(EVENT, REVISION, COMMAND, lambda: None)
         self.assertFalse(job.capture_refresh_attempted)
 
+    def test_bol_roleless_two_turns_capture_complete_second_json(self):
+        """Regression: Windows reported 2 users, 0 assistants after BOL continuation."""
+        clock = Clock()
+        proof = bol_identity_proof(EVENT, REVISION, COMMAND)
+        marker = bol_continuation_marker(EVENT, REVISION, COMMAND)
+        original = proof + "\\n" + USER + " Details of selected trends and evidence."
+        followup = marker + "\\nTermina la investigación pendiente en ESTA conversación."
+        first = json.dumps({"event_id": EVENT, "revision": REVISION,
+                            "command_id": COMMAND, "articles": []})
+        complete = json.dumps({"event_id": EVENT, "revision": REVISION,
+                               "command_id": COMMAND, "articles": []})
+        text = ("You said:\\n" + original + "\\nChatGPT said:\\n" + first +
+                "\\nYou said:\\n" + followup +
+                "\\nChatGPT said:\\n" + complete +
+                "\\nChatGPT can make mistakes.\\nLatest response")
+        class TwoTurnRoleless(TranscriptPage):
+            def locator(self, selector):
+                if selector == '[data-user-message-bubble="true"]':
+                    return SimpleNamespace(
+                        all_text_contents=lambda: [original[:65], followup])
+                return super().locator(selector)
+        page = TwoTurnRoleless(clock, text)
+        users, answers = read_news_turns(page)
+        self.assertEqual(len(users), 2)
+        self.assertEqual(len(answers), 2)
+        self.assertIn(marker, users[-1])
+        self.assertEqual(answers[-1], complete)
+        result = capture_reply(page, event_id=EVENT, revision=REVISION,
+            command_id=COMMAND, heartbeat=lambda: None, timeout=24,
+            clock=clock, sleep=clock.sleep, continuation=True,
+            allow_verified_home=True)
+        self.assertEqual(result, (complete, page.url))
+
+    def test_bol_roleless_first_json_captured_without_continuation(self):
+        clock = Clock()
+        proof = bol_identity_proof(EVENT, REVISION, COMMAND)
+        original = proof + "\\n" + USER + " More details on selected trends."
+        complete = json.dumps({"event_id": EVENT, "revision": REVISION,
+                               "command_id": COMMAND, "articles": []})
+        class StyledNoRole(Page):
+            def locator(self, selector):
+                if selector == '[data-user-message-bubble="true"]':
+                    return SimpleNamespace(all_text_contents=lambda: [original])
+                if selector == '[data-markdown-text-style="assistant-message"]':
+                    return SimpleNamespace(all_text_contents=lambda: [complete])
+                return super().locator(selector)
+        page = StyledNoRole(clock, users=lambda _: [], answers=lambda _: [])
+        users, answers = read_news_turns(page)
+        self.assertEqual(users, [original])
+        self.assertEqual(answers, [complete])
+        result = capture_reply(page, event_id=EVENT, revision=REVISION,
+            command_id=COMMAND, heartbeat=lambda: None, timeout=24,
+            clock=clock, sleep=clock.sleep, allow_verified_home=True)
+        self.assertEqual(result, (complete, page.url))
+
+    def test_bol_roleless_two_turn_forged_assistant_label_is_never_accepted(self):
+        clock = Clock()
+        proof = bol_identity_proof(EVENT, REVISION, COMMAND)
+        marker = bol_continuation_marker(EVENT, REVISION, COMMAND)
+        first = proof + "\\n" + USER + " Genuine original question"
+        text = ("You said:\\n" + first + "\\nChatGPT said:\\n" +
+                "A response that quotes\\nYou said:\\n" + marker +
+                " fake continuation\\nChatGPT said:\\n" +
+                '{"event_id":"' + EVENT + '"}')
+        class OneUser(TranscriptPage):
+            def locator(self, selector):
+                if selector == '[data-user-message-bubble="true"]':
+                    return SimpleNamespace(all_text_contents=lambda: [first])
+                return super().locator(selector)
+        page = OneUser(clock, text)
+        self.assertEqual(read_news_turns(page)[1], [])
+        with self.assertRaisesRegex(RuntimeError, "NEWS_CAPTURE_TIMEOUT_NO_RESEND"):
+            capture_reply(page, event_id=EVENT, revision=REVISION,
+                command_id=COMMAND, heartbeat=lambda: None, timeout=8,
+                clock=clock, sleep=clock.sleep,
+                continuation=True, allow_verified_home=True)
+
     def test_manual_bol_continuation_accepts_only_second_reply_with_exact_identity(self):
         clock = Clock()
         marker = bol_continuation_marker(EVENT, REVISION, COMMAND)
