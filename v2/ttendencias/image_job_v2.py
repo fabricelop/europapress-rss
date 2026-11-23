@@ -17,7 +17,7 @@ try:
 except ImportError:
     from image_intake_v2 import validate_job, fingerprint
 
-def proposed_job(row, *, attempt=1, nonce=None):
+def proposed_job(row, *, attempt=1, nonce=None, prompt_variant="editorial"):
     if row.get("status") not in ("captured_review","ready"):
         raise ValueError("V2_IMAGE_EDITORIAL_NOT_CAPTURED")
     tid=row.get("trend_id")
@@ -33,6 +33,8 @@ def proposed_job(row, *, attempt=1, nonce=None):
     # 100+, preserving each prior command ID rather than overwriting it.
     if type(attempt) is not int or not 1<=attempt<=9999:
         raise ValueError("V2_IMAGE_ATTEMPT_INVALID")
+    if prompt_variant not in ("editorial", "original_metaphor"):
+        raise ValueError("V2_IMAGE_PROMPT_VARIANT_INVALID")
     if nonce is None:nonce=secrets.token_hex(12)
     if not isinstance(nonce,str) or not 8<=len(nonce)<=60 or not all(ch.isalnum() or ch in "_-" for ch in nonce):
         raise ValueError("V2_IMAGE_NONCE_INVALID")
@@ -69,10 +71,41 @@ def proposed_job(row, *, attempt=1, nonce=None):
             "En sucesos graves no hagas humor a costa de víctimas. Si la causa "
             "de la tendencia no está confirmada, evita presentar hipótesis como hechos. "
             "No publiques en redes ni modifiques GitHub.")
+    if prompt_variant == "original_metaphor":
+        # One genuinely different concept after an explicit likeness refusal.
+        # The editorial text and its hash remain unchanged: this is image-only.
+        context=" ".join(answer.split())[:420]
+        media=any(term in answer.casefold() for term in (
+            "marvel", "x-men", "vengadores", "superhéro", "superher", "disney",
+            "dc comics", "tráiler", "trailer", "película", "pelicula", "serie",
+            "cómic", "comic", "videojuego", "video game", "anime", "actor"))
+        concept=("Transforma la noticia sobre el regreso o reunión del equipo "
+                 "en una situación cotidiana absurda, con un coordinador inventado "
+                 "intentando reunir a un grupo de personas desorganizadas. "
+                 "Nada de superpoderes, visores, armaduras, trajes icónicos, "
+                 "rayos, logotipos ni elementos reconocibles de una franquicia. "
+                 if media else
+                 "Transforma el hecho en una metáfora cotidiana original, "
+                 "con personas inventadas, objetos corrientes y una acción nueva. ")
+        prompt=("TT_V2_IMAGE_JOB_V1 "+command+" "+tid+" | "
+                "Usa ImageGen AHORA para crear UNA imagen de humor gráfico ORIGINAL "
+                "de 1024px o más. Es un intento alternativo tras un rechazo por "
+                "similitud a contenido de terceros: NO reproduzcas ni imites "
+                "personajes, actores, apariencias, escenas, poses, vestuarios, "
+                "símbolos ni composiciones reconocibles. "
+                "Tema informativo, NO referencia visual: "+str(row.get("name") or tid)+". "
+                "Contexto factual únicamente, sin copiar la escena descrita: "+context+". "
+                "DIRECCIÓN CREATIVA DIFERENTE: "+concept+
+                "Inventa un gag autónomo que se entienda en un vistazo, "
+                "con profundidad, expresiones, tinta y acuarela y acabado "
+                "editorial profesional. Solo una escena narrativa y una "
+                "metáfora visual, sin collage, paneles, rótulos, marcas de agua "
+                "ni texto. Si hay víctimas, no hagas humor a su costa. "
+                "No publiques ni modifiques GitHub.")
     result={"version":1,"trend_id":tid,"revision":revision,"attempt":attempt,
             "command_id":command,
             "editorial_sha256":fingerprint(answer),"prompt":prompt,
-            "state":"pending_imagegen"}
+            "prompt_variant":prompt_variant,"state":"pending_imagegen"}
     validate_job(result)
     return result
 
