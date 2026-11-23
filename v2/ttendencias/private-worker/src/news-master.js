@@ -86,6 +86,62 @@ export function validateHourly(raw){
  return items;
 }
 
+// Private, click-only same-origin BOL image read. Browsers on V2 have a
+// self-only connect-src CSP, so they must NEVER fetch raw.githubusercontent.com
+// directly. Resolve images through the validated BOL feed, not client URLs.
+// Does not touch D1, publication state, or any image visibility preference.
+export async function readBolImage(request,{fetcher=fetch}={}){
+ const failure=(message,status)=>new Response(JSON.stringify({error:message}),{
+  status,headers:{"Content-Type":"application/json; charset=utf-8",
+                  "Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
+ if(request.method!=="GET")return failure("method_not_allowed",405);
+ const path=new URL(request.url).pathname;
+ const match=/^\/api\/news-master-image\/(ttn2-[a-f0-9]{24})$/.exec(path);
+ if(!match)return failure("invalid_news_identity",400);
+ try{
+  const feedResponse=await fetcher(HOURLY_URL,{headers:{Accept:"application/json"},
+   cf:{cacheTtl:60,cacheEverything:true}});
+  if(!feedResponse.ok)return failure("bol_feed_unavailable",503);
+  const raw=await feedResponse.text();
+  if(raw.length>8000000)return failure("bol_feed_unavailable",503);
+  const item=validateHourly(JSON.parse(raw)).find(x=>x.id===match[1]);
+  if(!item?.image_url)return failure("bol_image_not_available",404);
+  const file=item.image_url.slice(IMAGE_PREFIX.length);
+  const pinned=/^(trv2-[a-f0-9]{24})-r[1-9][0-9]*-([a-f0-9]{24})\.(png|jpg|webp)$/.exec(file);
+  const stable=/^(trv2-[a-f0-9]{24})\.image$/.exec(file);
+  if((!pinned&&!stable)||!item.trend_ids.includes((pinned||stable)[1]))
+   return failure("bol_image_identity_invalid",404);
+  // Only a pinned, validated GitHub original is fetched; no user URL, redirect
+  // parameter, arbitrary GitHub path, or browser cross-origin request.
+  const upstream=await fetcher(item.image_url,{headers:{Accept:"image/*"},
+   cf:{cacheTtl:pinned?300:0,cacheEverything:!!pinned}});
+  if(!upstream.ok)return failure("bol_image_missing",404);
+  const buffer=await upstream.arrayBuffer();
+  if(buffer.byteLength<100000||buffer.byteLength>8388608)
+   return failure("bol_image_size_invalid",502);
+  const bytes=new Uint8Array(buffer);
+  const png=bytes.slice(0,8).every((value,i)=>value===[137,80,78,71,13,10,26,10][i]);
+  const jpg=bytes[0]===255&&bytes[1]===216&&bytes[2]===255;
+  const webp=String.fromCharCode(...bytes.slice(0,4))==="RIFF"&&
+   String.fromCharCode(...bytes.slice(8,12))==="WEBP";
+  const mime=png?"image/png":jpg?"image/jpeg":webp?"image/webp":null;
+  const extension={"image/png":"png","image/jpeg":"jpg","image/webp":"webp"}[mime];
+  if(!mime||(pinned&&pinned[3]!==extension))
+   return failure("bol_image_format_invalid",502);
+  if(pinned){
+   const digest=new Uint8Array(await crypto.subtle.digest("SHA-256",buffer));
+   const hash=[...digest].map(x=>x.toString(16).padStart(2,"0")).join("");
+   if(!hash.startsWith(pinned[2]))return failure("bol_image_integrity_invalid",502);
+  }
+  return new Response(buffer,{status:200,headers:{
+   "Content-Type":mime,"Cache-Control":"private, no-store, max-age=0",
+   "X-Content-Type-Options":"nosniff","Cross-Origin-Resource-Policy":"same-origin",
+   "Content-Disposition":"inline"}});
+ }catch{
+  return failure("bol_image_read_unavailable",503);
+ }
+}
+
 export function mergeHourly(master,hourly){
  const ids=new Set(master.items.map(x=>x.id));
  const titleKey=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
