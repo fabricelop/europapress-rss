@@ -37694,14 +37694,14 @@
     "trv2-0c9c6aacfa75635afc2fce37": {
       "trend_id": "trv2-0c9c6aacfa75635afc2fce37",
       "name": "Formentor",
-      "revision": 7,
-      "status": "in_progress",
+      "revision": 8,
+      "status": "pending",
       "reason": "retry_after_incident",
       "episode_token": "2a5999135c2333a9",
-      "requested_at": "2026-11-23T08:29:00.103396+00:00",
-      "updated_at": "2026-11-23T08:29:00.103396+00:00",
+      "requested_at": "2026-11-23T08:36:45.053786+00:00",
+      "updated_at": "2026-11-23T08:36:45.053786+00:00",
       "previous_explanation": null,
-      "attempts": 1,
+      "attempts": 0,
       "previous_attempts": [
         {
           "revision": 1,
@@ -37762,15 +37762,19 @@
           "send_intent_at": null,
           "incident_reason": "chat_not_ready",
           "archived_at": "2026-11-23T08:29:00.103396+00:00"
+        },
+        {
+          "revision": 7,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-11-23T08:34:23.847022+00:00",
+          "send_intent_at": null,
+          "incident_reason": "chat_not_ready",
+          "archived_at": "2026-11-23T08:36:45.053786+00:00"
         }
       ],
-      "incident_retries": 6,
-      "lease": {
-        "token": "6f73aace5181a8a73acede50e6f8c40abae18990300e8f58",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-11-23T08:34:23.847022+00:00",
-        "expires_at": "2026-11-23T09:14:23.847022+00:00"
-      }
+      "incident_retries": 7
     }
   },
   "pending_count": 947,
@@ -38717,11 +38721,11 @@
     "trv2-52430e974e1c3f299c46bef4",
     "trv2-662c47996b6d374a0367e4d6",
     "trv2-1542f4712e897fa721934714",
-    "trv2-0c9c6aacfa75635afc2fce37",
     "trv2-db4a3b6ad6770cc4cb92534f",
     "trv2-9e7d8e0b929cdcbfeabd1fbc",
     "trv2-189bfbcab9257173abc9e5a5",
-    "trv2-28c19fa4b7af28fcce5d074e"
+    "trv2-28c19fa4b7af28fcce5d074e",
+    "trv2-0c9c6aacfa75635afc2fce37"
   ],
   "effects_enabled": false
 }
