@@ -9,7 +9,7 @@ from unittest.mock import patch
 from .editorial_browser_v2 import (
     ChromeJob, STOP, authenticated_session, capture_reply, confirm_user_turn, listener_process_ids,
     verify_endpoint_owned, read_news_turns, fresh_turn, fresh_home_page, image_fresh_chat_ready,
-    owned_chat_target_urls, bol_continuation_marker,
+    owned_chat_target_urls, bol_continuation_marker, wait_fresh_chat_composer,
 )
 from .probe_news_chat_response_v2 import PROBE, observe_probe
 from .probe_news_existing_chat_v2 import inspect_chat, validated_chat_url
@@ -185,6 +185,70 @@ class BrowserBoundaryTests(unittest.TestCase):
         self.assertFalse(image_fresh_chat_ready(tab('https://chatgpt.com/',1)))
         self.assertFalse(image_fresh_chat_ready(tab('https://evil.test/')))
         self.assertFalse(image_fresh_chat_ready(tab('http://chatgpt.com/')))
+
+    def test_bol_preflight_waits_for_empty_writable_home_in_same_tab(self):
+        clock = Clock()
+        class FreshPage:
+            @property
+            def url(self): return 'https://chatgpt.com/' if clock() >= 4 else 'https://chatgpt.com/c/old'
+            def locator(self, selector):
+                if selector == '[data-message-author-role="user"]':
+                    return SimpleNamespace(count=lambda: int(clock() < 4))
+                return SimpleNamespace(first=SimpleNamespace(
+                    count=lambda: 1, is_visible=lambda: clock() >= 6,
+                    is_enabled=lambda: clock() >= 6))
+        page = FreshPage()
+        composer, reason = wait_fresh_chat_composer(
+            page, timeout=15, clock=clock, sleep=clock.sleep)
+        self.assertIsNotNone(composer)
+        self.assertEqual(reason, 'FRESH_CHAT_VERIFIED')
+        self.assertEqual(clock.now, 6)
+
+    def test_bol_preflight_never_accepts_writable_old_conversation(self):
+        clock = Clock()
+        class UnsafePage:
+            url = 'https://chatgpt.com/g/g-news/c/old'
+            def locator(self, selector):
+                if selector == '[data-message-author-role="user"]':
+                    return SimpleNamespace(count=lambda: 1)
+                return SimpleNamespace(first=SimpleNamespace(
+                    count=lambda: 1, is_visible=lambda: True,
+                    is_enabled=lambda: True))
+        composer, reason = wait_fresh_chat_composer(
+            UnsafePage(), timeout=8, clock=clock, sleep=clock.sleep)
+        self.assertIsNone(composer)
+        self.assertEqual(reason, 'NONEMPTY_OR_UNSAFE_FRESH_TAB')
+        self.assertEqual(clock.now, 8)
+
+    def test_bol_preflight_reports_missing_composer_without_sending(self):
+        clock = Clock()
+        class BlankPage:
+            url = 'https://chatgpt.com/'
+            def locator(self, selector):
+                if selector == '[data-message-author-role="user"]':
+                    return SimpleNamespace(count=lambda: 0)
+                return SimpleNamespace(first=SimpleNamespace(
+                    count=lambda: 0, is_visible=lambda: False,
+                    is_enabled=lambda: False))
+        composer, reason = wait_fresh_chat_composer(
+            BlankPage(), timeout=8, clock=clock, sleep=clock.sleep)
+        self.assertIsNone(composer)
+        self.assertEqual(reason, 'COMPOSER_MISSING')
+
+    def test_bol_fresh_send_refuses_chat_that_changed_after_open(self):
+        from . import editorial_browser_v2 as mod
+        class ChangedPage:
+            url = 'https://chatgpt.com/c/old'
+        job = object.__new__(ChromeJob)
+        job.page = ChangedPage()
+        job.composer = SimpleNamespace()
+        job.sent = False
+        job.browser = None
+        with patch.object(mod, 'owned_chat_target_urls', return_value=set()):
+            with self.assertRaisesRegex(RuntimeError, 'NEWS_FRESH_CHAT_CHANGED_NO_SEND'):
+                job.send_once('Do not send')
+        self.assertEqual(job.fresh_chat_diagnostic, 'NONEMPTY_OR_UNSAFE_AT_SEND')
+        self.assertTrue(job.sent)
 
     def test_visible_assistant_reply_with_role_user_is_captured(self):
         clock = Clock()

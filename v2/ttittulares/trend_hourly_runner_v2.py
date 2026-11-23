@@ -314,6 +314,18 @@ def perform(root, *, selection, browser_factory=ChromeJob):
                             key: captured_observation[key] for key in allowed
                             if key in captured_observation and
                             type(captured_observation[key]) in (bool, int)}
+                # Safe, content-free diagnosis for a pre-send failure:
+                # never store the tab URL, DOM, account, prompt or credentials.
+                fresh_code = getattr(browser, "fresh_chat_diagnostic", None)
+                if isinstance(fresh_code, str) and fresh_code in (
+                        "NOT_STARTED", "COMPOSER_MISSING",
+                        "COMPOSER_INSPECTION_UNAVAILABLE",
+                        "NONEMPTY_OR_UNSAFE_FRESH_TAB",
+                        "NONEMPTY_OR_UNSAFE_AT_SEND", "FRESH_CHAT_VERIFIED"):
+                    journal["fresh_chat_diagnostic"] = fresh_code
+                fresh_count = getattr(browser, "fresh_chat_attempts", None)
+                if type(fresh_count) is int and 0 <= fresh_count <= 2:
+                    journal["fresh_chat_attempts"] = fresh_count
                 # Metadata only: show whether a verified, same-chat completion
                 # was attempted, without storing its prompt or conversation URL.
                 journal["continuation_attempted"] = bool(
