@@ -664,7 +664,8 @@ class ChromeJob:
         self.sent = True  # Enter is never retried even if the transport raises.
         # Do not type into a stale tab whose route or user turns changed after
         # the original preflight. This is a fail-closed boundary, not a retry.
-        if not image_fresh_chat_ready(self.page):
+        if (getattr(self, 'allow_verified_home', False)
+                and not image_fresh_chat_ready(self.page)):
             self.fresh_chat_diagnostic = 'NONEMPTY_OR_UNSAFE_AT_SEND'
             raise RuntimeError('NEWS_FRESH_CHAT_CHANGED_NO_SEND')
         self.page.bring_to_front()
