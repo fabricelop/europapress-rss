@@ -37,6 +37,28 @@ STOP = '[data-testid="stop-button"],button[aria-label*="Stop"],button[aria-label
 # The same account can open a fresh conversation under a custom GPT route.
 # Its identity still has to be proven from exactly one USER turn below.
 CHAT = re.compile(r'https://chatgpt\.com/(?:c/[A-Za-z0-9-]+|g/[A-Za-z0-9_-]+/c/[A-Za-z0-9-]+)/?\Z')
+def load_bol_capture_json(payload):
+    """The BOL browser bundle stays standalone in legacy News installations.
+
+    Normalize *only* Markdown punctuation escapes within HTTPS evidence URLs.
+    The complete BOL contract performs identity, source and duplicate checks
+    after capture. Never import BOL's runner/contract from this shared module.
+    """
+    try:
+        return json.loads(payload)
+    except json.JSONDecodeError:
+        pass
+    url_field = re.compile(
+        r'("url"\s*:\s*")(https(?:\\:|:)(?:\\/|/){2}[^"\r\n]{0,2500})(")'
+    )
+    repaired = url_field.sub(
+        lambda match: (match.group(1) +
+                       match.group(2).replace(r"\:", ":").replace(r"\.", ".") +
+                       match.group(3)),
+        payload)
+    return json.loads(repaired)
+
+
 AUTHENTICATED_SESSION = '''async () => {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 10000);
@@ -637,8 +659,7 @@ def capture_reply(page, *, event_id, revision, command_id, heartbeat,
                     if candidate.endswith('```'):
                         candidate = candidate[:-3].strip()
                     try:
-                        from .trend_hourly_contract_v2 import load_bol_json
-                        bol_reply = load_bol_json(candidate)
+                        bol_reply = load_bol_capture_json(candidate)
                     except (ValueError, TypeError):
                         bol_reply = None
                     if (isinstance(bol_reply, dict) and
