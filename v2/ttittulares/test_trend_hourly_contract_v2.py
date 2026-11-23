@@ -61,6 +61,18 @@ class HourlyContractTests(unittest.TestCase):
         self.top, self.queue = trend_data()
         self.visible = {"visibility": [{"trend_id": ID, "revision": 2, "visible": 1}]}
 
+    def test_manual_bol_installer_preserves_own_renewed_auth_seed_on_upgrade(self):
+        source = (Path(__file__).parent / 'Install-Trend-News-Hourly-V2.ps1'
+                 ).read_text(encoding='utf-8')
+        self.assertIn("$previousSettings=Join-Path $root 'settings.json'", source)
+        self.assertIn("$privateRoot=[IO.Path]::GetFullPath((Join-Path $root 'auth-seeds'))", source)
+        self.assertIn("$parent.Equals($privateRoot,[StringComparison]::OrdinalIgnoreCase)", source)
+        self.assertIn("Join-Path $resolved 'Local State'", source)
+        self.assertIn("$SeedProfile=$resolved", source)
+        self.assertIn("if(-not $SeedProfile)", source)
+        self.assertIn("Join-Path $oldRoot 'AuthSeed'", source)
+        self.assertIn("TT_HOURLY_AUTOMATIC_DISABLED=YES", source)
+
     def test_bol_uses_the_exact_proven_trends_v2_inspector_without_sharing_profile(self):
         from .trend_hourly_runner_v2 import BOL_PROFILE_INSPECTOR
         from ..ttendencias.chrome_profile_process_v2 import (
