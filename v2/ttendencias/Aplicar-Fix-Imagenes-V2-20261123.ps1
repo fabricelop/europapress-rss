@@ -37,8 +37,8 @@ function Image-Processes {
     @(
       Get-CimInstance Win32_Process -ErrorAction Stop | Where-Object {
           $_.Name -match '^(python|pythonw|py)\.exe$' -and
-          $_.CommandLine -and $_.CommandLine.Contains($root) -and
-          $_.CommandLine -match '(image_daemon_v2|image_worker_v2)\.py'
+          $_.CommandLine -and
+          $_.CommandLine -match '(?i)(image_daemon_v2|image_worker_v2)\.py\b'
       }
     )
 }
@@ -115,8 +115,9 @@ try {
         $active = @(Image-Processes)
         # Un Chrome exclusivamente de imagen puede estar cerrando su perfil.
         $imageChromes = @(Get-CimInstance Win32_Process -Filter "Name='chrome.exe'" -ErrorAction Stop |
-           Where-Object { $_.CommandLine -and $_.CommandLine.Contains($root) -and
-              $_.CommandLine.Contains('ChromeProfileImages') })
+           Where-Object { $_.CommandLine -and
+              $_.CommandLine.IndexOf($root, [StringComparison]::OrdinalIgnoreCase) -ge 0 -and
+              $_.CommandLine.IndexOf('ChromeProfileImages', [StringComparison]::OrdinalIgnoreCase) -ge 0 })
         if ($active.Count -eq 0 -and $imageChromes.Count -eq 0) { break }
         if ((Get-Date) -ge $until) { throw 'TT_V2_IMAGE_FIX_DRAIN_TIMEOUT_NO_FILES_CHANGED' }
         Start-Sleep -Seconds 10
