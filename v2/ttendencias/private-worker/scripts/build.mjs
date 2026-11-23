@@ -15,9 +15,12 @@ let app = await readFile(resolve(output, "app.js"), "utf8");
 const old = 'const BASE="https://raw.githubusercontent.com/fabricelop/europapress-rss/feature/ttactualidad-v2-clean/v2/ttendencias/state/";';
 if (app.includes(old)) app = app.replace(old, 'const BASE="/api/state/";');
 else if (!app.includes('const BASE="/api/state/";')) throw Error("V2 private data URL has changed: stop before shipping");
-const oldPublicUrl = 'const WEB_URL="https://fabricelop.github.io/europapress-rss/v2/";';
-if (!app.includes(oldPublicUrl)) throw Error("Old public tweet URL not found; stop build");
-app = app.replace(oldPublicUrl, 'const WEB_URL="https://ttactualidad.rainyraven22.chatgpt.site/";');
+// The source already contains the canonical, stable V1 trend permalink base.
+// Never rewrite it to the homepage (nor accept the obsolete GitHub Pages URL).
+const correctPublicUrl = 'const WEB_URL="https://ttactualidad.rainyraven22.chatgpt.site/tendencias/";';
+if (!app.includes(correctPublicUrl) ||
+    app.includes("https://fabricelop.github.io/europapress-rss/v2/"))
+  throw Error("The V1 trend permalink base is missing or obsolete; stop build");
 const radarFunction = [
 'function updateRadar(capturedAt){',
 ' const root=document.getElementById("results");',
