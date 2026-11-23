@@ -72,6 +72,7 @@ IMAGE_FAILURE_DETAILS = {
     "V2_IMAGE_SEND_UNCERTAIN_NO_RESEND": "El envío quedó sin confirmar. Debe recuperarse la misma conversación.",
     "V2_IMAGE_NOT_READY": "No se recuperó una imagen terminada dentro del tiempo de espera.",
     "V2_IMAGE_THIRD_PARTY_SIMILARITY_REFUSAL": "ImageGen rechazó esta ilustración por parecido con contenido de terceros. Se conserva el texto y se continúa con las demás imágenes.",
+    "V2_IMAGE_NO_RELEVANT_GAG": "No se encontró una ilustración original suficientemente relacionada con la tendencia. Se conserva la explicación sin imagen y continúa la cola.",
     "V2_IMAGE_CHAT_CHANGED": "La conversación no coincide con la asignada a esta imagen.",
     "V2_IMAGE_WRONG_CHAT_JOB": "La conversación no contiene el encargo exacto de esta imagen.",
     "V2_IMAGE_EDITORIAL_CHAT_NOT_VERIFIED": "No se pudo verificar el contexto editorial de la imagen.",
@@ -107,7 +108,8 @@ def safe_image_failure(exc, *, reframe_attempted=False):
     else:
         code = "V2_IMAGE_WORKER_FAILED"
     return {"code": code, "detail_safe": IMAGE_FAILURE_DETAILS[code],
-            "retry_mode": ("none" if reframe_attempted else "original_metaphor_once")
+            "retry_mode": "none" if code == "V2_IMAGE_NO_RELEVANT_GAG"
+            else ("none" if reframe_attempted else "original_metaphor_once")
             if code == "V2_IMAGE_THIRD_PARTY_SIMILARITY_REFUSAL"
             else "new_chat_replace_previous" if code in (
                 "V2_IMAGE_SEND_UNVERIFIED_NO_RESEND", "V2_IMAGE_SEND_UNCERTAIN_NO_RESEND",
@@ -746,7 +748,9 @@ def run_one(row, attempt, *, api, auth, manual_request=None):
     except Exception as exc:
         # If submission or capture was uncertain, the next bounded attempt
         # uses a new chat and command; the latest successful raster replaces the old one.
-        if str(exc) == "V2_IMAGE_THIRD_PARTY_SIMILARITY_REFUSAL":
+        if str(exc) == "V2_IMAGE_NO_RELEVANT_GAG":
+            record["status"] = "policy_blocked"
+        elif str(exc) == "V2_IMAGE_THIRD_PARTY_SIMILARITY_REFUSAL":
             record["status"] = (
                 "policy_blocked" if job["prompt_variant"] == "original_metaphor"
                 else "failed")
