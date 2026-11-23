@@ -17,7 +17,30 @@ $repo='https://github.com/fabricelop/europapress-rss.git'
 $user=[Security.Principal.WindowsIdentity]::GetCurrent().Name
 $git=(Get-Command git.exe -ErrorAction Stop).Source
 $py=(Get-Command py.exe -ErrorAction Stop).Source
-if(-not $SeedProfile){$SeedProfile=Join-Path $oldRoot 'AuthSeed'}
+if(-not $SeedProfile){
+ $SeedProfile=Join-Path $oldRoot 'AuthSeed'
+ # A user-reauthenticated BOL-only seed is preferred across subsequent
+ # installations. Never pick an arbitrary path from settings.json: allow only
+ # one immediate child below this worker's private auth-seeds directory.
+ $previousSettings=Join-Path $root 'settings.json'
+ if(Test-Path -LiteralPath $previousSettings){
+  try{
+   $saved=Get-Content -LiteralPath $previousSettings -Raw|ConvertFrom-Json
+   $privateRoot=[IO.Path]::GetFullPath((Join-Path $root 'auth-seeds')).TrimEnd('\')
+   $candidate=[string]$saved.seed_profile
+   if($candidate){
+    $resolved=[IO.Path]::GetFullPath($candidate)
+    $parent=[IO.Path]::GetDirectoryName($resolved).TrimEnd('\')
+    if($parent.Equals($privateRoot,[StringComparison]::OrdinalIgnoreCase) -and
+       (Test-Path -LiteralPath (Join-Path $resolved 'Local State'))){
+     $SeedProfile=$resolved
+    }
+   }
+  }catch{
+   # An invalid/older settings file never overrides the original safe default.
+  }
+ }
+}
 if(-not (Test-Path -LiteralPath (Join-Path $SeedProfile 'Local State'))){throw 'HOURLY_AUTH_SEED_MISSING'}
 if(-not $env:GITHUB_TOKEN -and -not $env:GH_TOKEN -and -not (Get-Command gh.exe -ErrorAction SilentlyContinue)){
  throw 'HOURLY_GITHUB_AUTH_REQUIRED'
