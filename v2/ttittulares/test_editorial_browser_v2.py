@@ -54,6 +54,12 @@ class TranscriptPage(Page):
 
 
 class BrowserBoundaryTests(unittest.TestCase):
+    def test_bol_capture_does_not_require_unbundled_hourly_contract(self):
+        # The legacy News installer packages this browser but not BOL's runner.
+        source = (Path(__file__).parent / 'editorial_browser_v2.py').read_text(encoding='utf-8')
+        self.assertIn('def load_bol_capture_json(payload):', source)
+        self.assertNotIn('from .trend_hourly_contract_v2 import load_bol_json', source)
+
     def test_existing_chat_probe_refuses_arbitrary_navigation(self):
         accepted = 'https://chatgpt.com/g/g-p-project/c/chat-123'
         self.assertEqual(validated_chat_url(accepted + '?model=foo'), accepted)
