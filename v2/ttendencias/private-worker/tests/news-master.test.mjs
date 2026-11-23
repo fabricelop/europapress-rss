@@ -94,3 +94,68 @@ test("PU records publication and activates R in the same write",async()=>{
   assert.equal(projectMaster(validateMaster(sample()),[{event_id:id,...table.get(id)}]).items[0].marked_red,true);
  }finally{globalThis.fetch=previousFetch;}
 });
+
+
+test("BOL PU survives a stale merged feed by rechecking the current BOL identity",async()=>{
+ const previousFetch=globalThis.fetch;
+ const bolId="ttn2-"+"b".repeat(24);
+ const bolItem={
+  id:bolId,origin:"trend_hourly",story_key:"marvel-trailer-doomsday-new-story",
+  title:"Marvel presenta un nuevo tráiler de Vengadores",
+  summary:"Un nuevo tráiler revela detalles de la película y sus protagonistas.",
+  body:"La película prepara su estreno y presenta material nuevo. ".repeat(15),
+  x_text:"Marvel presenta el tráiler oficial con material nuevo sobre la película y sus personajes.",
+  new_fact:"La película ha presentado el nuevo tráiler con detalles inéditos.",
+  trend_ids:["trv2-"+"c".repeat(24)],verified_at:t,image_url:null,
+  source_evidence:[
+   {url:"https://elpais.com/cultura/a",publisher:"El País",title:"Primer avance y nuevos detalles"},
+   {url:"https://theguardian.com/film/b",publisher:"The Guardian",title:"Marvel's latest trailer"}
+  ]
+ };
+ let verified=0, writes=0;
+ globalThis.fetch=async url=>{
+  const target=String(url);
+  if(target.includes("master-news.json"))return {ok:true,text:async()=>JSON.stringify(sample())};
+  if(target.includes("fresh_action_verify=")){
+   verified++;
+   return {ok:true,text:async()=>JSON.stringify({project:"ttittulares-v2",schema_version:1,kind:"trend_hourly_news",items:[bolItem]})};
+  }
+  // This is the previous cached BOL feed, still missing the newly written item.
+  return {ok:true,text:async()=>JSON.stringify({project:"ttittulares-v2",schema_version:1,kind:"trend_hourly_news",items:[]})};
+ };
+ const db={prepare(sql){return {
+  bind(...args){return {async first(){
+   if(sql.startsWith("SELECT suppressed_at"))return null;
+   if(sql.startsWith("INSERT")){writes++;return {event_id:args[0],action_at:t};}
+   return null;
+  }};},
+  async run(){return {success:true}}
+ };}};
+ const request={method:"POST",headers:new Headers(),json:async()=>({id:bolId,action:"published"})};
+ try{
+  const result=await actOnMaster(request,{MARKS_DB:db},{json:(body,status=200)=>({body,status}),sameOrigin:()=>true});
+  assert.equal(result.status,200);
+  assert.equal(result.body.id,bolId);
+  assert.equal(result.body.marked_red,true);
+  assert.equal(verified,1);
+  assert.equal(writes,1);
+ }finally{globalThis.fetch=previousFetch;}
+});
+
+test("PU cannot falsely label a BOL item deleted when GitHub freshness check fails",async()=>{
+ const previousFetch=globalThis.fetch;
+ globalThis.fetch=async url=>{
+  if(String(url).includes("master-news.json"))return {ok:true,text:async()=>JSON.stringify(sample())};
+  if(String(url).includes("fresh_action_verify="))return {ok:false,status:503,text:async()=>""};
+  return {ok:true,text:async()=>JSON.stringify({project:"ttittulares-v2",schema_version:1,kind:"trend_hourly_news",items:[]})};
+ };
+ let writes=0;
+ const db={prepare(){return {bind(){return {async first(){writes++;return null;}}},async run(){writes++;}}}};
+ const request={method:"POST",headers:new Headers(),json:async()=>({id:"ttn2-"+"b".repeat(24),action:"published"})};
+ try{
+  const result=await actOnMaster(request,{MARKS_DB:db},{json:(body,status=200)=>({body,status}),sameOrigin:()=>true});
+  assert.equal(result.status,503);
+  assert.equal(result.body.error,"news_identity_verification_unavailable");
+  assert.equal(writes,0);
+ }finally{globalThis.fetch=previousFetch;}
+});
