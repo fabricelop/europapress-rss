@@ -18677,23 +18677,14 @@
     "trv2-1542f4712e897fa721934714": {
       "trend_id": "trv2-1542f4712e897fa721934714",
       "name": "Cristina",
-      "revision": 15,
-      "status": "in_progress",
+      "revision": 16,
+      "status": "pending",
       "reason": "retry_after_incident",
       "episode_token": "dd618330ddf21a2f",
-      "requested_at": "2026-11-23T07:56:51.833471+00:00",
-      "updated_at": "2026-11-23T07:56:51.833471+00:00",
-      "attempts": 1,
+      "requested_at": "2026-11-23T08:00:09.501436+00:00",
+      "updated_at": "2026-11-23T08:00:09.501436+00:00",
+      "attempts": 0,
       "previous_attempts": [
-        {
-          "revision": 5,
-          "status": "captured_review",
-          "chat_url": "https://chatgpt.com/c/6b019461-d5cc-83eb-ab3f-98c9ed1ce5fe",
-          "capture_sha256": "3ca86fe355f5c76d656ee23e53058ded211c90dc12b5e8a406652075bddc4cba",
-          "sent_at": null,
-          "reset_at": "2026-11-23T07:24:35.030298+00:00",
-          "reason": "explicit_RE_reset"
-        },
         {
           "revision": 6,
           "status": "in_progress",
@@ -18783,9 +18774,19 @@
           "send_intent_at": null,
           "incident_reason": "chat_not_ready",
           "archived_at": "2026-11-23T07:56:51.833471+00:00"
+        },
+        {
+          "revision": 15,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-11-23T07:57:42.134217+00:00",
+          "send_intent_at": null,
+          "incident_reason": "chat_not_ready",
+          "archived_at": "2026-11-23T08:00:09.501436+00:00"
         }
       ],
-      "incident_retries": 9,
+      "incident_retries": 10,
       "review_mode": "standard",
       "image_incident": {
         "project": "ttendencias-v2",
@@ -18797,12 +18798,6 @@
         "code": "V2_IMAGE_GITHUB_CONFLICT_NO_REPLAY",
         "detail_safe": "El guardado coincidió con otro cambio y necesita revisión.",
         "retry_mode": "manual_only"
-      },
-      "lease": {
-        "token": "1a996400967f7fa6c4595ed334856af169f7d86085127b5d",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-11-23T07:57:42.134217+00:00",
-        "expires_at": "2026-11-23T08:37:42.134217+00:00"
       }
     },
     "trv2-7523783ed08049a82b31874b": {
@@ -38385,8 +38380,8 @@
     "trv2-54a1e2c35200c8a787f967ad",
     "trv2-52430e974e1c3f299c46bef4",
     "trv2-662c47996b6d374a0367e4d6",
-    "trv2-1542f4712e897fa721934714",
-    "trv2-28c19fa4b7af28fcce5d074e"
+    "trv2-28c19fa4b7af28fcce5d074e",
+    "trv2-1542f4712e897fa721934714"
   ],
   "effects_enabled": false
 }
