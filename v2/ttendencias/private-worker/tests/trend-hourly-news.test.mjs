@@ -30,6 +30,9 @@ test('a researched hourly story augments, but never replaces, radar',()=>{
  assert.equal(projectMaster(merged,[]).total,2);
  assert.equal(projectMaster(merged,[{event_id:id,suppressed_at:when}]).total,1);
  assert.equal(merged.items.find(x=>x.id===id).image_url,row().image_url);
+ assert.equal(merged.items.find(x=>x.id===id).permalink,
+   'https://ttactualidad.rainyraven22.chatgpt.site/noticias/'+id);
+ assert.notEqual(merged.items.find(x=>x.id===id).permalink,merged.items.find(x=>x.id===id).url);
 });
 
 test('malformed hourly photos, evidence and identities never leak into news',()=>{
@@ -61,4 +64,13 @@ test('BOL can appear alongside the same radar title, while duplicate BOL IDs are
  const together=mergeHourly(base,[{...a,title:base.items[0].title}]);
  assert.equal(together.items.length,2);
  assert.equal(together.items.filter(x=>x.origin==="trend_hourly").length,1);
+});
+
+test('BOL site permalinks are derived only from the validated stable story ID',()=>{
+ const master=mergeHourly(validateMaster(radar()),validateHourly(hourly()));
+ const bol=master.items.find(x=>x.id===id);
+ assert.equal(bol.permalink,'https://ttactualidad.rainyraven22.chatgpt.site/noticias/'+id);
+ assert.equal(bol.url,row().source_evidence[0].url);
+ assert.equal(master.items.find(x=>x.id===radarId).permalink,undefined);
+ assert.throws(()=>validateHourly({...hourly(),items:[{...row(),id:'javascript:alert(1)'}]}),/HOURLY_NEWS_ROW_INVALID/);
 });
