@@ -38430,12 +38430,12 @@
       "trend_id": "trv2-698e794329c684680a596f98",
       "name": "Noelia",
       "revision": 2,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "0bb5aa50df31768b",
       "requested_at": "2026-11-23T14:59:55.564197+00:00",
       "updated_at": "2026-11-23T14:59:55.564197+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -38448,7 +38448,13 @@
         }
       ],
       "review_mode": "standard",
-      "incident_retries": 0
+      "incident_retries": 0,
+      "lease": {
+        "token": "113ac63efa149b9719a29dc1cd99ef8d441c3c02419f67d7",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-23T15:03:48.003195+00:00",
+        "expires_at": "2026-11-23T15:43:48.003195+00:00"
+      }
     },
     "trv2-827bb31cb8b1fae735fbbcf1": {
       "trend_id": "trv2-827bb31cb8b1fae735fbbcf1",
