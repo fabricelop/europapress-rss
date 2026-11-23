@@ -37542,25 +37542,15 @@
     "trv2-9e7d8e0b929cdcbfeabd1fbc": {
       "trend_id": "trv2-9e7d8e0b929cdcbfeabd1fbc",
       "name": "iGraal",
-      "revision": 12,
-      "status": "in_progress",
+      "revision": 13,
+      "status": "pending",
       "reason": "retry_after_incident",
       "episode_token": "a5320c537cbd7b10",
-      "requested_at": "2026-11-23T08:54:26.533196+00:00",
-      "updated_at": "2026-11-23T08:54:26.533196+00:00",
+      "requested_at": "2026-11-23T09:02:46.307830+00:00",
+      "updated_at": "2026-11-23T09:02:46.307830+00:00",
       "previous_explanation": null,
-      "attempts": 1,
+      "attempts": 0,
       "previous_attempts": [
-        {
-          "revision": 2,
-          "status": "in_progress",
-          "attempts": 1,
-          "chat_url": null,
-          "started_at": "2026-11-23T08:09:11.605344+00:00",
-          "send_intent_at": null,
-          "incident_reason": "chat_not_ready",
-          "archived_at": "2026-11-23T08:11:24.463071+00:00"
-        },
         {
           "revision": 3,
           "status": "in_progress",
@@ -37650,15 +37640,19 @@
           "send_intent_at": null,
           "incident_reason": "chat_not_ready",
           "archived_at": "2026-11-23T08:54:26.533196+00:00"
+        },
+        {
+          "revision": 12,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-11-23T09:00:20.273310+00:00",
+          "send_intent_at": null,
+          "incident_reason": "chat_not_ready",
+          "archived_at": "2026-11-23T09:02:46.307830+00:00"
         }
       ],
-      "incident_retries": 11,
-      "lease": {
-        "token": "b6c21d3495e8a61af50bce0dbde8d2f7617c44681dad51b7",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-11-23T09:00:20.273310+00:00",
-        "expires_at": "2026-11-23T09:40:20.273310+00:00"
-      }
+      "incident_retries": 12
     },
     "trv2-189bfbcab9257173abc9e5a5": {
       "trend_id": "trv2-189bfbcab9257173abc9e5a5",
@@ -38840,12 +38834,12 @@
     "trv2-54a1e2c35200c8a787f967ad",
     "trv2-52430e974e1c3f299c46bef4",
     "trv2-662c47996b6d374a0367e4d6",
-    "trv2-9e7d8e0b929cdcbfeabd1fbc",
     "trv2-189bfbcab9257173abc9e5a5",
     "trv2-0c9c6aacfa75635afc2fce37",
     "trv2-1542f4712e897fa721934714",
     "trv2-28c19fa4b7af28fcce5d074e",
-    "trv2-db4a3b6ad6770cc4cb92534f"
+    "trv2-db4a3b6ad6770cc4cb92534f",
+    "trv2-9e7d8e0b929cdcbfeabd1fbc"
   ],
   "effects_enabled": false
 }
