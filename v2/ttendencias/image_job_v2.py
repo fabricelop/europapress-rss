@@ -72,36 +72,41 @@ def proposed_job(row, *, attempt=1, nonce=None, prompt_variant="editorial"):
             "de la tendencia no está confirmada, evita presentar hipótesis como hechos. "
             "No publiques en redes ni modifiques GitHub.")
     if prompt_variant == "original_metaphor":
-        # One genuinely different concept after an explicit likeness refusal.
-        # The editorial text and its hash remain unchanged: this is image-only.
-        context=" ".join(answer.split())[:420]
-        media=any(term in answer.casefold() for term in (
-            "marvel", "x-men", "vengadores", "superhéro", "superher", "disney",
-            "dc comics", "tráiler", "trailer", "película", "pelicula", "serie",
-            "cómic", "comic", "videojuego", "video game", "anime", "actor"))
-        concept=("Transforma la noticia sobre el regreso o reunión del equipo "
-                 "en una situación cotidiana absurda, con un coordinador inventado "
-                 "intentando reunir a un grupo de personas desorganizadas. "
-                 "Nada de superpoderes, visores, armaduras, trajes icónicos, "
-                 "rayos, logotipos ni elementos reconocibles de una franquicia. "
-                 if media else
-                 "Transforma el hecho en una metáfora cotidiana original, "
-                 "con personas inventadas, objetos corrientes y una acción nueva. ")
+        # One alternate concept, grounded in the EXACT news story; never make
+        # an unrelated generic gag simply to fill an empty image slot.
+        context=" ".join(answer.split())[:1800]
         prompt=("TT_V2_IMAGE_JOB_V1 "+command+" "+tid+" | "
-                "Usa ImageGen AHORA para crear UNA imagen de humor gráfico ORIGINAL "
-                "de 1024px o más. Es un intento alternativo tras un rechazo por "
-                "similitud a contenido de terceros: NO reproduzcas ni imites "
-                "personajes, actores, apariencias, escenas, poses, vestuarios, "
-                "símbolos ni composiciones reconocibles. "
-                "Tema informativo, NO referencia visual: "+str(row.get("name") or tid)+". "
-                "Contexto factual únicamente, sin copiar la escena descrita: "+context+". "
-                "DIRECCIÓN CREATIVA DIFERENTE: "+concept+
-                "Inventa un gag autónomo que se entienda en un vistazo, "
-                "con profundidad, expresiones, tinta y acuarela y acabado "
-                "editorial profesional. Solo una escena narrativa y una "
-                "metáfora visual, sin collage, paneles, rótulos, marcas de agua "
-                "ni texto. Si hay víctimas, no hagas humor a su costa. "
-                "No publiques ni modifiques GitHub.")
+                "Este es un chat nuevo. Usa ImageGen para generar UNA imagen "
+                "editorial ORIGINAL (mínimo 1024px) SOLO si la ilustración "
+                "puede representar fielmente esta tendencia y su noticia. "
+                "Tendencia: "+str(row.get("name") or tid)+". "
+                "HECHOS YA CONTRASTADOS (no investigar, no cambiar): "+context+". "
+                "DIRECCIÓN CREATIVA ALTERNATIVA: Inventa una escena nueva "
+                "y visualmente distinta de cualquier escena, personaje o "
+                "material de una franquicia. Mantén visibles el TIPO DE HECHO "
+                "(estreno, decisión judicial, partido, declaración, accidente, "
+                "etc.) y AL MENOS DOS ELEMENTOS CONCRETOS extraídos de estos "
+                "hechos, mediante acciones, contexto o personajes por su "
+                "función, sin inventar datos. El vínculo con esta tendencia "
+                "debe resultar evidente, incluso sin rótulos. Si el público "
+                "no podría relacionar el gag con el acontecimiento descrito, "
+                "la imagen NO sirve: jamás sustituyas la noticia por una "
+                "escena genérica de personas desorganizadas, reuniones, "
+                "oficinas, aplausos o superhéroes inventados sin contexto. "
+                "No copies rostros de actores, personajes, atuendos, "
+                "símbolos distintivos, poses, fotogramas, ilustraciones "
+                "ni composiciones de terceros. Puedes representar el "
+                "acontecimiento desde un ángulo independiente, como sus "
+                "consecuencias, el público o el entorno reconocible, "
+                "con personas completamente originales. "
+                "Una sola escena, humor relacionado con la noticia, "
+                "tinta y acuarela, profundidad, expresiones, sin texto, "
+                "collage ni marcas de agua; nunca humor a costa de víctimas. "
+                "DECISIÓN: Si no existe una idea visual original que respete "
+                "simultáneamente la noticia y estas condiciones, NO crees "
+                "una imagen: responde SOLO con el código exacto "
+                "TT_V2_IMAGE_SKIP_NO_RELEVANT_GAG. "
+                "No publiques, no modifiques GitHub ni investigues más.")
     result={"version":1,"trend_id":tid,"revision":revision,"attempt":attempt,
             "command_id":command,
             "editorial_sha256":fingerprint(answer),"prompt":prompt,
