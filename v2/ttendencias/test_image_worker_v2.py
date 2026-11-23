@@ -569,8 +569,7 @@ class SplitTest(unittest.TestCase):
                          (first["trend_id"], 2, 1))
 
     def test_similarity_guardrail_blocks_only_current_image_and_keeps_queue_moving(self):
-        code = "V2_IMAGE_THIRD_PARTY_SIMILITY_REFUSAL"
-        code = code.replace("SIMILITY", "SIMILARITY")
+        code = "V2_IMAGE_THIRD_PARTY_SIMILARITY_REFUSAL"
         failure = image.safe_image_failure(RuntimeError(code))
         self.assertEqual(failure["code"], code)
         self.assertEqual(failure["retry_mode"], "none")
