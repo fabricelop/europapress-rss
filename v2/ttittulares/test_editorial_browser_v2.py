@@ -467,6 +467,33 @@ class BrowserBoundaryTests(unittest.TestCase):
                         command_id=COMMAND, heartbeat=lambda: None, timeout=12,
                         clock=clock, sleep=clock.sleep, allow_verified_home=True)
 
+    def test_manual_bol_capture_accepts_complete_json_with_escaped_https_links_only(self):
+        reply = json.dumps({
+            "event_id": EVENT, "revision": REVISION, "command_id": COMMAND,
+            "articles": [{"source_evidence": [
+                {"url": "https://www.europapress.es/nacional/noticia.html"}]}]})
+        escaped = reply.replace("https://www.europapress.es",
+                                r"https\://www\.europapress.es")
+        with self.assertRaises(json.JSONDecodeError):
+            json.loads(escaped)
+        clock = Clock()
+        page = Page(clock, answers=lambda _: [escaped])
+        result = capture_reply(page, event_id=EVENT, revision=REVISION,
+            command_id=COMMAND, heartbeat=lambda: None, timeout=20,
+            clock=clock, sleep=clock.sleep, allow_verified_home=True)
+        self.assertEqual(result, (escaped, page.url))
+        self.assertLess(clock.now, 20)
+
+        # The same capture must still reject wrong identity and unrelated JSON damage.
+        for invalid in (escaped.replace(COMMAND, "unrelated-command"),
+                        escaped.replace('"articles": [', r'"articles": \[')):
+            clock = Clock()
+            page = Page(clock, answers=lambda _: [invalid])
+            with self.assertRaisesRegex(RuntimeError, 'CAPTURE_TIMEOUT_NO_RESEND'):
+                capture_reply(page, event_id=EVENT, revision=REVISION,
+                    command_id=COMMAND, heartbeat=lambda: None, timeout=12,
+                    clock=clock, sleep=clock.sleep, allow_verified_home=True)
+
     def test_manual_bol_keeps_confirmed_chat_identity_when_user_bubble_disappears(self):
         reply = json.dumps({"event_id": EVENT, "revision": REVISION,
                             "command_id": COMMAND, "articles": []})
