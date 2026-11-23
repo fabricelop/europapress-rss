@@ -36958,13 +36958,13 @@
       "trend_id": "trv2-54a1e2c35200c8a787f967ad",
       "name": "#ElChiringuitoenCuatro",
       "revision": 41,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "0b77fda417ff756d",
       "requested_at": "2026-11-23T03:55:11.489373+00:00",
       "updated_at": "2026-11-23T03:55:11.489373+00:00",
       "previous_explanation": null,
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 31,
@@ -37067,7 +37067,13 @@
           "archived_at": "2026-11-23T03:55:11.489373+00:00"
         }
       ],
-      "incident_retries": 40
+      "incident_retries": 40,
+      "lease": {
+        "token": "f0952fc0208133b4e6d1f2adf86320df3faa8328d735c44d",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-23T03:55:39.846709+00:00",
+        "expires_at": "2026-11-23T04:35:39.846709+00:00"
+      }
     }
   },
   "pending_count": 941,
