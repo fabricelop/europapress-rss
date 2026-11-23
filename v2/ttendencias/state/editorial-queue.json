@@ -37193,14 +37193,14 @@
     "trv2-52430e974e1c3f299c46bef4": {
       "trend_id": "trv2-52430e974e1c3f299c46bef4",
       "name": "#VotaConFuerza",
-      "revision": 5,
-      "status": "in_progress",
+      "revision": 6,
+      "status": "pending",
       "reason": "retry_after_incident",
       "episode_token": "feab913a5fb100c1",
-      "requested_at": "2026-11-23T05:16:49.806067+00:00",
-      "updated_at": "2026-11-23T05:16:49.806067+00:00",
+      "requested_at": "2026-11-23T05:20:05.230383+00:00",
+      "updated_at": "2026-11-23T05:20:05.230383+00:00",
       "previous_explanation": null,
-      "attempts": 1,
+      "attempts": 0,
       "previous_attempts": [
         {
           "revision": 1,
@@ -37241,15 +37241,19 @@
           "send_intent_at": null,
           "incident_reason": "chat_not_ready",
           "archived_at": "2026-11-23T05:16:49.806067+00:00"
+        },
+        {
+          "revision": 5,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-11-23T05:17:52.203460+00:00",
+          "send_intent_at": null,
+          "incident_reason": "chat_not_ready",
+          "archived_at": "2026-11-23T05:20:05.230383+00:00"
         }
       ],
-      "incident_retries": 4,
-      "lease": {
-        "token": "4348e853a23d28438233942b95c48690e9beb58b3358d429",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-11-23T05:17:52.203460+00:00",
-        "expires_at": "2026-11-23T05:57:52.203460+00:00"
-      }
+      "incident_retries": 5
     }
   },
   "pending_count": 943,
@@ -38195,8 +38199,8 @@
     "trv2-52b631a76312142d5d3608e1",
     "trv2-d143e1db808fba3d69e5fd63",
     "trv2-54a1e2c35200c8a787f967ad",
-    "trv2-52430e974e1c3f299c46bef4",
-    "trv2-662c47996b6d374a0367e4d6"
+    "trv2-662c47996b6d374a0367e4d6",
+    "trv2-52430e974e1c3f299c46bef4"
   ],
   "effects_enabled": false
 }
