@@ -37503,14 +37503,14 @@
     "trv2-189bfbcab9257173abc9e5a5": {
       "trend_id": "trv2-189bfbcab9257173abc9e5a5",
       "name": "San Clemente",
-      "revision": 2,
-      "status": "in_progress",
+      "revision": 3,
+      "status": "pending",
       "reason": "retry_after_incident",
       "episode_token": "2474a8cc275ea6d9",
-      "requested_at": "2026-11-23T08:07:46.080616+00:00",
-      "updated_at": "2026-11-23T08:07:46.080616+00:00",
+      "requested_at": "2026-11-23T08:11:59.743604+00:00",
+      "updated_at": "2026-11-23T08:11:59.743604+00:00",
       "previous_explanation": null,
-      "attempts": 1,
+      "attempts": 0,
       "previous_attempts": [
         {
           "revision": 1,
@@ -37521,15 +37521,19 @@
           "send_intent_at": null,
           "incident_reason": "chat_not_ready",
           "archived_at": "2026-11-23T08:07:46.080616+00:00"
+        },
+        {
+          "revision": 2,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-11-23T08:09:40.950115+00:00",
+          "send_intent_at": null,
+          "incident_reason": "chat_not_ready",
+          "archived_at": "2026-11-23T08:11:59.743604+00:00"
         }
       ],
-      "incident_retries": 1,
-      "lease": {
-        "token": "52b3cf91d6bb206d3ae92001c7249d2533452b4e13d8352f",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-11-23T08:09:40.950115+00:00",
-        "expires_at": "2026-11-23T08:49:40.950115+00:00"
-      }
+      "incident_retries": 2
     },
     "trv2-0c9c6aacfa75635afc2fce37": {
       "trend_id": "trv2-0c9c6aacfa75635afc2fce37",
@@ -38508,10 +38512,10 @@
     "trv2-662c47996b6d374a0367e4d6",
     "trv2-1542f4712e897fa721934714",
     "trv2-28c19fa4b7af28fcce5d074e",
-    "trv2-189bfbcab9257173abc9e5a5",
     "trv2-0c9c6aacfa75635afc2fce37",
     "trv2-db4a3b6ad6770cc4cb92534f",
-    "trv2-9e7d8e0b929cdcbfeabd1fbc"
+    "trv2-9e7d8e0b929cdcbfeabd1fbc",
+    "trv2-189bfbcab9257173abc9e5a5"
   ],
   "effects_enabled": false
 }
