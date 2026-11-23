@@ -10,6 +10,7 @@ from .editorial_browser_v2 import (
     ChromeJob, STOP, authenticated_session, capture_reply, confirm_user_turn, listener_process_ids,
     verify_endpoint_owned, read_news_turns, fresh_turn, fresh_home_page, image_fresh_chat_ready,
     owned_chat_target_urls, bol_continuation_marker, wait_fresh_chat_composer,
+    BOL_MODERN_COMPOSERS, read_fresh_ui_signals,
 )
 from .probe_news_chat_response_v2 import PROBE, observe_probe
 from .probe_news_existing_chat_v2 import inspect_chat, validated_chat_url
@@ -203,6 +204,45 @@ class BrowserBoundaryTests(unittest.TestCase):
         self.assertIsNotNone(composer)
         self.assertEqual(reason, 'FRESH_CHAT_VERIFIED')
         self.assertEqual(clock.now, 6)
+
+    def test_bol_modern_composer_is_accepted_only_in_manual_flow(self):
+        clock = Clock()
+        class ModernPage:
+            url = 'https://chatgpt.com/'
+            def locator(self, selector):
+                if selector == '[data-message-author-role="user"]':
+                    return SimpleNamespace(count=lambda: 0)
+                return SimpleNamespace(first=SimpleNamespace(
+                    count=lambda: int(selector == BOL_MODERN_COMPOSERS[0]),
+                    is_visible=lambda: True, is_enabled=lambda: True))
+        page = ModernPage()
+        editor, result = wait_fresh_chat_composer(
+            page, timeout=8, clock=clock, sleep=clock.sleep, modern=True)
+        self.assertIsNotNone(editor)
+        self.assertEqual(result, 'FRESH_CHAT_VERIFIED')
+        self.assertEqual(clock.now, 0)
+        clock = Clock()
+        editor, result = wait_fresh_chat_composer(
+            page, timeout=8, clock=clock, sleep=clock.sleep, modern=False)
+        self.assertIsNone(editor)
+        self.assertEqual(result, 'COMPOSER_MISSING')
+
+    def test_bol_ui_signals_return_only_allowlisted_booleans(self):
+        class DiagnosticPage:
+            def evaluate(self, expression):
+                self.expression = expression
+                return {'modern_editor': True, 'legacy_editor': False,
+                        'dom_complete': True, 'app_shell': True,
+                        'secret_token': 'NEVER_EXPORT',
+                        'current_url': 'https://chatgpt.com/c/private'}
+        page = DiagnosticPage()
+        result = read_fresh_ui_signals(page)
+        self.assertEqual(result, {'modern_editor': True,
+                                  'legacy_editor': False,
+                                  'dom_complete': True, 'app_shell': True})
+        self.assertIn('data-composer-input', page.expression)
+        self.assertNotIn('secret_token', str(result))
+        self.assertNotIn('chatgpt.com/c/private', str(result))
 
     def test_bol_preflight_never_accepts_writable_old_conversation(self):
         clock = Clock()
