@@ -28,6 +28,7 @@
   const expected=publicSite+"noticias/"+item.id;
   return item.permalink===expected?item.permalink:expected;
  };
+ const bolImageUrl=item=>"/api/news-master-image/"+encodeURIComponent(item.id);
  const errorText={news_suppressed:"Esta noticia ya está suprimida.",news_already_published:"La noticia ya se ha registrado como publicada.",news_changed:"El registro ha cambiado. Actualiza la lista.",news_not_current:"La noticia ya no figura en la lista maestra.",method_not_allowed:"El servidor ha rechazado la solicitud de seguridad.",news_master_action_unavailable:"No se ha podido guardar el cambio. Inténtalo de nuevo."};
  async function action(item,choice){
   const question=choice==="suppress"?"¿Suprimir esta noticia de V1 y V2?":"¿Confirmas que ya has publicado esta noticia en X? Se sumará al contador de 24 horas y quedará marcada en rojo.";
@@ -73,7 +74,7 @@
     }
     details.append(sources);
     if(item.image_url){
-     const image=node("img","news-derived-image");image.src=item.image_url;
+     const image=node("img","news-derived-image");image.src=bolImageUrl(item);
      image.loading="lazy";image.alt="Imagen existente de una tendencia relacionada";
      image.onerror=()=>image.remove();details.append(image);
     }
@@ -114,7 +115,7 @@
     pia.addEventListener("click",async()=>{
      pia.disabled=true;
      try{
-      const response=await fetch(item.image_url,{cache:"no-store"});
+      const response=await fetch(bolImageUrl(item),{credentials:"same-origin",cache:"no-store"});
       if(!response.ok)throw Error("No se ha podido obtener la imagen.");
       const blob=await response.blob();
       const ext={"image/png":"png","image/jpeg":"jpg","image/webp":"webp"}[blob.type];
@@ -133,7 +134,7 @@
       }
      }catch(error){
       if(error?.name!=="AbortError"){
-       $("news-error").textContent=error?.message||"No se ha podido compartir la imagen IA.";
+       $("news-error").textContent=error?.name==="TypeError"?"No se pudo cargar la imagen desde TTActualidad. Comprueba la conexión y vuelve a intentarlo.":error?.message||"No se ha podido compartir la imagen IA.";
        $("news-error").hidden=false;
       }
      }finally{pia.disabled=!!item.published_at;}

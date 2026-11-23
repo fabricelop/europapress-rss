@@ -2,7 +2,7 @@
 // NO V1 changes. Signed sessions; V2 D1 stores red marks and 15-minute radar.
 import {captureRadar,loadRadar,mergeEditorialRadar,radarAgeMinutes} from "./radar.js";
 import {readNews,readNewsRecord} from "./news.js";
-import {readNewsMaster,actOnMaster,newsMasterPublicationCount} from "./news-master.js";
+import {readNewsMaster,actOnMaster,newsMasterPublicationCount,readBolImage} from "./news-master.js";
 import {newsControls,newsView,newsAction,newsPublicationCount,newsManualImage,newsImage,publicNews,publicNewsImageVisibility,publicNewsArchivedIndex,newsWorkerControls} from "./news-actions.js";
 import {readImageIncident} from "./image-incidents.js";
 import {publicTrendImageRetries,trendImageRetry} from "./trend-image-retry.js";
@@ -752,6 +752,7 @@ export default {
     if(url.pathname==="/api/trend-image-retry")return trendImageRetry(request,env,{json,sameOrigin,currentRanking});
     if(url.pathname==="/api/news-master-action")return actOnMaster(request,env,{json,sameOrigin});
     if(url.pathname==="/api/news-master-publications")return newsMasterPublicationCount(env,{json});
+    if(url.pathname.startsWith("/api/news-master-image/"))return readBolImage(request);
     if(url.pathname==="/api/news-master"){
       if(request.method!=="GET")return json({error:"method_not_allowed"},405);
       try{return json(await readNewsMaster(env,url.searchParams));}

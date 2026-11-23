@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validateMaster,validateHourly,mergeHourly,fetchCombined,projectMaster} from '../src/news-master.js';
+import {validateMaster,validateHourly,mergeHourly,fetchCombined,projectMaster,readBolImage} from '../src/news-master.js';
+import {createHash} from 'node:crypto';
 
 const when='2026-11-22T14:00:00Z';
 const id='ttn2-'+'b'.repeat(24);
@@ -73,4 +74,42 @@ test('BOL site permalinks are derived only from the validated stable story ID',(
  assert.equal(bol.url,row().source_evidence[0].url);
  assert.equal(master.items.find(x=>x.id===radarId).permalink,undefined);
  assert.throws(()=>validateHourly({...hourly(),items:[{...row(),id:'javascript:alert(1)'}]}),/HOURLY_NEWS_ROW_INVALID/);
+});
+
+
+test('BOL P-IA downloads a pinned original through the same-origin private route',async()=>{
+ const bytes=Buffer.alloc(120000);
+ bytes.set([137,80,78,71,13,10,26,10],0);
+ const digest=createHash('sha256').update(bytes).digest('hex');
+ const url='https://raw.githubusercontent.com/fabricelop/europapress-rss/feature/ttactualidad-v2-clean/v2/ttendencias/generated-images/trv2-'
+  +'d'.repeat(24)+'-r2-'+digest.slice(0,24)+'.png';
+ const item={...row(),image_url:url};
+ const seen=[];
+ const fetcher=async(input)=>{
+  seen.push(input);
+  if(seen.length===1)return new Response(JSON.stringify({...hourly(),items:[item]}),{status:200});
+  if(input===url)return new Response(bytes,{status:200,headers:{'Content-Type':'image/png'}});
+  throw Error('unexpected URL');
+ };
+ const req=new Request('https://private.example/api/news-master-image/'+id);
+ const result=await readBolImage(req,{fetcher});
+ assert.equal(result.status,200);
+ assert.equal(result.headers.get('Content-Type'),'image/png');
+ assert.equal(result.headers.get('Cross-Origin-Resource-Policy'),'same-origin');
+ assert.match(result.headers.get('Cache-Control'),/no-store/);
+ assert.equal((await result.arrayBuffer()).byteLength,bytes.length);
+ assert.equal(seen.length,2);
+ assert.equal(seen[1],url);
+ // The user cannot request an arbitrary GitHub URL using this endpoint.
+ const invalid=await readBolImage(new Request('https://private.example/api/news-master-image/https:evil'),{fetcher});
+ assert.equal(invalid.status,400);
+ // Missing BOL image: do not fetch any asset or invent a replacement.
+ const missing=await readBolImage(req,{fetcher:async()=>new Response(JSON.stringify({
+  ...hourly(),items:[{...item,image_url:null}]}))});
+ assert.equal(missing.status,404);
+ // An altered GitHub image must never be served.
+ const bad=Buffer.from(bytes);bad[50]=1;
+ const corrupt=await readBolImage(req,{fetcher:async(input)=>input===url?
+  new Response(bad):new Response(JSON.stringify({...hourly(),items:[item]}))});
+ assert.equal(corrupt.status,502);
 });

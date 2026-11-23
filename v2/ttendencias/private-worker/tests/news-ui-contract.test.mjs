@@ -46,3 +46,15 @@ test('BOL cards offer manual P-IA with their already-authorized image and X copy
  assert.doesNotMatch(js,/P-IA[^\n]*action\(item,"published"\)/);
  assert.doesNotMatch(js,/P-IA[^\n]*\/api\/news-master-action/);
 });
+
+
+test('BOL P-IA and preview use authenticated same-origin images (CSP connect-src self)',()=>{
+ assert.ok(js.includes('const bolImageUrl=item=>"/api/news-master-image/"+encodeURIComponent(item.id);'));
+ assert.ok(js.includes('image.src=bolImageUrl(item);'));
+ assert.ok(js.includes('fetch(bolImageUrl(item),{credentials:"same-origin",cache:"no-store"})'));
+ assert.ok(!js.includes('fetch(item.image_url'));
+ assert.ok(!js.includes('image.src=item.image_url'));
+ // Never revert permalinks or silently mark PU when preparing an image.
+ assert.ok(js.includes('const text=item.x_text+"\\n"+publicationUrl(item);'));
+ assert.ok(js.includes('pia.disabled=!!item.published_at'));
+});
