@@ -86,7 +86,13 @@ function editorial(raw){
  }
  return "Explicación capturada; formato editorial pendiente de adaptar.";
 }
-const WEB_URL="https://fabricelop.github.io/europapress-rss/v2/";
+const WEB_URL="https://ttactualidad.rainyraven22.chatgpt.site/tendencias/";
+function trendPermalink(item){
+ // The permanent V1 Site route uses a validated ID, never a changing rank,
+ // a localized name or a revision that can become outdated.
+ const id=item?.trend_id;
+ return /^trv2-[a-f0-9]{24}$/.test(id||"")?WEB_URL+id:null;
+}
 function xLength(value){
  // URLs count as 23 characters in X; normal JS length is conservative for emoji.
  return value.replace(/https?:\/\/\S+/gu,"X".repeat(23)).length;
@@ -125,6 +131,9 @@ function trimTrendBoilerplate(text){
  return shortened.length>=25?shortened:text;
 }
 function tweetText(raw,item){
+ const permalink=trendPermalink(item);
+ // Do not substitute the homepage or old GitHub Pages site if identity fails.
+ if(!permalink)return "Explicación capturada; enlace permanente de tendencia no válido.";
  const extracted=editorial(raw);
  const adapted=publishableText(extracted)?null:dossierSummary(raw,item);
  // Never fall back to an unsafe raw capture when the dossier adapter fails.
@@ -164,18 +173,20 @@ function tweetText(raw,item){
     :/^(?:por|porque|tras|ante|debido|en |al |a raíz)/iu.test(rest)?"podría ser tendencia "+rest:rest;
   }else prose=/^(?:por|porque|tras|ante|debido|en |al |a raíz)/iu.test(rest)?rest:"porque "+rest;
  }
- if(!prose)return prefix+".";
- // The conditional/neutral heading conveys uncertainty. Do not append a
- // repetitive disclaimer that swallows useful X copy or ends each explanation.
- const explanation=completeProse(prose,280-xLength(prefix)-2);
- if(!explanation)return prefix+". Consulta la explicación íntegra en la ficha.";
- // Explicit priority: A explanation, B full punchline, C whole tags, D URL.
+ if(!prose)return prefix+".\n"+permalink;
+ // Reserve X's URL-weighted space before fitting whole factual sentences.
+ // The permanent link is mandatory, never an optional trailing afterthought.
+ const explanation=completeProse(prose,280-xLength(prefix)-xLength(permalink)-3);
+ if(!explanation)return prefix+". Consulta la explicación íntegra en la ficha.\n"+permalink;
+ // Priority: full explanation, then complete punchline, then whole tags;
+ // the permanent link is always included at the very end.
  const joinsDirectly=uncertain?/^podr[íi]a ser tendencia\b/iu.test(explanation)
   :/^(?:porque |por |tras |ante |debido |en |al |a raíz)/iu.test(explanation);
  const parts=[prefix+(joinsDirectly?" ":": ")+explanation];
- for(const component of [joke,hashes,WEB_URL]){
-  if(component&&xLength(parts.join("\n")+"\n"+component)<=280)parts.push(component);
+ for(const component of [joke,hashes]){
+  if(component&&xLength(parts.join("\n")+"\n"+component+"\n"+permalink)<=280)parts.push(component);
  }
+ parts.push(permalink);
  return parts.join("\n");
 }
 function publishableText(text){
