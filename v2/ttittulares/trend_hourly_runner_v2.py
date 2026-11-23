@@ -131,12 +131,8 @@ def commit_articles(token, proposals, original, *, retries=5, selected_snapshot=
         updated = merge_feed(feed, proposals)
         if updated == feed:
             return {"new": 0, "replayed": True}
-        # Re-check the current radar to avoid adding the same fact as a newly
-        # verified radar story between the ChatGPT pass and GitHub write.
-        from .selection_v1_parity_v2 import same_editorial_fact
-        if any(same_editorial_fact(article["title"], title)
-               for article in proposals for title in radar_titles):
-            raise HourlyRuntimeError("HOURLY_RADAR_DUPLICATE_CHANGED_NO_WRITE")
+        # Do not block BOL because the radar also covered this fact.
+        # merge_feed() only dedupes against already-written BOL articles.
         body = {"message": "TTNoticias: boletín horario de tendencias verificado",
                 "branch": BRANCH, "content": base64.b64encode((json.dumps(updated, ensure_ascii=False,
                     sort_keys=True, indent=2) + "\n").encode("utf-8")).decode("ascii")}
