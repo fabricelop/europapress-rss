@@ -37434,13 +37434,13 @@
       "trend_id": "trv2-db4a3b6ad6770cc4cb92534f",
       "name": "#LaHora23N",
       "revision": 3,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "9ce88c14b07170a2",
       "requested_at": "2026-11-23T08:11:04.828771+00:00",
       "updated_at": "2026-11-23T08:11:04.828771+00:00",
       "previous_explanation": null,
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -37463,7 +37463,13 @@
           "archived_at": "2026-11-23T08:11:04.828771+00:00"
         }
       ],
-      "incident_retries": 2
+      "incident_retries": 2,
+      "lease": {
+        "token": "d1f6262b1eb00de754c2db9fc192dc24607741e526c1e717",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-23T08:12:51.620227+00:00",
+        "expires_at": "2026-11-23T08:52:51.620227+00:00"
+      }
     },
     "trv2-9e7d8e0b929cdcbfeabd1fbc": {
       "trend_id": "trv2-9e7d8e0b929cdcbfeabd1fbc",
