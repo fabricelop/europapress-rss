@@ -274,7 +274,7 @@ test("Antonio Recio dossier with character count extracts the X-ready lead",()=>
  ].join("\n");
  assert.equal(renderEditorial.editorial(raw),
   "El estreno hoy de la temporada 17 de 'La que se avecina' en Prime Video devuelve a Antonio Recio al centro de la conversación.");
- const formatted=renderEditorial.tweetText(raw,{rank:8,name:"Antonio Recio",cause_status:"confirmada_declarada"});
+ const formatted=renderEditorial.tweetText(raw,{trend_id:"trv2-"+"d".repeat(24),rank:8,name:"Antonio Recio",cause_status:"confirmada_declarada"});
  assert.match(formatted,/TT#8 ANTONIO RECIO es tendencia/);
  assert.match(formatted,/El estreno hoy de la temporada 17/);
  assert.doesNotMatch(formatted,/Explicación capturada; formato editorial pendiente/);
