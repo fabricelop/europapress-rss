@@ -39866,12 +39866,12 @@
       "trend_id": "trv2-9e991eb05b37e4cb40dffa36",
       "name": "Almería",
       "revision": 2,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reexplanation",
       "episode_token": "8b6b57d5d5bbc0d0",
       "requested_at": "2026-11-23T21:34:21.138762+00:00",
       "updated_at": "2026-11-23T21:34:21.138762+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "image_incident": {
         "project": "ttendencias-v2",
         "trend_id": "trv2-9e991eb05b37e4cb40dffa36",
@@ -39885,7 +39885,13 @@
       },
       "review_mode": "x",
       "review_hints": "Final 2-3. Gana el Almeria",
-      "incident_retries": 0
+      "incident_retries": 0,
+      "lease": {
+        "token": "4ab657670571f998db3b8c952095896e1572a1974beb1d96",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-23T21:35:13.005327+00:00",
+        "expires_at": "2026-11-23T22:15:13.005327+00:00"
+      }
     }
   },
   "pending_count": 987,
