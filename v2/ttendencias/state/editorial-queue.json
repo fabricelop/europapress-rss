@@ -36957,25 +36957,15 @@
     "trv2-54a1e2c35200c8a787f967ad": {
       "trend_id": "trv2-54a1e2c35200c8a787f967ad",
       "name": "#ElChiringuitoenCuatro",
-      "revision": 29,
-      "status": "in_progress",
+      "revision": 30,
+      "status": "pending",
       "reason": "retry_after_incident",
       "episode_token": "0b77fda417ff756d",
-      "requested_at": "2026-11-23T03:20:12.859358+00:00",
-      "updated_at": "2026-11-23T03:20:12.859358+00:00",
+      "requested_at": "2026-11-23T03:23:05.538840+00:00",
+      "updated_at": "2026-11-23T03:23:05.538840+00:00",
       "previous_explanation": null,
-      "attempts": 1,
+      "attempts": 0,
       "previous_attempts": [
-        {
-          "revision": 19,
-          "status": "in_progress",
-          "attempts": 1,
-          "chat_url": null,
-          "started_at": "2026-11-23T02:38:06.511064+00:00",
-          "send_intent_at": null,
-          "incident_reason": "chat_not_ready",
-          "archived_at": "2026-11-23T02:40:29.590569+00:00"
-        },
         {
           "revision": 20,
           "status": "in_progress",
@@ -37065,15 +37055,19 @@
           "send_intent_at": null,
           "incident_reason": "chat_not_ready",
           "archived_at": "2026-11-23T03:20:12.859358+00:00"
+        },
+        {
+          "revision": 29,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-11-23T03:20:47.969402+00:00",
+          "send_intent_at": null,
+          "incident_reason": "chat_not_ready",
+          "archived_at": "2026-11-23T03:23:05.538840+00:00"
         }
       ],
-      "incident_retries": 28,
-      "lease": {
-        "token": "b67bf47556b3c71d58d85ba2efe925893a09b98c3b992c3e",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-11-23T03:20:47.969402+00:00",
-        "expires_at": "2026-11-23T04:00:47.969402+00:00"
-      }
+      "incident_retries": 29
     }
   },
   "pending_count": 941,
