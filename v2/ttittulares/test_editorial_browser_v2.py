@@ -467,6 +467,109 @@ class BrowserBoundaryTests(unittest.TestCase):
                         command_id=COMMAND, heartbeat=lambda: None, timeout=12,
                         clock=clock, sleep=clock.sleep, allow_verified_home=True)
 
+    def test_manual_bol_keeps_confirmed_chat_identity_when_user_bubble_disappears(self):
+        reply = json.dumps({"event_id": EVENT, "revision": REVISION,
+                            "command_id": COMMAND, "articles": []})
+        clock = Clock()
+        page = Page(clock, users=lambda _: [], answers=lambda _: [reply])
+        # No confirmation or trusted route means no capture, even for valid JSON.
+        with self.assertRaisesRegex(RuntimeError, 'NEWS_CAPTURE_TIMEOUT_NO_RESEND'):
+            capture_reply(page, event_id=EVENT, revision=REVISION,
+                          command_id=COMMAND, heartbeat=lambda: None,
+                          timeout=8, clock=clock, sleep=clock.sleep,
+                          allow_verified_home=True)
+        clock = Clock()
+        page = Page(clock, users=lambda _: [], answers=lambda _: [reply])
+        observed = []
+        result = capture_reply(page, event_id=EVENT, revision=REVISION,
+            command_id=COMMAND, heartbeat=lambda: None,
+            timeout=20, clock=clock, sleep=clock.sleep,
+            allow_verified_home=True, confirmed_chat_url=page.url,
+            on_observation=observed.append)
+        self.assertEqual(result, (reply, page.url))
+        self.assertTrue(observed[-1]['used_confirmed_identity'])
+        self.assertTrue(observed[-1]['trusted_route_bound'])
+
+    def test_manual_bol_never_imports_answer_from_different_or_rewritten_user_turn(self):
+        reply = json.dumps({"event_id": EVENT, "revision": REVISION,
+                            "command_id": COMMAND, "articles": []})
+        for other_url, user_turn in [
+            ('https://chatgpt.com/c/another-chat', ''),
+            ('https://chatgpt.com/c/own-conversation', 'An unrelated user turn'),
+            ('https://chatgpt.com/', ''),
+        ]:
+            with self.subTest(url=other_url, user_turn=user_turn):
+                clock = Clock()
+                page = Page(clock, users=lambda _: [user_turn] if user_turn else [],
+                            answers=lambda _: [reply], url=lambda _: other_url)
+                with self.assertRaisesRegex(RuntimeError, 'NEWS_CAPTURE_TIMEOUT_NO_RESEND'):
+                    capture_reply(page, event_id=EVENT, revision=REVISION,
+                        command_id=COMMAND, heartbeat=lambda: None,
+                        timeout=8, clock=clock, sleep=clock.sleep,
+                        allow_verified_home=True,
+                        confirmed_chat_url='https://chatgpt.com/c/own-conversation')
+
+    def test_manual_bol_capture_recovers_collapsed_turn_after_initial_proof(self):
+        clock = Clock()
+        reply = json.dumps({"event_id": EVENT, "revision": REVISION,
+                            "command_id": COMMAND, "articles": []})
+        page = Page(clock, users=lambda seconds: [USER] if seconds < 4 else [],
+                    answers=lambda _: [reply])
+        result = capture_reply(page, event_id=EVENT, revision=REVISION,
+            command_id=COMMAND, heartbeat=lambda: None,
+            timeout=20, clock=clock, sleep=clock.sleep, allow_verified_home=True)
+        self.assertEqual(result, (reply, page.url))
+
+    def test_manual_bol_capture_timeout_refresh_is_read_only_and_exactly_once(self):
+        from . import editorial_browser_v2 as mod
+        page_url = 'https://chatgpt.com/c/owned-chat'
+        reloads = []
+        class OwnedPage:
+            url = page_url
+            def reload(self, **kwargs): reloads.append(kwargs)
+        job = object.__new__(ChromeJob)
+        job.page = OwnedPage()
+        job.allow_verified_home = True
+        job.confirmed_chat_url = page_url
+        job.timeout = 1800
+        reply = json.dumps({"event_id": EVENT, "revision": REVISION,
+                            "command_id": COMMAND, "articles": []})
+        calls = []
+        def capture(*args, **kwargs):
+            calls.append(kwargs)
+            if len(calls) == 1:
+                kwargs['on_observation']({
+                    'trusted_route_bound': True, 'stop_visible': False})
+                raise RuntimeError('NEWS_CAPTURE_TIMEOUT_NO_RESEND')
+            return reply, page_url
+        with patch.object(mod, 'capture_reply', side_effect=capture):
+            result = job.capture(EVENT, REVISION, COMMAND, lambda: None)
+        self.assertEqual(result, (reply, page_url))
+        self.assertEqual(len(reloads), 1)
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(calls[1]['confirmed_chat_url'], page_url)
+        self.assertTrue(job.capture_refresh_attempted)
+
+    def test_manual_bol_never_refreshes_while_chatgpt_is_generating(self):
+        from . import editorial_browser_v2 as mod
+        page_url = 'https://chatgpt.com/c/owned-chat'
+        class OwnedPage:
+            url = page_url
+            def reload(self, **kwargs): raise AssertionError('reload forbidden')
+        job = object.__new__(ChromeJob)
+        job.page = OwnedPage()
+        job.allow_verified_home = True
+        job.confirmed_chat_url = page_url
+        job.timeout = 1800
+        def timeout(*args, **kwargs):
+            kwargs['on_observation']({
+                'trusted_route_bound': True, 'stop_visible': True})
+            raise RuntimeError('NEWS_CAPTURE_TIMEOUT_NO_RESEND')
+        with patch.object(mod, 'capture_reply', side_effect=timeout):
+            with self.assertRaisesRegex(RuntimeError, 'NEWS_CAPTURE_TIMEOUT_NO_RESEND'):
+                job.capture(EVENT, REVISION, COMMAND, lambda: None)
+        self.assertFalse(job.capture_refresh_attempted)
+
     def test_manual_bol_continuation_accepts_only_second_reply_with_exact_identity(self):
         clock = Clock()
         marker = bol_continuation_marker(EVENT, REVISION, COMMAND)

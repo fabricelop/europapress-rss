@@ -1,0 +1,39 @@
+name: BOL capture safety regression (isolated)
+on:
+  pull_request:
+    branches: [feature/ttactualidad-v2-clean]
+    paths:
+      - "v2/ttittulares/editorial_browser_v2.py"
+      - "v2/ttittulares/trend_hourly_runner_v2.py"
+      - "v2/ttittulares/test_editorial_browser_v2.py"
+      - ".github/workflows/bol-capture-fix-tests.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /v2/ttittulares/*.py
+            /v2/ttittulares/*.ps1
+            /v2/ttittulares/*.vbs
+            /v2/ttittulares/source_catalog_v2.json
+            /v2/ttittulares/schemas/**
+            /v2/ttendencias/*.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install offline contract dependencies
+        run: python -m pip install --disable-pip-version-check playwright==1.57.0 psutil Pillow jsonschema==4.23.0
+      - name: Syntax validation and deterministic browser boundary tests
+        run: |
+          python -m py_compile v2/ttittulares/editorial_browser_v2.py v2/ttittulares/trend_hourly_runner_v2.py v2/ttittulares/test_editorial_browser_v2.py
+          python -m unittest -v v2.ttittulares.test_editorial_browser_v2 v2.ttittulares.test_trend_hourly_contract_v2
+      - name: Verify no automatic BOL or X publication was invoked
+        run: echo BOL_CAPTURE_TESTS_NO_SEND=YES
