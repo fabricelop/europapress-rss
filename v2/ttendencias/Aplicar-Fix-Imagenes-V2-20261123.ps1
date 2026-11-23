@@ -6,7 +6,7 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 $root = Join-Path $env:LOCALAPPDATA 'TTActualidadV2'
 $repo = 'fabricelop/europapress-rss'
-$pinned = '4e2e7bdde014746ae3008d8f1cb57fb740a2dbf1'
+$pinned = 'a0cab9b794001f4c064d573365337702480d2c67'
 $taskName = 'TTActualidadV2-Images-Auto'
 $flag = Join-Path $root 'auto-images-v2.enabled'
 $utf8 = New-Object System.Text.UTF8Encoding($false)
@@ -15,10 +15,15 @@ $baseline = @{
     'image_same_chat_v2.py' = 'effbb1c64e67f981b4232b3dadede40dc90ea120'
     'image_worker_v2.py' = '0e3d95b87b1d77062e5cb1eda322180714914bf0'
 }
-$target = @{
+$previousPatch = @{
     'image_job_v2.py' = '256b258424dce12b3dde88420787c3acaea9717a'
     'image_same_chat_v2.py' = '9983f4f68bab1ee5710b8a94a3ce213da6cbc9d3'
     'image_worker_v2.py' = '3cedb41a1de3860b59bfe846ab80e6380692e431'
+}
+$target = @{
+    'image_job_v2.py' = '8776086c7bc42248d5367cae1345e36396968c2f'
+    'image_same_chat_v2.py' = '6fcc9d899ba3e75f65152457df79edd92dca50bb'
+    'image_worker_v2.py' = 'b92eab52e66b05c4a446adcd1ac71c7453a807c6'
 }
 $names = @('image_job_v2.py','image_same_chat_v2.py','image_worker_v2.py')
 
@@ -59,7 +64,7 @@ foreach ($name in $names) {
     $path = Join-Path $root $name
     if (!(Test-Path -LiteralPath $path -PathType Leaf)) { throw ('TT_V2_IMAGE_FIX_MISSING_LOCAL=' + $name) }
     $localSha = Get-GitBlobSha $path
-    if ($localSha -ne $baseline[$name] -and $localSha -ne $target[$name]) {
+    if ($localSha -notin @($baseline[$name], $previousPatch[$name], $target[$name])) {
         throw ('TT_V2_IMAGE_FIX_LOCAL_MODIFIED_NO_OVERWRITE=' + $name + ' sha=' + $localSha)
     }
     $versions[$name] = $localSha
@@ -97,7 +102,9 @@ try {
     $newJob = [IO.File]::ReadAllText((Join-Path $stage 'image_job_v2.py'))
     if (!$newWorker.Contains('V2_IMAGE_THIRD_PARTY_SIMILARITY_REFUSAL') -or
         !$newSame.Contains('third_party_similarity_refusal') -or
-        !$newJob.Contains('personajes completamente inventados')) {
+        !$newJob.Contains('TT_V2_IMAGE_SKIP_NO_RELEVANT_GAG') -or
+        !$newSame.Contains('no_relevant_original_gag') -or
+        !$newWorker.Contains('V2_IMAGE_NO_RELEVANT_GAG')) {
         throw 'TT_V2_IMAGE_FIX_CONTRACT_INVALID'
     }
     Write-Host ('TT_V2_IMAGE_FIX_STAGED=YES commit=' + $pinned)
