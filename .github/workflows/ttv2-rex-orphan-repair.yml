@@ -1,0 +1,116 @@
+name: V2 - RE-X orphan mode regression and Vinicius recovery
+on:
+  pull_request:
+    branches: [feature/ttactualidad-v2-clean]
+    paths:
+      - '.github/workflows/ttv2-rex-orphan-repair.yml'
+      - 'v2/ttendencias/editorial_queue.py'
+      - 'v2/ttendencias/incident_retry_v2.py'
+      - 'v2/ttendencias/editorial_run_v2.py'
+      - 'v2/ttendencias/editorial_daemon_v2.py'
+      - 'v2/ttendencias/test_editorial_completion_v2.py'
+  push:
+    branches: [feature/ttactualidad-v2-clean]
+    paths:
+      - '.github/workflows/ttv2-rex-orphan-repair.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      LOCALAPPDATA: ${{ runner.temp }}
+      PYTHONPATH: ${{ github.workspace }}/v2/ttendencias
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            v2/ttendencias
+            trends
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Offline editorial regression
+        run: |
+          python -m pip install --quiet requests beautifulsoup4 playwright==1.57.0 psutil Pillow jsonschema==4.23.0
+          python -m unittest -v v2.ttendencias.test_editorial_queue v2.ttendencias.test_incident_retry_v2 v2.ttendencias.test_editorial_completion_v2 v2.ttendencias.test_auto_editorial_v2 v2.ttendencias.test_editorial_orphan_recovery_v2
+  repair-vinicius-once:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feature/ttactualidad-v2-clean'
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Queue only the requested Vinicius research with CAS
+        run: |
+          python - <<'PY'
+          import base64, hashlib, json, os, time, urllib.request, urllib.error, urllib.parse
+          from datetime import datetime, timezone
+          repo="fabricelop/europapress-rss"
+          branch="feature/ttactualidad-v2-clean"
+          path="v2/ttendencias/state/editorial-queue.json"
+          tid="trv2-132e8775a2672452bf68cb64"
+          base="https://api.github.com/repos/"+repo
+          def request(url, method="GET", payload=None):
+              req=urllib.request.Request(url, method=method, headers={
+                  "Authorization":"Bearer "+os.environ["GH_TOKEN"],
+                  "Accept":"application/vnd.github+json",
+                  "User-Agent":"TTActualidadV2-SingleRepair",
+                  "Content-Type":"application/json"},
+                  data=None if payload is None else json.dumps(payload).encode())
+              with urllib.request.urlopen(req,timeout=35) as resp:
+                  return json.load(resp)
+          def read():
+              meta=request(base+"/contents/"+path+"?ref="+urllib.parse.quote(branch,safe=""))
+              sha=meta["sha"]
+              source=meta if meta.get("encoding")=="base64" and meta.get("content") else request(base+"/git/blobs/"+sha)
+              raw=base64.b64decode(source["content"])
+              assert hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\x00"+raw).hexdigest()==sha
+              q=json.loads(raw)
+              assert q["step"]=="04_editorial_queue" and q["effects_enabled"] is False
+              row=q["items"][tid]
+              assert row["name"]=="Vinicius" and row["trend_id"]==tid
+              return q,row,sha
+          for attempt in range(12):
+              q,row,sha=read()
+              hints=row.get("review_hints")
+              invalid=row.get("review_mode")=="x" and not (isinstance(hints,str) and 10<=len(hints.strip())<=1200)
+              if not invalid:
+                  print("VINICIUS_ALREADY_CLEAN",row["revision"],row["status"])
+                  break
+              if row["status"] not in ("pending","review_pending") or any(row.get(k) for k in ("lease","send_intent","capture","deferred_re_request","incident_review_hints_pending","manual_retry_requested_at")):
+                  print("VINICIUS_WAIT_SAFE_PENDING",row["revision"],row["status"])
+                  time.sleep(8)
+                  continue
+              before=row["revision"]
+              at=datetime.now(timezone.utc).isoformat()
+              for field in ("review_mode","review_hints","capture_recovery_reason"):
+                  row.pop(field,None)
+              row.update(revision=before+1,status="review_pending",reason="user_reexplanation",attempts=0,
+                         incident_retries=0,requested_at=at,updated_at=at)
+              active={"pending","review_pending","in_progress","capture_recovery","captured_review"}
+              q["pending_ids"]=[x["trend_id"] for x in sorted(q["items"].values(),key=lambda x:(x.get("requested_at",""),x["trend_id"])) if x["status"] in active]
+              q["pending_count"]=len(q["pending_ids"])
+              raw=(json.dumps(q,ensure_ascii=False,indent=2)+"\n").encode("utf-8")
+              try:
+                  saved=request(base+"/contents/"+path,"PUT",{"branch":branch,"sha":sha,
+                      "message":"v2: Vinicius reinvestigacion prioritaria sin RE-X incompleto",
+                      "content":base64.b64encode(raw).decode()})
+              except urllib.error.HTTPError as exc:
+                  if exc.code in (409,422):
+                      time.sleep(3)
+                      continue
+                  raise
+              assert saved["commit"]["sha"]
+              _,verified,_=read()
+              assert verified["revision"]>=before+1 and verified.get("review_mode")!="x"
+              print("VINICIUS_REINVESTIGATION_QUEUED",before+1,saved["commit"]["sha"],"READBACK",verified["revision"],verified["status"])
+              break
+          else:
+              raise SystemExit("VINICIUS_BUSY_OR_CAS_CONFLICT_NO_MUTATION")
+          PY
