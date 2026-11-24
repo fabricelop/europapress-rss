@@ -2,7 +2,7 @@
   "schema_version": 1,
   "step": "04_editorial_queue",
   "country": "ES",
-  "source_observed_at": "2026-11-24T22:57:57.845013+00:00",
+  "source_observed_at": "2026-11-24T23:01:55.808239+00:00",
   "items": {
     "trv2-dd5de9a892ab6b7007ef26b6": {
       "trend_id": "trv2-dd5de9a892ab6b7007ef26b6",
@@ -3358,24 +3358,13 @@
     "trv2-6ccfcc2a4e9a8229f5d51598": {
       "trend_id": "trv2-6ccfcc2a4e9a8229f5d51598",
       "name": "Vini",
-      "revision": 2,
-      "status": "captured_review",
-      "reason": "user_reset",
-      "episode_token": "b25ce4e45c13fcd4",
-      "requested_at": "2026-11-22T00:01:48.380422+00:00",
-      "updated_at": "2026-11-22T00:07:02.967097+00:00",
-      "attempts": 1,
-      "image_incident": {
-        "project": "ttendencias-v2",
-        "trend_id": "trv2-6ccfcc2a4e9a8229f5d51598",
-        "revision": 1,
-        "editorial_sha256": "66488b9b2532bedae1e5e9048f1ead65ce50f4371cfefabb14f0ba4e88c49f4e",
-        "command_id": "v2-img-trv2-6ccfcc2a4e9a8229f5d51598-r1-a1-7fad1f839512193e24beaf1a",
-        "at": "2026-11-21T22:06:19.074963+00:00",
-        "code": "V2_IMAGE_GITHUB_CONFLICT_NO_REPLAY",
-        "detail_safe": "El guardado coincidió con otro cambio y necesita revisión.",
-        "retry_mode": "manual_only"
-      },
+      "revision": 3,
+      "status": "review_pending",
+      "reason": "stale_reentry_48h",
+      "episode_token": "e84d76478817b067",
+      "requested_at": "2026-11-24T23:01:55.808239+00:00",
+      "updated_at": "2026-11-24T23:01:55.808239+00:00",
+      "attempts": 0,
       "previous_attempts": [
         {
           "revision": 1,
@@ -3387,36 +3376,12 @@
           "reason": "explicit_RE_reset"
         }
       ],
-      "review_mode": "standard",
       "incident_retries": 0,
-      "capture": {
+      "previous_explanation": {
         "revision": 2,
-        "chat_url": "https://chatgpt.com/c/6b023162-ad48-83eb-bad9-386cd82c29cd",
-        "sha256": "96d80551cae77876a696bd29988db45cb4261b3bcde1d39a1098c1838ba3cb96",
-        "answer": "Vini — Regresa tras su sanción y participa en la remontada del Real Madrid ante el Celta\n\n(Hechos deportivos confirmados) (Relación con la tendencia probable)\n\n22 de noviembre de 2026 · España · Deportes · Fútbol · Real Madrid · LaLiga EA Sports\n\nESTADO_CAUSA: NO_CONFIRMADA\nESTADO_X: NO_NECESARIO\n\nExplicación principal — apta para X\n:::writing{variant=\"social_post\" id=\"58342\"}\nVini regresa tras cuatro partidos de sanción y participa en los dos goles de la remontada del Real Madrid ante el Celta (2-1). #Vinicius #RealMadrid\n:::\nContexto para LISTAS\n\nVinícius Júnior volvió a jugar en LaLiga el sábado 21 de noviembre de 2026, después de cumplir cuatro encuentros de sanción. Su regreso coincidió con la victoria del Real Madrid por 2-1 frente al Celta de Vigo en el Santiago Bernabéu.\n\nJosé Mourinho decidió dejar al brasileño inicialmente en el banquillo, apostando por Yan Diomande como titular.\n\nSin embargo, Vinícius entró durante la segunda mitad y tuvo un papel importante en la remontada:\n\nMinuto 6: Pablo Durán adelantó al Celta.\nMinuto 66: Bellingham empató después de una jugada iniciada por Vinícius y continuada por Mbappé.\nMinuto 85: Carlos Espí marcó el 2-1 definitivo tras aprovechar el rechace de un cabezazo precedido por un centro de Vinícius.\n\nEl resultado final fue Real Madrid 2-1 Celta.\n\nLa actuación del brasileño resulta especialmente relevante porque llegaba de cuatro partidos de suspensión y había recuperado sensaciones con la selección de Brasil, donde marcó cinco goles durante el parón internacional.\n\nEl debate sobre su titularidad frente a Diomande y su rendimiento reciente también había ocupado espacio en la prensa deportiva.\n\nInvestigación y contraste\n\nExiste una explicación informativa sólida para la conversación sobre «Vini»: su regreso a LaLiga y su intervención en la victoria contra el Celta.\n\nSe han comprobado estos elementos:\n\nSu suplencia inicial: confirmada por la alineación oficial del Real Madrid.\nSu participación en la remontada: documentada por la crónica oficial del club.\nLa repercusión periodística: AS publicó el 21 de noviembre un análisis centrado en la recuperación de su protagonismo.\nEl resultado final: corroborado independientemente por Reuters.\n\nNo obstante, las fuentes consultadas no permiten demostrar que ese acontecimiento sea la causa exacta de la aparición del término literal «Vini» entre las tendencias españolas. Tampoco se dispone de una medición independiente que confirme su posición o volumen de publicaciones en ese momento.\n\nPor tanto, la relación es altamente plausible, pero no está acreditada mediante datos directos de X.\n\nNo ha sido necesario recurrir a X para identificar el acontecimiento deportivo predominante. En consecuencia, no se presentan publicaciones individuales como si hubieran sido consultadas.\n\nFuentes verificadas\n\n1. Real Madrid — Crónica oficial del encuentro, 21/11/2026\n\nRemontada y novena victoria consecutiva\n\n2. Real Madrid — Alineación oficial, 21/11/2026\n\nOnces iniciales del Real Madrid y del Celta\n\n3. Diario AS — Análisis individual, 21/11/2026\n\nAprobados y suspensos del Real Madrid: Vinicius ha vuelto\n\n4. Reuters — Información independiente, 21/11/2026\n\nEspi spares Mbappe's blushes as Real Madrid beat Celta Vigo\n\n5. RTVE — Contexto del regreso de Vinícius, 18/11/2026\n\nVinicius regresa a la Liga y pasa la decisión a Mourinho\n\nConclusión editorial: ficha apta para LISTAS, con hechos contrastados y una asociación razonable con la actualidad deportiva.\n\nNo se ha realizado ninguna publicación ni modificación en GitHub.",
-        "verified_complete": true,
-        "editorial_validated": false,
-        "captured_at": "2026-11-22T00:03:08.724336+00:00",
-        "image": {
-          "sha256": "054d624f5fff6807006cd5668195f62b2f8c8da22785f58b76351ec23a075935",
-          "path": "v2/ttendencias/generated-images/trv2-6ccfcc2a4e9a8229f5d51598-r2-054d624f5fff6807006cd566.png",
-          "mime": "image/png",
-          "revision": 2,
-          "backend": "github_v1_style",
-          "command_id": "v2-img-trv2-6ccfcc2a4e9a8229f5d51598-r2-a1-e42fe14b9e109ecbfef0ff63",
-          "attempt": 1,
-          "status": "saved",
-          "image_chat_url": "https://chatgpt.com/c/6b0231e4-e0fc-83ed-adbb-46701f1e1963"
-        }
-      },
-      "image_retry_summary": {
-        "revision": 2,
-        "editorial_sha256": "96d80551cae77876a696bd29988db45cb4261b3bcde1d39a1098c1838ba3cb96",
-        "state": "saved",
-        "send_attempts": 1,
-        "send_limit": 3,
-        "pre_send_failures": 0,
-        "pre_send_limit": 3
+        "status": "captured_review",
+        "completed_at": "2026-11-22T00:03:08.724336+00:00",
+        "text": "Vini — Regresa tras su sanción y participa en la remontada del Real Madrid ante el Celta\n\n(Hechos deportivos confirmados) (Relación con la tendencia probable)\n\n22 de noviembre de 2026 · España · Deportes · Fútbol · Real Madrid · LaLiga EA Sports\n\nESTADO_CAUSA: NO_CONFIRMADA\nESTADO_X: NO_NECESARIO\n\nExplicación principal — apta para X\n:::writing{variant=\"social_post\" id=\"58342\"}\nVini regresa tras cuatro partidos de sanción y participa en los dos goles de la remontada del Real Madrid ante el Celta (2-1). #Vinicius #RealMadrid\n:::\nContexto para LISTAS\n\nVinícius Júnior volvió a jugar en LaLiga el sábado 21 de noviembre de 2026, después de cumplir cuatro encuentros de sanción. Su regreso coincidió con la victoria del Real Madrid por 2-1 frente al Celta de Vigo en el Santiago Bernabéu.\n\nJosé Mourinho decidió dejar al brasileño inicialmente en el banquillo, apostando por Yan Diomande como titular.\n\nSin embargo, Vinícius entró durante la segunda mitad y tuvo un papel importante en la remontada:\n\nMinuto 6: Pablo Durán adelantó al Celta.\nMinuto 66: Bellingham empató después de una jugada iniciada por Vinícius y continuada por Mbappé.\nMinuto 85: Carlos Espí marcó el 2-1 definitivo tras aprovechar el rechace de un cabezazo precedido por un centro de Vinícius.\n\nEl resultado final fue Real Madrid 2-1 Celta.\n\nLa actuación del brasileño resulta especialmente relevante porque llegaba de cuatro partidos de suspensión y había recuperado sensaciones con la selección de Brasil, donde marcó cinco goles durante el parón internacional.\n\nEl debate sobre su titularidad frente a Diomande y su rendimiento reciente también había ocupado espacio en la prensa deportiva.\n\nInvestigación y contraste\n\nExiste una explicación informativa sólida para la conversación sobre «Vini»: su regreso a LaLiga y su intervención en la victoria contra el Celta.\n\nSe han comprobado estos elementos:\n\nSu suplencia inicial: confirmada por la alineación oficial del Real Madrid.\nSu participación en la remontada: documentada por la crónica oficial del club.\nLa repercusión periodística: AS publicó el 21 de noviembre un análisis centrado en la recuperación de su protagonismo.\nEl resultado final: corroborado independientemente por Reuters.\n\nNo obstante, las fuentes consultadas no permiten demostrar que ese acontecimiento sea la causa exacta de la aparición del término literal «Vini» entre las tendencias españolas. Tampoco se dispone de una medición independiente que confirme su posición o volumen de publicaciones en ese momento.\n\nPor tanto, la relación es altamente plausible, pero no está acreditada mediante datos directos de X.\n\nNo ha sido necesario recurrir a X para identificar el acontecimiento deportivo predominante. En consecuencia, no se presentan publicaciones individuales como si hubieran sido consultadas.\n\nFuentes verificadas\n\n1. Real Madrid — Crónica oficial del encuentro, 21/11/2026\n\nRemontada y novena victoria consecutiva\n\n2. Real Madrid — Alineación oficial, 21/11/2026\n\nOnces iniciales del Real Madrid y del Celta\n\n3. Diario AS — Análisis individual, 21/11/2026\n\nAprobados y suspensos del Real Madrid: Vinicius ha vuelto\n\n4. Reuters — Información independiente, 21/11/2026\n\nEspi spares Mbappe's blushes as Real Madrid beat Celta Vigo\n\n5. RTVE — Contexto del regreso de Vinícius, 18/11/2026\n\nVinicius regresa a la Liga y pasa la decisión a Mourinho\n\nConclusión editorial: ficha apta para LISTAS, con hechos contrastados y una asociación razonable con la actualidad deportiva.\n\nNo se ha realizado ninguna publicación ni modificación en GitHub."
       }
     },
     "trv2-a203d38a459568af83a245df": {
@@ -15221,82 +15186,38 @@
     "trv2-f4b98765dc2b03b6172e4f69": {
       "trend_id": "trv2-f4b98765dc2b03b6172e4f69",
       "name": "#codigo10",
-      "revision": 1,
-      "status": "captured_review",
-      "reason": "first_explanation",
-      "episode_token": "41133939b973a24f",
-      "requested_at": "2026-11-17T23:01:34.392837+00:00",
-      "updated_at": "2026-11-17T23:06:53.929692+00:00",
-      "previous_explanation": null,
-      "attempts": 1,
-      "capture": {
+      "revision": 2,
+      "status": "review_pending",
+      "reason": "stale_reentry_48h",
+      "episode_token": "ee70ad8aa7f28e12",
+      "requested_at": "2026-11-24T23:01:55.808239+00:00",
+      "updated_at": "2026-11-24T23:01:55.808239+00:00",
+      "previous_explanation": {
         "revision": 1,
-        "chat_url": "https://chatgpt.com/c/6afcdd34-71fc-83eb-a9ad-78aec7d43ea2",
-        "sha256": "58c16c648e982460a925c1be2a00f1da4cac9c13dad4854b85f9f111d2f1fa57",
-        "answer": "#codigo10 — ficha de investigación\n\nESTADO_CAUSA: NO_CONFIRMADA\n\nESTADO_X: INACCESIBLE\n\nHipótesis informativa principal — apta para X:\n\n#codigo10 podría ser tendencia por la emisión de una nueva entrega del programa de sucesos de Cuatro, presentado por Nacho Abad y David Aleman. #Código10\n\nLa explicación más plausible es su emisión semanal del martes 17 de noviembre, a las 23:00, en Cuatro. Sin embargo, no he podido acreditar que un asunto concreto tratado en ese episodio sea el detonante de las conversaciones.\n\nQué se ha podido comprobar\n\n1. El programa existe y mantiene actividad. Cuatro describe Código 10 como un espacio en directo presentado por Nacho Abad y David Aleman, dedicado a sucesos actuales y casos históricos. Su emisión es semanal. \nCuatro\n\n2. Emisión del 17 de noviembre. La programación de Cuatro recogía el episodio 12 de la temporada a las 23:00. La guía confirma la fecha y el horario. \nMovistar Plus\n+1\n\n3. Actividad editorial reciente. La página oficial recoge contenidos publicados el 11 de noviembre sobre la huelga general, los piquetes y las declaraciones de sus protagonistas. Son antecedentes de actividad del programa, pero no permiten atribuir esos asuntos al episodio del día 17. \nCuatro\n\n4. Historial del hashtag. El archivo de tendencias de Snaplytics registra #Codigo10 en España el 11 de noviembre, entre las 00:00 y las 05:00 UTC. También aparece en el archivo del 10 de noviembre. Esto acredita actividad anterior, no su presencia efectiva el 18 de noviembre. \nsnaplytics.io\n+1\n\nInvestigación en X\n\nHe buscado el término literal y variantes, pero no he conseguido acceder a publicaciones individuales recientes que permitan leer y verificar las conversaciones.\n\nNo dispongo de enlaces canónicos a publicaciones verificadas.\n\nNo puedo identificar el asunto concreto que habría generado las conversaciones.\n\nNo atribuyo ninguna acusación ni polémica a los protagonistas del programa.\n\nESTADO_X: INACCESIBLE\n\nFuentes y enlaces\n\nCuatro — Página oficial de Código 10\n\nCuatro — Información editorial del programa\n\nMovistar Plus — Programación de Cuatro del 17 de noviembre de 2026\n\nMundo Deportivo — Ficha y horario de Código 10\n\nSnaplytics — Archivo de tendencias de España del 11 de noviembre\n\nConclusión editorial\n\nLa emisión semanal constituye una explicación plausible y concreta para la actividad del hashtag. No obstante, no se ha demostrado que sea el motivo predominante de una eventual tendencia del 18 de noviembre.\n\nLa ficha es aprovechable para LISTAS como contenido de televisión y actualidad, manteniendo la causalidad sin confirmar. No hay base para presentar un acontecimiento específico del episodio como detonante.\n\nFicha elaborada Sin publicación\n\nIdentificador: trv2-f4b98765dc2b03b6172e4f69\nRevisión: 1\n\nNo se ha publicado nada ni se ha modificado GitHub.",
-        "verified_complete": true,
-        "editorial_validated": false,
-        "captured_at": "2026-11-17T23:02:55.320946+00:00",
-        "image": {
-          "sha256": "4051f898ea242fe4d421926929b89c0ba7be026448840356722e8456e995526a",
-          "path": "v2/ttendencias/generated-images/trv2-f4b98765dc2b03b6172e4f69-r1-4051f898ea242fe4d4219269.png",
-          "mime": "image/png",
-          "revision": 1,
-          "backend": "github_v1_style",
-          "command_id": "v2-img-trv2-f4b98765dc2b03b6172e4f69-r1-a1-f4c5b8d7f7bd48bdc7131c24",
-          "status": "saved",
-          "image_chat_url": "https://chatgpt.com/c/6afcddf5-2e28-83ed-adec-e3188c7564da"
-        }
+        "status": "captured_review",
+        "completed_at": "2026-11-17T23:02:55.320946+00:00",
+        "text": "#codigo10 — ficha de investigación\n\nESTADO_CAUSA: NO_CONFIRMADA\n\nESTADO_X: INACCESIBLE\n\nHipótesis informativa principal — apta para X:\n\n#codigo10 podría ser tendencia por la emisión de una nueva entrega del programa de sucesos de Cuatro, presentado por Nacho Abad y David Aleman. #Código10\n\nLa explicación más plausible es su emisión semanal del martes 17 de noviembre, a las 23:00, en Cuatro. Sin embargo, no he podido acreditar que un asunto concreto tratado en ese episodio sea el detonante de las conversaciones.\n\nQué se ha podido comprobar\n\n1. El programa existe y mantiene actividad. Cuatro describe Código 10 como un espacio en directo presentado por Nacho Abad y David Aleman, dedicado a sucesos actuales y casos históricos. Su emisión es semanal. \nCuatro\n\n2. Emisión del 17 de noviembre. La programación de Cuatro recogía el episodio 12 de la temporada a las 23:00. La guía confirma la fecha y el horario. \nMovistar Plus\n+1\n\n3. Actividad editorial reciente. La página oficial recoge contenidos publicados el 11 de noviembre sobre la huelga general, los piquetes y las declaraciones de sus protagonistas. Son antecedentes de actividad del programa, pero no permiten atribuir esos asuntos al episodio del día 17. \nCuatro\n\n4. Historial del hashtag. El archivo de tendencias de Snaplytics registra #Codigo10 en España el 11 de noviembre, entre las 00:00 y las 05:00 UTC. También aparece en el archivo del 10 de noviembre. Esto acredita actividad anterior, no su presencia efectiva el 18 de noviembre. \nsnaplytics.io\n+1\n\nInvestigación en X\n\nHe buscado el término literal y variantes, pero no he conseguido acceder a publicaciones individuales recientes que permitan leer y verificar las conversaciones.\n\nNo dispongo de enlaces canónicos a publicaciones verificadas.\n\nNo puedo identificar el asunto concreto que habría generado las conversaciones.\n\nNo atribuyo ninguna acusación ni polémica a los protagonistas del programa.\n\nESTADO_X: INACCESIBLE\n\nFuentes y enlaces\n\nCuatro — Página oficial de Código 10\n\nCuatro — Información editorial del programa\n\nMovistar Plus — Programación de Cuatro del 17 de noviembre de 2026\n\nMundo Deportivo — Ficha y horario de Código 10\n\nSnaplytics — Archivo de tendencias de España del 11 de noviembre\n\nConclusión editorial\n\nLa emisión semanal constituye una explicación plausible y concreta para la actividad del hashtag. No obstante, no se ha demostrado que sea el motivo predominante de una eventual tendencia del 18 de noviembre.\n\nLa ficha es aprovechable para LISTAS como contenido de televisión y actualidad, manteniendo la causalidad sin confirmar. No hay base para presentar un acontecimiento específico del episodio como detonante.\n\nFicha elaborada Sin publicación\n\nIdentificador: trv2-f4b98765dc2b03b6172e4f69\nRevisión: 1\n\nNo se ha publicado nada ni se ha modificado GitHub."
       },
-      "image_retry_summary": {
-        "revision": 1,
-        "editorial_sha256": "58c16c648e982460a925c1be2a00f1da4cac9c13dad4854b85f9f111d2f1fa57",
-        "state": "saved",
-        "send_attempts": 1,
-        "send_limit": 3,
-        "pre_send_failures": 0,
-        "pre_send_limit": 3
-      }
+      "attempts": 0,
+      "incident_retries": 0
     },
     "trv2-098b10fe6031a7384e2959e7": {
       "trend_id": "trv2-098b10fe6031a7384e2959e7",
       "name": "#ObjetivoDebate",
-      "revision": 1,
-      "status": "captured_review",
-      "reason": "first_explanation",
-      "episode_token": "97250dda028818f8",
-      "requested_at": "2026-11-17T23:01:34.392837+00:00",
-      "updated_at": "2026-11-17T23:09:17.118712+00:00",
-      "previous_explanation": null,
-      "attempts": 1,
-      "capture": {
+      "revision": 2,
+      "status": "review_pending",
+      "reason": "stale_reentry_48h",
+      "episode_token": "4b00edccb4a9720d",
+      "requested_at": "2026-11-24T23:01:55.808239+00:00",
+      "updated_at": "2026-11-24T23:01:55.808239+00:00",
+      "previous_explanation": {
         "revision": 1,
-        "chat_url": "https://chatgpt.com/c/6afcdd43-3e3c-83eb-bbf3-6de942f6902e",
-        "sha256": "fa1f284886b4a2e253b8beb9a895c01cc538fa2309520fcbee79024b64ab4883",
-        "answer": "#ObjetivoDebate — ficha de investigación\nCausalidad no confirmada\n\nESTADO_CAUSA: NO_CONFIRMADA\n\nESTADO_X: INACCESIBLE\n\nExplicación principal — apta para X:\n\n#ObjetivoDebate podría estar relacionado con conversaciones sobre debates políticos y su cobertura televisiva. #ObjetivoDebate #Política\n\nLa hipótesis tiene antecedentes documentados, pero no he encontrado pruebas suficientes para vincularlos con la aparición de la etiqueta en España el 18 de noviembre de 2026.\n\nQué se ha podido comprobar\n\n1. Antecedente electoral de 2015. Una investigación académica publicada en 2020, basada en 5.144 tuits de partidos aragoneses durante las elecciones autonómicas de mayo de 2015, identifica expresamente #ObjetivoDebate. Podemos utilizó la etiqueta en relación con un debate entre representantes de ocho partidos en la cadena local ZTV. \neusko-ikaskuntza.eus\n\n2. Antecedente televisivo de 2018. La etiqueta también se utilizó para el programa El Objetivo, de Ana Pastor, en laSexta. El 18 de noviembre de 2018 participaron Javier Maroto, Pablo Echenique, Inés Arrimadas y Rafael Simancas en un debate político. \nElHuffPost\n+1\n\n3. Actualidad del 18 de noviembre de 2026. No he encontrado noticias recientes ni una convocatoria o emisión documentada que permita relacionar estos antecedentes con la etiqueta actual.\n\nComprobación de X\n\nHe intentado acceder a la búsqueda directa:\n\nhttps://x.com/search?q=%23ObjetivoDebate&src=typed_query\n\nAcceso bloqueado (HTTP 403)\n\nNo he podido leer publicaciones recientes ni verificar autores, fechas o enlaces canónicos de tuits de noviembre de 2026. Por tanto, no incluyo publicaciones históricas como si fueran actuales.\n\nFuentes y enlaces\n\nInvestigación académica: Los partidos políticos aragoneses en Twitter durante la campaña de las elecciones autonómicas de 2015. Publicada en 2020.\n\nEl HuffPost: La frase de Maroto a Echenique en El Objetivo. 19 de noviembre de 2018.\n\nArchivo de episodios de El Objetivo en iVoox. Incluye el programa del 23 de septiembre de 2018.\n\nConclusión editorial\n\nLa etiqueta tiene un historial verificable de utilización en debates políticos televisados, tanto en Aragón como en programas nacionales. Sin embargo, esos antecedentes no acreditan que exista un debate relacionado con la tendencia actual.\n\nTampoco he podido verificar independientemente que #ObjetivoDebate figure efectivamente entre las tendencias españolas en este momento. La presencia se toma como dato facilitado, no como medición independiente.\n\nDecisión: conservar la ficha con causalidad no confirmada. No atribuirla a ningún partido, político o programa concreto y no activar publicación automática.",
-        "verified_complete": true,
-        "editorial_validated": false,
-        "captured_at": "2026-11-17T23:03:07.425173+00:00",
-        "image": {
-          "sha256": "a1dc244f280f5aa39b500c34d66f52afb3c2bad8a87885865d851da53e01954a",
-          "path": "v2/ttendencias/generated-images/trv2-098b10fe6031a7384e2959e7-r1-a1dc244f280f5aa39b500c34.png",
-          "mime": "image/png",
-          "revision": 1,
-          "backend": "github_v1_style",
-          "command_id": "v2-img-trv2-098b10fe6031a7384e2959e7-r1-a1-c90edad6c9e1f7cb90b2a4e7",
-          "status": "saved",
-          "image_chat_url": "https://chatgpt.com/c/6afcde84-1d9c-83ed-88e8-ad4cd23f35c4"
-        }
+        "status": "captured_review",
+        "completed_at": "2026-11-17T23:03:07.425173+00:00",
+        "text": "#ObjetivoDebate — ficha de investigación\nCausalidad no confirmada\n\nESTADO_CAUSA: NO_CONFIRMADA\n\nESTADO_X: INACCESIBLE\n\nExplicación principal — apta para X:\n\n#ObjetivoDebate podría estar relacionado con conversaciones sobre debates políticos y su cobertura televisiva. #ObjetivoDebate #Política\n\nLa hipótesis tiene antecedentes documentados, pero no he encontrado pruebas suficientes para vincularlos con la aparición de la etiqueta en España el 18 de noviembre de 2026.\n\nQué se ha podido comprobar\n\n1. Antecedente electoral de 2015. Una investigación académica publicada en 2020, basada en 5.144 tuits de partidos aragoneses durante las elecciones autonómicas de mayo de 2015, identifica expresamente #ObjetivoDebate. Podemos utilizó la etiqueta en relación con un debate entre representantes de ocho partidos en la cadena local ZTV. \neusko-ikaskuntza.eus\n\n2. Antecedente televisivo de 2018. La etiqueta también se utilizó para el programa El Objetivo, de Ana Pastor, en laSexta. El 18 de noviembre de 2018 participaron Javier Maroto, Pablo Echenique, Inés Arrimadas y Rafael Simancas en un debate político. \nElHuffPost\n+1\n\n3. Actualidad del 18 de noviembre de 2026. No he encontrado noticias recientes ni una convocatoria o emisión documentada que permita relacionar estos antecedentes con la etiqueta actual.\n\nComprobación de X\n\nHe intentado acceder a la búsqueda directa:\n\nhttps://x.com/search?q=%23ObjetivoDebate&src=typed_query\n\nAcceso bloqueado (HTTP 403)\n\nNo he podido leer publicaciones recientes ni verificar autores, fechas o enlaces canónicos de tuits de noviembre de 2026. Por tanto, no incluyo publicaciones históricas como si fueran actuales.\n\nFuentes y enlaces\n\nInvestigación académica: Los partidos políticos aragoneses en Twitter durante la campaña de las elecciones autonómicas de 2015. Publicada en 2020.\n\nEl HuffPost: La frase de Maroto a Echenique en El Objetivo. 19 de noviembre de 2018.\n\nArchivo de episodios de El Objetivo en iVoox. Incluye el programa del 23 de septiembre de 2018.\n\nConclusión editorial\n\nLa etiqueta tiene un historial verificable de utilización en debates políticos televisados, tanto en Aragón como en programas nacionales. Sin embargo, esos antecedentes no acreditan que exista un debate relacionado con la tendencia actual.\n\nTampoco he podido verificar independientemente que #ObjetivoDebate figure efectivamente entre las tendencias españolas en este momento. La presencia se toma como dato facilitado, no como medición independiente.\n\nDecisión: conservar la ficha con causalidad no confirmada. No atribuirla a ningún partido, político o programa concreto y no activar publicación automática."
       },
-      "image_retry_summary": {
-        "revision": 1,
-        "editorial_sha256": "fa1f284886b4a2e253b8beb9a895c01cc538fa2309520fcbee79024b64ab4883",
-        "state": "saved",
-        "send_attempts": 1,
-        "send_limit": 3,
-        "pre_send_failures": 0,
-        "pre_send_limit": 3
-      }
+      "attempts": 0,
+      "incident_retries": 0
     },
     "trv2-9e9e7d2e340e0bf8fa75f257": {
       "trend_id": "trv2-9e9e7d2e340e0bf8fa75f257",
@@ -18805,42 +18726,20 @@
     "trv2-d167dc4cd797bd61b258c190": {
       "trend_id": "trv2-d167dc4cd797bd61b258c190",
       "name": "Albiol",
-      "revision": 1,
-      "status": "captured_review",
-      "reason": "first_explanation",
-      "episode_token": "69ea61f837701ce2",
-      "requested_at": "2026-11-18T20:01:45.364465+00:00",
-      "updated_at": "2026-11-18T20:21:20.781407+00:00",
-      "previous_explanation": null,
-      "attempts": 1,
-      "capture": {
+      "revision": 2,
+      "status": "review_pending",
+      "reason": "stale_reentry_48h",
+      "episode_token": "22c1e8d8173d1d50",
+      "requested_at": "2026-11-24T23:01:55.808239+00:00",
+      "updated_at": "2026-11-24T23:01:55.808239+00:00",
+      "previous_explanation": {
         "revision": 1,
-        "chat_url": "https://chatgpt.com/c/6afe0787-f2f0-83ed-a085-88130c869f9a",
-        "sha256": "5c9aad6342d0baa1f7cc2a7b42b84ad64376450116897a8cba91de76769d85ca",
-        "answer": "Albiol — Polémica por una valla electoral en castellano y árabe contra la delincuencia\n\n18 de noviembre de 2026 · Política · Elecciones generales · PP · Cataluña · Inmigración y seguridad\n\nESTADO_CAUSA: NO_CONFIRMADA\n\nExplicación principal — apta para X\n\nPodría ser tendencia por la polémica valla electoral de García Albiol en castellano y árabe contra la delincuencia, de cara al 29-N.\n\nContexto informativo\n\nXavier García Albiol, alcalde de Badalona y cabeza de lista del PP por Barcelona para las elecciones generales del 29 de noviembre, ha difundido este miércoles una campaña de vallas publicitarias centrada en la seguridad, la multirreincidencia y la ocupación ilegal de viviendas.\n\nEl cartel más controvertido, instalado en un acceso a Barcelona, incluye el mensaje «Hola, delincuentes, se acabó entrar y salir», escrito en castellano y árabe, junto a una propuesta de endurecimiento de la legislación contra la multirreincidencia.\n\nLa campaña ha suscitado críticas por la asociación que puede sugerir entre inmigración y delincuencia. Albiol, por su parte, defiende el endurecimiento de las políticas de seguridad y la respuesta frente a los delitos reiterados. La controversia se produce en plena campaña electoral y ha recibido amplia cobertura informativa durante el 18 de noviembre. \nEL PAÍS\n+3\n\nHashtags: #Albiol #Badalona #Elecciones29N #Inmigración #Seguridad\n\nESTADO_X: INACCESIBLE\n\nFuentes y contraste\n\nLa colocación de las vallas está acreditada por varios medios independientes que publicaron fotografías y detalles de la campaña el 18 de noviembre.\n\n- EL PAÍS — 18/11/2026, 16:36. Describe el cartel bilingüe, su ubicación y la campaña electoral de seguridad.\nhttps://elpais.com/espana/catalunya/2026-11-18/albiol-difunde-una-valla-publicitaria-dirigida-a-delincuentes-en-espanol-y-arabe-se-acabo-entrar-y-salir.html\n\n- Cadena SER — 18/11/2026, 15:17. Recoge la controversia por la utilización del árabe y otros carteles contra la ocupación.\nhttps://cadenaser.com/cataluna/2026/11/18/albiol-cuelga-un-cartel-dedicado-a-los-delincuentes-en-espanol-y-en-arabe-sercat/\n\n- ARA — 18/11/2026, 11:54. Documenta la publicidad electoral y contextualiza la estrategia del candidato.\nhttps://es.ara.cat/politica/elecciones-generales/albiol-vuelve-cartel-castellano-arabe-dirigido-delincuentes_1_5914556.html\n\n- Crónica Global — 18/11/2026, 13:18. Publica la imagen de la valla y su relación con las propuestas sobre multirreincidencia.\nhttps://cronicaglobal.elespanol.com/politica/20261118/albiol-pp-polemica-barcelona-hola-delincuentes-entrar/1003742813057_0.html\n\nReferencias de X localizadas indirectamente:\n\nArtículo 14 reproduce dos publicaciones atribuidas a la cuenta oficial de Albiol, ambas fechadas el 18 de noviembre de 2026:\n\nhttps://x.com/Albiol_XG/status/2123075047850234125\n\nhttps://x.com/Albiol_XG/status/2122963467099386158\n\nEl acceso directo a ambas devolvió un error HTTP 403. Por tanto, sus contenidos no se han comprobado directamente en X y no se consideran publicaciones consultadas.\n\nValoración de la causa\n\nIndicio predominante sólido, sin confirmación directa de causalidad.\n\nLa polémica de las vallas es la explicación más plausible por su coincidencia temporal y la cobertura de distintos medios durante el 18 de noviembre. Ese mismo día, Albiol también realizó declaraciones electorales sobre Pedro Sánchez y el resultado del 29-N, que podrían contribuir a las conversaciones sobre su nombre.\n\nNo se ha podido verificar el volumen de publicaciones, su distribución temporal ni cuáles impulsaron exactamente «Albiol» entre las tendencias españolas. La presencia comunicada del término se toma como punto de partida, no como una clasificación comprobada independientemente.\n\nConclusión: ficha apta para LISTAS, sin autorización de publicación automática.",
-        "verified_complete": true,
-        "editorial_validated": false,
-        "captured_at": "2026-11-18T20:14:39.780460+00:00",
-        "image": {
-          "sha256": "110d2d29bff821fc4b86bbae5645804ef0d71d56d3f4cd5043113c71806591e8",
-          "path": "v2/ttendencias/generated-images/trv2-d167dc4cd797bd61b258c190-r1-110d2d29bff821fc4b86bbae.png",
-          "mime": "image/png",
-          "revision": 1,
-          "backend": "github_v1_style",
-          "command_id": "v2-img-trv2-d167dc4cd797bd61b258c190-r1-a1-3fa1557bbe896ca6f9979656",
-          "status": "saved",
-          "image_chat_url": "https://chatgpt.com/c/6afe0852-a780-83eb-b7d1-029cfcfa0f85"
-        }
+        "status": "captured_review",
+        "completed_at": "2026-11-18T20:14:39.780460+00:00",
+        "text": "Albiol — Polémica por una valla electoral en castellano y árabe contra la delincuencia\n\n18 de noviembre de 2026 · Política · Elecciones generales · PP · Cataluña · Inmigración y seguridad\n\nESTADO_CAUSA: NO_CONFIRMADA\n\nExplicación principal — apta para X\n\nPodría ser tendencia por la polémica valla electoral de García Albiol en castellano y árabe contra la delincuencia, de cara al 29-N.\n\nContexto informativo\n\nXavier García Albiol, alcalde de Badalona y cabeza de lista del PP por Barcelona para las elecciones generales del 29 de noviembre, ha difundido este miércoles una campaña de vallas publicitarias centrada en la seguridad, la multirreincidencia y la ocupación ilegal de viviendas.\n\nEl cartel más controvertido, instalado en un acceso a Barcelona, incluye el mensaje «Hola, delincuentes, se acabó entrar y salir», escrito en castellano y árabe, junto a una propuesta de endurecimiento de la legislación contra la multirreincidencia.\n\nLa campaña ha suscitado críticas por la asociación que puede sugerir entre inmigración y delincuencia. Albiol, por su parte, defiende el endurecimiento de las políticas de seguridad y la respuesta frente a los delitos reiterados. La controversia se produce en plena campaña electoral y ha recibido amplia cobertura informativa durante el 18 de noviembre. \nEL PAÍS\n+3\n\nHashtags: #Albiol #Badalona #Elecciones29N #Inmigración #Seguridad\n\nESTADO_X: INACCESIBLE\n\nFuentes y contraste\n\nLa colocación de las vallas está acreditada por varios medios independientes que publicaron fotografías y detalles de la campaña el 18 de noviembre.\n\n- EL PAÍS — 18/11/2026, 16:36. Describe el cartel bilingüe, su ubicación y la campaña electoral de seguridad.\nhttps://elpais.com/espana/catalunya/2026-11-18/albiol-difunde-una-valla-publicitaria-dirigida-a-delincuentes-en-espanol-y-arabe-se-acabo-entrar-y-salir.html\n\n- Cadena SER — 18/11/2026, 15:17. Recoge la controversia por la utilización del árabe y otros carteles contra la ocupación.\nhttps://cadenaser.com/cataluna/2026/11/18/albiol-cuelga-un-cartel-dedicado-a-los-delincuentes-en-espanol-y-en-arabe-sercat/\n\n- ARA — 18/11/2026, 11:54. Documenta la publicidad electoral y contextualiza la estrategia del candidato.\nhttps://es.ara.cat/politica/elecciones-generales/albiol-vuelve-cartel-castellano-arabe-dirigido-delincuentes_1_5914556.html\n\n- Crónica Global — 18/11/2026, 13:18. Publica la imagen de la valla y su relación con las propuestas sobre multirreincidencia.\nhttps://cronicaglobal.elespanol.com/politica/20261118/albiol-pp-polemica-barcelona-hola-delincuentes-entrar/1003742813057_0.html\n\nReferencias de X localizadas indirectamente:\n\nArtículo 14 reproduce dos publicaciones atribuidas a la cuenta oficial de Albiol, ambas fechadas el 18 de noviembre de 2026:\n\nhttps://x.com/Albiol_XG/status/2123075047850234125\n\nhttps://x.com/Albiol_XG/status/2122963467099386158\n\nEl acceso directo a ambas devolvió un error HTTP 403. Por tanto, sus contenidos no se han comprobado directamente en X y no se consideran publicaciones consultadas.\n\nValoración de la causa\n\nIndicio predominante sólido, sin confirmación directa de causalidad.\n\nLa polémica de las vallas es la explicación más plausible por su coincidencia temporal y la cobertura de distintos medios durante el 18 de noviembre. Ese mismo día, Albiol también realizó declaraciones electorales sobre Pedro Sánchez y el resultado del 29-N, que podrían contribuir a las conversaciones sobre su nombre.\n\nNo se ha podido verificar el volumen de publicaciones, su distribución temporal ni cuáles impulsaron exactamente «Albiol» entre las tendencias españolas. La presencia comunicada del término se toma como punto de partida, no como una clasificación comprobada independientemente.\n\nConclusión: ficha apta para LISTAS, sin autorización de publicación automática."
       },
-      "image_retry_summary": {
-        "revision": 1,
-        "editorial_sha256": "5c9aad6342d0baa1f7cc2a7b42b84ad64376450116897a8cba91de76769d85ca",
-        "state": "saved",
-        "send_attempts": 1,
-        "send_limit": 3,
-        "pre_send_failures": 0,
-        "pre_send_limit": 3
-      }
+      "attempts": 0,
+      "incident_retries": 0
     },
     "trv2-484fb5f63b877d46cc31b8ba": {
       "trend_id": "trv2-484fb5f63b877d46cc31b8ba",
@@ -43957,9 +43856,53 @@
         "pre_send_failures": 0,
         "pre_send_limit": 3
       }
+    },
+    "trv2-550d2f962bd14fba0b3cb859": {
+      "trend_id": "trv2-550d2f962bd14fba0b3cb859",
+      "name": "#29NDebateCSur",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "72ec344e5077e1be",
+      "requested_at": "2026-11-24T23:01:55.808239+00:00",
+      "updated_at": "2026-11-24T23:01:55.808239+00:00",
+      "previous_explanation": null
+    },
+    "trv2-3f6618aa732b25fd8d353eea": {
+      "trend_id": "trv2-3f6618aa732b25fd8d353eea",
+      "name": "Nacho Cano",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "c399b6aedc0f4716",
+      "requested_at": "2026-11-24T23:01:55.808239+00:00",
+      "updated_at": "2026-11-24T23:01:55.808239+00:00",
+      "previous_explanation": null
+    },
+    "trv2-0d00b5f59c6672bfb6f72e89": {
+      "trend_id": "trv2-0d00b5f59c6672bfb6f72e89",
+      "name": "Arsenal",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "ff78d436ff7d6c98",
+      "requested_at": "2026-11-24T23:01:55.808239+00:00",
+      "updated_at": "2026-11-24T23:01:55.808239+00:00",
+      "previous_explanation": null
+    },
+    "trv2-c281edb1f5ef738321a5038f": {
+      "trend_id": "trv2-c281edb1f5ef738321a5038f",
+      "name": "Bratislava",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "ca536a2b49ff68b2",
+      "requested_at": "2026-11-24T23:01:55.808239+00:00",
+      "updated_at": "2026-11-24T23:01:55.808239+00:00",
+      "previous_explanation": null
     }
   },
-  "pending_count": 1070,
+  "pending_count": 1074,
   "pending_ids": [
     "trv2-14b77990bcaab7d19d7c0f1b",
     "trv2-22231fb59ca3c01a1a906e7a",
@@ -44370,12 +44313,10 @@
     "trv2-a0a7a09de14f408822b9e0f3",
     "trv2-d47132c9e5f0d6f049c2d099",
     "trv2-27436148c950da5f0f4d2269",
-    "trv2-098b10fe6031a7384e2959e7",
     "trv2-130e12cbd78276ddec807786",
     "trv2-1910850fb1705c4cca833ab4",
     "trv2-9e9e7d2e340e0bf8fa75f257",
     "trv2-ba2dbaa70c1fe31a8d5c46d6",
-    "trv2-f4b98765dc2b03b6172e4f69",
     "trv2-5038163b849d501501eecb3e",
     "trv2-2811a334f15a178c77ac0c8a",
     "trv2-4d8905421d1958d50fc7e4bb",
@@ -44434,7 +44375,6 @@
     "trv2-12796958244bbafdd09db101",
     "trv2-484fb5f63b877d46cc31b8ba",
     "trv2-c2ae394d30eb8a3c4136f77d",
-    "trv2-d167dc4cd797bd61b258c190",
     "trv2-eef024b17153ee10cc852b79",
     "trv2-6bb79cff587b2bc1947326a5",
     "trv2-45e87c57cb77e28a8814928c",
@@ -44732,7 +44672,6 @@
     "trv2-552cfee1b8b2edaf00332fb7",
     "trv2-5daf2c7d320096e9071eee02",
     "trv2-6649ff5be4cf978f9506f316",
-    "trv2-6ccfcc2a4e9a8229f5d51598",
     "trv2-4ff5b5269331d1544e34eeb7",
     "trv2-31e8f7f43f3e5e5c10b4fc01",
     "trv2-4772465640f063835740f722",
@@ -45030,7 +44969,15 @@
     "trv2-f269013e0398c40a230be4fa",
     "trv2-d9086065e36b580583ee6803",
     "trv2-6ca154cc4b72d7e9081418b4",
-    "trv2-74bc3dfb5b441a7ceaf621a9"
+    "trv2-74bc3dfb5b441a7ceaf621a9",
+    "trv2-098b10fe6031a7384e2959e7",
+    "trv2-0d00b5f59c6672bfb6f72e89",
+    "trv2-3f6618aa732b25fd8d353eea",
+    "trv2-550d2f962bd14fba0b3cb859",
+    "trv2-6ccfcc2a4e9a8229f5d51598",
+    "trv2-c281edb1f5ef738321a5038f",
+    "trv2-d167dc4cd797bd61b258c190",
+    "trv2-f4b98765dc2b03b6172e4f69"
   ],
   "effects_enabled": false
 }
