@@ -1,0 +1,27 @@
+name: V2 - D1 read budget regression
+on:
+  pull_request:
+    branches: [feature/ttactualidad-v2-clean]
+    paths:
+      - 'v2/ttendencias/private-worker/src/**'
+      - 'v2/ttendencias/private-worker/tests/**'
+      - '.github/workflows/ttv2-d1-read-budget-ci.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: v2/ttendencias/private-worker
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build and run all Worker regression tests
+        working-directory: v2/ttendencias/private-worker
+        run: |
+          npm run build
+          npm test
