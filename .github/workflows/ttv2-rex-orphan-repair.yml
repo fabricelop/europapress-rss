@@ -19,9 +19,6 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 8
-    env:
-      LOCALAPPDATA: ${{ runner.temp }}
-      PYTHONPATH: ${{ github.workspace }}/v2/ttendencias
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,6 +31,8 @@ jobs:
           python-version: '3.12'
       - name: Offline editorial regression
         run: |
+          export LOCALAPPDATA="$RUNNER_TEMP"
+          export PYTHONPATH="$GITHUB_WORKSPACE/v2/ttendencias"
           python -m pip install --quiet requests beautifulsoup4 playwright==1.57.0 psutil Pillow jsonschema==4.23.0
           python -m unittest -v v2.ttendencias.test_editorial_queue v2.ttendencias.test_incident_retry_v2 v2.ttendencias.test_editorial_completion_v2 v2.ttendencias.test_auto_editorial_v2 v2.ttendencias.test_editorial_orphan_recovery_v2
   repair-vinicius-once:
