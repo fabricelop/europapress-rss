@@ -23374,12 +23374,12 @@
       "trend_id": "trv2-5acc06085e98c6b2957e89f0",
       "name": "Gabriel",
       "revision": 4,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "53ecb492b6447747",
       "requested_at": "2026-11-24T14:16:51.755335+00:00",
       "updated_at": "2026-11-24T14:16:51.755335+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -23402,7 +23402,13 @@
         }
       ],
       "incident_retries": 0,
-      "review_mode": "standard"
+      "review_mode": "standard",
+      "lease": {
+        "token": "3b0ab0b3fc4e31a03553feeb54d82750620f899a533be8ae",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-24T14:20:59.810610+00:00",
+        "expires_at": "2026-11-24T15:00:59.810610+00:00"
+      }
     },
     "trv2-576333afb8818f77944f4ab4": {
       "trend_id": "trv2-576333afb8818f77944f4ab4",
