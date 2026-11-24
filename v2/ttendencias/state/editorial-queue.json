@@ -42779,20 +42779,27 @@
     "trv2-07b2c12b0dbbd6b0990b22bf": {
       "trend_id": "trv2-07b2c12b0dbbd6b0990b22bf",
       "name": "Copa África",
-      "revision": 1,
-      "status": "in_progress",
-      "reason": "first_explanation",
+      "revision": 2,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "474dd28e9f54560a",
-      "requested_at": "2026-11-24T16:02:26.604196+00:00",
-      "updated_at": "2026-11-24T16:02:26.604196+00:00",
+      "requested_at": "2026-11-24T16:09:33.386952+00:00",
+      "updated_at": "2026-11-24T16:09:33.386952+00:00",
       "previous_explanation": null,
-      "attempts": 1,
-      "lease": {
-        "token": "6f9bbd37a14ecf233f3241e520aa6c52b9812bb4b479f9bf",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-11-24T16:05:16.678585+00:00",
-        "expires_at": "2026-11-24T16:45:16.678585+00:00"
-      }
+      "attempts": 0,
+      "previous_attempts": [
+        {
+          "revision": 1,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-11-24T16:05:16.678585+00:00",
+          "send_intent_at": null,
+          "incident_reason": "github_access_or_rate_limit",
+          "archived_at": "2026-11-24T16:09:33.386952+00:00"
+        }
+      ],
+      "incident_retries": 1
     },
     "trv2-548062c3e3e7b507baa402dd": {
       "trend_id": "trv2-548062c3e3e7b507baa402dd",
@@ -43883,12 +43890,12 @@
     "trv2-f7ce920437a7f65f8732ab9c",
     "trv2-feea477aebf9a6e71f85e461",
     "trv2-b564daad8b0c573bb89d1a6d",
-    "trv2-07b2c12b0dbbd6b0990b22bf",
     "trv2-2083959a9b6bbdf438e46459",
     "trv2-46a5877fa7f68734bf65bac0",
     "trv2-548062c3e3e7b507baa402dd",
     "trv2-b71596c7ac483d888886f071",
-    "trv2-c52d03918bd7bf94e5a1671e"
+    "trv2-c52d03918bd7bf94e5a1671e",
+    "trv2-07b2c12b0dbbd6b0990b22bf"
   ],
   "effects_enabled": false
 }
