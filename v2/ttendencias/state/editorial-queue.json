@@ -2,7 +2,7 @@
   "schema_version": 1,
   "step": "04_editorial_queue",
   "country": "ES",
-  "source_observed_at": "2026-11-24T20:47:47.892107+00:00",
+  "source_observed_at": "2026-11-24T21:02:41.120909+00:00",
   "items": {
     "trv2-dd5de9a892ab6b7007ef26b6": {
       "trend_id": "trv2-dd5de9a892ab6b7007ef26b6",
@@ -12729,14 +12729,19 @@
     "trv2-132e8775a2672452bf68cb64": {
       "trend_id": "trv2-132e8775a2672452bf68cb64",
       "name": "Vinicius",
-      "revision": 2,
-      "status": "captured_review",
-      "reason": "retry_after_incident_with_hints",
-      "episode_token": "7aa46f5b06476b53",
-      "requested_at": "2026-11-17T14:00:03.845033+00:00",
-      "updated_at": "2026-11-17T14:20:02.995966+00:00",
-      "previous_explanation": null,
-      "attempts": 1,
+      "revision": 3,
+      "status": "review_pending",
+      "reason": "stale_reentry_48h",
+      "episode_token": "4999bda4cc9122cb",
+      "requested_at": "2026-11-24T21:02:41.120909+00:00",
+      "updated_at": "2026-11-24T21:02:41.120909+00:00",
+      "previous_explanation": {
+        "revision": 2,
+        "status": "captured_review",
+        "completed_at": "2026-11-17T14:00:36.875258+00:00",
+        "text": "ESTADO_CAUSA: CONFIRMADA\nESTADO_X: INACCESIBLE\n\nVinicius — 17 de noviembre de 2026\n\nExplicación principal — apta para X\n\n:::writing{variant=\"social_post\" id=\"58321\"}\nVinicius admite que entrenó menos durante las vacaciones tras el Mundial y vincula su preparación y la renovación con su irregular inicio de temporada.\n:::\n\nHashtags: #Vinicius #RealMadrid\n\nCausa informativa contrastada\n\nEl 16 de noviembre, Vinícius Júnior reconoció en una rueda de prensa con Brasil, previa al amistoso contra Singapur, que había entrenado menos que en temporadas anteriores durante las vacaciones posteriores al Mundial.\n\nEl futbolista explicó que la eliminación de Brasil le afectó emocionalmente y que había priorizado el descanso y el tiempo con su familia. También señaló las negociaciones para renovar con el Real Madrid y el interés de otros clubes como factores que pudieron influir en su rendimiento.\n\nLas declaraciones han provocado reacciones en España. El 17 de noviembre, el exfutbolista Álvaro Benito cuestionó públicamente esas explicaciones en la Cadena SER, considerándolas poco convincentes.\n\nConclusión: La pista editorial sobre sus declaraciones está confirmada. Es un motivo informativo sólido para la conversación sobre Vinicius, aunque no se dispone de datos internos de X que demuestren que sea la única causa de su presencia entre las tendencias.\n\nFuentes y verificación\nEFE, 16/11/2026: Declaraciones sobre su preparación y rendimiento. Confirma el reconocimiento del jugador.\nEl País, 16/11/2026: El mea culpa de Vinicius. Crónica independiente de la rueda de prensa.\nRTVE, 16/11/2026: Vídeo de las declaraciones. Fuente audiovisual.\nCadena SER, 17/11/2026: Reacción de Álvaro Benito. Confirma que sus explicaciones han generado debate.\nComprobación de X\n\nSe intentó acceder a la búsqueda reciente de X sobre «Vinicius entrené menos», además de localizar publicaciones indexadas sobre sus declaraciones y las críticas de Álvaro Benito.\n\nX devolvió un error 403 (acceso denegado) y las búsquedas externas no proporcionaron publicaciones individuales verificables. Por tanto, no se atribuyen reacciones concretas a usuarios de X ni se presentan enlaces de publicaciones no consultadas.\n\nResultado editorial: causa informativa acreditada por fuentes independientes, sin confirmación directa de su peso en las tendencias de X. Ficha apta para LISTAS, sin autorización de publicación automática."
+      },
+      "attempts": 0,
       "previous_attempts": [
         {
           "revision": 1,
@@ -12749,39 +12754,8 @@
           "archived_at": "2026-11-17T14:00:03.845033+00:00"
         }
       ],
-      "incident_retries": 1,
-      "review_mode": "x",
-      "review_hints": "Es pir sus declaraciones de no haber entrenado lo sufuciente.",
-      "capture": {
-        "revision": 2,
-        "chat_url": "https://chatgpt.com/c/6afc5e19-da34-83ed-998b-4728fc9e8ec1",
-        "sha256": "a12318c484633d17ec929a1341c7651e37cbc224115083c07a4171a144dd057c",
-        "answer": "ESTADO_CAUSA: CONFIRMADA\nESTADO_X: INACCESIBLE\n\nVinicius — 17 de noviembre de 2026\n\nExplicación principal — apta para X\n\n:::writing{variant=\"social_post\" id=\"58321\"}\nVinicius admite que entrenó menos durante las vacaciones tras el Mundial y vincula su preparación y la renovación con su irregular inicio de temporada.\n:::\n\nHashtags: #Vinicius #RealMadrid\n\nCausa informativa contrastada\n\nEl 16 de noviembre, Vinícius Júnior reconoció en una rueda de prensa con Brasil, previa al amistoso contra Singapur, que había entrenado menos que en temporadas anteriores durante las vacaciones posteriores al Mundial.\n\nEl futbolista explicó que la eliminación de Brasil le afectó emocionalmente y que había priorizado el descanso y el tiempo con su familia. También señaló las negociaciones para renovar con el Real Madrid y el interés de otros clubes como factores que pudieron influir en su rendimiento.\n\nLas declaraciones han provocado reacciones en España. El 17 de noviembre, el exfutbolista Álvaro Benito cuestionó públicamente esas explicaciones en la Cadena SER, considerándolas poco convincentes.\n\nConclusión: La pista editorial sobre sus declaraciones está confirmada. Es un motivo informativo sólido para la conversación sobre Vinicius, aunque no se dispone de datos internos de X que demuestren que sea la única causa de su presencia entre las tendencias.\n\nFuentes y verificación\nEFE, 16/11/2026: Declaraciones sobre su preparación y rendimiento. Confirma el reconocimiento del jugador.\nEl País, 16/11/2026: El mea culpa de Vinicius. Crónica independiente de la rueda de prensa.\nRTVE, 16/11/2026: Vídeo de las declaraciones. Fuente audiovisual.\nCadena SER, 17/11/2026: Reacción de Álvaro Benito. Confirma que sus explicaciones han generado debate.\nComprobación de X\n\nSe intentó acceder a la búsqueda reciente de X sobre «Vinicius entrené menos», además de localizar publicaciones indexadas sobre sus declaraciones y las críticas de Álvaro Benito.\n\nX devolvió un error 403 (acceso denegado) y las búsquedas externas no proporcionaron publicaciones individuales verificables. Por tanto, no se atribuyen reacciones concretas a usuarios de X ni se presentan enlaces de publicaciones no consultadas.\n\nResultado editorial: causa informativa acreditada por fuentes independientes, sin confirmación directa de su peso en las tendencias de X. Ficha apta para LISTAS, sin autorización de publicación automática.",
-        "verified_complete": true,
-        "editorial_validated": false,
-        "captured_at": "2026-11-17T14:00:36.875258+00:00",
-        "image": {
-          "sha256": "90b04d590a920bdc4fc6d62e44c769d7f93898daa66b185b7ce09debecdf3d6f",
-          "path": "v2/ttendencias/generated-images/trv2-132e8775a2672452bf68cb64-r2-90b04d590a920bdc4fc6d62e.png",
-          "mime": "image/png",
-          "revision": 2,
-          "backend": "github_v1_style",
-          "command_id": "v2-img-trv2-132e8775a2672452bf68cb64-r2-a2-a3961268e288da5acf6129a5",
-          "status": "saved",
-          "image_chat_url": "https://chatgpt.com/c/6afc626b-833c-83ed-b8a4-cbf9ac98ad29"
-        }
-      },
-      "image_incident": {
-        "project": "ttendencias-v2",
-        "trend_id": "trv2-132e8775a2672452bf68cb64",
-        "revision": 2,
-        "editorial_sha256": "a12318c484633d17ec929a1341c7651e37cbc224115083c07a4171a144dd057c",
-        "command_id": "v2-img-trv2-132e8775a2672452bf68cb64-r2-a1-f617f002fe0d39fcf7d55f89",
-        "at": "2026-11-17T14:03:39.721141+00:00",
-        "code": "V2_IMAGE_WORKER_FAILED",
-        "detail_safe": "No se pudo completar la imagen. Revise el proceso local de imágenes.",
-        "retry_mode": "manual_only"
-      }
+      "incident_retries": 0,
+      "review_mode": "x"
     },
     "trv2-c1602f28a0d2c9a36dd10d49": {
       "trend_id": "trv2-c1602f28a0d2c9a36dd10d49",
@@ -21592,42 +21566,20 @@
     "trv2-7dc9726a73e47f81c247e249": {
       "trend_id": "trv2-7dc9726a73e47f81c247e249",
       "name": "Tchouameni",
-      "revision": 1,
-      "status": "captured_review",
-      "reason": "first_explanation",
-      "episode_token": "ad0f22c9e0c9c6b1",
-      "requested_at": "2026-11-19T16:02:42.049781+00:00",
-      "updated_at": "2026-11-19T16:48:18.244106+00:00",
-      "previous_explanation": null,
-      "attempts": 1,
-      "capture": {
+      "revision": 2,
+      "status": "review_pending",
+      "reason": "stale_reentry_48h",
+      "episode_token": "19501836dfedfdb7",
+      "requested_at": "2026-11-24T21:02:41.120909+00:00",
+      "updated_at": "2026-11-24T21:02:41.120909+00:00",
+      "previous_explanation": {
         "revision": 1,
-        "chat_url": "https://chatgpt.com/c/6aff26c8-d83c-83ed-b8f5-93ee902059e0",
-        "sha256": "825cf2eb538d61fc1a3201d208460829af8fac249de92fae5d3ab30af5eb12e2",
-        "answer": "Tchouaméni — El Real Madrid anuncia su renovación hasta 2032\nCausa predominante identificada\n\nDeportes · Fútbol · Real Madrid · 19 de noviembre de 2026 · España\n\nESTADO_CAUSA: CONFIRMADA\n\nESTADO_X: NO_NECESARIO\n\nExplicación principal — apta para X\nWriting\n\nEl Real Madrid anuncia la renovación de Aurélien Tchouaméni hasta el 30 de junio de 2032. El centrocampista francés prolonga su etapa en el club.\n\n145 caracteres aproximadamente · Dentro del límite de 155\n\nQué ha ocurrido\n\nEl Real Madrid ha anunciado oficialmente este jueves 19 de noviembre la renovación del contrato de Aurélien Tchouaméni hasta el 30 de junio de 2032.\n\nEl centrocampista francés, de 26 años, llegó al equipo blanco en 2022 procedente del Mónaco. Su continuidad supone una apuesta a largo plazo por uno de los jugadores importantes del centro del campo madridista.\n\nLa noticia ha sido difundida por el propio club y recogida por agencias y medios nacionales e internacionales, entre ellos EFE, Reuters y la Cadena SER. \nrealmadrid.com\n+2\n\nLa renovación coincide con otro asunto relacionado con el futbolista: su recuperación de unas molestias en el aductor derecho que le obligaron a abandonar la concentración de Francia el 10 de noviembre. Su disponibilidad para el encuentro contra el Celta del día 21 ha generado también atención informativa. \nrtve.es\n+1\n\nFuentes y contraste\n\nReal Madrid — Comunicado oficial (19/11/2026)\n\nConfirma directamente la ampliación contractual hasta junio de 2032.\n\nComunicado del club\n\nAgencia EFE — 19/11/2026\n\nConfirma la renovación y contextualiza su trayectoria en el equipo blanco.\n\nInformación de EFE\n\nCadena SER — 19/11/2026\n\nCorrobora el anuncio e incluye los detalles del contrato.\n\nInformación de Cadena SER\n\nRTVE — 11/11/2026\n\nDocumenta las molestias físicas y su salida de la concentración francesa, un asunto anterior y distinto de la renovación.\n\nInformación de RTVE\nValoración editorial\n\nLa renovación anunciada hoy constituye una explicación sólida y predominante de la actualidad informativa alrededor de Tchouaméni.\n\nNo se dispone de una medición independiente del volumen de publicaciones que permita demostrar que la renovación explica por sí sola su posición entre las tendencias de España. Sin embargo, la coincidencia temporal, el comunicado oficial y la amplia cobertura periodística permiten identificarla razonablemente como motivo principal.\n\nConsulta de X: No ha sido necesaria para establecer el hecho informativo. No se han revisado publicaciones individuales ni se atribuyen reacciones concretas a usuarios de esa plataforma.\n\nHashtags: #Tchouameni #RealMadrid #LaLiga #Fútbol\n\nRemate opcional: El Madrid asegura una pieza de su centro del campo para los próximos años.\n\nFicha apta para valoración editorial Sin publicación automática",
-        "verified_complete": true,
-        "editorial_validated": false,
-        "captured_at": "2026-11-19T16:39:30.371464+00:00",
-        "image": {
-          "sha256": "d1985e81fcda05e4d55bcd502cf2530ee890dc2254eb7b25c76cbb4fa5247ebf",
-          "path": "v2/ttendencias/generated-images/trv2-7dc9726a73e47f81c247e249-r1-d1985e81fcda05e4d55bcd50.png",
-          "mime": "image/png",
-          "revision": 1,
-          "backend": "github_v1_style",
-          "command_id": "v2-img-trv2-7dc9726a73e47f81c247e249-r1-a1-2201ad233500056f285c10b0",
-          "status": "saved",
-          "image_chat_url": "https://chatgpt.com/c/6aff2803-bf70-83eb-9eef-c9647c5efb53"
-        }
+        "status": "captured_review",
+        "completed_at": "2026-11-19T16:39:30.371464+00:00",
+        "text": "Tchouaméni — El Real Madrid anuncia su renovación hasta 2032\nCausa predominante identificada\n\nDeportes · Fútbol · Real Madrid · 19 de noviembre de 2026 · España\n\nESTADO_CAUSA: CONFIRMADA\n\nESTADO_X: NO_NECESARIO\n\nExplicación principal — apta para X\nWriting\n\nEl Real Madrid anuncia la renovación de Aurélien Tchouaméni hasta el 30 de junio de 2032. El centrocampista francés prolonga su etapa en el club.\n\n145 caracteres aproximadamente · Dentro del límite de 155\n\nQué ha ocurrido\n\nEl Real Madrid ha anunciado oficialmente este jueves 19 de noviembre la renovación del contrato de Aurélien Tchouaméni hasta el 30 de junio de 2032.\n\nEl centrocampista francés, de 26 años, llegó al equipo blanco en 2022 procedente del Mónaco. Su continuidad supone una apuesta a largo plazo por uno de los jugadores importantes del centro del campo madridista.\n\nLa noticia ha sido difundida por el propio club y recogida por agencias y medios nacionales e internacionales, entre ellos EFE, Reuters y la Cadena SER. \nrealmadrid.com\n+2\n\nLa renovación coincide con otro asunto relacionado con el futbolista: su recuperación de unas molestias en el aductor derecho que le obligaron a abandonar la concentración de Francia el 10 de noviembre. Su disponibilidad para el encuentro contra el Celta del día 21 ha generado también atención informativa. \nrtve.es\n+1\n\nFuentes y contraste\n\nReal Madrid — Comunicado oficial (19/11/2026)\n\nConfirma directamente la ampliación contractual hasta junio de 2032.\n\nComunicado del club\n\nAgencia EFE — 19/11/2026\n\nConfirma la renovación y contextualiza su trayectoria en el equipo blanco.\n\nInformación de EFE\n\nCadena SER — 19/11/2026\n\nCorrobora el anuncio e incluye los detalles del contrato.\n\nInformación de Cadena SER\n\nRTVE — 11/11/2026\n\nDocumenta las molestias físicas y su salida de la concentración francesa, un asunto anterior y distinto de la renovación.\n\nInformación de RTVE\nValoración editorial\n\nLa renovación anunciada hoy constituye una explicación sólida y predominante de la actualidad informativa alrededor de Tchouaméni.\n\nNo se dispone de una medición independiente del volumen de publicaciones que permita demostrar que la renovación explica por sí sola su posición entre las tendencias de España. Sin embargo, la coincidencia temporal, el comunicado oficial y la amplia cobertura periodística permiten identificarla razonablemente como motivo principal.\n\nConsulta de X: No ha sido necesaria para establecer el hecho informativo. No se han revisado publicaciones individuales ni se atribuyen reacciones concretas a usuarios de esa plataforma.\n\nHashtags: #Tchouameni #RealMadrid #LaLiga #Fútbol\n\nRemate opcional: El Madrid asegura una pieza de su centro del campo para los próximos años.\n\nFicha apta para valoración editorial Sin publicación automática"
       },
-      "image_retry_summary": {
-        "revision": 1,
-        "editorial_sha256": "825cf2eb538d61fc1a3201d208460829af8fac249de92fae5d3ab30af5eb12e2",
-        "state": "saved",
-        "send_attempts": 1,
-        "send_limit": 3,
-        "pre_send_failures": 0,
-        "pre_send_limit": 3
-      }
+      "attempts": 0,
+      "incident_retries": 0
     },
     "trv2-f1d03738095648d3d5923eb7": {
       "trend_id": "trv2-f1d03738095648d3d5923eb7",
@@ -32882,43 +32834,20 @@
     "trv2-c59d10a6a47b76eb605f6d57": {
       "trend_id": "trv2-c59d10a6a47b76eb605f6d57",
       "name": "Diomande",
-      "revision": 1,
-      "status": "captured_review",
-      "reason": "first_explanation",
-      "episode_token": "e94cd8370f7c56c3",
-      "requested_at": "2026-11-21T22:02:43.367801+00:00",
-      "updated_at": "2026-11-21T22:14:41.802862+00:00",
-      "previous_explanation": null,
-      "attempts": 1,
-      "capture": {
+      "revision": 2,
+      "status": "review_pending",
+      "reason": "stale_reentry_48h",
+      "episode_token": "d6983f8b02677a57",
+      "requested_at": "2026-11-24T21:02:41.120909+00:00",
+      "updated_at": "2026-11-24T21:02:41.120909+00:00",
+      "previous_explanation": {
         "revision": 1,
-        "chat_url": "https://chatgpt.com/c/6b021616-ab98-83ed-8cbb-d457a9003677",
-        "sha256": "03f22aa9a21640331a86955c598d362d912890b2c0422dd435e8fea2e4321476",
-        "answer": "(Hecho deportivo confirmado) (Causalidad probable, no confirmada)\n\nDiomande — Titular ante el Celta pese al regreso de Vinícius\n\n21 de noviembre de 2026 · España · Deportes · Fútbol · LaLiga EA Sports · Jornada 13\n\nESTADO_CAUSA: NO_CONFIRMADA\nESTADO_X: NO_NECESARIO\n\nExplicación principal — apta para X\n:::writing{variant=\"social_post\" id=\"68321\"}\nDiomande podría ser tendencia por su titularidad ante el Celta. Mourinho mantiene al extremo marfileño en el once y deja a Vinícius en el banquillo.\n:::\nContexto para LISTAS\n\nYan Diomande es titular con el Real Madrid frente al Celta de Vigo este sábado 21 de noviembre en el Santiago Bernabéu.\n\nLa decisión de José Mourinho tiene especial interés porque Vinícius Júnior vuelve a estar disponible tras cumplir cuatro partidos de sanción, pero comienza el encuentro como suplente.\n\nDiomande conserva así su puesto en el ataque madridista junto a Arda Güler, Jude Bellingham y Kylian Mbappé.\n\nEl once ha sido confirmado oficialmente por el Real Madrid y contrastado por el diario AS.\n\nAdemás, existe otro asunto reciente relacionado con el futbolista: el entrenador del Celta, Claudio Giráldez, reveló que su club había querido fichar a Diomande antes de su llegada al Real Madrid. La información se publicó el 20 de noviembre, en vísperas del enfrentamiento entre ambos equipos.\n\nFuentes y contraste\n\n1. Real Madrid — 21/11/2026. Confirma oficialmente la titularidad de Yan Diomande y la suplencia de Vinícius.\nhttps://www.realmadrid.com/es-ES/noticias/futbol/primer-equipo/actualidad/once-inicial-del-real-madrid-ante-el-celta-21-11-2026\n\n2. Diario AS — 21/11/2026, 20:03 CET. Explica la decisión de Mourinho de mantener a Diomande en el once pese al regreso de Vinícius.\nhttps://as.com/futbol/alineacion-confirmada-del-real-madrid-hoy-contra-el-celta-en-laliga-ea-sports-f202611-n/\n\n3. Minuto Noventa — 20/11/2026. Recoge las declaraciones de Claudio Giráldez sobre el interés anterior del Celta en fichar a Diomande.\nhttps://minutonoventa.com/giraldez-desvela-que-el-celta-quiso-fichar-a-diomande-hoy-jugador-de-125-millones-en-el-madrid/\n\nValoración editorial\nHecho confirmado: Diomande es titular ante el Celta mientras Vinícius empieza como suplente.\nMotivo predominante probable: La decisión de Mourinho, en un partido de gran repercusión.\nMotivo secundario: Las declaraciones de Giráldez sobre el interés del Celta en el jugador.\nLímite: No se dispone de datos directos de X que permitan atribuir inequívocamente la tendencia a uno de estos asuntos. La presencia del término entre las tendencias se toma de la información facilitada, sin verificación independiente.\nConsulta de X: No necesaria conforme al criterio establecido, al encontrarse un acontecimiento actual, concreto y sólidamente documentado.\n\nHashtags: #Diomande #RealMadrid #RealMadridCelta #LaLiga\n\nRemate opcional: Diomande sigue ganándose su sitio en el once.\n\n(Ficha lista para LISTAS)\n\nSin publicación automática ni modificaciones en GitHub.",
-        "verified_complete": true,
-        "editorial_validated": false,
-        "captured_at": "2026-11-21T22:06:30.711347+00:00",
-        "image": {
-          "sha256": "b945da539d2e8fca11a090f60eb1fc72a8feb5357035f09b3365a6af17d5da79",
-          "path": "v2/ttendencias/generated-images/trv2-c59d10a6a47b76eb605f6d57-r1-b945da539d2e8fca11a090f6.png",
-          "mime": "image/png",
-          "revision": 1,
-          "backend": "github_v1_style",
-          "command_id": "v2-img-trv2-c59d10a6a47b76eb605f6d57-r1-a1-793bacf252a95ec45c6f4183",
-          "attempt": 1,
-          "status": "saved",
-          "image_chat_url": "https://chatgpt.com/c/6b0217a9-3314-83eb-9254-27e6734da9d6"
-        }
+        "status": "captured_review",
+        "completed_at": "2026-11-21T22:06:30.711347+00:00",
+        "text": "(Hecho deportivo confirmado) (Causalidad probable, no confirmada)\n\nDiomande — Titular ante el Celta pese al regreso de Vinícius\n\n21 de noviembre de 2026 · España · Deportes · Fútbol · LaLiga EA Sports · Jornada 13\n\nESTADO_CAUSA: NO_CONFIRMADA\nESTADO_X: NO_NECESARIO\n\nExplicación principal — apta para X\n:::writing{variant=\"social_post\" id=\"68321\"}\nDiomande podría ser tendencia por su titularidad ante el Celta. Mourinho mantiene al extremo marfileño en el once y deja a Vinícius en el banquillo.\n:::\nContexto para LISTAS\n\nYan Diomande es titular con el Real Madrid frente al Celta de Vigo este sábado 21 de noviembre en el Santiago Bernabéu.\n\nLa decisión de José Mourinho tiene especial interés porque Vinícius Júnior vuelve a estar disponible tras cumplir cuatro partidos de sanción, pero comienza el encuentro como suplente.\n\nDiomande conserva así su puesto en el ataque madridista junto a Arda Güler, Jude Bellingham y Kylian Mbappé.\n\nEl once ha sido confirmado oficialmente por el Real Madrid y contrastado por el diario AS.\n\nAdemás, existe otro asunto reciente relacionado con el futbolista: el entrenador del Celta, Claudio Giráldez, reveló que su club había querido fichar a Diomande antes de su llegada al Real Madrid. La información se publicó el 20 de noviembre, en vísperas del enfrentamiento entre ambos equipos.\n\nFuentes y contraste\n\n1. Real Madrid — 21/11/2026. Confirma oficialmente la titularidad de Yan Diomande y la suplencia de Vinícius.\nhttps://www.realmadrid.com/es-ES/noticias/futbol/primer-equipo/actualidad/once-inicial-del-real-madrid-ante-el-celta-21-11-2026\n\n2. Diario AS — 21/11/2026, 20:03 CET. Explica la decisión de Mourinho de mantener a Diomande en el once pese al regreso de Vinícius.\nhttps://as.com/futbol/alineacion-confirmada-del-real-madrid-hoy-contra-el-celta-en-laliga-ea-sports-f202611-n/\n\n3. Minuto Noventa — 20/11/2026. Recoge las declaraciones de Claudio Giráldez sobre el interés anterior del Celta en fichar a Diomande.\nhttps://minutonoventa.com/giraldez-desvela-que-el-celta-quiso-fichar-a-diomande-hoy-jugador-de-125-millones-en-el-madrid/\n\nValoración editorial\nHecho confirmado: Diomande es titular ante el Celta mientras Vinícius empieza como suplente.\nMotivo predominante probable: La decisión de Mourinho, en un partido de gran repercusión.\nMotivo secundario: Las declaraciones de Giráldez sobre el interés del Celta en el jugador.\nLímite: No se dispone de datos directos de X que permitan atribuir inequívocamente la tendencia a uno de estos asuntos. La presencia del término entre las tendencias se toma de la información facilitada, sin verificación independiente.\nConsulta de X: No necesaria conforme al criterio establecido, al encontrarse un acontecimiento actual, concreto y sólidamente documentado.\n\nHashtags: #Diomande #RealMadrid #RealMadridCelta #LaLiga\n\nRemate opcional: Diomande sigue ganándose su sitio en el once.\n\n(Ficha lista para LISTAS)\n\nSin publicación automática ni modificaciones en GitHub."
       },
-      "image_retry_summary": {
-        "revision": 1,
-        "editorial_sha256": "03f22aa9a21640331a86955c598d362d912890b2c0422dd435e8fea2e4321476",
-        "state": "saved",
-        "send_attempts": 1,
-        "send_limit": 3,
-        "pre_send_failures": 0,
-        "pre_send_limit": 3
-      }
+      "attempts": 0,
+      "incident_retries": 0
     },
     "trv2-5daf2c7d320096e9071eee02": {
       "trend_id": "trv2-5daf2c7d320096e9071eee02",
@@ -43165,9 +43094,75 @@
         "pre_send_failures": 0,
         "pre_send_limit": 3
       }
+    },
+    "trv2-263a558e5678c41c96a19a07": {
+      "trend_id": "trv2-263a558e5678c41c96a19a07",
+      "name": "Militão",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "c9cb1ce9e2d64184",
+      "requested_at": "2026-11-24T21:02:41.120909+00:00",
+      "updated_at": "2026-11-24T21:02:41.120909+00:00",
+      "previous_explanation": null
+    },
+    "trv2-15350b3cdee58e2e08670cc2": {
+      "trend_id": "trv2-15350b3cdee58e2e08670cc2",
+      "name": "Perisic",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "6f63a8f22d4924e6",
+      "requested_at": "2026-11-24T21:02:41.120909+00:00",
+      "updated_at": "2026-11-24T21:02:41.120909+00:00",
+      "previous_explanation": null
+    },
+    "trv2-90aa50bb716ae7eb0c15296f": {
+      "trend_id": "trv2-90aa50bb716ae7eb0c15296f",
+      "name": "Ángel Ortiz",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "0bf5129e9a525144",
+      "requested_at": "2026-11-24T21:02:41.120909+00:00",
+      "updated_at": "2026-11-24T21:02:41.120909+00:00",
+      "previous_explanation": null
+    },
+    "trv2-122b511c6e9696b667c01b61": {
+      "trend_id": "trv2-122b511c6e9696b667c01b61",
+      "name": "Rudiger",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "6573ad95d3662e4d",
+      "requested_at": "2026-11-24T21:02:41.120909+00:00",
+      "updated_at": "2026-11-24T21:02:41.120909+00:00",
+      "previous_explanation": null
+    },
+    "trv2-8a0d58fd879f5a6728ca8e23": {
+      "trend_id": "trv2-8a0d58fd879f5a6728ca8e23",
+      "name": "Van Bommel",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "7f8a481cd55ce4fb",
+      "requested_at": "2026-11-24T21:02:41.120909+00:00",
+      "updated_at": "2026-11-24T21:02:41.120909+00:00",
+      "previous_explanation": null
+    },
+    "trv2-83bb3129dede73af29ee9c95": {
+      "trend_id": "trv2-83bb3129dede73af29ee9c95",
+      "name": "El PSV",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "383ae4c37e292a23",
+      "requested_at": "2026-11-24T21:02:41.120909+00:00",
+      "updated_at": "2026-11-24T21:02:41.120909+00:00",
+      "previous_explanation": null
     }
   },
-  "pending_count": 1055,
+  "pending_count": 1061,
   "pending_ids": [
     "trv2-14b77990bcaab7d19d7c0f1b",
     "trv2-22231fb59ca3c01a1a906e7a",
@@ -43533,7 +43528,6 @@
     "trv2-359b24760fe2aeae16f9d230",
     "trv2-c1602f28a0d2c9a36dd10d49",
     "trv2-42777490afa9abaa2401700f",
-    "trv2-132e8775a2672452bf68cb64",
     "trv2-cb3cd83c00b9d2008ef99b59",
     "trv2-920e0786b03dbd906112ac17",
     "trv2-2a92d72412eecdec70669d3c",
@@ -43685,7 +43679,6 @@
     "trv2-1dfedc05a410a0a7854b9304",
     "trv2-6a4e0c689c3bf8aaf8b418ff",
     "trv2-7b0c3dbb14e57c4ffb1ed69b",
-    "trv2-7dc9726a73e47f81c247e249",
     "trv2-9477c893dc6f8d0de395630a",
     "trv2-b71d665c412561a67f9bca6f",
     "trv2-cb24b16070defb4d08fd828d",
@@ -43942,7 +43935,6 @@
     "trv2-6d87202125822dac6c5e6bfb",
     "trv2-464bcf16077669031c4576e1",
     "trv2-94ec2503fc71e801734bd8fa",
-    "trv2-c59d10a6a47b76eb605f6d57",
     "trv2-5d323f5eb753b17ed66738c1",
     "trv2-b1c195ee4aec77b7882f20d0",
     "trv2-552cfee1b8b2edaf00332fb7",
@@ -44223,7 +44215,16 @@
     "trv2-acb62f2f0f880940c3f56cb9",
     "trv2-336d2b8fc10f3e320b090874",
     "trv2-03bb459e6b957735f5b59f45",
-    "trv2-1dfe632d0bcd69a13d3e3b03"
+    "trv2-1dfe632d0bcd69a13d3e3b03",
+    "trv2-122b511c6e9696b667c01b61",
+    "trv2-132e8775a2672452bf68cb64",
+    "trv2-15350b3cdee58e2e08670cc2",
+    "trv2-263a558e5678c41c96a19a07",
+    "trv2-7dc9726a73e47f81c247e249",
+    "trv2-83bb3129dede73af29ee9c95",
+    "trv2-8a0d58fd879f5a6728ca8e23",
+    "trv2-90aa50bb716ae7eb0c15296f",
+    "trv2-c59d10a6a47b76eb605f6d57"
   ],
   "effects_enabled": false
 }
