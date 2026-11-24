@@ -55,6 +55,27 @@ class EditorialCompletionTests(unittest.TestCase):
         self.assertRegex(prompt[:110], r"Revisión: 5")
         self.assertNotIn("INTENTO NUEVO", prompt[:110])
 
+    def test_orphan_rex_prompt_falls_back_to_normal_research(self):
+        item = {"trend_id": "trv2-132e8775a2672452bf68cb64",
+                "revision": 18, "name": "Vinicius", "review_mode": "x"}
+        prompt = daemon.core.prompt_for(item)
+        self.assertIn("Vinicius", prompt)
+        self.assertNotIn("MODO RE-X SOLICITADO", prompt)
+        prompt = daemon.core.prompt_for({**item, "review_hints": "Contrastar la conversación sobre el partido."})
+        self.assertIn("MODO RE-X SOLICITADO", prompt)
+        self.assertIn("Contrastar la conversación", prompt)
+
+    def test_old_rex_failure_gets_specific_diagnostic_and_clean_retry(self):
+        self.row["review_mode"] = "x"
+        self.journal["error"] = "RE-X sin pistas válidas: no enviar un chat incompleto"
+        self.save_journal()
+        outcome, queue = self.settle()
+        row = queue["items"][self.ident]
+        self.assertEqual(outcome, "new_revision")
+        self.assertNotIn("review_mode", row)
+        self.assertEqual(row["previous_attempts"][-1]["incident_reason"], "rex_missing_hints")
+        self.assertEqual(editorial_failure_summary(row)["code"], "rex_missing_hints")
+
     def setUp(self):
         self.queue, _ = sample()
         self.ident = next(iter(self.queue["items"]))

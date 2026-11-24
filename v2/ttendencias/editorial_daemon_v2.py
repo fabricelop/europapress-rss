@@ -102,6 +102,8 @@ def settle_failed_job(api, auth, trend_id, revision, *,
     elif (diagnostic and ("dom_" in diagnostic or "completion_footer_missing" in diagnostic)
           and int(evidence.get("assistant_progress_chars") or 0) >= 80):
         reason = "capture_not_recognized"
+    elif "re-x sin pistas" in error:
+        reason = "rex_missing_hints"
     elif "github_rate_limit_paused" in error:
         reason = "github_rate_limit"
     elif "github_forbidden_auth_or_policy" in error:

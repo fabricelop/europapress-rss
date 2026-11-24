@@ -136,10 +136,11 @@ def prompt_for(item):
     manual = item.get("manual_retry_instructions")
     if isinstance(manual, str) and 10 <= len(manual.strip()) <= 1200:
         fresh += "INSTRUCCIONES ADICIONALES DEL EDITOR, NO HECHOS: «" + manual.strip() + "». "
-    if item.get("review_mode") == "x":
-        hints = item.get("review_hints")
-        if not isinstance(hints, str) or not 10 <= len(hints.strip()) <= 1200:
-            raise ValueError("RE-X sin pistas válidas: no enviar un chat incompleto")
+    hints = item.get("review_hints")
+    # Older rows can carry a mode without its hints. Research normally
+    # rather than generating a permanently invalid RE-X prompt.
+    if (item.get("review_mode") == "x" and isinstance(hints, str)
+            and 10 <= len(hints.strip()) <= 1200):
         rex = (
             "MODO RE-X SOLICITADO POR EL EDITOR. La investigación de posts y "
             "conversaciones actuales en X es OBLIGATORIA; no basta con "
@@ -295,6 +296,14 @@ def run_one(api, state, transcript, auth, item):
         current = selected(q, trend_id)
         if current["revision"] != revision:
             raise RuntimeError("Revisión cambiada; no enviar")
+        # Repair legacy invalid RE-X metadata in the same fenced claim.
+        hints = current.get("review_hints")
+        if current.get("review_mode") == "x" and not (
+                isinstance(hints, str) and 10 <= len(hints.strip()) <= 1200):
+            current.pop("review_mode", None)
+            current.pop("review_hints", None)
+            print("TT_V2_REX_ORPHAN_MODE_CLEARED=YES", flush=True)
+        item = copy.deepcopy(current)
         now = datetime.now(timezone.utc)
         q["items"][trend_id]["status"] = "in_progress"
         q["items"][trend_id]["attempts"] = int(current.get("attempts", 0)) + 1

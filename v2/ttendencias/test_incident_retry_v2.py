@@ -203,6 +203,21 @@ class IncidentRetryTests(unittest.TestCase):
         self.assertEqual(item["review_mode"], "x")
         self.assertEqual(item["review_hints"], "Investigar tema con contexto verificado.")
 
+    def test_legacy_rex_without_valid_hints_is_cleared_on_retry(self):
+        for hints in (None, "", "short", 23, "a" * 1201):
+            with self.subTest(hints=hints):
+                q, _ = sample()
+                ident = "trv2-%024x" % 1
+                q["items"][ident].update(status="capture_recovery", revision=16,
+                    review_mode="x", review_hints=hints,
+                    updated_at=(NOW-timedelta(hours=1)).isoformat())
+                updated = restart_as_new_revision(q, ident, now=NOW,
+                    chrome_clear=True, recovery_checked=True)["items"][ident]
+                self.assertEqual(updated["revision"], 17)
+                self.assertEqual(updated["status"], "pending")
+                self.assertNotIn("review_mode", updated)
+                self.assertNotIn("review_hints", updated)
+
     def test_verified_capture_never_reset(self):
         q, _ = sample()
         ident = "trv2-%024x" % 1

@@ -82,7 +82,7 @@ def _reset_editorial(item, *, previous, captured, reason):
     for field in ("completed_at", "text", "capture", "lease", "send_intent",
                   "image_progress", "image_retry_summary", "image_incident",
                   "deferred_re_request", "manual_retry_requested_at",
-                  "incident_review_hints_pending", "review_hints"):
+                  "incident_review_hints_pending", "review_mode", "review_hints"):
         item.pop(field, None)
 
 

@@ -130,8 +130,14 @@ def restart_as_new_revision(queue, trend_id, *, now=None, chrome_clear=False,
     if with_hints:
         row["review_mode"] = "x"
         row["review_hints"] = hints.strip()
-    # Without new hints, preserve an existing RE-X review_mode/review_hints
-    # from the interrupted attempt; retrying must not erase user context.
+    # Retain only a complete, valid RE-X pair. Historical resets could
+    # remove review_hints while leaving review_mode=x, causing a retry loop.
+    existing_hints = row.get("review_hints")
+    if row.get("review_mode") == "x" and not (
+            isinstance(existing_hints, str) and 10 <= len(existing_hints.strip()) <= 1200):
+        row.pop("review_mode", None)
+        row.pop("review_hints", None)
+    # Without new hints, preserve valid existing RE-X context.
     row["requested_at"] = iso
     row["updated_at"] = iso
     row["attempts"] = 0

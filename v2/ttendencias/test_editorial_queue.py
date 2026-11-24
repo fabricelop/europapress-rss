@@ -61,7 +61,8 @@ class EditorialQueueTests(unittest.TestCase):
         tid=h["topics"]["trend 30"]["trend_id"]
         old_date=(BASE-timedelta(days=7)).isoformat()
         q["items"][tid].update(status="published",text="Explicación existente",
-                               completed_at=old_date)
+                               completed_at=old_date, review_mode="x",
+                               review_hints="Una pista anterior ya investigada.")
         absent=history(10,["New"]+NAMES[:29],h)
         q2=sync_queue(absent,q)["state"]
         back=history(10+24*60+1,NAMES,absent)
@@ -70,6 +71,8 @@ class EditorialQueueTests(unittest.TestCase):
         self.assertEqual(item["revision"],2)
         self.assertEqual(item["status"],"review_pending")
         self.assertEqual(item["reason"],"stale_reentry_48h")
+        self.assertNotIn("review_mode", item)
+        self.assertNotIn("review_hints", item)
         self.assertEqual(item["previous_explanation"]["text"],"Explicación existente")
         self.assertEqual(item["previous_explanation"]["completed_at"],old_date)
         self.assertEqual(item["trend_id"],tid)
