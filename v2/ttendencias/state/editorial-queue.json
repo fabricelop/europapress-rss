@@ -2,7 +2,7 @@
   "schema_version": 1,
   "step": "04_editorial_queue",
   "country": "ES",
-  "source_observed_at": "2026-11-24T14:50:49.877872+00:00",
+  "source_observed_at": "2026-11-24T15:02:17.004591+00:00",
   "items": {
     "trv2-dd5de9a892ab6b7007ef26b6": {
       "trend_id": "trv2-dd5de9a892ab6b7007ef26b6",
@@ -19384,14 +19384,19 @@
     "trv2-97ce91bdf998a835ccd57a01": {
       "trend_id": "trv2-97ce91bdf998a835ccd57a01",
       "name": "Emilio",
-      "revision": 2,
-      "status": "captured_review",
-      "reason": "retry_after_incident",
-      "episode_token": "0a493fa6050ac183",
-      "requested_at": "2026-11-19T17:03:06.421509+00:00",
-      "updated_at": "2026-11-19T17:08:59.343980+00:00",
-      "previous_explanation": null,
-      "attempts": 1,
+      "revision": 3,
+      "status": "review_pending",
+      "reason": "stale_reentry_48h",
+      "episode_token": "ba3c56becc5c80e5",
+      "requested_at": "2026-11-24T15:02:17.004591+00:00",
+      "updated_at": "2026-11-24T15:02:17.004591+00:00",
+      "previous_explanation": {
+        "revision": 2,
+        "status": "captured_review",
+        "completed_at": "2026-11-19T17:04:04.309789+00:00",
+        "text": "Emilio — La polémica entre Emilio Delgado y Ayuso por una fotografía en un hospital privado\n\n(Causa probable, no confirmada)\n\nPolítica · Sanidad pública · Comunidad de Madrid · 19 de noviembre de 2026 · España\n\nESTADO_CAUSA: NO_CONFIRMADA\n\nESTADO_X: INACCESIBLE\n\n(Destino: LISTAS — sin publicación automática)\n\nExplicación principal — apta para X\n:::writing{variant=\"social_post\" id=\"58321\"}\nEmilio Delgado podría ser tendencia por su respuesta a Ayuso tras difundirse una foto suya acompañando a su pareja en un hospital privado.\n:::\n\n149 caracteres · Texto informativo con atribución prudente\n\nQué ha ocurrido\n\nEl diputado de Más Madrid y candidato de Frente Amplio por Madrid, Emilio Delgado, protagoniza este 19 de noviembre un enfrentamiento político con Isabel Díaz Ayuso a raíz de una fotografía publicada el día anterior.\n\nLa imagen mostraba a Delgado en la sala de espera de un hospital privado de Móstoles. Ayuso la difundió en sus redes sociales y cuestionó que un defensor de la sanidad pública acudiera a un centro privado.\n\nDurante el pleno de la Asamblea de Madrid, Delgado respondió que no estaba recibiendo asistencia médica, sino acompañando a su pareja, que había acudido al centro por una dolencia cervical.\n\nSegún explicó, su pareja había recurrido a la sanidad privada ante la demora de una consulta especializada en el sistema público.\n\nEl diputado acusó al Gobierno autonómico de deteriorar la sanidad pública y criticó a Ayuso por difundir la fotografía sin conocer las circunstancias de la visita.\n\nEl enfrentamiento ha tenido una amplia cobertura informativa este jueves.\n\nInvestigación y contraste\n\nHechos contrastados\n\nEl 18 de noviembre se difundió la fotografía de Delgado en el hospital privado.\nAyuso compartió la información y realizó comentarios críticos.\nEl 19 de noviembre, Delgado respondió públicamente durante el pleno de la Asamblea de Madrid.\nLa respuesta tuvo cobertura en EL PAÍS, elDiario.es, Europa Press, laSexta y otros medios.\n\nLímite de la atribución\n\nAunque la controversia es real, reciente y está ampliamente documentada, no se ha podido demostrar que sea la causa exacta de la tendencia literal «Emilio».\n\nTambién existe actividad informativa alrededor de otros nombres, como Emilio Aragón, por lo que no debe presentarse la identificación como una certeza.\n\nLa explicación más sólida es la polémica de Emilio Delgado, pero la relación causal con la tendencia sigue siendo una inferencia.\n\nComprobación de X\n\nSe identificaron enlaces a publicaciones relacionadas con la controversia, reproducidos por medios informativos:\n\nEmilio Delgado — publicación del 18 de noviembre\nPúblico — publicación sobre la polémica del 19 de noviembre\n\nAmbos enlaces fueron identificados a través de la cobertura de Público.\n\nX no permitió acceder directamente al contenido de las publicaciones. Por tanto, no se consideran publicaciones consultadas ni se utilizan sus posibles interacciones para acreditar el origen de la tendencia.\n\nFuentes contrastadas\n\n1. EL PAÍS — Emilio Delgado responde a Ayuso por la fotografía en un hospital privado — 19/11/2026, 12:41.\n\n2. elDiario.es — Delgado explica que acompañaba a su pareja y critica la gestión sanitaria — 19/11/2026, 12:01.\n\n3. Europa Press — Delgado afirma que acompañaba a su pareja en el centro privado — 19/11/2026.\n\n4. Cadena SER — Las explicaciones sobre la fotografía — 19/11/2026, 09:30.\n\nHashtags: #EmilioDelgado #Ayuso #SanidadPública #Madrid\n\nConclusión editorial: existe un acontecimiento político concreto y suficientemente contrastado que podría explicar «Emilio». La ficha es informativamente útil, pero debe mantenerse como causa probable hasta disponer de una vinculación verificable entre el término exacto y la conversación que lo ha impulsado."
+      },
+      "attempts": 0,
       "previous_attempts": [
         {
           "revision": 1,
@@ -19404,35 +19409,7 @@
           "archived_at": "2026-11-19T17:03:06.421509+00:00"
         }
       ],
-      "incident_retries": 1,
-      "capture": {
-        "revision": 2,
-        "chat_url": "https://chatgpt.com/c/6aff2c25-cec0-83ed-af84-46bda83b2224",
-        "sha256": "83a49dc595655adb9eeaecd9aff6111bf42fa5ed4805995ac7afeafae5762902",
-        "answer": "Emilio — La polémica entre Emilio Delgado y Ayuso por una fotografía en un hospital privado\n\n(Causa probable, no confirmada)\n\nPolítica · Sanidad pública · Comunidad de Madrid · 19 de noviembre de 2026 · España\n\nESTADO_CAUSA: NO_CONFIRMADA\n\nESTADO_X: INACCESIBLE\n\n(Destino: LISTAS — sin publicación automática)\n\nExplicación principal — apta para X\n:::writing{variant=\"social_post\" id=\"58321\"}\nEmilio Delgado podría ser tendencia por su respuesta a Ayuso tras difundirse una foto suya acompañando a su pareja en un hospital privado.\n:::\n\n149 caracteres · Texto informativo con atribución prudente\n\nQué ha ocurrido\n\nEl diputado de Más Madrid y candidato de Frente Amplio por Madrid, Emilio Delgado, protagoniza este 19 de noviembre un enfrentamiento político con Isabel Díaz Ayuso a raíz de una fotografía publicada el día anterior.\n\nLa imagen mostraba a Delgado en la sala de espera de un hospital privado de Móstoles. Ayuso la difundió en sus redes sociales y cuestionó que un defensor de la sanidad pública acudiera a un centro privado.\n\nDurante el pleno de la Asamblea de Madrid, Delgado respondió que no estaba recibiendo asistencia médica, sino acompañando a su pareja, que había acudido al centro por una dolencia cervical.\n\nSegún explicó, su pareja había recurrido a la sanidad privada ante la demora de una consulta especializada en el sistema público.\n\nEl diputado acusó al Gobierno autonómico de deteriorar la sanidad pública y criticó a Ayuso por difundir la fotografía sin conocer las circunstancias de la visita.\n\nEl enfrentamiento ha tenido una amplia cobertura informativa este jueves.\n\nInvestigación y contraste\n\nHechos contrastados\n\nEl 18 de noviembre se difundió la fotografía de Delgado en el hospital privado.\nAyuso compartió la información y realizó comentarios críticos.\nEl 19 de noviembre, Delgado respondió públicamente durante el pleno de la Asamblea de Madrid.\nLa respuesta tuvo cobertura en EL PAÍS, elDiario.es, Europa Press, laSexta y otros medios.\n\nLímite de la atribución\n\nAunque la controversia es real, reciente y está ampliamente documentada, no se ha podido demostrar que sea la causa exacta de la tendencia literal «Emilio».\n\nTambién existe actividad informativa alrededor de otros nombres, como Emilio Aragón, por lo que no debe presentarse la identificación como una certeza.\n\nLa explicación más sólida es la polémica de Emilio Delgado, pero la relación causal con la tendencia sigue siendo una inferencia.\n\nComprobación de X\n\nSe identificaron enlaces a publicaciones relacionadas con la controversia, reproducidos por medios informativos:\n\nEmilio Delgado — publicación del 18 de noviembre\nPúblico — publicación sobre la polémica del 19 de noviembre\n\nAmbos enlaces fueron identificados a través de la cobertura de Público.\n\nX no permitió acceder directamente al contenido de las publicaciones. Por tanto, no se consideran publicaciones consultadas ni se utilizan sus posibles interacciones para acreditar el origen de la tendencia.\n\nFuentes contrastadas\n\n1. EL PAÍS — Emilio Delgado responde a Ayuso por la fotografía en un hospital privado — 19/11/2026, 12:41.\n\n2. elDiario.es — Delgado explica que acompañaba a su pareja y critica la gestión sanitaria — 19/11/2026, 12:01.\n\n3. Europa Press — Delgado afirma que acompañaba a su pareja en el centro privado — 19/11/2026.\n\n4. Cadena SER — Las explicaciones sobre la fotografía — 19/11/2026, 09:30.\n\nHashtags: #EmilioDelgado #Ayuso #SanidadPública #Madrid\n\nConclusión editorial: existe un acontecimiento político concreto y suficientemente contrastado que podría explicar «Emilio». La ficha es informativamente útil, pero debe mantenerse como causa probable hasta disponer de una vinculación verificable entre el término exacto y la conversación que lo ha impulsado.",
-        "verified_complete": true,
-        "editorial_validated": false,
-        "captured_at": "2026-11-19T17:04:04.309789+00:00",
-        "image": {
-          "sha256": "03f0ff753d1771fc6fc264bfd807fbfce946680c76a39187c4b46eb1d872c57e",
-          "path": "v2/ttendencias/generated-images/trv2-97ce91bdf998a835ccd57a01-r2-03f0ff753d1771fc6fc264bf.png",
-          "mime": "image/png",
-          "revision": 2,
-          "backend": "github_v1_style",
-          "command_id": "v2-img-trv2-97ce91bdf998a835ccd57a01-r2-a1-f4041c17baca9862d7986a23",
-          "status": "saved",
-          "image_chat_url": "https://chatgpt.com/c/6aff2ce6-af74-83eb-8407-a8e3315c5f16"
-        }
-      },
-      "image_retry_summary": {
-        "revision": 2,
-        "editorial_sha256": "83a49dc595655adb9eeaecd9aff6111bf42fa5ed4805995ac7afeafae5762902",
-        "state": "saved",
-        "send_attempts": 1,
-        "send_limit": 3,
-        "pre_send_failures": 0,
-        "pre_send_limit": 3
-      }
+      "incident_retries": 0
     },
     "trv2-86929e452ff5aedffe919596": {
       "trend_id": "trv2-86929e452ff5aedffe919596",
@@ -22990,14 +22967,19 @@
     "trv2-b564daad8b0c573bb89d1a6d": {
       "trend_id": "trv2-b564daad8b0c573bb89d1a6d",
       "name": "Rufi",
-      "revision": 2,
-      "status": "captured_review",
-      "reason": "retry_after_incident",
-      "episode_token": "f92b99e2816549f9",
-      "requested_at": "2026-11-20T01:02:53.742478+00:00",
-      "updated_at": "2026-11-20T23:16:56.547298+00:00",
-      "previous_explanation": null,
-      "attempts": 1,
+      "revision": 3,
+      "status": "review_pending",
+      "reason": "stale_reentry_48h",
+      "episode_token": "66fa2866a47acf95",
+      "requested_at": "2026-11-24T15:02:17.004591+00:00",
+      "updated_at": "2026-11-24T15:02:17.004591+00:00",
+      "previous_explanation": {
+        "revision": 2,
+        "status": "captured_review",
+        "completed_at": "2026-11-20T01:03:58.640965+00:00",
+        "text": "Rufi — Críticas de Gabriel Rufián a Sánchez tras el debate con Feijóo\nCausa probable, no confirmada\n\nFecha: 20 de noviembre de 2026\nCategoría: Política nacional · Elecciones generales del 29N · Debate electoral · Redes sociales\n\nExplicación principal — apta para X\nWriting\n\n«Rufi» podría ser tendencia por las críticas de Gabriel Rufián a la preparación de Pedro Sánchez durante el debate electoral con Feijóo.\n\nHashtags: #Rufián #PedroSánchez #Feijóo #DebateElectoral #Elecciones29N\n\nQué ha ocurrido\n\nEl 19 de noviembre de 2026, Gabriel Rufián, candidato de ERC a las elecciones generales del 29 de noviembre, criticó públicamente la actuación de Pedro Sánchez durante su debate televisado con Alberto Núñez Feijóo.\n\nRufián cuestionó la preparación del candidato socialista y el asesoramiento recibido para afrontar el encuentro.\n\nLa declaración fue recogida esa misma noche por Europa Press, elDiario.es, El Independiente y otros medios. RTVE también incorporó sus críticas a su información sobre las reacciones políticas al debate. \neuropapress.es\n+3\n\nLa coincidencia temporal entre estas declaraciones y la aparición comunicada de «Rufi» entre las tendencias españolas ofrece una explicación plausible.\n\nSin embargo, no se ha demostrado que esas declaraciones sean la causa predominante de la tendencia, ni se dispone de métricas verificadas que permitan atribuirle un volumen concreto de publicaciones.\n\nFuentes y contraste\n\n1. Europa Press — 19/11/2026, 23:42\n\nConfirma las críticas de Rufián a Sánchez durante el cara a cara electoral.\n\nhttps://www.europapress.es/nacional/noticia-rufian-carga-contra-sanchez-debate-si-feijoo-te-come-asi-no-te-has-preparado-no-te-asesorado-20261119234100.html \neuropapress.es\n\n2. RTVE — 20/11/2026\n\nRecoge las reacciones de los partidos tras el debate, incluidas las declaraciones de Rufián.\n\nhttps://www.rtve.es/noticias/20261120/psoe-pp-presumen-haber-ganado-debate-socios-critican/17322529.shtml \nrtve.es\n\n3. elDiario.es — 19/11/2026, 23:52\n\nDocumenta las críticas del candidato republicano durante la cobertura electoral en directo.\n\nhttps://www.eldiario.es/politica/debate-sanchez-feijoo-directo-ultima-hora-cara-cara-electoral_6_13678432_1126735.html \neldiario.es\n\n4. El Independiente — 19/11/2026\n\nInforma de la publicación de Rufián en X y reproduce sus críticas al desempeño de Sánchez.\n\nhttps://www.elindependiente.com/espana/2026/11/19/rufian-si-feijoo-te-come-asi-en-un-debate-es-que-o-no-te-lo-has-preparado-o-es-que-estas-mal-asesorado/ \nelindependiente.com\n\nComprobación en X\n\nSe intentó acceder directamente a X para examinar:\n\nLas conversaciones recientes con el término literal «Rufi».\n\nLas publicaciones relacionadas con «Rufián» y el debate Sánchez-Feijóo.\n\nLa cuenta de Gabriel Rufián, @gabrielrufian.\n\nResultado: X devolvió errores de acceso, incluido HTTP 403. No fue posible consultar directamente el contenido y las fechas de publicaciones individuales.\n\nLa prensa sí documenta una publicación de Rufián del 19 de noviembre, pero no se ha podido verificar directamente su URL canónica. Por ello, no se facilita ningún enlace a publicaciones individuales como si hubiera sido comprobado.\n\nValoración editorial\n\nElemento\n\n\t\n\nResultado\n\n\n\n\nDeclaraciones de Rufián\n\n\t\n\nConfirmadas\n\n\n\n\nFecha de las declaraciones\n\n\t\n\n19/11/2026\n\n\n\n\nRelación con el debate\n\n\t\n\nConfirmada\n\n\n\n\nCausa de la tendencia «Rufi»\n\n\t\n\nProbable\n\n\n\n\nPresencia y volumen en tendencias de X\n\n\t\n\nSin verificación independiente\n\n\n\n\nPublicaciones individuales de X\n\n\t\n\nAcceso bloqueado\n\nConclusión: Las críticas de Gabriel Rufián a Pedro Sánchez durante el debate electoral constituyen la hipótesis informativa mejor respaldada por las fuentes consultadas. La noticia está acreditada, pero no su relación causal con la clasificación de «Rufi» como tendencia.\n\nLa explicación principal resulta apta para una ficha informativa, manteniendo el condicional.\n\nESTADO_CAUSA: NO_CONFIRMADA\n\nESTADO_X: INACCESIBLE"
+      },
+      "attempts": 0,
       "previous_attempts": [
         {
           "revision": 1,
@@ -23010,47 +22992,7 @@
           "archived_at": "2026-11-20T01:02:53.742478+00:00"
         }
       ],
-      "incident_retries": 1,
-      "capture": {
-        "revision": 2,
-        "chat_url": "https://chatgpt.com/c/6aff9c8e-c77c-83eb-9a52-09df469cb64f",
-        "sha256": "fb122b66c04ed66ae96051d0db79aae770378d5ccde706eecf111acb7ede449a",
-        "answer": "Rufi — Críticas de Gabriel Rufián a Sánchez tras el debate con Feijóo\nCausa probable, no confirmada\n\nFecha: 20 de noviembre de 2026\nCategoría: Política nacional · Elecciones generales del 29N · Debate electoral · Redes sociales\n\nExplicación principal — apta para X\nWriting\n\n«Rufi» podría ser tendencia por las críticas de Gabriel Rufián a la preparación de Pedro Sánchez durante el debate electoral con Feijóo.\n\nHashtags: #Rufián #PedroSánchez #Feijóo #DebateElectoral #Elecciones29N\n\nQué ha ocurrido\n\nEl 19 de noviembre de 2026, Gabriel Rufián, candidato de ERC a las elecciones generales del 29 de noviembre, criticó públicamente la actuación de Pedro Sánchez durante su debate televisado con Alberto Núñez Feijóo.\n\nRufián cuestionó la preparación del candidato socialista y el asesoramiento recibido para afrontar el encuentro.\n\nLa declaración fue recogida esa misma noche por Europa Press, elDiario.es, El Independiente y otros medios. RTVE también incorporó sus críticas a su información sobre las reacciones políticas al debate. \neuropapress.es\n+3\n\nLa coincidencia temporal entre estas declaraciones y la aparición comunicada de «Rufi» entre las tendencias españolas ofrece una explicación plausible.\n\nSin embargo, no se ha demostrado que esas declaraciones sean la causa predominante de la tendencia, ni se dispone de métricas verificadas que permitan atribuirle un volumen concreto de publicaciones.\n\nFuentes y contraste\n\n1. Europa Press — 19/11/2026, 23:42\n\nConfirma las críticas de Rufián a Sánchez durante el cara a cara electoral.\n\nhttps://www.europapress.es/nacional/noticia-rufian-carga-contra-sanchez-debate-si-feijoo-te-come-asi-no-te-has-preparado-no-te-asesorado-20261119234100.html \neuropapress.es\n\n2. RTVE — 20/11/2026\n\nRecoge las reacciones de los partidos tras el debate, incluidas las declaraciones de Rufián.\n\nhttps://www.rtve.es/noticias/20261120/psoe-pp-presumen-haber-ganado-debate-socios-critican/17322529.shtml \nrtve.es\n\n3. elDiario.es — 19/11/2026, 23:52\n\nDocumenta las críticas del candidato republicano durante la cobertura electoral en directo.\n\nhttps://www.eldiario.es/politica/debate-sanchez-feijoo-directo-ultima-hora-cara-cara-electoral_6_13678432_1126735.html \neldiario.es\n\n4. El Independiente — 19/11/2026\n\nInforma de la publicación de Rufián en X y reproduce sus críticas al desempeño de Sánchez.\n\nhttps://www.elindependiente.com/espana/2026/11/19/rufian-si-feijoo-te-come-asi-en-un-debate-es-que-o-no-te-lo-has-preparado-o-es-que-estas-mal-asesorado/ \nelindependiente.com\n\nComprobación en X\n\nSe intentó acceder directamente a X para examinar:\n\nLas conversaciones recientes con el término literal «Rufi».\n\nLas publicaciones relacionadas con «Rufián» y el debate Sánchez-Feijóo.\n\nLa cuenta de Gabriel Rufián, @gabrielrufian.\n\nResultado: X devolvió errores de acceso, incluido HTTP 403. No fue posible consultar directamente el contenido y las fechas de publicaciones individuales.\n\nLa prensa sí documenta una publicación de Rufián del 19 de noviembre, pero no se ha podido verificar directamente su URL canónica. Por ello, no se facilita ningún enlace a publicaciones individuales como si hubiera sido comprobado.\n\nValoración editorial\n\nElemento\n\n\t\n\nResultado\n\n\n\n\nDeclaraciones de Rufián\n\n\t\n\nConfirmadas\n\n\n\n\nFecha de las declaraciones\n\n\t\n\n19/11/2026\n\n\n\n\nRelación con el debate\n\n\t\n\nConfirmada\n\n\n\n\nCausa de la tendencia «Rufi»\n\n\t\n\nProbable\n\n\n\n\nPresencia y volumen en tendencias de X\n\n\t\n\nSin verificación independiente\n\n\n\n\nPublicaciones individuales de X\n\n\t\n\nAcceso bloqueado\n\nConclusión: Las críticas de Gabriel Rufián a Pedro Sánchez durante el debate electoral constituyen la hipótesis informativa mejor respaldada por las fuentes consultadas. La noticia está acreditada, pero no su relación causal con la clasificación de «Rufi» como tendencia.\n\nLa explicación principal resulta apta para una ficha informativa, manteniendo el condicional.\n\nESTADO_CAUSA: NO_CONFIRMADA\n\nESTADO_X: INACCESIBLE",
-        "verified_complete": true,
-        "editorial_validated": false,
-        "captured_at": "2026-11-20T01:03:58.640965+00:00",
-        "image": {
-          "sha256": "d7bc2cdb59fb44ca413c3f20dfc35413c4e3b3a6b93d11d5b064c239aee43f07",
-          "path": "v2/ttendencias/generated-images/trv2-b564daad8b0c573bb89d1a6d-r2-d7bc2cdb59fb44ca413c3f20.png",
-          "mime": "image/png",
-          "revision": 2,
-          "backend": "github_v1_style",
-          "command_id": "v2-img-trv2-b564daad8b0c573bb89d1a6d-r2-a3-ca143ad89e323528b590a705",
-          "attempt": 3,
-          "status": "saved",
-          "image_chat_url": "https://chatgpt.com/c/6b00c8f3-12f0-83eb-b42d-d43b1795fe45"
-        }
-      },
-      "image_incident": {
-        "project": "ttendencias-v2",
-        "trend_id": "trv2-b564daad8b0c573bb89d1a6d",
-        "revision": 2,
-        "editorial_sha256": "fb122b66c04ed66ae96051d0db79aae770378d5ccde706eecf111acb7ede449a",
-        "command_id": "v2-img-trv2-b564daad8b0c573bb89d1a6d-r2-a3-ca143ad89e323528b590a705",
-        "at": "2026-11-20T22:29:53.765011+00:00",
-        "code": "V2_IMAGE_WORKER_FAILED",
-        "detail_safe": "No se pudo completar la imagen. Revise el proceso local de imágenes.",
-        "retry_mode": "manual_only"
-      },
-      "image_retry_summary": {
-        "revision": 2,
-        "editorial_sha256": "fb122b66c04ed66ae96051d0db79aae770378d5ccde706eecf111acb7ede449a",
-        "state": "blocked",
-        "send_attempts": 3,
-        "send_limit": 3,
-        "pre_send_failures": 0,
-        "pre_send_limit": 3
-      }
+      "incident_retries": 0
     },
     "trv2-0e14915b55b4726880d2b32d": {
       "trend_id": "trv2-0e14915b55b4726880d2b32d",
@@ -42457,9 +42399,75 @@
         "pre_send_failures": 0,
         "pre_send_limit": 3
       }
+    },
+    "trv2-59699295f521a1b4a0d99f8d": {
+      "trend_id": "trv2-59699295f521a1b4a0d99f8d",
+      "name": "El TAS",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "80205d32a3f2583a",
+      "requested_at": "2026-11-24T15:02:17.004591+00:00",
+      "updated_at": "2026-11-24T15:02:17.004591+00:00",
+      "previous_explanation": null
+    },
+    "trv2-feea477aebf9a6e71f85e461": {
+      "trend_id": "trv2-feea477aebf9a6e71f85e461",
+      "name": "Senegal",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "d62f65b49eff0543",
+      "requested_at": "2026-11-24T15:02:17.004591+00:00",
+      "updated_at": "2026-11-24T15:02:17.004591+00:00",
+      "previous_explanation": null
+    },
+    "trv2-f7ce920437a7f65f8732ab9c": {
+      "trend_id": "trv2-f7ce920437a7f65f8732ab9c",
+      "name": "Andoáin",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "65e41930547a7871",
+      "requested_at": "2026-11-24T15:02:17.004591+00:00",
+      "updated_at": "2026-11-24T15:02:17.004591+00:00",
+      "previous_explanation": null
+    },
+    "trv2-5cf2bc1e4c424dedeb81305e": {
+      "trend_id": "trv2-5cf2bc1e4c424dedeb81305e",
+      "name": "Papa Francisco",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "d0f5bacc4c3c8ead",
+      "requested_at": "2026-11-24T15:02:17.004591+00:00",
+      "updated_at": "2026-11-24T15:02:17.004591+00:00",
+      "previous_explanation": null
+    },
+    "trv2-82c030826fd004bd32badf5a": {
+      "trend_id": "trv2-82c030826fd004bd32badf5a",
+      "name": "VIVA CRISTO REY",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "9b3e20a020f16e49",
+      "requested_at": "2026-11-24T15:02:17.004591+00:00",
+      "updated_at": "2026-11-24T15:02:17.004591+00:00",
+      "previous_explanation": null
+    },
+    "trv2-2ebba9284f79394c9eb6427d": {
+      "trend_id": "trv2-2ebba9284f79394c9eb6427d",
+      "name": "Vox y Junts",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "c0411a6782974380",
+      "requested_at": "2026-11-24T15:02:17.004591+00:00",
+      "updated_at": "2026-11-24T15:02:17.004591+00:00",
+      "previous_explanation": null
     }
   },
-  "pending_count": 1041,
+  "pending_count": 1047,
   "pending_ids": [
     "trv2-14b77990bcaab7d19d7c0f1b",
     "trv2-22231fb59ca3c01a1a906e7a",
@@ -42992,7 +43000,6 @@
     "trv2-32619d495814eca592992540",
     "trv2-250b6ce6f4e6733d03a9dfa6",
     "trv2-8ed87602a292dd050eb2c30a",
-    "trv2-97ce91bdf998a835ccd57a01",
     "trv2-fa01f1afd0502f4f41a3c0de",
     "trv2-96099a1901bbdc12584e8c94",
     "trv2-daac6013d10283f5b1f3d409",
@@ -43043,7 +43050,6 @@
     "trv2-ae1bdc4aedba625172c967a7",
     "trv2-fbfb8fdf6a279685d6de62c5",
     "trv2-98c09e8c106b38b1f1b1b4ef",
-    "trv2-b564daad8b0c573bb89d1a6d",
     "trv2-0178989695c04345fd8dfd3d",
     "trv2-63a605b58438cb8e327002e0",
     "trv2-b56665dcdfc83785f7e54c4f",
@@ -43501,7 +43507,15 @@
     "trv2-e6db0d959e24a20608e0d31c",
     "trv2-f6caf173791508a95a0f0a71",
     "trv2-5acc06085e98c6b2957e89f0",
-    "trv2-11c4e8edf363070f234166f8"
+    "trv2-11c4e8edf363070f234166f8",
+    "trv2-2ebba9284f79394c9eb6427d",
+    "trv2-59699295f521a1b4a0d99f8d",
+    "trv2-5cf2bc1e4c424dedeb81305e",
+    "trv2-82c030826fd004bd32badf5a",
+    "trv2-97ce91bdf998a835ccd57a01",
+    "trv2-b564daad8b0c573bb89d1a6d",
+    "trv2-f7ce920437a7f65f8732ab9c",
+    "trv2-feea477aebf9a6e71f85e461"
   ],
   "effects_enabled": false
 }
