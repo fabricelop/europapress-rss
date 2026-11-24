@@ -54,6 +54,7 @@ EDITORIAL_FAILURES = {
     "chrome_or_cdp_failure": ("Problema con Chrome", "Se liberará o verificará la sesión antes de volver a intentar.", False),
     "chat_not_ready": ("ChatGPT no estaba listo", "Se intentará de nuevo en otra vuelta sin bloquear las demás tendencias.", False),
     "chat_no_response_progress": ("Sin respuesta visible", "No se observó avance en el chat durante cinco minutos.", False),
+    "rex_missing_hints": ("RE-X sin pistas válidas", "Se elimina el modo RE-X incompleto y se reinvestiga normalmente.", False),
     "worker_or_capture_failed": ("Fallo técnico sin causa exacta", "Consultar el diagnóstico antes de volver a investigar.", False),
     "session_8min_timeout": ("Tiempo agotado en versión anterior", "Intento antiguo; la siguiente ejecución utilizará los controles nuevos.", False),
 }
