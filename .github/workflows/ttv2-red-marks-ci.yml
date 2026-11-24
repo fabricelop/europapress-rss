@@ -1,0 +1,29 @@
+name: V2 - R por permanencia en Top30
+on:
+  pull_request:
+    branches: [feature/ttactualidad-v2-clean]
+    paths:
+      - 'v2/ttendencias/private-worker/src/index.js'
+      - 'v2/ttendencias/private-worker/web-source/app.js'
+      - 'v2/ttendencias/private-worker/tests/marks.test.mjs'
+      - 'v2/ttendencias/private-worker/tests/unmarked-count.test.mjs'
+      - '.github/workflows/ttv2-red-marks-ci.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: v2/ttendencias/private-worker
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build and offline regression tests
+        working-directory: v2/ttendencias/private-worker
+        run: |
+          npm run build
+          node --test tests/marks.test.mjs tests/unmarked-count.test.mjs tests/publication-count.test.mjs tests/publication-topic-links.test.mjs tests/radar.test.mjs tests/private.test.mjs
