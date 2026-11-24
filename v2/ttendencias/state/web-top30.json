@@ -895,10 +895,15 @@
       "entered_top30_at": "2026-11-24T22:02:46.903749+00:00",
       "trend_id": "trv2-43f916bb5a01784e82c7a519",
       "revision": 3,
-      "status": "en_elaboracion",
-      "status_label": "En revisión · nueva explicación",
-      "editorial_status": "in_progress",
-      "editorial_failure": null,
+      "status": "pendiente",
+      "status_label": "En revisión · reinicio editorial",
+      "editorial_status": "capture_recovery",
+      "editorial_failure": {
+        "code": "captured_locally_needs_persist",
+        "label": "Respuesta capturada; falta guardarla",
+        "guidance": "No es necesario volver a investigar. El sistema debe recuperar el guardado.",
+        "recovery_suggested": true
+      },
       "re_in_progress": true,
       "automatic_reexplanation": true,
       "pending_editorial_review": false,
@@ -940,11 +945,11 @@
       "previous_explained_at": "2026-11-21T23:04:38.315023+00:00",
       "image_available": false,
       "image_retry": {
-        "state": "unknown",
+        "state": "generating",
         "remaining": null,
         "attempts": null
       },
-      "image_in_progress": false,
+      "image_in_progress": true,
       "image_incident_available": false,
       "image_incident_at": null,
       "movement": "reentry",
