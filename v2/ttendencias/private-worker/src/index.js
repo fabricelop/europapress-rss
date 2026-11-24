@@ -8,6 +8,7 @@ import {readImageIncident} from "./image-incidents.js";
 import {publicTrendImageRetries,trendImageRetry} from "./trend-image-retry.js";
 import {clearlySameTrendTopic} from "./trend-topic-links.js";
 import {userBulletin,machineBulletin} from "./trend-manual-bulletin.js";
+import {ensureReadBudgetIndexes} from "./d1-read-indexes.js";
 // Private application and API assets require a session; only fixed public branding files are exempt.
 const COOKIE = "__Host-ttv2";
 const SESSION_VERSION = "v1";
@@ -132,10 +133,9 @@ async function manualImageTicketsTable(db) {
 const editorialOverridesCache=new WeakMap();
 const EDITORIAL_CACHE_URL="https://ttactualidad-v2-private-test.fabricelop.workers.dev/__ttv2_internal/overrides-snapshot-v2";
 function editorialSnapshotTtlMs(){
-  // Emergency D1 read budget until tonight's free-tier reset at 00:00 UTC.
-  // Owner changes evict the shared copy immediately; Windows-side status
-  // changes may be visible up to five minutes late during this short period.
-  return Date.now()<Date.parse("2026-11-22T00:00:00Z")?300000:45000;
+  // Permanent shared read budget. Every owner action invalidates the D1
+  // snapshot; keep the existing edge/in-memory TTLs for cross-POP freshness.
+  return 180000;
 }
 function editorialEdgeCache(){return globalThis.caches?.default||null;}
 async function clearEditorialOverridesCache(db){
@@ -703,6 +703,7 @@ export default {
     })());
     // A failed radar read must still fail visibly in Cron Events.
     const snapshot=await captureRadar(env.MARKS_DB);
+    try{const indexes=await ensureReadBudgetIndexes(env.MARKS_DB);if(indexes.length)console.log("TT_V2_D1_READ_INDEXES_CREATED",indexes.join(","));}catch(error){console.warn("TT_V2_D1_READ_INDEXES_PENDING",String(error));}
     // The radar itself has stable IDs and entry dates; no extra source request.
     // Prefer a newer GitHub ranking if one is already available to the UI;
     // the state route also reconciles it, without scheduling new cron jobs.
@@ -792,7 +793,11 @@ export default {
       try{return json(await readImageIncident({project:url.searchParams.get("project"),id:url.searchParams.get("id"),revision:Number(url.searchParams.get("revision"))}));}
       catch(error){const status=error.message==="IMAGE_INCIDENT_ID_INVALID"?400:error.message==="IMAGE_INCIDENT_REVISION_CHANGED"?409:503;return json({error:status===400?"invalid_image_identity":status===409?"image_revision_changed":"image_incident_unavailable"},status);}
     }
-    if(url.pathname==="/api/trend-image-retry")return trendImageRetry(request,env,{json,sameOrigin,currentRanking});
+    if(url.pathname==="/api/trend-image-retry"){
+      const response=await trendImageRetry(request,env,{json,sameOrigin,currentRanking});
+      if(request.method==="POST"&&response.ok)await clearEditorialOverridesCache(env.MARKS_DB);
+      return response;
+    }
     if(url.pathname==="/api/news-master-action")return actOnMaster(request,env,{json,sameOrigin});
     if(url.pathname==="/api/news-master-publications")return newsMasterPublicationCount(env,{json});
     if(url.pathname.startsWith("/api/news-master-image/"))return readBolImage(request);
