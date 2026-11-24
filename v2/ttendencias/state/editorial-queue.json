@@ -42812,13 +42812,13 @@
       "trend_id": "trv2-07b2c12b0dbbd6b0990b22bf",
       "name": "Copa África",
       "revision": 3,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "474dd28e9f54560a",
       "requested_at": "2026-11-24T16:20:52.553796+00:00",
       "updated_at": "2026-11-24T16:20:52.553796+00:00",
       "previous_explanation": null,
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -42841,7 +42841,13 @@
           "archived_at": "2026-11-24T16:20:52.553796+00:00"
         }
       ],
-      "incident_retries": 2
+      "incident_retries": 2,
+      "lease": {
+        "token": "c82c914e9719a7b5ea299d902b95844b2189f0a00b09ffce",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-24T16:21:52.850485+00:00",
+        "expires_at": "2026-11-24T17:01:52.850485+00:00"
+      }
     },
     "trv2-548062c3e3e7b507baa402dd": {
       "trend_id": "trv2-548062c3e3e7b507baa402dd",
