@@ -275,8 +275,9 @@ async function currentRanking(env) {
   try{live=await loadRadar(env?.MARKS_DB);}catch(error){console.warn("TT_V2_RADAR_READ_FALLBACK",String(error));}
   return (await mergeEditorialRadar(data,live)).items;
 }
-// Red R history belongs to the user; cache a copy of the complete map without
-// deleting or truncating any mark. All owner R/PU writes invalidate this copy.
+// Marks are valid only for the current Top30 stay. The stored timestamp is
+// the time of the owner's R/PU (legacy rows stored the entry timestamp).
+// Cache the map; only confirmed complete ranking snapshots expire old marks.
 async function cachedRedMarks(db){
   let available=false;
   try{
@@ -300,13 +301,41 @@ async function invalidateMarksSnapshot(db){
   try{await db.prepare("UPDATE red_marks_snapshot SET cached_at_ms=0 WHERE id=1").run();}
   catch(error){console.warn("TT_V2_MARKS_SNAPSHOT_EVICT_PENDING",String(error));}
 }
+// Only use a complete, recent observed Top30. A stale/partial/failed capture
+// must not clear marks; nor may an old capture erase a newer manual mark.
+export async function expireTrendMarks(db,view){
+  const captured=Date.parse(view?.captured_at||"");
+  const items=view?.items;
+  if(!db||!Number.isFinite(captured)||captured>Date.now()+60000||
+     Date.now()-captured>45*60000||!Array.isArray(items)||items.length!==30)return false;
+  const active=Object.create(null),ranks=new Set();
+  for(const row of items){
+    const entered=Date.parse(entryStamp(row));
+    if(!TREND_ID.test(row.trend_id||"")||Object.hasOwn(active,row.trend_id)||
+       !Number.isInteger(row.rank)||row.rank<1||row.rank>30||ranks.has(row.rank)||
+       !Number.isFinite(entered)||entered>captured)return false;
+    ranks.add(row.rank);active[row.trend_id]=new Date(entered).toISOString();
+  }
+  // One bounded query per confirmed capture, not per browser poll.
+  const result=await db.prepare("DELETE FROM red_marks WHERE julianday(entered_top30_at)<=julianday(?) AND NOT EXISTS (SELECT 1 FROM json_each(?) AS active WHERE active.key=red_marks.trend_id AND julianday(active.value)<=julianday(red_marks.entered_top30_at))")
+    .bind(new Date(captured).toISOString(),JSON.stringify(active)).run();
+  if(result?.meta?.changes!==0)await invalidateMarksSnapshot(db);
+  return true;
+}
+const lastMarkCleanup=new WeakMap();
+async function expireTrendMarksOnce(db,view){
+  if(!db||!view)return;
+  const captured=Date.parse(view.captured_at||"");
+  if(!Number.isFinite(captured)||captured<=(lastMarkCleanup.get(db)||0))return;
+  if(await expireTrendMarks(db,view))lastMarkCleanup.set(db,captured);
+}
 async function redMarks(request,env) {
   if(!env.MARKS_DB) return json({error:"marks_storage_not_configured"},503);
   if(request.method!=="GET" && (request.method!=="POST" || !sameOrigin(request))) return json({error:"method_not_allowed"},405);
   try {
     if(request.method==="GET"){
-      // Cloudflare/GitHub may differ about entered_top30_at. Reading NEVER
-      // deletes a mark; the mark follows the stable ID until R removes it.
+      // Keep polling cheap; the capture path expires departed marks, and
+      // the UI also compares the mark timestamp to the current entry.
       const rows=await cachedRedMarks(env.MARKS_DB);
       const valid=new Map(rows.filter(row=>TREND_ID.test(row.trend_id)).map(row=>[row.trend_id,row.entered_top30_at]));
       return json({marks:Object.fromEntries(valid),captured_at:new Date().toISOString()});
@@ -315,16 +344,20 @@ async function redMarks(request,env) {
     let body;
     try{body=await request.json();}catch{return json({error:"invalid_payload"},400);}
     if(!body || typeof body!=="object" || !TREND_ID.test(body.trend_id) || typeof body.entered_top30_at!=="string" || typeof body.marked!=="boolean") return json({error:"invalid_payload"},400);
-    // El usuario puede estar viendo un Top30 anterior al último refresco. La R
-    // se vincula al ID estable, incluso si la tendencia acaba de salir.
+    // Do not let an old open card mark a later visit or a departed trend.
     const timestamp=Date.parse(body.entered_top30_at);
     if(body.entered_top30_at.length>64 || !Number.isFinite(timestamp) || timestamp>Date.now()+3600000)
       return json({error:"invalid_entry_stamp"},400);
-    const stamp=body.entered_top30_at;
+    let ranking;
+    try{ranking=await currentRanking(env);}catch{return json({error:"ranking_unavailable"},503);}
+    const current=ranking.find(row=>row.trend_id===body.trend_id);
+    if(!current||Date.parse(entryStamp(current))!==timestamp)
+      return json({error:"trend_entry_changed"},409);
+    const stamp=new Date().toISOString();
     if(body.marked) await env.MARKS_DB.prepare("INSERT INTO red_marks (trend_id, entered_top30_at) VALUES (?,?) ON CONFLICT(trend_id) DO UPDATE SET entered_top30_at=excluded.entered_top30_at").bind(body.trend_id,stamp).run();
     else await env.MARKS_DB.prepare("DELETE FROM red_marks WHERE trend_id=?").bind(body.trend_id).run();
     await invalidateMarksSnapshot(env.MARKS_DB);
-    return json({ok:true,trend_id:body.trend_id,marked:body.marked});
+    return json({ok:true,trend_id:body.trend_id,marked:body.marked,marked_at:body.marked?stamp:null});
   }catch{return json({error:"marks_storage_unavailable"},503);}
 }
 
@@ -542,6 +575,7 @@ async function publicationCount(request,env) {
     const db=env.MARKS_DB;
     await db.prepare("CREATE TABLE IF NOT EXISTS publication_clicks (event_id TEXT PRIMARY KEY, trend_id TEXT NOT NULL, revision INTEGER NOT NULL, trend_name TEXT NOT NULL, pressed_at_ms INTEGER NOT NULL)").run();
     await trendTopicLinksTable(db);
+    let markedAt=null;
     if(request.method==="POST"){
       if(Number(request.headers.get("content-length")||0)>1024)return json({error:"invalid_payload"},413);
       let body;
@@ -555,13 +589,15 @@ async function publicationCount(request,env) {
       const item=ranking.find(x=>x.trend_id===trend_id&&x.revision===revision);
       if(!item||item.status!=="explicada"||item.re_in_progress===true)
         return json({error:"trend_not_current"},409);
+      if(body.entered_top30_at!==undefined&&(!Number.isFinite(Date.parse(body.entered_top30_at))||Date.parse(body.entered_top30_at)!==Date.parse(entryStamp(item))))return json({error:"trend_entry_changed"},409);
+      markedAt=new Date().toISOString();
       const related=ranking.filter(row=>clearlySameTrendTopic(item,row));
       // Registrar PU y R juntos; si falla una escritura, no registrar la otra.
       await db.batch([
         db.prepare("INSERT INTO publication_clicks(event_id,trend_id,revision,trend_name,pressed_at_ms) VALUES(?,?,?,?,?) ON CONFLICT(event_id) DO NOTHING")
           .bind(event_id,trend_id,revision,String(item.name).slice(0,150),Date.now()),
         db.prepare("INSERT INTO red_marks(trend_id,entered_top30_at) VALUES(?,?) ON CONFLICT(trend_id) DO UPDATE SET entered_top30_at=excluded.entered_top30_at")
-          .bind(trend_id,entryStamp(item)||new Date().toISOString()),
+          .bind(trend_id,markedAt),
         ...related.map(row=>db.prepare("INSERT INTO trend_topic_links(trend_id,revision,origin_trend_id,origin_revision,origin_name,created_at_ms) VALUES(?,?,?,?,?,?) ON CONFLICT(trend_id,revision,origin_trend_id,origin_revision) DO NOTHING")
           .bind(row.trend_id,row.revision,trend_id,revision,String(item.name).slice(0,150),Date.now()))
       ]);
@@ -582,7 +618,7 @@ async function publicationCount(request,env) {
         }
       }catch(error){console.warn("TT_V2_TOPIC_LINK_RECONCILE_PENDING",String(error));}
     }
-    return json({count:events.length,window_hours:24,events,links,marked_red:request.method==="POST"});
+    return json({count:events.length,window_hours:24,events,links,marked_red:request.method==="POST",marked_at:markedAt});
   }catch{return json({error:"publication_counter_unavailable"},503);}
 }
 
@@ -666,7 +702,14 @@ export default {
       }catch(error){console.warn("V2_IMAGE_NOTIFICATION_CHECK_FAILED",String(error?.message||error).slice(0,80));}
     })());
     // A failed radar read must still fail visibly in Cron Events.
-    await captureRadar(env.MARKS_DB);
+    const snapshot=await captureRadar(env.MARKS_DB);
+    // The radar itself has stable IDs and entry dates; no extra source request.
+    // Prefer a newer GitHub ranking if one is already available to the UI;
+    // the state route also reconciles it, without scheduling new cron jobs.
+    try{
+      const view=await mergeEditorialRadar({items:[]},snapshot,Date.parse(snapshot.captured_at));
+      await expireTrendMarksOnce(env.MARKS_DB,view);
+    }catch(error){console.warn("TT_V2_R_MARK_EXPIRY_PENDING",String(error));}
   },
   async fetch(request,env,ctx) {
     const url = new URL(request.url);
@@ -818,7 +861,15 @@ export default {
         if(live&&radarAgeMinutes(live)>22&&ctx?.waitUntil){
           // Recovery only if the previous full 15m window has been missed.
           // No extra scheduled executions and no dependency on Windows.
-          ctx.waitUntil(captureRadar(env.MARKS_DB).catch(e=>console.error("TT_V2_RADAR_RECOVERY_FAILED",String(e))));
+          ctx.waitUntil(captureRadar(env.MARKS_DB).then(async snapshot=>{
+            const recovered=await mergeEditorialRadar({items:[]},snapshot,Date.parse(snapshot.captured_at));
+            await expireTrendMarksOnce(env.MARKS_DB,recovered);
+          }).catch(e=>console.error("TT_V2_RADAR_RECOVERY_FAILED",String(e))));
+        }
+        // Reconcile newly observed complete rankings, including GitHub fallback,
+        // without delaying rendering or adding a new scheduled task.
+        if(ctx?.waitUntil&&view.radar_source!=="cloudflare_cron_15m"){
+          ctx.waitUntil(expireTrendMarksOnce(env.MARKS_DB,view).catch(error=>console.warn("TT_V2_R_MARK_EXPIRY_PENDING",String(error))));
         }
         return json(view);
       }
