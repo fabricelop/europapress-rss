@@ -9,19 +9,25 @@ const app=readFileSync(join(base,"web-source/app.js"),"utf8");
 const built=readFileSync(join(base,"dist/app.js"),"utf8");
 const html=readFileSync(join(base,"dist/index.html"),"utf8");
 const css=readFileSync(join(base,"dist/styles.css"),"utf8");
-const start=app.indexOf("function countTop30WithoutR(items,marks)");
+const start=app.indexOf("function markedDuringCurrentStay(item,marks)");
 const end=app.indexOf("\nfunction updateTop30WithoutRCounter()",start);
 assert.ok(start>0&&end>start,"counter helper exists");
 const count=new Function(app.slice(start,end)+"\nreturn countTop30WithoutR;")();
-const top=Array.from({length:30},(_,i)=>({rank:i+1,trend_id:"trv2-"+String(i+1).padStart(24,"0")}));
+const entry="2026-11-24T10:00:00Z",mark="2026-11-24T10:05:00Z",later="2026-11-24T10:15:00Z";
+const top=Array.from({length:30},(_,i)=>({rank:i+1,trend_id:"trv2-"+String(i+1).padStart(24,"0"),entered_top30_at:entry}));
 
-test("unmarked count uses current Top 30 and the same persisted R state",()=>{
+test("unmarked count and card R ignore marks from previous stays",()=>{
  assert.equal(count(top,{}),30);
- const marks=Object.fromEntries(top.slice(0,12).map(x=>[x.trend_id,"old-entry-stamp"]));
- marks["trv2-old-id-not-in-top30"]="yesterday";
+ const marks=Object.fromEntries(top.slice(0,12).map(x=>[x.trend_id,mark]));
+ marks["trv2-old-id-not-in-top30"]=mark;
  assert.equal(count(top,marks),18);
- assert.equal(count(top,{...marks,[top[12].trend_id]:"now"}),17);
- assert.equal(count(top,{...marks,[top[0].trend_id]:undefined}),18,"presence is an R mark");
+ assert.equal(count(top,{...marks,[top[12].trend_id]:mark}),17);
+ assert.equal(count(top,{...marks,[top[0].trend_id]:undefined}),19);
+ const returning=top.map((x,i)=>i===0?{...x,entered_top30_at:later}:x);
+ assert.equal(count(returning,marks),19,"reentry immediately unmarked even before DB cleanup");
+ assert.equal(count(returning,{...marks,[top[0].trend_id]:"2026-11-24T10:16:00Z"}),18);
+ const moved=top.map((x,i)=>i===0?{...x,rank:2}:i===1?{...x,rank:1}:x);
+ assert.equal(count(moved,marks),18,"position change does not reset R");
  const without={...marks};delete without[top[0].trend_id];
  assert.equal(count(top,without),19);
  assert.equal(count([...top,{rank:31,trend_id:"outside"}],marks),18);
