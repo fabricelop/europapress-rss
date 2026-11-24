@@ -228,11 +228,16 @@ function explanationText(raw,item){
 let redMarks={};
 let refreshing=false;
 function markStamp(item){return typeof item.entered_top30_at==="string"?item.entered_top30_at:""}
-function isMarked(item){return Object.prototype.hasOwnProperty.call(redMarks,item.trend_id)}
+function isMarked(item){return markedDuringCurrentStay(item,redMarks)}
+function markedDuringCurrentStay(item,marks){
+ const entered=Date.parse(item.entered_top30_at||"");
+ const marked=Date.parse(marks[item.trend_id]||"");
+ return Number.isFinite(entered)&&Number.isFinite(marked)&&marked>=entered;
+}
 function countTop30WithoutR(items,marks){
  const top=items.filter(item=>Number.isInteger(item.rank)&&item.rank>=1&&item.rank<=30);
  if(top.length!==30)return null;
- return top.reduce((count,item)=>count+(Object.prototype.hasOwnProperty.call(marks,item.trend_id)?0:1),0);
+ return top.reduce((count,item)=>count+(markedDuringCurrentStay(item,marks)?0:1),0);
 }
 function updateTop30WithoutRCounter(){
  const node=$("top30-without-r");
@@ -392,7 +397,8 @@ async function toggleRedMark(item,card,button){
  try{
   const res=await fetch("/api/marks",{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json","x-ttv2-action":"1"},body:JSON.stringify({trend_id:item.trend_id,entered_top30_at:markStamp(item),marked:next})});
   if(!res.ok)throw Error("HTTP "+res.status);
-  if(next)redMarks[item.trend_id]=markStamp(item);else delete redMarks[item.trend_id];
+  const saved=await res.json();
+  if(next)redMarks[item.trend_id]=saved.marked_at||markStamp(item);else delete redMarks[item.trend_id];
   // Another tab/device can change the same R; reload server truth on refresh.
   card.classList.toggle("marked-red",next);
   button.setAttribute("aria-pressed",String(next));
@@ -930,13 +936,13 @@ function makePublishButtons(card,item){
    const event_id=crypto.randomUUID();
    const response=await fetch("/api/publication-count",{method:"POST",credentials:"same-origin",
      headers:{"content-type":"application/json","x-ttv2-action":"1"},
-     body:JSON.stringify({event_id,trend_id:item.trend_id,revision:item.revision})});
+     body:JSON.stringify({event_id,trend_id:item.trend_id,revision:item.revision,entered_top30_at:markStamp(item)})});
    if(!response.ok)throw Error("HTTP "+response.status);
    const data=await response.json();
    if(!Number.isSafeInteger(data.count)||!Array.isArray(data.events))throw Error("Respuesta de PU no válida");
    if(data.marked_red!==true)throw Error("El servidor no ha confirmado la marca roja");
    state.publications=data;renderPublications();updateTopicIcons();
-   redMarks[item.trend_id]=markStamp(item);
+   redMarks[item.trend_id]=data.marked_at||markStamp(item);
    card.classList.add("marked-red");
    const redButton=card.querySelector(".red-toggle");
    if(redButton){
@@ -944,6 +950,7 @@ function makePublishButtons(card,item){
     redButton.setAttribute("aria-label","Quitar marca roja de "+item.name);
     redButton.title="Quitar marca roja";
    }
+   updateTop30WithoutRCounter();
    publishNotice("PU registrada y marcada en rojo para «"+item.name+"». Últimas 24 h: "+data.count+".");
   }catch(error){publishNotice("No se pudo registrar PU para «"+item.name+"»: "+error.message)}
   finally{pu.disabled=false;}
