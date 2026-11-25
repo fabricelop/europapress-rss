@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {validSelection,selectionMatches,freezeSelection,userBulletin,machineBulletin,automaticSelection,decodeTicket} from "../src/trend-manual-bulletin.js";
+import {validSelection,selectionMatches,freezeSelection,userBulletin,machineBulletin,automaticSelection,decodeTicket,validatedRunReport} from "../src/trend-manual-bulletin.js";
 
 const one={trend_id:"trv2-"+"a".repeat(24),revision:2};
 const two={trend_id:"trv2-"+"b".repeat(24),revision:1};
@@ -278,7 +278,7 @@ test("automatic and manual requests share one SQLite slot, with durable replay f
   assert.equal(old.status,403);
   const claim=await machineBulletin(request("POST",{action:"start",request_id:autoId,protocol:2},true),env,opts);
   assert.equal(claim.body.state,"RUNNING");
-  const done=await machineBulletin(request("POST",{action:"finish",request_id:autoId,result:"NO_NEWS",created:0},true),env,opts);
+  const done=await machineBulletin(request("POST",{action:"finish",request_id:autoId,result:"NO_NEWS",created:0,protocol:2,updated_ids:[]},true),env,opts);
   assert.equal(done.body.state,"NO_NEWS");
   now+=180000;top=fresh();
   const later=await userBulletin(request("POST",{selected:[{trend_id:top.items[0].trend_id,revision:1}]}),env,opts);
@@ -288,4 +288,15 @@ test("automatic and manual requests share one SQLite slot, with durable replay f
   assert.equal(repeat.body.error,"auto_ticket_already_recorded");
   assert.equal((await machineBulletin(request("GET",undefined,true),env,opts)).body.request_id,later.body.request_id);
  }finally{sqlite.close();}
+});
+
+test("BOL report distinguishes article groups from a general failure and uses trusted trend names",()=>{
+ const ticket={selected:[{...one,snapshot:{name:"Madrid"}}]};
+ const group={code:"HOURLY_TWO_SOURCES_REQUIRED",scope:"article_group",trend_ids:[one.trend_id]};
+ const report=validatedRunReport({result:"INCIDENT",created:1,updated_ids:[],incidents:[group]},ticket);
+ assert.equal(report.created,1);
+ assert.deepEqual(report.incidents[0].trend_names,["Madrid"]);
+ assert.equal(report.general_incident,null);
+ assert.equal(validatedRunReport({result:"INCIDENT",created:0,code:"BOL_RUN_FAILED"},ticket).general_incident,"BOL_RUN_FAILED");
+ assert.equal(validatedRunReport({result:"PERSISTED",created:4,updated_ids:["ttn2-"+"a".repeat(24)]},ticket),null);
 });

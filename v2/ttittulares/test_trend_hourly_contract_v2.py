@@ -731,6 +731,31 @@ class BolEvolutionTests(unittest.TestCase):
                 perform(Path("."), selection=[], forced_keys=[self.original["story_key"]])
         lock.assert_not_called()
 
+    def test_order_uses_verified_historical_origin_only_for_existing_update(self):
+        from .trend_hourly_contract_v2 import prepare_bol_orders,build_evolution_prompt
+        ticket="12345678-1234-1234-1234-123456789abc"
+        order={"kind":"rewrite","state":"running","order_id":ticket,"ticket_id":ticket,
+               "event_id":self.original["id"],"story_key":self.original["story_key"],
+               "base_verified_at":self.original["verified_at"],"requested_at":self.later.isoformat()}
+        controls=prepare_bol_orders([order],self.feed["items"])
+        self.assertEqual(controls[0]["trend_ids"],[ID])
+        other=[{**self.trends[0],"trend_id":"trv2-"+"f"*24,"image_path":None}]
+        proposals,errors=self.parse_evolution(response([self.update]),run_id=self.run_id,
+            command_id=self.command,trends=other,existing=self.feed["items"],radar_titles=[],
+            now=self.later,orders=controls)
+        self.assertFalse(errors);self.assertEqual(len(proposals),1)
+        self.assertIsNone(proposals[0]["image_url"])
+        new=article(story_key="different-new-story-key-20261122",title="Una empresa anuncia un acontecimiento independiente")
+        proposals,errors=self.parse_evolution(response([new]),run_id=self.run_id,
+            command_id=self.command,trends=other,existing=self.feed["items"],radar_titles=[],
+            now=self.later,orders=controls)
+        self.assertFalse(proposals);self.assertTrue(errors)
+        with self.assertRaisesRegex(HourlyContractError,"BOL_CONTROL_ORDER_STALE"):
+            prepare_bol_orders([{**order,"base_verified_at":"2026-11-20T00:00:00Z"}],self.feed["items"])
+        prompt=build_evolution_prompt(self.run_id,self.command,other,self.feed["items"],[],
+             now=self.later,forced_keys=[self.original["story_key"]],orders=controls)
+        self.assertIn("ÓRDENES PENDIENTES PRIORITARIAS",prompt)
+
 
 class BolAutoPolicyTests(unittest.TestCase):
     def setUp(self):
