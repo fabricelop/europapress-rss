@@ -159,9 +159,15 @@ enum V2TrendXDraft {
         return nonempty(paragraph.joined(separator: "\n"))
     }
 
-    static func post(from dossier: String) -> String? {
-        guard let editorial = editorialText(from: dossier) else { return nil }
-        return TTActualidadXPost.payload(editorial: editorial, news: false)
+    static func permalink(for trendID: String) -> String? {
+        guard V2TrendFeed.validID(trendID) else { return nil }
+        return "https://ttactualidad.rainyraven22.chatgpt.site/tendencias/" + trendID
+    }
+
+    static func post(from dossier: String, trendID: String) -> String? {
+        guard let editorial = editorialText(from: dossier),
+              let permanentURL = permalink(for: trendID) else { return nil }
+        return TTActualidadXPost.payload(editorial: editorial, news: false, permanentURL: permanentURL)
     }
 
     private static func nonempty(_ value: String) -> String? {
@@ -460,9 +466,19 @@ struct V2TrendsFallbackView: View {
                         message = "Marca solo en este iPhone; no modifica V2."
                     }
                 }
+                HStack(spacing: 7) {
+                    action("P-X", "square.and.arrow.up",
+                           disabled: !canPrepareX(item)) {
+                        prepareManualXText(item)
+                    }
+                    action("Ficha V1", "link", disabled: V2TrendXDraft.permalink(for: item.id) == nil) {
+                        if let link = V2TrendXDraft.permalink(for: item.id),
+                           let url = URL(string: link) { openURL(url) }
+                    }
+                }
                 action("Publicar en X · foto", "square.and.arrow.up",
                        disabled: item.imageURL == nil ||
-                           V2TrendXDraft.post(from: item.explanation) == nil ||
+                           !canPrepareX(item) ||
                            preparingXPhotoID != nil) {
                     Task { await prepareManualXPhotoShare(item) }
                 }
@@ -471,7 +487,7 @@ struct V2TrendsFallbackView: View {
                         .font(.caption).tint(TTTheme.teal)
                 }
                 HStack(spacing: 7) {
-                    action("Buscar en X", "magnifyingglass") {
+                    action("BUS-X", "magnifyingglass") {
                         var url = URLComponents(string: "https://x.com/search")
                         url?.queryItems = [URLQueryItem(name: "q", value: item.name),
                                            URLQueryItem(name: "f", value: "live")]
@@ -510,14 +526,34 @@ struct V2TrendsFallbackView: View {
         UINotificationFeedbackGenerator().notificationOccurred(.success)
     }
 
+    private func canPrepareX(_ item: V2TrendRecord) -> Bool {
+        !feed.isCached && item.status == "explicada" &&
+        V2TrendXDraft.post(from: item.explanation, trendID: item.id) != nil
+    }
+
+    private func prepareManualXText(_ item: V2TrendRecord) {
+        guard canPrepareX(item),
+              feed.items.contains(where: { $0.id == item.id && $0.revision == item.revision && $0.explanation == item.explanation }),
+              let draft = V2TrendXDraft.post(from: item.explanation, trendID: item.id) else {
+            message = "Actualiza V2 antes de preparar la publicación."
+            return
+        }
+        var target = URLComponents(string: "https://x.com/intent/tweet")
+        target?.queryItems = [URLQueryItem(name: "text", value: draft)]
+        guard let url = target?.url else { return }
+        UIPasteboard.general.string = draft
+        message = "Texto preparado para X. Revisa y publica manualmente; no se registra PU."
+        openURL(url)
+    }
+
     // Reuse the existing iPhone share sheet. X may accept the image but drop
     // the accompanying text, so retain the exact X-ready caption in clipboard.
     // Never call an X publishing API or mark a post as actually published.
     @MainActor private func prepareManualXPhotoShare(_ item: V2TrendRecord) async {
-        guard preparingXPhotoID == nil,
+        guard preparingXPhotoID == nil, canPrepareX(item),
               let url = item.imageURL, url.scheme == "https",
               url.host == "raw.githubusercontent.com",
-              let draft = V2TrendXDraft.post(from: item.explanation),
+              let draft = V2TrendXDraft.post(from: item.explanation, trendID: item.id),
               feed.items.contains(where: { $0.id == item.id && $0.revision == item.revision }) else {
             message = "No hay texto y foto verificados para esta revisión. Actualiza el Top 30."
             return
@@ -532,6 +568,10 @@ struct V2TrendsFallbackView: View {
                   !data.isEmpty, data.count <= 20_000_000,
                   let photo = UIImage(data: data) else {
                 message = "No se pudo descargar la foto de V2. No se ha publicado nada."
+                return
+            }
+            guard canPrepareX(item), feed.items.contains(where: { $0.id == item.id && $0.revision == item.revision && $0.imageURL == item.imageURL && $0.explanation == item.explanation }) else {
+                message = "La tendencia cambió durante la descarga. Actualiza V2 antes de compartir."
                 return
             }
             UIPasteboard.general.string = draft

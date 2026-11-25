@@ -548,7 +548,7 @@ assert 'private static let sectionURLBudget = 23' in x_post
 assert x_post.count('= "https://ttactualidad.rainyraven22.chatgpt.site/"') == 2
 assert '"https://ttactualidad.rainyraven22.chatgpt.site/tendencias"' in x_post
 assert '"https://ttactualidad.rainyraven22.chatgpt.site/noticias"' in x_post
-assert 'legacyFooterURLs + [site, String(site.dropLast())]' in x_post
+assert 'legacyFooterURLs + [site, String(site.dropLast()), newsURL, String(newsURL.dropLast())]' in x_post
 assert 'Same verified-AI indicator already used on trend cards.' in dashboard
 assert 'Image(systemName: "sparkles")' in dashboard[_news_start:_trend_start]
 assert 'Image(systemName: "photo")' in dashboard[_news_start:_trend_start]
@@ -1307,5 +1307,12 @@ assert 'UIPasteboard.general.string = draft' in fallback
 assert 'manualXPhotoShare = TTManualXPhotoShare(text: draft, image: photo)' in fallback
 assert 'let photo = UIImage(data: data)' in fallback
 assert 'Solo tú puedes pulsar Publicar.' in fallback
-assert 'TTActualidadXPost.payload(editorial: editorial, news: false)' in fallback
+assert 'TTActualidadXPost.payload(editorial: editorial, news: false, permanentURL: permanentURL)' in fallback
+assert 'action("P-X"' in fallback
+assert 'action("BUS-X"' in fallback
+assert 'https://x.com/intent/tweet' in fallback
+assert 'https://ttactualidad.rainyraven22.chatgpt.site/tendencias/' in fallback
+assert 'guard V2TrendFeed.validID(trendID)' in fallback
+assert '!feed.isCached && item.status == "explicada"' in fallback
+assert 'no se registra PU' in fallback
 print("TT_ACTUALIDAD_IOS_V2_MANUAL_X_PHOTO_BUILD108_OK")
