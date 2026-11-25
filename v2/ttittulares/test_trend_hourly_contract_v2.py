@@ -670,6 +670,67 @@ class BolEvolutionTests(unittest.TestCase):
         self.assertEqual(errors[0]["scope"], "unattributed")
         self.assertEqual(errors[0]["trend_ids"], [])
 
+    def test_runner_evolution_cas_persists_updated_content_and_checks_readback(self):
+        from .trend_hourly_runner_v2 import commit_articles
+        proposals, errors = self.parse([self.update])
+        self.assertFalse(errors)
+        saved = {"feed": self.feed, "writes": 0}
+
+        def mock_request(url, **kwargs):
+            self.assertEqual(kwargs["method"], "PUT")
+            self.assertEqual(kwargs["body"]["sha"], "current-sha")
+            saved["feed"] = json.loads(base64.b64decode(kwargs["body"]["content"]))
+            saved["writes"] += 1
+            return {"commit": {"html_url": "https://github.com/example/commit/test"}}
+
+        with (patch("v2.ttittulares.trend_hourly_runner_v2.read_sources",
+                    return_value=(self.trends, [], TIME)),
+              patch("v2.ttittulares.trend_hourly_runner_v2.read_feed",
+                    side_effect=lambda token: (saved["feed"], "current-sha")),
+              patch("v2.ttittulares.trend_hourly_runner_v2.request_json",
+                    side_effect=mock_request)):
+            result = commit_articles("test-token", proposals, self.trends, evolution=True)
+        self.assertEqual(result["updated"], 1)
+        self.assertEqual(result["new"], 0)
+        self.assertEqual(saved["writes"], 1)
+        self.assertEqual(saved["feed"]["items"][0]["id"], self.original["id"])
+        self.assertEqual(saved["feed"]["items"][0]["title"], self.update["title"])
+
+    def test_runner_evolution_stale_content_never_writes(self):
+        from .trend_hourly_runner_v2 import commit_articles
+        proposals, _ = self.parse([self.update])
+        changed = {**self.feed, "items": [{**self.original,
+                                          "publisher_metadata": {"later": True}}]}
+        with (patch("v2.ttittulares.trend_hourly_runner_v2.read_sources",
+                    return_value=(self.trends, [], TIME)),
+              patch("v2.ttittulares.trend_hourly_runner_v2.read_feed",
+                    return_value=(changed, "changed-sha")),
+              patch("v2.ttittulares.trend_hourly_runner_v2.request_json") as write):
+            result = commit_articles("test-token", proposals, self.trends, evolution=True)
+        write.assert_not_called()
+        self.assertEqual(result["updated"], 0)
+        self.assertEqual(result["incidents"][0]["code"], "BOL_UPDATE_BASE_CHANGED")
+        self.assertEqual(result["incidents"][0]["trend_ids"], [ID])
+
+    def test_runner_evolution_never_reports_success_on_old_readback(self):
+        from .trend_hourly_runner_v2 import commit_articles
+        proposals, _ = self.parse([self.update])
+        with (patch("v2.ttittulares.trend_hourly_runner_v2.read_sources",
+                    return_value=(self.trends, [], TIME)),
+              patch("v2.ttittulares.trend_hourly_runner_v2.read_feed",
+                    return_value=(self.feed, "old-sha")),
+              patch("v2.ttittulares.trend_hourly_runner_v2.request_json",
+                    return_value={"commit": {}})):
+            with self.assertRaisesRegex(RuntimeError, "BOL_EVOLUTION_READBACK_FAILED"):
+                commit_articles("test-token", proposals, self.trends, evolution=True)
+
+    def test_runner_evolution_cannot_force_legacy_run(self):
+        from .trend_hourly_runner_v2 import perform
+        with patch("v2.ttittulares.trend_hourly_runner_v2.exclusive_lock") as lock:
+            with self.assertRaisesRegex(RuntimeError, "BOL_EVOLUTION_NOT_ENABLED"):
+                perform(Path("."), selection=[], forced_keys=[self.original["story_key"]])
+        lock.assert_not_called()
+
 
 class BolAutoPolicyTests(unittest.TestCase):
     def setUp(self):
