@@ -782,5 +782,82 @@ class BolAutoPolicyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"BOL_TOP_INCOMPLETE"):
             self.policy.eligible_episodes({"items":rows[:-1]})
 
+class BolAutoCoordinatorTests(unittest.TestCase):
+    def setUp(self):
+        from . import bol_auto_coordinator_v2 as coordinator
+        from datetime import timedelta
+        self.coordinator=coordinator
+        self.now=datetime(2026,11,25,18,0,tzinfo=timezone.utc)
+        self.delta=timedelta
+        self.temp=tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.path=Path(self.temp.name)/"auto-state.json"
+        self.ticket="12345678-1234-1234-1234-123456789abc"
+        self.idle={"state":"IDLE"}
+
+    def top(self,now,new=0):
+        rows=[{"rank":i+1,"trend_id":"trv2-"+format(i+100 if i<new else i,"024x"),
+               "revision":1,"status":"explicada","explanation":"Texto editorial",
+               "entered_top30_at":(now if i<new else self.now).isoformat()} for i in range(30)]
+        return {"captured_at":now.isoformat(),"items":rows}
+
+    def save(self,path,state):
+        path.write_text(json.dumps(state),encoding="utf-8")
+
+    def tick(self,top,now,status,queue):
+        return self.coordinator.tick(self.path,top,now,status,queue,
+              save=self.save,new_id=lambda:self.ticket)
+
+    def test_baseline_then_five_arrivals_and_verified_outcome(self):
+        from unittest.mock import Mock
+        queue=Mock(return_value={"state":"QUEUED","request_id":self.ticket})
+        self.assertEqual(self.tick(self.top(self.now),self.now,self.idle,queue)["state"],"BASELINE")
+        queue.assert_not_called()
+        now=self.now+self.delta(minutes=10)
+        result=self.tick(self.top(now,5),now,self.idle,queue)
+        self.assertEqual(result["reason"],"five_new")
+        self.assertEqual(queue.call_count,1)
+        self.assertTrue(self.coordinator.note_outcome(self.path,self.ticket,True,save=self.save))
+        self.assertEqual(self.coordinator.load_state(self.path)["pending"],[])
+        self.assertFalse(self.coordinator.note_outcome(self.path,self.ticket,True,save=self.save))
+
+    def test_lost_claim_response_never_enqueues_a_second_ticket(self):
+        from unittest.mock import Mock
+        queue=Mock(side_effect=OSError("network"))
+        self.tick(self.top(self.now),self.now,self.idle,queue)
+        now=self.now+self.delta(hours=1)
+        with self.assertRaises(OSError):
+            self.tick(self.top(now),now,self.idle,queue)
+        with self.assertRaisesRegex(ValueError,"BOL_AUTO_CLAIM_UNCONFIRMED"):
+            self.tick(self.top(now),now,self.idle,queue)
+        self.assertEqual(queue.call_count,1)
+        confirmed={"state":"QUEUED","request_id":self.ticket}
+        self.assertEqual(self.tick(self.top(now),now,confirmed,queue)["state"],"WAIT")
+        self.assertEqual(self.coordinator.load_state(self.path)["active"]["ticket"],self.ticket)
+        self.assertEqual(queue.call_count,1)
+
+    def test_busy_rejection_keeps_count_and_stale_top_cannot_queue(self):
+        from unittest.mock import Mock
+        queue=Mock(return_value={"state":"BUSY"})
+        self.tick(self.top(self.now),self.now,self.idle,queue)
+        now=self.now+self.delta(minutes=10)
+        self.assertEqual(self.tick(self.top(now,5),now,self.idle,queue)["state"],"BUSY")
+        state=self.coordinator.load_state(self.path)
+        self.assertIsNone(state["intent"])
+        self.assertEqual(len(state["pending"]),5)
+        with self.assertRaisesRegex(ValueError,"BOL_TOP_STALE"):
+            self.tick(self.top(self.now),self.now+self.delta(hours=1),self.idle,queue)
+        self.assertEqual(queue.call_count,1)
+
+    def test_busy_manual_ticket_does_not_start_automatic(self):
+        from unittest.mock import Mock
+        queue=Mock()
+        self.tick(self.top(self.now),self.now,self.idle,queue)
+        now=self.now+self.delta(minutes=10)
+        self.assertEqual(self.tick(self.top(now,5),now,{"state":"RUNNING","request_id":"manual"},queue)["state"],"WAIT")
+        queue.assert_not_called()
+        self.assertEqual(len(self.coordinator.load_state(self.path)["pending"]),5)
+
+
 if __name__ == "__main__":
     unittest.main()
