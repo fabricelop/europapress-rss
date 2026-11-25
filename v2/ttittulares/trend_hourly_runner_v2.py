@@ -435,6 +435,7 @@ def main():
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--run", action="store_true")
     group.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--evolution", action="store_true", help="Use the explicit new BOL protocol only on a verified ticket")
     parser.add_argument("--root", type=Path,
                         default=Path(os.environ.get("LOCALAPPDATA", ".")) / "TTActualidadTrendNewsHourly")
     args = parser.parse_args()
@@ -451,7 +452,7 @@ def main():
             if not selection_file.is_file():
                 raise HourlyRuntimeError("BOL_SELECTION_REQUIRED")
             selection = json.loads(selection_file.read_text(encoding="utf-8-sig"))
-            outcome = perform(args.root,selection=selection)
+            outcome = perform(args.root,selection=selection,evolution=True) if args.evolution else perform(args.root,selection=selection)
             print(json.dumps(outcome))
         except (RuntimeError, HourlyContractError, OSError, URLError, HTTPError, ValueError) as exc:
             # Secrets/chat text/URLs are never sent to stdout.
