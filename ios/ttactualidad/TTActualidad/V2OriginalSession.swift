@@ -1,0 +1,241 @@
+import Foundation
+import SwiftUI
+
+// Official existing V2 origin only. No alternate host, proxy, trust override,
+// shared/admin credential or database connection. Login is explicit and
+// uses the user's existing V2 password, held in memory only during login.
+@MainActor
+final class V2OriginalSession: ObservableObject, V2SharedMarksProvider {
+    enum Failure: Error, Equatable {
+        case invalidResponse, unauthorized, refused, staleRanking, unconfirmed
+    }
+
+    static let origin = "https://ttactualidad-v2-private-test.fabricelop.workers.dev"
+    @Published private(set) var authenticated = false
+    @Published private(set) var publicationCount: Int?
+    @Published private(set) var notice = "Sin sesión privada de V2."
+    @Published private(set) var busy = false
+
+    typealias Transport = (URLRequest) async throws -> (Data, URLResponse)
+    private let transport: Transport
+    private var cookie: String?
+    private var generation = UUID()
+    private var entries: [String: String] = [:]
+    private var rankingAt: Date?
+    private var rankedAt: Date?
+
+    private final class NoRedirect: NSObject, URLSessionTaskDelegate {
+        func urlSession(_ session: URLSession, task: URLSessionTask,
+                        willPerformHTTPRedirection response: HTTPURLResponse,
+                        newRequest request: URLRequest,
+                        completionHandler: @escaping (URLRequest?) -> Void) {
+            completionHandler(nil)
+        }
+    }
+
+    init(transport: Transport? = nil) {
+        if let transport { self.transport = transport }
+        else {
+            let configuration = URLSessionConfiguration.ephemeral
+            configuration.urlCache = nil
+            configuration.httpCookieStorage = nil
+            configuration.httpShouldSetCookies = false
+            configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
+            configuration.timeoutIntervalForRequest = 15
+            configuration.timeoutIntervalForResource = 25
+            let session = URLSession(configuration: configuration, delegate: NoRedirect(), delegateQueue: nil)
+            self.transport = { request in try await session.data(for: request) }
+        }
+    }
+
+    private func clear() {
+        generation = UUID()
+        cookie = nil
+        authenticated = false
+        entries.removeAll()
+        rankingAt = nil
+        rankedAt = nil
+        publicationCount = nil
+    }
+
+    private func exchange(_ path: String, body: [String: Any]? = nil, login: Bool = false)
+    async throws -> (Data, HTTPURLResponse) {
+        guard path.hasPrefix("/api/"), let url = URL(string: Self.origin + path),
+              login || cookie != nil else { throw Failure.unauthorized }
+        let current = generation
+        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.setValue("no-store", forHTTPHeaderField: "Cache-Control")
+        if let cookie, !login { request.setValue("__Host-ttv2=" + cookie, forHTTPHeaderField: "Cookie") }
+        if let body {
+            request.httpMethod = "POST"
+            request.setValue(Self.origin, forHTTPHeaderField: "Origin")
+            request.setValue("1", forHTTPHeaderField: "x-ttv2-action")
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.httpBody = try JSONSerialization.data(withJSONObject: body)
+        }
+        do {
+            let (data, response) = try await transport(request)
+            guard current == generation, let http = response as? HTTPURLResponse,
+                  http.url == url else { throw Failure.invalidResponse }
+            if http.statusCode == 401 || http.statusCode == 403 {
+                throw Failure.unauthorized
+            }
+            guard http.statusCode == 200 || http.statusCode == 202 else { throw Failure.refused }
+            guard http.mimeType?.lowercased() == "application/json",
+                  !data.isEmpty, data.count <= 2_000_000 else { throw Failure.invalidResponse }
+            return (data, http)
+        } catch {
+            // A transport, TLS, redirect or expired session failure invalidates
+            // private data. Never retry a mutating request automatically.
+            if current == generation {
+                if (error as? Failure) != .refused {
+                    clear()
+                    notice = "Conexión privada no disponible. Comprueba la autorización del acceso o inicia sesión de nuevo."
+                }
+            }
+            throw error
+        }
+    }
+
+    private func object(_ data: Data) throws -> [String: Any] {
+        guard let value = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            throw Failure.invalidResponse
+        }
+        return value
+    }
+
+    func login(_ password: String) async {
+        guard !busy, (16...256).contains(password.count) else { return }
+        clear()
+        busy = true
+        defer { busy = false }
+        do {
+            let (data, response) = try await exchange("/api/login", body: ["password": password], login: true)
+            guard try object(data)["ok"] as? Bool == true,
+                  let header = response.value(forHTTPHeaderField: "Set-Cookie") else { throw Failure.unauthorized }
+            let parts = header.split(separator: ";").map { $0.trimmingCharacters(in: .whitespaces) }
+            guard let first = parts.first, first.hasPrefix("__Host-ttv2="),
+                  parts.contains(where: { $0.lowercased() == "secure" }),
+                  parts.contains(where: { $0.lowercased() == "httponly" }),
+                  parts.contains(where: { $0.lowercased() == "path=/" }),
+                  parts.contains(where: { $0.lowercased() == "samesite=strict" }),
+                  !parts.contains(where: { $0.lowercased().hasPrefix("domain=") }) else {
+                throw Failure.invalidResponse
+            }
+            let token = String(first.dropFirst("__Host-ttv2=".count))
+            guard token.range(of: #"^v1\.[0-9]{13}\.[A-Za-z0-9_-]{16,64}\.[A-Za-z0-9_-]{43}$"#,
+                              options: .regularExpression) != nil,
+                  let expiry = Double(token.split(separator: ".")[1]),
+                  expiry / 1000 > Date().timeIntervalSince1970 else { throw Failure.invalidResponse }
+            cookie = token
+            let (me, _) = try await exchange("/api/me")
+            guard try object(me)["authenticated"] as? Bool == true else { throw Failure.unauthorized }
+            authenticated = true
+            notice = "Sesión privada V2 confirmada."
+        } catch {
+            clear()
+            notice = "No se pudo iniciar sesión en V2. Comprueba la contraseña y el acceso autorizado."
+        }
+    }
+
+    func logout() async {
+        guard !busy else { return }
+        busy = true
+        defer { busy = false }
+        if cookie != nil { _ = try? await exchange("/api/logout", body: [:]) }
+        clear()
+        notice = "Sesión privada cerrada en este iPhone."
+    }
+
+    func ranking() async throws -> Data {
+        guard authenticated else { throw Failure.unauthorized }
+        entries.removeAll()
+        rankingAt = nil
+        rankedAt = nil
+        let (data, _) = try await exchange("/api/state/web-top30.json")
+        let root = try object(data)
+        guard root["project"] as? String == "ttactualidad-v2", root["country"] as? String == "ES",
+              let rows = root["items"] as? [[String: Any]], root["count"] as? Int == 30, rows.count == 30,
+              let captured = V2TrendFeed.date(root["captured_at"] as? String),
+              (-30.0...2700.0).contains(Date().timeIntervalSince(captured)) else { throw Failure.staleRanking }
+        var next: [String: String] = [:]
+        var ranks = Set<Int>()
+        for row in rows {
+            guard let id = row["trend_id"] as? String, V2TrendFeed.validID(id), next[id] == nil,
+                  let rank = row["rank"] as? Int, (1...30).contains(rank), ranks.insert(rank).inserted,
+                  let stamp = row["entered_top30_at"] as? String, let entered = V2TrendFeed.date(stamp),
+                  entered <= captured, let rev = row["revision"] as? Int, rev > 0 else {
+                throw Failure.staleRanking
+            }
+            next[id] = stamp
+        }
+        entries = next
+        rankingAt = captured
+        rankedAt = Date()
+        return data
+    }
+
+    func read() async throws -> V2SharedMarkPolicy.Snapshot {
+        guard authenticated, entries.count == 30, let rankingAt, let rankedAt,
+              Date().timeIntervalSince(rankingAt) <= 2700,
+              Date().timeIntervalSince(rankedAt) <= 180 else { throw Failure.staleRanking }
+        let (data, _) = try await exchange("/api/marks")
+        let root = try object(data)
+        guard let wire = root["marks"] as? [String: String], wire.count <= 1000,
+              let captured = V2TrendFeed.date(root["captured_at"] as? String),
+              captured >= rankingAt, (-30.0...120.0).contains(Date().timeIntervalSince(captured)) else {
+            throw Failure.invalidResponse
+        }
+        var marks: [String: Date] = [:]
+        for (id, stamp) in wire {
+            guard V2TrendFeed.validID(id), let date = V2TrendFeed.date(stamp), date <= captured else {
+                throw Failure.invalidResponse
+            }
+            marks[id] = date
+        }
+        // The existing GET returns the entire red_marks map, not a page.
+        return .init(capturedAt: captured, marks: marks, complete: true)
+    }
+
+    func set(_ request: V2SharedMarkPolicy.Request) async throws -> V2SharedMarkPolicy.Receipt {
+        guard authenticated, let originalStamp = entries[request.trendID],
+              V2TrendFeed.date(originalStamp) == request.enteredAt,
+              let rankedAt, Date().timeIntervalSince(rankedAt) <= 120 else { throw Failure.staleRanking }
+        let (data, _) = try await exchange("/api/marks", body: [
+            "trend_id": request.trendID, "entered_top30_at": originalStamp, "marked": request.marked
+        ])
+        let reply = try object(data)
+        guard reply["ok"] as? Bool == true, reply["trend_id"] as? String == request.trendID,
+              reply["marked"] as? Bool == request.marked else { throw Failure.unconfirmed }
+        if request.marked {
+            guard let stamp = V2TrendFeed.date(reply["marked_at"] as? String), stamp >= request.enteredAt else {
+                throw Failure.unconfirmed
+            }
+        } else {
+            guard reply["marked_at"] is NSNull else { throw Failure.unconfirmed }
+        }
+        let snapshot = try await read()
+        let episode = V2SharedMarkPolicy.Episode(id: request.trendID, rank: 1, enteredAt: request.enteredAt)
+        guard V2SharedMarkPolicy.state(for: episode, snapshot: snapshot, now: Date()) ==
+              (request.marked ? .marked : .unmarked) else { throw Failure.unconfirmed }
+        // operationID is only a local correlation, not a server-issued
+        // idempotency receipt. Persisted means official ACK + exact readback.
+        return .init(request: request, persisted: true, snapshot: snapshot)
+    }
+
+    func refreshPublicationCount() async {
+        publicationCount = nil
+        guard authenticated else { return }
+        do {
+            let (data, _) = try await exchange("/api/publication-count")
+            let root = try object(data)
+            guard let count = root["count"] as? Int, (0...500).contains(count),
+                  root["window_hours"] as? Int == 24,
+                  let events = root["events"] as? [[String: Any]], events.count == count else {
+                throw Failure.invalidResponse
+            }
+            publicationCount = count
+        } catch { publicationCount = nil }
+    }
+}

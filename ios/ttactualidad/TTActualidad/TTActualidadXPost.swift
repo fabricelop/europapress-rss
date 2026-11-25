@@ -49,10 +49,10 @@ enum TTActualidadXPost {
         return result.trimmingCharacters(in: .whitespacesAndNewlines) + "…"
     }
 
-    static func payload(editorial: String, news: Bool) -> String {
-        let site = news ? newsURL : trendsURL
+    static func payload(editorial: String, news: Bool, permanentURL: String? = nil) -> String {
+        let site = permanentURL ?? (news ? newsURL : trendsURL)
         var text = editorial.trimmingCharacters(in: .whitespacesAndNewlines)
-        for footer in legacyFooterURLs + [site, String(site.dropLast())] {
+        for footer in legacyFooterURLs + [site, String(site.dropLast()), newsURL, String(newsURL.dropLast())] {
             if text.hasSuffix(footer) {
                 text = String(text.dropLast(footer.count))
                     .trimmingCharacters(in: .whitespacesAndNewlines)

@@ -8,7 +8,7 @@ struct TTActualidadApp: App {
 
     var body: some Scene {
         WindowGroup {
-            TTDashboard()
+            V2NativeDashboard()
                 .environmentObject(store)
                 .task {
                     store.updateHomeQuickActions()
