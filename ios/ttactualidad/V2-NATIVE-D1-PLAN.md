@@ -37,3 +37,7 @@ Consulta autenticada de lista maestra, paginación y búsqueda. Contadores separ
 ### Build 114
 
 Corrección de expresión SwiftUI en lectura de imagen. Acciones PU, RE-X, REI-IA (solo incidencia admitida; recuperación de login no automatizada), Mostrar Imagen en V1/RSS, Quitar/Restaurar IA y R/PU/SUPRIMIR en Noticias mediante endpoints originales, con confirmación explícita e identidad/ACK. PU impide otra solicitud de la misma revisión durante la sesión; no hay garantía persistente tras reiniciar. REI-T conserva copia de prompt y BOL solo borrador. Sin cambios de radar, Worker, D1 ni tareas. Validación CI y conexión real pendientes.
+
+### Build 115
+
+RE-X para incidencias usa /api/incident-rex, según el estado editorial exacto permitido por el servidor. P-IA de Noticias usa /api/news-master-image/<id> autenticada, valida identidad, tamaño y MIME, y verifica prefijo SHA de imágenes fijadas; no descarga directamente el enlace bruto. Compartir manual, sin PU automático. Pegar IA pendiente de integrar el ticket de un solo uso y comprobar la lectura de imágenes manuales. CI y prueba real pendientes. No se altera producción.
