@@ -250,7 +250,9 @@ def manual_retry_for(row, requests):
             incident.get("editorial_sha256") != cap.get("sha256") or
             incident.get("retry_mode") == "none" or
             not re.fullmatch(r"[A-Z][A-Z0-9_]{2,119}", str(incident.get("code", ""))) or
-            re.search(r"AUTH|LOGIN|CREDENTIAL|DISK|CLEANUP|CAPTCHA|LEASE_EXPIRED", incident["code"])):
+            (re.search(r"AUTH|LOGIN|CREDENTIAL|DISK|CLEANUP|CAPTCHA|LEASE_EXPIRED", incident["code"])
+             and not (incident["code"] == "V2_IMAGE_PROFILE_LOGIN_REQUIRED"
+                      and incident.get("retry_mode") == "manual_only"))):
         return None
     progress = row.get("image_progress") or {}
     if (progress.get("status") == "in_progress" and
