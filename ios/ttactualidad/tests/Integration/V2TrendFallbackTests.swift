@@ -63,11 +63,11 @@ final class V2TrendFallbackTests: XCTestCase {
         Contexto de la noticia
         Este párrafo contiene fuentes y nunca debe llegar a X.
         """
-        let draft = try XCTUnwrap(V2TrendXDraft.post(from: dossier))
+        let draft = try XCTUnwrap(V2TrendXDraft.post(from: dossier, trendID: trendID))
         XCTAssertTrue(draft.hasPrefix("Espí marca en el minuto 85"))
         XCTAssertFalse(draft.contains("Contexto de la noticia"))
         XCTAssertFalse(draft.contains("84 caracteres"))
-        XCTAssertTrue(draft.hasSuffix(TTActualidadXPost.trendsURL))
+        XCTAssertTrue(draft.hasSuffix("https://ttactualidad.rainyraven22.chatgpt.site/tendencias/" + trendID))
         XCTAssertLessThanOrEqual(TTActualidadXPost.weight(draft), 280)
     }
 
@@ -85,14 +85,20 @@ final class V2TrendFallbackTests: XCTestCase {
         Explicación ampliada — para LISTAS
         Esto es información privada de la ficha editorial.
         """
-        let draft = try XCTUnwrap(V2TrendXDraft.post(from: dossier))
+        let draft = try XCTUnwrap(V2TrendXDraft.post(from: dossier, trendID: trendID))
         XCTAssertTrue(draft.hasPrefix("Mbappé falla un penalti"))
         XCTAssertFalse(draft.contains("Explicación ampliada"))
         XCTAssertFalse(draft.contains("71 caracteres"))
     }
 
     func testXDraftRefusesDossierWithoutApprovedXText() {
-        XCTAssertNil(V2TrendXDraft.post(from: "Investigación pendiente de contrastar"))
+        XCTAssertNil(V2TrendXDraft.post(from: "Investigación pendiente de contrastar", trendID: trendID))
+    }
+
+    func testPermanentLinkRejectsMixedV1Identity() {
+        XCTAssertNil(V2TrendXDraft.permalink(for: "a232007685bb"))
+        XCTAssertEqual(V2TrendXDraft.permalink(for: trendID),
+                       "https://ttactualidad.rainyraven22.chatgpt.site/tendencias/" + trendID)
     }
 
     func testMobileRePromptUsesDedicatedV2GithubIssueAndExactRevision() throws {
