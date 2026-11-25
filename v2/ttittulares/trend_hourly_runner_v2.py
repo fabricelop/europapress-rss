@@ -25,7 +25,8 @@ from .editorial_consumer_v2 import github_token
 from ..ttendencias.chrome_profile_process_v2 import exact_chrome_profile_pids
 from .trend_hourly_contract_v2 import (BRANCH, REPO, PATH, HourlyContractError,
     build_prompt, empty_feed, merge_feed, parse_answer, snapshot_trends, stable_id,
-    stamp, validate_feed, select_manual_trends)
+    stamp, validate_feed, select_manual_trends, build_evolution_prompt,
+    parse_evolution_answer, merge_evolution_feed)
 
 RAW = "https://raw.githubusercontent.com/" + REPO + "/"
 API = "https://api.github.com/repos/" + REPO + "/contents/" + PATH
@@ -107,13 +108,16 @@ def latest_identity_matches(original, latest, proposals):
     return True
 
 
-def commit_articles(token, proposals, original, *, retries=5, selected_snapshot=False):
+def commit_articles(token, proposals, original, *, retries=5, selected_snapshot=False,
+                    evolution=False):
     """GitHub Contents SHA CAS; never resends a model prompt on conflict.
 
     A BOL snapshot authorized by the owner's click can outlive its Top30 rank
     and revision. Still verify live photo visibility and news deduplication.
     """
     for attempt in range(retries):
+        # Each retry owns its copy; do not mutate the original validated proposals.
+        proposals = [dict(article) for article in proposals]
         latest, radar_titles, _ = read_sources(include_visibility=True, include_pending=True)
         if not selected_snapshot and not latest_identity_matches(original, latest, proposals):
             raise HourlyRuntimeError("HOURLY_TREND_REVISION_CHANGED_NO_WRITE")
@@ -128,9 +132,14 @@ def commit_articles(token, proposals, original, *, retries=5, selected_snapshot=
             ):
                 article["image_url"] = None
         feed, sha = read_feed(token)
-        updated = merge_feed(feed, proposals)
+        if evolution:
+            updated, stats = merge_evolution_feed(feed, proposals)
+        else:
+            updated = merge_feed(feed, proposals)
+            stats = {"created": len(updated["items"]) - len(feed["items"]),
+                     "updated": 0, "incidents": []}
         if updated == feed:
-            return {"new": 0, "replayed": True}
+            return {"new": 0, "updated": 0, "incidents": stats["incidents"], "replayed": True}
         # Do not block BOL because the radar also covered this fact.
         # merge_feed() only dedupes against already-written BOL articles.
         body = {"message": "TTNoticias: boletín horario de tendencias verificado",
@@ -147,9 +156,16 @@ def commit_articles(token, proposals, original, *, retries=5, selected_snapshot=
         # Read authoritative branch AFTER commit, not merely response status.
         stored, _ = read_feed(token)
         added_ids = {x["id"] for x in updated["items"]} - {x["id"] for x in feed["items"]}
-        if not added_ids.issubset({x["id"] for x in stored["items"]}):
+        if evolution:
+            before = {x["id"]: x for x in feed["items"]}
+            after = {x["id"]: x for x in stored["items"]}
+            changed = [x for x in updated["items"] if before.get(x["id"]) != x]
+            if any(after.get(x["id"]) != x for x in changed):
+                raise HourlyRuntimeError("BOL_EVOLUTION_READBACK_FAILED")
+        elif not added_ids.issubset({x["id"] for x in stored["items"]}):
             raise HourlyRuntimeError("HOURLY_GITHUB_READBACK_FAILED")
-        return {"new": len(added_ids), "replayed": False,
+        return {"new": len(added_ids), "updated": stats["updated"],
+                "incidents": stats["incidents"], "replayed": False,
                 "commit": response.get("commit", {}).get("html_url")}
     raise HourlyRuntimeError("HOURLY_GITHUB_CONFLICT_RETRY_EXHAUSTED")
 
@@ -185,7 +201,7 @@ def recover_captured(root, token, current_trends, radar_titles):
         except (OSError, ValueError):
             continue
         if (not item.get("captured") or item.get("persisted")
-                or item.get("stale") or not item.get("closed")
+                or item.get("stale") or item.get("evolution") or not item.get("closed")
                 or not isinstance(item.get("answer"), str)
                 or not isinstance(item.get("trends"), list)):
             continue
@@ -213,8 +229,12 @@ def recover_captured(root, token, current_trends, radar_titles):
     return total
 
 
-def perform(root, *, selection, browser_factory=ChromeJob):
+def perform(root, *, selection, browser_factory=ChromeJob, evolution=False, forced_keys=()):
     """Retain the captured answer locally if GitHub is unavailable; no resend."""
+    # No CLI or scheduled task enables evolution yet. A future authenticated
+    # controller must supply the exact forced keys from verified user actions.
+    if forced_keys and not evolution:
+        raise HourlyRuntimeError("BOL_EVOLUTION_NOT_ENABLED")
     lock = exclusive_lock(root)
     try:
         token = github_token()
@@ -229,7 +249,11 @@ def perform(root, *, selection, browser_factory=ChromeJob):
         uid = uuid.uuid4().hex
         run_id = "ttn2-" + hashlib.sha256((hour.isoformat() + uid).encode()).hexdigest()[:24]
         command_id = "trend-hourly-" + uid
-        prompt = build_prompt(run_id, command_id, trends, feed["items"], radar_titles, now=hour,manual=True)
+        if evolution:
+            prompt = build_evolution_prompt(run_id, command_id, trends, feed["items"],
+                                            radar_titles, now=hour, forced_keys=forced_keys)
+        else:
+            prompt = build_prompt(run_id, command_id, trends, feed["items"], radar_titles, now=hour,manual=True)
         profile = root / "sessions" / uid / "Profile"
         journal_file = root / "journals" / (uid + ".json")
         config_file = root / "settings.json"
@@ -243,6 +267,7 @@ def perform(root, *, selection, browser_factory=ChromeJob):
                    "sent": False, "submission_confirmed": False,
                    "captured": False, "closed": False, "persisted": False,
                    "source_snapshot_at": captured,
+                   "evolution": evolution,
                    "trends": trends,
                    "existing": [{"story_key": x.get("story_key"), "title": x.get("title")}
                                 for x in feed["items"]],
@@ -363,19 +388,42 @@ def perform(root, *, selection, browser_factory=ChromeJob):
                     raise close_failure
         if not journal["closed"] or not journal["submission_confirmed"]:
             raise HourlyRuntimeError("HOURLY_CHAT_SESSION_NOT_CLEANED")
-        proposals = parse_answer(journal["answer"], run_id=run_id, command_id=command_id,
-                                 trends=trends, existing=feed["items"],
-                                 radar_titles=radar_titles, now=datetime.now(timezone.utc))
+        incidents = []
+        if evolution:
+            proposals, incidents = parse_evolution_answer(journal["answer"], run_id=run_id,
+                command_id=command_id, trends=trends, existing=feed["items"],
+                radar_titles=radar_titles, now=datetime.now(timezone.utc), forced_keys=forced_keys)
+            journal["article_incidents"] = incidents
+            write_private(journal_file, journal)
+        else:
+            proposals = parse_answer(journal["answer"], run_id=run_id, command_id=command_id,
+                                     trends=trends, existing=feed["items"],
+                                     radar_titles=radar_titles, now=datetime.now(timezone.utc))
         if not proposals:
             journal["persisted"] = True
             journal.pop("answer", None)
             write_private(journal_file, journal)
+            if incidents:
+                return {"state": "INCIDENT", "code": "BOL_ARTICLE_VALIDATION_FAILED",
+                        "created": 0, "updated": 0, "incidents": incidents, "closed": True}
             return {"state": "NO_NEWS", "created": 0, "closed": True}
-        outcome = commit_articles(token, proposals, trends, selected_snapshot=frozen_selection)
+        outcome = commit_articles(token, proposals, trends, selected_snapshot=frozen_selection,
+                                  evolution=True) if evolution else commit_articles(
+                                      token, proposals, trends, selected_snapshot=frozen_selection)
         journal["persisted"] = True
         journal["commit"] = outcome.get("commit")
+        if evolution:
+            incidents = incidents + outcome.get("incidents", [])
+            journal["article_incidents"] = incidents
+            journal["created"] = outcome["new"]
+            journal["updated"] = outcome["updated"]
         journal.pop("answer", None)
         write_private(journal_file, journal)
+        if evolution:
+            state = "INCIDENT" if incidents else ("PERSISTED" if outcome["new"] or outcome["updated"] else "NO_NEWS")
+            return {"state": state, "created": outcome["new"], "updated": outcome["updated"],
+                    "incidents": incidents, "commit": outcome.get("commit"), "closed": True,
+                    **({"code": "BOL_PARTIAL_INCIDENT"} if incidents else {})}
         return {"state": "PERSISTED", "created": outcome["new"],
                 "commit": outcome.get("commit"), "closed": True}
     finally:
