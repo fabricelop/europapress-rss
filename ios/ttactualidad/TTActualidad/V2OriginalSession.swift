@@ -9,6 +9,7 @@ import SwiftUI
 final class V2OriginalSession: ObservableObject, V2SharedMarksProvider {
     enum Failure: Error, Equatable {
         case invalidResponse, unauthorized, refused, staleRanking, unconfirmed
+        case loginHTTP(Int), loginFormat, loginRedirect, loginCookie, loginSession
     }
 
     static let origin = "https://ttactualidad-v2-private-test.fabricelop.workers.dev"
@@ -20,6 +21,7 @@ final class V2OriginalSession: ObservableObject, V2SharedMarksProvider {
     @Published private(set) var newsNotice = "Noticias privadas no disponibles."
     @Published private(set) var notice = "Sin sesión privada de V2."
     @Published private(set) var busy = false
+    @Published private(set) var connectionCheck = ""
     @Published private(set) var actionBusy = false
     private var revisions: [String: Int] = [:]
     private var submitted = Set<String>()
@@ -92,8 +94,18 @@ final class V2OriginalSession: ObservableObject, V2SharedMarksProvider {
         }
         do {
             let (data, response) = try await transport(request)
-            guard current == generation, let http = response as? HTTPURLResponse,
-                  http.url == url else { throw Failure.invalidResponse }
+            guard current == generation, let http = response as? HTTPURLResponse else { throw Failure.invalidResponse }
+            if login {
+                guard http.url == url, !(300...399).contains(http.statusCode) else { throw Failure.loginRedirect }
+                guard http.statusCode == 200 else {
+                    if http.mimeType?.lowercased() != "application/json" && [401, 403].contains(http.statusCode) {
+                        throw Failure.loginFormat
+                    }
+                    throw Failure.loginHTTP(http.statusCode)
+                }
+                guard http.mimeType?.lowercased() == "application/json" else { throw Failure.loginFormat }
+            }
+            guard http.url == url else { throw Failure.invalidResponse }
             if http.statusCode == 401 || http.statusCode == 403 {
                 throw Failure.unauthorized
             }
@@ -131,14 +143,19 @@ final class V2OriginalSession: ObservableObject, V2SharedMarksProvider {
     }
 
     func login(_ password: String) async {
-        guard !busy, (16...256).contains(password.count) else { return }
+        guard !busy else { return }
+        guard (16...256).contains(password.utf16.count) else {
+            notice = "La contraseña debe tener entre 16 y 256 caracteres."
+            return
+        }
         clear()
+        connectionCheck = ""
         busy = true
         defer { busy = false }
         do {
             let (data, response) = try await exchange("/api/login", body: ["password": password], login: true)
             guard try object(data)["ok"] as? Bool == true,
-                  let header = response.value(forHTTPHeaderField: "Set-Cookie") else { throw Failure.unauthorized }
+                  let header = response.value(forHTTPHeaderField: "Set-Cookie") else { throw Failure.loginCookie }
             let parts = header.split(separator: ";").map { $0.trimmingCharacters(in: .whitespaces) }
             guard let first = parts.first, first.hasPrefix("__Host-ttv2="),
                   parts.contains(where: { $0.lowercased() == "secure" }),
@@ -146,21 +163,27 @@ final class V2OriginalSession: ObservableObject, V2SharedMarksProvider {
                   parts.contains(where: { $0.lowercased() == "path=/" }),
                   parts.contains(where: { $0.lowercased() == "samesite=strict" }),
                   !parts.contains(where: { $0.lowercased().hasPrefix("domain=") }) else {
-                throw Failure.invalidResponse
+                throw Failure.loginCookie
             }
             let token = String(first.dropFirst("__Host-ttv2=".count))
             guard token.range(of: #"^v1\.[0-9]{13}\.[A-Za-z0-9_-]{16,64}\.[A-Za-z0-9_-]{43}$"#,
                               options: .regularExpression) != nil,
                   let expiry = Double(token.split(separator: ".")[1]),
-                  expiry / 1000 > Date().timeIntervalSince1970 else { throw Failure.invalidResponse }
+                  expiry / 1000 > Date().timeIntervalSince1970 else { throw Failure.loginCookie }
             cookie = token
-            let (me, _) = try await exchange("/api/me")
-            guard try object(me)["authenticated"] as? Bool == true else { throw Failure.unauthorized }
+            do {
+                let (me, _) = try await exchange("/api/me")
+                guard try object(me)["authenticated"] as? Bool == true else { throw Failure.loginSession }
+            } catch let error as URLError {
+                throw error
+            } catch {
+                throw Failure.loginSession
+            }
             authenticated = true
             notice = "Sesión privada V2 confirmada."
         } catch {
             clear()
-            notice = "No se pudo iniciar sesión en V2. Comprueba la contraseña y el acceso autorizado."
+            notice = Self.loginMessage(error)
         }
     }
 
@@ -617,5 +640,63 @@ final class V2OriginalSession: ObservableObject, V2SharedMarksProvider {
         guard readback[key] == record else { throw Failure.unconfirmed }
         _ = try await readManualAsset(record)
         try await checkManualState(item, stamp: stamp, requirePrivate: true)
+    }
+
+    static func loginMessage(_ error: Error) -> String {
+        if let failure = error as? Failure {
+            switch failure {
+            case .loginHTTP(401): return "V2 ha rechazado la contraseña (L401). Comprueba que sea la de la web V2."
+            case .loginHTTP(403): return "V2 ha rechazado la solicitud de acceso (L403)."
+            case .loginHTTP(429): return "Demasiados intentos (L429). No vuelvas a intentarlo durante al menos un minuto."
+            case .loginHTTP(let status): return "El servidor V2 ha respondido con un error HTTP (L\(status))."
+            case .loginCookie: return "V2 ha respondido, pero falta una sesión válida (LCOOKIE)."
+            case .loginSession: return "Inicio de sesión respondido, pero V2 no confirma la sesión (LSESSION)."
+            case .loginRedirect: return "El acceso se redirige a otra página (LREDIRECT). No se sigue la redirección."
+            case .loginFormat: return "La respuesta no corresponde a la API de V2 (LFORMAT). Puede haber un filtro de red."
+            default: return "No se ha podido verificar la respuesta de V2 (LRESPONSE)."
+            }
+        }
+        if let urlError = error as? URLError {
+            switch urlError.code {
+            case .secureConnectionFailed, .serverCertificateHasBadDate, .serverCertificateUntrusted,
+                 .serverCertificateHasUnknownRoot, .serverCertificateNotYetValid,
+                 .clientCertificateRejected, .clientCertificateRequired:
+                return "No se puede establecer una conexión segura con V2 (TLS \(urlError.errorCode)). Comprueba el acceso autorizado."
+            case .cannotFindHost, .dnsLookupFailed:
+                return "No se encuentra el servidor V2 (DNS \(urlError.errorCode))."
+            case .timedOut, .cannotConnectToHost, .networkConnectionLost, .notConnectedToInternet:
+                return "No se puede conectar con V2 (RED \(urlError.errorCode))."
+            default: return "Error de conexión con V2 (RED \(urlError.errorCode))."
+            }
+        }
+        return "No se pudo interpretar la respuesta de V2 (LDECODE)."
+    }
+
+    // No password, cookie or mutation. A genuine unauthenticated /api/me
+    // responds 401 JSON; this probe does not bypass any access restriction.
+    func checkConnection() async {
+        guard !busy, !actionBusy, !authenticated,
+              let url = URL(string: Self.origin + "/api/me") else { return }
+        busy = true
+        defer { busy = false }
+        connectionCheck = "Comprobando acceso al servidor…"
+        do {
+            var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
+            request.setValue("application/json", forHTTPHeaderField: "Accept")
+            request.setValue("no-store", forHTTPHeaderField: "Cache-Control")
+            let (data, response) = try await transport(request)
+            guard let http = response as? HTTPURLResponse, http.url == url else {
+                throw Failure.loginRedirect
+            }
+            guard !(300...399).contains(http.statusCode) else { throw Failure.loginRedirect }
+            guard http.statusCode == 401, http.mimeType?.lowercased() == "application/json",
+                  (try? object(data)["error"] as? String) == "unauthorized" else {
+                connectionCheck = "Respuesta inesperada del servidor (C\(http.statusCode)). No se han enviado credenciales."
+                return
+            }
+            connectionCheck = "El servidor V2 responde correctamente (C401 esperado). Ya puedes probar el inicio de sesión."
+        } catch {
+            connectionCheck = Self.loginMessage(error)
+        }
     }
 }

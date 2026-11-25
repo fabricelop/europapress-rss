@@ -45,3 +45,7 @@ RE-X para incidencias usa /api/incident-rex, según el estado editorial exacto p
 ### Build 116 (experimental, pendiente de CI)
 
 Pegar IA: portapapeles o archivo PNG/JPEG/WebP, vista previa y confirmación; exacta revisión, catálogo original validado, ticket de 5 minutos, desactivar visibilidad V1/RSS y comprobar estado privado, enviar bytes y ticket de un solo uso al mismo endpoint Site que usa la web (sin contraseña/cookie); verificar recibo, catálogo, MIME y SHA256 tras guardar. No reenviar automáticamente. Las imágenes manuales se asocian solo en sesión autenticada con flags válidos, comprobación privada antes y después de recuperar el raster. No cambiar radar, D1, Worker, Sites ni automatizaciones. No se ha probado una subida real; los límites y errores de servicio podrían impedirla. Sin persistencia BOL desde chat, sin deduplicación duradera de PU tras reiniciar.
+
+### Build 117: diagnóstico del login real
+
+El usuario instaló build 116 y obtuvo el mensaje genérico de fallo de login. No se conoce todavía la causa. Diferenciar TLS/DNS/red, HTTP 401/403/429 y otros, respuesta ajena/redirect, cookie y sesión /api/me. Añadir prueba de conectividad GET /api/me sin credenciales, esperando 401 JSON unauthorized. Sin cambios de confianza TLS, DNS, MDM, Worker, D1, radar ni tareas. No registrar contraseña, cookies ni cuerpos. Prueba real de Safari y de app en el mismo iPhone pendiente.

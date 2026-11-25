@@ -176,6 +176,13 @@ struct V2NativeDashboard: View {
                 } else {
                     Text("Acceso al servidor V2 original. Introduce la misma contraseña de V2 solo desde un entorno autorizado. No se guarda en el iPhone.")
                         .font(.caption).foregroundStyle(V2NativeTheme.muted)
+                    Button("Comprobar conexión (sin contraseña)") {
+                        Task { await original.checkConnection() }
+                    }.buttonStyle(V2NativeChipStyle()).disabled(original.busy)
+                    if !original.connectionCheck.isEmpty {
+                        Text(original.connectionCheck).font(.caption).textSelection(.enabled)
+                            .foregroundStyle(V2NativeTheme.muted)
+                    }
                     SecureField("Contraseña de V2", text: $password)
                         .textContentType(.password)
                         .textFieldStyle(.roundedBorder)
@@ -188,7 +195,7 @@ struct V2NativeDashboard: View {
                             if original.authenticated { await refresh(); showInfo = false }
                         }
                     }.buttonStyle(V2NativeChipStyle())
-                    .disabled(original.busy || !(16...256).contains(password.count))
+                    .disabled(original.busy || !(16...256).contains(password.utf16.count))
                 }
                 Text("R, PU, Noticias, RE-X, REI-IA y visibilidad utilizan el servidor original cuando está disponible. BOL sigue copiando el prompt.")
                     .font(.caption).foregroundStyle(V2NativeTheme.muted)
