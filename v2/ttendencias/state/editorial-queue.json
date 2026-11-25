@@ -40517,12 +40517,12 @@
       "trend_id": "trv2-833dca84c5eca65917e87acc",
       "name": "Pepa Millán",
       "revision": 2,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "1e1a74cf8cafa9f9",
       "requested_at": "2026-11-25T06:52:30.028371+00:00",
       "updated_at": "2026-11-25T06:52:30.028371+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -40535,7 +40535,13 @@
         }
       ],
       "review_mode": "standard",
-      "incident_retries": 0
+      "incident_retries": 0,
+      "lease": {
+        "token": "717ffe6b27445ded4181cd80f37380ee60922e952426e32a",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-25T06:55:51.815955+00:00",
+        "expires_at": "2026-11-25T07:35:51.815955+00:00"
+      }
     },
     "trv2-df9da8f8d37f564c174f611f": {
       "trend_id": "trv2-df9da8f8d37f564c174f611f",
