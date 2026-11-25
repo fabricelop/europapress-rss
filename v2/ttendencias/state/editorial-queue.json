@@ -42658,12 +42658,12 @@
       "trend_id": "trv2-5359d43e55c92dc1f6ffdc64",
       "name": "Día Internacional",
       "revision": 2,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "20e156fbc76721bf",
       "requested_at": "2026-11-25T08:24:49.403822+00:00",
       "updated_at": "2026-11-25T08:24:49.403822+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -42676,7 +42676,13 @@
         }
       ],
       "review_mode": "standard",
-      "incident_retries": 0
+      "incident_retries": 0,
+      "lease": {
+        "token": "c05fb6fc923904f1e3c043b1761624d8e977e79d699ae46e",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-25T08:26:54.355282+00:00",
+        "expires_at": "2026-11-25T09:06:54.355282+00:00"
+      }
     },
     "trv2-1534fd1715433f4ac32479b0": {
       "trend_id": "trv2-1534fd1715433f4ac32479b0",
