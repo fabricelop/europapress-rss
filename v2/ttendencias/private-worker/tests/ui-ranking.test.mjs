@@ -158,7 +158,11 @@ test("REI-IA appears only on explained image incidents and never requests a new 
  assert.match(block,/item\.image_in_progress!==true&&!imageReady\(item\)/);
  assert.match(block,/"publish-action re-image-action","REI-IA"/);
  assert.match(block,/fetch\("\/api\/trend-image-retry",\{method:"POST"/);
- assert.match(block,/JSON\.stringify\(\{trend_id:item\.trend_id,revision:item\.revision\}\)/);
+ assert.match(block,/JSON\.stringify\(\{trend_id:item\.trend_id,revision:item\.revision,\.\.\.extra\}\)/);
+ assert.match(block,/let response=await requestRetry\(\{\}\)/);
+ assert.match(block,/detail\?\.error==="image_login_recovery_required"/);
+ assert.match(block,/window\.confirm\("¿Has vuelto a iniciar sesión/);
+ assert.match(block,/requestRetry\(\{login_recovered:true,incident_at:detail\.incident_at\}\)/);
  assert.match(block,/la explicación no cambia/);
  assert.match(built,/"REI-IA"/);
  assert.match(css,/\.re-image-action\{/);
