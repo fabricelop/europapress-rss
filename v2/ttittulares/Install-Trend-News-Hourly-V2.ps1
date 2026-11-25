@@ -121,7 +121,8 @@ $watcher=Join-Path $root 'Watch-Trend-News-Manual-BOL-V2.ps1'
 $action=New-ScheduledTaskAction -Execute $wscript -Argument ('//B //Nologo "'+$launcher+'" "'+$watcher+'"')
 # Reuse the existing 2-minute watcher. No second automatic task is installed.
 # The explicit auto.enabled marker and the server flags are not set here.
-$first=(Get-Date).AddMinutes(1)
+$now=Get-Date
+$first=$now.Date.AddMinutes([Math]::Floor($now.TimeOfDay.TotalMinutes/2)*2+2)
 $trigger=New-ScheduledTaskTrigger -Once -At $first -RepetitionInterval (New-TimeSpan -Minutes 2) -RepetitionDuration (New-TimeSpan -Days 3650)
 $principal=New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
 $options=New-ScheduledTaskSettingsSet -Hidden -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 45) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries

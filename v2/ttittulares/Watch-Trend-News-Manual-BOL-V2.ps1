@@ -131,7 +131,7 @@ try{
  throw 'BOL_CLAIM_UNCONFIRMED'
 }
 Set-BolHealth 'RUNNING' '' $job
-$result='INCIDENT';$created=0;$updatedIds=@()
+$result='INCIDENT';$created=0;$updatedIds=@();$incidents=@();$errorCode='BOL_RUN_FAILED'
 try{
  $utf8=New-Object Text.UTF8Encoding($false)
  $selected=ConvertTo-Json -InputObject @($job.selected) -Depth 5 -Compress
@@ -158,19 +158,21 @@ try{
  $last=($lines|Where-Object {$_ -match '^\{"state":'}|Select-Object -Last 1)
  if($last){
   $answer=$last|ConvertFrom-Json
-  if($p.ExitCode -eq 0 -and $answer.state -in @('PERSISTED','RECOVERED','NO_NEWS','NO_EXPLAINED_TRENDS','INCIDENT')){
+  if(($p.ExitCode -eq 0 -and $answer.state -in @('PERSISTED','RECOVERED','NO_NEWS','NO_EXPLAINED_TRENDS')) -or $answer.state -eq 'INCIDENT'){
    $result=$answer.state;$created=[Math]::Max(0,[Math]::Min(4,[int]$answer.created))
-   if($answer.updated_ids){$updatedIds=@($answer.updated_ids|Where-Object {$_ -match '^ttn2-[a-f0-9]{24}
+   if($answer.updated_ids){$updatedIds=@($answer.updated_ids|Where-Object {$_ -match '^ttn2-[a-f0-9]{24}$'}|Select-Object -Unique -First 4)}
+   if($answer.incidents){$incidents=@($answer.incidents|Select-Object -First 8)}
+   if($answer.code -match '^[A-Z][A-Z0-9_]{0,99}$'){$errorCode=[string]$answer.code}
   }
  }
 }catch{}finally{
- # This private, single-purpose ticket is not an editorial artifact.
+ # These private, single-purpose tickets are not editorial artifacts.
  if(Test-Path -LiteralPath $selectionFile){Remove-Item -LiteralPath $selectionFile -Force}
  if(Test-Path -LiteralPath $ordersFile){Remove-Item -LiteralPath $ordersFile -Force}
 }
-$finish=@{action='finish';request_id=$job.request_id;result=$result;created=$created;mode=[string]$job.mode;protocol=2;updated_ids=@($updatedIds)}
+$finish=@{action='finish';request_id=$job.request_id;result=$result;created=$created;mode=[string]$job.mode;protocol=2;updated_ids=@($updatedIds);incidents=@($incidents);code=$errorCode}
 # Persist the final receipt before attempting the local counter and remote ACK.
-[IO.File]::WriteAllText($receipt,($finish|ConvertTo-Json -Depth 4 -Compress),(New-Object Text.UTF8Encoding($false)))
+[IO.File]::WriteAllText($receipt,($finish|ConvertTo-Json -Depth 6 -Compress),(New-Object Text.UTF8Encoding($false)))
 try{
  Confirm-BolAutoOutcome $finish
  $null=Invoke-BolApi 'POST' $finish
@@ -178,28 +180,6 @@ try{
  Set-BolHealth $result '' $job
 }catch{
  # Retry ACK on the next watcher tick. Do not rerun the news operation.
- [IO.File]::WriteAllText($receipt,($finish|ConvertTo-Json -Depth 4 -Compress),(New-Object Text.UTF8Encoding($false)))
- Set-BolHealth 'FINISH_ACK_PENDING' (Get-BolErrorCode $_) $job
- throw 'BOL_FINISH_ACK_PENDING'
-}
-}|Select-Object -Unique -First 4)}
-  }
- }
-}catch{}finally{
- # This private, single-purpose ticket is not an editorial artifact.
- if(Test-Path -LiteralPath $selectionFile){Remove-Item -LiteralPath $selectionFile -Force}
-}
-$finish=@{action='finish';request_id=$job.request_id;result=$result;created=$created;mode=[string]$job.mode}
-# Persist the final receipt before attempting the local counter and remote ACK.
-[IO.File]::WriteAllText($receipt,($finish|ConvertTo-Json -Depth 4 -Compress),(New-Object Text.UTF8Encoding($false)))
-try{
- Confirm-BolAutoOutcome $finish
- $null=Invoke-BolApi 'POST' $finish
- Remove-Item -LiteralPath $receipt -Force
- Set-BolHealth $result '' $job
-}catch{
- # Retry ACK on the next watcher tick. Do not rerun the news operation.
- [IO.File]::WriteAllText($receipt,($finish|ConvertTo-Json -Depth 4 -Compress),(New-Object Text.UTF8Encoding($false)))
  Set-BolHealth 'FINISH_ACK_PENDING' (Get-BolErrorCode $_) $job
  throw 'BOL_FINISH_ACK_PENDING'
 }

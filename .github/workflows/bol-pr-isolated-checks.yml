@@ -32,6 +32,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Parse PowerShell without executing scripts
+        shell: pwsh
+        run: |
+          foreach ($path in @('v2/ttittulares/Watch-Trend-News-Manual-BOL-V2.ps1','v2/ttittulares/Install-Trend-News-Hourly-V2.ps1')) {
+            $tokens=$null; $errors=$null
+            [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $path).Path,[ref]$tokens,[ref]$errors)
+            if($errors.Count){$errors|ForEach-Object {Write-Error $_};throw 'BOL_POWERSHELL_SYNTAX'}
+          }
       - name: Python contract tests only, no browser or network action
         run: |
           python -m pip install --disable-pip-version-check playwright==1.57.0 psutil Pillow jsonschema==4.23.0

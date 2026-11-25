@@ -159,6 +159,43 @@ async function enqueueAutomatic(db,data,top,now){
  return {ok:true,...publicStatus(row)};
 }
 
+const reportReady=new WeakSet();
+const CODE=/^[A-Z][A-Z0-9_]{0,99}$/;
+export function validatedRunReport(data,ticket){
+ const ids=data.updated_ids||[],groups=data.incidents||[];
+ if(!Array.isArray(ids)||ids.length>4||new Set(ids).size!==ids.length||ids.some(x=>typeof x!=="string"||!/^ttn2-[a-f0-9]{24}$/.test(x))||
+    !Number.isSafeInteger(data.created)||data.created<0||data.created+ids.length>4||
+    !Array.isArray(groups)||groups.length>8)return null;
+ const names=new Map(ticket.selected.map(x=>[x.trend_id,x.snapshot?.name||x.trend_id]));
+ const incidents=[];
+ for(const group of groups){
+  if(!group||!CODE.test(group.code||"")||!["article_group","unattributed"].includes(group.scope)||!Array.isArray(group.trend_ids)||group.trend_ids.length>30||
+    group.trend_ids.some(x=>typeof x!=="string"||!TREND.test(x)))return null;
+  const unique=[...new Set(group.trend_ids)];
+  incidents.push({code:group.code,scope:group.scope,trend_ids:unique,trend_names:unique.map(id=>names.get(id)||id)});
+ }
+ const code=typeof data.code==="string"&&CODE.test(data.code)?data.code:null;
+ return {created:data.created,updated:ids.length,updated_ids:ids,incidents,
+   general_incident:data.result==="INCIDENT"&&!incidents.length?(code||"BOL_RUN_FAILED"):null};
+}
+async function reportTable(db){
+ if(reportReady.has(db))return;
+ await db.prepare("CREATE TABLE IF NOT EXISTS bol_run_reports (request_id TEXT PRIMARY KEY,body TEXT NOT NULL)").run();
+ reportReady.add(db);
+}
+async function saveRunReport(db,id,report){
+ await reportTable(db);
+ const body=JSON.stringify(report);
+ await db.prepare("INSERT INTO bol_run_reports(request_id,body) VALUES(?,?) ON CONFLICT(request_id) DO NOTHING").bind(id,body).run();
+ const stored=await db.prepare("SELECT body FROM bol_run_reports WHERE request_id=?").bind(id).first();
+ if(stored?.body!==body)throw Error("BOL_REPORT_RECEIPT_MISMATCH");
+}
+async function readRunReport(db,row){
+ if(!row||!["DONE","NO_NEWS","INCIDENT"].includes(row.state))return null;
+ await reportTable(db);
+ const record=await db.prepare("SELECT body FROM bol_run_reports WHERE request_id=?").bind(row.request_id).first();
+ return record?JSON.parse(record.body):null;
+}
 export function publicStatus(row){
  if(!row)return {state:"IDLE",selected_count:0};
  let selected=[];try{selected=decodeTicket(row.selected).selected;}catch{}
@@ -176,10 +213,12 @@ export async function userBulletin(request,env,{json,sameOrigin,fetcher=fetch,cl
  try{
   await table(env.MARKS_DB);
   if(request.method==="GET"){
-   const state=publicStatus(await current(env.MARKS_DB));
+   const row=await current(env.MARKS_DB);
+   const state=publicStatus(row);
+   const report=env.BOL_EVOLUTION_ENABLED==="YES"?await readRunReport(env.MARKS_DB,row):null;
    let top;try{top=await readTop(fetcher);}catch{return json({error:"top30_unavailable"},503);}
    const snapshot=verifiedTop(top,clock());
-   return json({...state,snapshot,snapshot_signature:await signSnapshot(snapshot,env.SESSION_SECRET)});
+   return json({...state,snapshot,snapshot_signature:await signSnapshot(snapshot,env.SESSION_SECRET),...(report?{report}: {})});
   }
   let body;
   try{
@@ -276,13 +315,13 @@ export async function machineBulletin(request,env,{json,fetcher=fetch,clock=Date
   }else if(data.action==="finish"&&["PERSISTED","RECOVERED","NO_NEWS","NO_EXPLAINED_TRENDS","INCIDENT"].includes(data.result)
      &&Number.isSafeInteger(data.created)&&data.created>=0&&data.created<=4){
    const state=data.result==="INCIDENT"?"INCIDENT":data.result.startsWith("NO_")?"NO_NEWS":"DONE";
-   if(evolutionEnabled(env)){
+   if(env.BOL_EVOLUTION_ENABLED==="YES"){
     const before=await current(env.MARKS_DB);
     if(before?.request_id!==data.request_id||before.state!=="RUNNING")return json({error:"request_not_current"},409);
-    const ids=data.updated_ids||[];
-    if(data.protocol!==2||!Array.isArray(ids)||ids.length>4||new Set(ids).size!==ids.length||ids.some(x=>!/^ttn2-[a-f0-9]{24}$/.test(x)))
-     return json({error:"invalid_payload"},400);
-    await settleBolOrders(env.MARKS_DB,data.request_id,ids,id=>currentBolArticle(id,fetcher));
+    const report=validatedRunReport(data,decodeTicket(before.selected));
+    if(data.protocol!==2||!report)return json({error:"invalid_payload"},400);
+    if(evolutionEnabled(env))await settleBolOrders(env.MARKS_DB,data.request_id,report.updated_ids,id=>currentBolArticle(id,fetcher));
+    await saveRunReport(env.MARKS_DB,data.request_id,report);
    }
    updated=await env.MARKS_DB.prepare("UPDATE trend_manual_bulletin SET state=?,finished_ms=?,result=?,created=? WHERE slot=1 AND request_id=? AND state='RUNNING' RETURNING request_id,state,selected,requested_ms,started_ms,finished_ms,result,created")
     .bind(state,now,data.result,data.created,data.request_id).first();
