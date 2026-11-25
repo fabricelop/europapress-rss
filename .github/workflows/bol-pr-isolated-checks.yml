@@ -7,6 +7,8 @@ on:
       - "v2/ttittulares/trend_hourly_runner_v2.py"
       - "v2/ttittulares/test_trend_hourly_contract_v2.py"
       - "v2/ttendencias/private-worker/src/news-master.js"
+      - "v2/ttendencias/private-worker/src/bol-news-controls.js"
+      - "v2/ttendencias/private-worker/tests/bol-news-controls.test.mjs"
       - "v2/ttendencias/private-worker/web-source/news.js"
       - "v2/ttendencias/private-worker/tests/trend-hourly-news.test.mjs"
       - "v2/ttendencias/private-worker/tests/news-ui-contract.test.mjs"
@@ -36,4 +38,5 @@ jobs:
         run: |
           node --check v2/ttendencias/private-worker/web-source/news.js
           node --check v2/ttendencias/private-worker/src/news-master.js
-          node --test v2/ttendencias/private-worker/tests/trend-hourly-news.test.mjs v2/ttendencias/private-worker/tests/news-ui-contract.test.mjs v2/ttendencias/private-worker/tests/news-master.test.mjs
+          node --check v2/ttendencias/private-worker/src/bol-news-controls.js
+          node --test v2/ttendencias/private-worker/tests/trend-hourly-news.test.mjs v2/ttendencias/private-worker/tests/news-ui-contract.test.mjs v2/ttendencias/private-worker/tests/news-master.test.mjs v2/ttendencias/private-worker/tests/bol-news-controls.test.mjs
