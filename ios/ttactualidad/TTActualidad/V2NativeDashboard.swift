@@ -68,7 +68,10 @@ struct V2NativeDashboard: View {
             header
             tabs
             ScrollView {
-                if news { newsPanel }
+                if news {
+                    if original.authenticated { V2OriginalNewsPanel(session: original) }
+                    else { newsPanel }
+                }
                 else { V2TrendsFallbackView(feed: feed, nativeV2: true) }
                 Color.clear.frame(height: 76)
             }
@@ -105,6 +108,11 @@ struct V2NativeDashboard: View {
                 }
             }
         }
+        .onChange(of: news) { _, isNews in
+            if isNews && original.authenticated {
+                Task { await original.refreshNews(); await original.refreshNewsPublicationCount() }
+            }
+        }
         .onChange(of: original.authenticated) { _, authenticated in
             if !authenticated {
                 feed.invalidateOriginal()
@@ -139,7 +147,7 @@ struct V2NativeDashboard: View {
                 }
                 Text("Registro manual al pulsar PU. No implica una publicación automática.")
                     .font(.subheadline).foregroundStyle(V2NativeTheme.muted)
-                Text(original.publicationCount.map { "\($0) publicaciones registradas en V2 · últimas 24 horas." } ?? "El contador compartido no está disponible.")
+                Text((news ? original.newsPublicationCount : original.publicationCount).map { "\($0) publicaciones registradas en V2 · últimas 24 horas." } ?? "El contador compartido no está disponible.")
                     .font(.subheadline).foregroundStyle(V2NativeTheme.muted)
                 Spacer()
             }.padding(20).background(V2NativeTheme.header)
@@ -182,7 +190,7 @@ struct V2NativeDashboard: View {
                     }.buttonStyle(V2NativeChipStyle())
                     .disabled(original.busy || !(16...256).contains(password.count))
                 }
-                Text("R y contador PU utilizan el servidor original cuando está disponible. Las demás acciones privadas aún no están conectadas.")
+                Text("R, contadores PU, Noticias e imágenes utilizan el servidor original cuando está disponible. Las acciones privadas adicionales siguen pendientes.")
                     .font(.caption).foregroundStyle(V2NativeTheme.muted)
                 Button("Abrir aplicación anterior") {
                     openLegacyAfterInfo = true
@@ -210,7 +218,7 @@ struct V2NativeDashboard: View {
             Button {
                 showInfo = true
             } label: {
-                Text(news ? "Noticias · sin conexión" :
+                Text(news ? (original.newsPage?.observed_at.flatMap { V2TrendFeed.date($0) }.map { "Último barrido · " + V2NativeTheme.stamp($0) } ?? "Noticias") :
                      (feed.radarAt.map { "Radar · " + V2NativeTheme.stamp($0) } ?? "Radar · cargando…"))
                     .font(.system(size: 11))
                     .foregroundStyle(V2NativeTheme.hex(0xb4c3d4))
@@ -222,7 +230,7 @@ struct V2NativeDashboard: View {
                 .buttonStyle(V2NativeChipStyle(fill: V2NativeTheme.hex(0x154349),
                                                edge: V2NativeTheme.hex(0x67bec1),
                                                ink: V2NativeTheme.hex(0xc9ffff), height: 33))
-            Button("PU · " + (original.publicationCount.map(String.init) ?? "—") + " / 24 h") { showPU = true }
+            Button("PU · " + ((news ? original.newsPublicationCount : original.publicationCount).map(String.init) ?? "—") + " / 24 h") { showPU = true }
                 .buttonStyle(V2NativeChipStyle(fill: V2NativeTheme.hex(0x214439),
                                                edge: V2NativeTheme.hex(0x488e73),
                                                ink: V2NativeTheme.hex(0xb9ffe1), height: 33))
@@ -241,7 +249,7 @@ struct V2NativeDashboard: View {
                 counter("Tend. " + (feed.unreviewedCount(now: context.date).map { String($0) } ?? "—") + "/30",
                         fill: 0x1b3146, edge: 0x487196, ink: 0xc7e8ff)
             }
-            counter("Not. —", fill: 0x3a2a18, edge: 0x9b713f, ink: 0xffe5b4)
+            counter("Not. " + (original.newsPage.map { String($0.unmarked_since_last_red) } ?? "—"), fill: 0x3a2a18, edge: 0x9b713f, ink: 0xffe5b4)
         }
         .padding(.horizontal, 9).padding(.vertical, 8)
         .background(V2NativeTheme.navigation)
@@ -292,7 +300,10 @@ struct V2NativeDashboard: View {
     private func refresh() async {
         await feed.refresh()
         await feed.refreshSharedMarks()
-        if original.authenticated { await original.refreshPublicationCount() }
+        if original.authenticated {
+            await original.refreshPublicationCount()
+            if news || original.newsPage == nil { await original.refreshNews(); await original.refreshNewsPublicationCount() }
+        }
     }
 }
 

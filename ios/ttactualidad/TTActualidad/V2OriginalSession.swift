@@ -1,4 +1,5 @@
 import Foundation
+import CryptoKit
 import SwiftUI
 
 // Official existing V2 origin only. No alternate host, proxy, trust override,
@@ -13,6 +14,10 @@ final class V2OriginalSession: ObservableObject, V2SharedMarksProvider {
     static let origin = "https://ttactualidad-v2-private-test.fabricelop.workers.dev"
     @Published private(set) var authenticated = false
     @Published private(set) var publicationCount: Int?
+    @Published private(set) var newsPublicationCount: Int?
+    @Published private(set) var newsPage: V2OriginalNewsPage?
+    @Published private(set) var newsLoading = false
+    @Published private(set) var newsNotice = "Noticias privadas no disponibles."
     @Published private(set) var notice = "Sin sesión privada de V2."
     @Published private(set) var busy = false
 
@@ -56,15 +61,18 @@ final class V2OriginalSession: ObservableObject, V2SharedMarksProvider {
         rankingAt = nil
         rankedAt = nil
         publicationCount = nil
+        newsPublicationCount = nil
+        newsPage = nil
+        newsNotice = "Noticias privadas no disponibles."
     }
 
-    private func exchange(_ path: String, body: [String: Any]? = nil, login: Bool = false)
+    private func exchange(_ path: String, body: [String: Any]? = nil, login: Bool = false, image: Bool = false)
     async throws -> (Data, HTTPURLResponse) {
         guard path.hasPrefix("/api/"), let url = URL(string: Self.origin + path),
               login || cookie != nil else { throw Failure.unauthorized }
         let current = generation
         var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
-        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.setValue(image ? "image/png, image/jpeg, image/webp" : "application/json", forHTTPHeaderField: "Accept")
         request.setValue("no-store", forHTTPHeaderField: "Cache-Control")
         if let cookie, !login { request.setValue("__Host-ttv2=" + cookie, forHTTPHeaderField: "Cookie") }
         if let body {
@@ -82,8 +90,16 @@ final class V2OriginalSession: ObservableObject, V2SharedMarksProvider {
                 throw Failure.unauthorized
             }
             guard http.statusCode == 200 || http.statusCode == 202 else { throw Failure.refused }
-            guard http.mimeType?.lowercased() == "application/json",
-                  !data.isEmpty, data.count <= 2_000_000 else { throw Failure.invalidResponse }
+            if image {
+                guard ["image/png", "image/jpeg", "image/webp"].contains(http.mimeType?.lowercased() ?? ""),
+                      (100_000...8_388_608).contains(data.count),
+                      let tag = http.value(forHTTPHeaderField: "ETag") else { throw Failure.invalidResponse }
+                let digest = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+                guard tag == "\"" + digest + "\"" else { throw Failure.invalidResponse }
+            } else {
+                guard http.mimeType?.lowercased() == "application/json",
+                      !data.isEmpty, data.count <= 2_000_000 else { throw Failure.invalidResponse }
+            }
             return (data, http)
         } catch {
             // A transport, TLS, redirect or expired session failure invalidates
@@ -237,5 +253,51 @@ final class V2OriginalSession: ObservableObject, V2SharedMarksProvider {
             }
             publicationCount = count
         } catch { publicationCount = nil }
+    }
+
+    func refreshNews(query: String = "", page: Int = 1) async {
+        guard authenticated, !newsLoading, page > 0 else { return }
+        newsLoading = true
+        defer { newsLoading = false }
+        newsPage = nil
+        do {
+            var parts = URLComponents()
+            parts.path = "/api/news-master"
+            parts.queryItems = [.init(name: "q", value: String(query.prefix(120))),
+                                .init(name: "page", value: String(page))]
+            guard let path = parts.string else { throw Failure.invalidResponse }
+            let (data, _) = try await exchange(path)
+            let value = try V2OriginalNewsPage.decode(data)
+            guard authenticated else { throw Failure.unauthorized }
+            newsPage = value
+        } catch {
+            newsPage = nil
+            newsNotice = "No se pudo consultar la lista privada de Noticias."
+        }
+    }
+
+    func refreshNewsPublicationCount() async {
+        newsPublicationCount = nil
+        guard authenticated else { return }
+        do {
+            let (data, _) = try await exchange("/api/news-master-publications")
+            let value = try object(data)
+            guard let count = value["count"] as? Int, count >= 0,
+                  value["window_hours"] as? Int == 24,
+                  let events = value["events"] as? [[String: Any]], events.count == count else {
+                throw Failure.invalidResponse
+            }
+            newsPublicationCount = count
+        } catch { newsPublicationCount = nil }
+    }
+
+    func trendImage(_ item: V2TrendRecord) async throws -> Data {
+        guard authenticated, item.imageAvailable, V2TrendFeed.validID(item.id),
+              (1...100000).contains(item.revision),
+              let stamp = entries[item.id], V2TrendFeed.date(stamp) == item.enteredAt,
+              let rankedAt, Date().timeIntervalSince(rankedAt) <= 180 else { throw Failure.staleRanking }
+        let (data, _) = try await exchange("/api/image/" + item.id + "?revision=" + String(item.revision), image: true)
+        guard authenticated, entries[item.id] == stamp else { throw Failure.staleRanking }
+        return data
     }
 }

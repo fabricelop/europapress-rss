@@ -29,3 +29,7 @@ La explicación visible y P-X/P-IA nativos usan el mismo formateador puro JS de 
 ### Build 113: sesión original V2, no servidor nuevo
 
 Acceso explícito en Radar mediante contraseña de V2, sesión firmada existente en memoria, TLS normal, sin redirecciones ni host alternativo. La clasificación oficial y el mapa completo de R se leen de las API originales; R se confirma mediante ACK y lectura posterior, sin reintentar automáticamente ni afirmar que existe recibo UUID de servidor. Contador PU de tendencias real de 24 h solo lectura. No guardar ranking privado ni cookie en caché. Fallback de GitHub separado, R desconocida si no hay sesión o clasificación válida. No habilitar PU de escritura, RE-X, REI-IA, visibilidad, Noticias privadas ni BOL operativo todavía. Conexión real depende de autorización y disponibilidad de red del dispositivo. No desplegar ni modificar Worker, D1 o automatizaciones.
+
+### Siguiente incremento: Noticias y lectura original de imágenes
+
+Consulta autenticada de lista maestra, paginación y búsqueda. Contadores separados de Noticias/Tendencias. Imágenes de tendencias desde endpoint privado existente con verificación del ETag SHA256; P-IA comparte manualmente. Sin cambios de D1/Worker/radar. Acciones de Noticias y visibilidad no habilitadas todavía. No distribuir antes de CI y prueba de conexión autorizada.

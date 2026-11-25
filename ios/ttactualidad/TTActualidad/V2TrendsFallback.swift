@@ -229,7 +229,7 @@ final class V2TrendsFallbackStore: ObservableObject {
     @Published private(set) var markPending = false
     @Published private(set) var markNotice = "R compartida: conexión autorizada pendiente."
     private let marksProvider: (any V2SharedMarksProvider)?
-    private let original: V2OriginalSession?
+    let original: V2OriginalSession?
     @Published private(set) var hasOriginalRanking = false
     private var marksReading = false
     private var markGeneration = 0
@@ -646,7 +646,9 @@ struct V2TrendsFallbackView: View {
             Text(item.isExplained ? V2NativeComposer.display(item) : "Todavía no hay explicación de esta revisión.")
                 .font(.system(size: 14)).lineSpacing(4).textSelection(.enabled)
                 .foregroundStyle(V2NativeTheme.hex(0xcbd0d9))
-            if let url = item.imageURL {
+            if feed.hasOriginalRanking, let session = feed.original, session.authenticated {
+                V2OriginalTrendImage(session: session, item: item)
+            } else if let url = item.imageURL {
                 AsyncImage(url: url) { phase in
                     if let image = phase.image {
                         image.resizable().scaledToFit().clipShape(RoundedRectangle(cornerRadius: 12))
@@ -662,8 +664,14 @@ struct V2TrendsFallbackView: View {
                     Button("P-X") { prepareManualXText(item) }.disabled(!canPrepareX(item))
                     Button("PU") {}.disabled(true)
                     if item.imageAvailable {
-                        Button("P-IA") { Task { await prepareManualXPhotoShare(item) } }
-                            .disabled(item.imageURL == nil || !canPrepareX(item) || preparingXPhotoID != nil)
+                        Button("P-IA") {
+                            Task {
+                                if feed.hasOriginalRanking, let session = feed.original {
+                                    await prepareOriginalPhoto(item, session: session)
+                                } else { await prepareManualXPhotoShare(item) }
+                            }
+                        }
+                        .disabled((!feed.hasOriginalRanking && item.imageURL == nil) || !canPrepareX(item) || preparingXPhotoID != nil)
                     }
                 }.buttonStyle(V2NativeChipStyle(fill: V2NativeTheme.hex(0x214737),
                                                 edge: V2NativeTheme.hex(0x558c6d),
@@ -871,6 +879,21 @@ struct V2TrendsFallbackView: View {
         UIPasteboard.general.string = text
         self.message = message
         UINotificationFeedbackGenerator().notificationOccurred(.success)
+    }
+
+    @MainActor private func prepareOriginalPhoto(_ item: V2TrendRecord, session: V2OriginalSession) async {
+        guard feed.hasOriginalRanking, session.authenticated, preparingXPhotoID == nil,
+              let caption = xDraft(item) else { return }
+        preparingXPhotoID = item.id
+        defer { preparingXPhotoID = nil }
+        do {
+            let data = try await session.trendImage(item)
+            guard feed.hasOriginalRanking, session.authenticated, canPrepareX(item),
+                  feed.items.contains(where: { $0.id == item.id && $0.revision == item.revision && $0.imageAvailable }),
+                  let photo = UIImage(data: data) else { return }
+            UIPasteboard.general.string = caption
+            manualXPhotoShare = TTManualXPhotoShare(text: caption, image: photo)
+        } catch { message = "No se pudo verificar la imagen privada. No se ha publicado nada." }
     }
 
     private func xDraft(_ item: V2TrendRecord) -> String? {

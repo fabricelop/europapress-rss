@@ -21,7 +21,7 @@ native_dashboard = (root / "TTActualidad/V2NativeDashboard.swift").read_text(enc
 assert "TTDashboard()" in native_dashboard
 assert "V2TrendsFallbackView(feed: feed, nativeV2: true)" in native_dashboard
 assert 'Button("BOL")' in native_dashboard
-assert 'original.publicationCount.map(String.init)' in native_dashboard
+assert 'original.publicationCount).map(String.init)' in native_dashboard
 assert "0x090b0f" in native_dashboard
 assert "0x10141b" in native_dashboard
 assert "0x121720" in native_dashboard
@@ -1343,3 +1343,8 @@ assert 'completionHandler(nil)' in original
 assert 'URLSessionConfiguration.ephemeral' in original
 assert 'let snapshot = try await read()' in original
 assert 'TTActualidadV2Fallback' in fallback
+
+assert 'V2OriginalNewsPanel(session: original)' in native_dashboard
+assert '/api/news-master' in original
+assert 'SHA256.hash(data: data)' in original
+assert 'V2OriginalTrendImage(session: session, item: item)' in fallback
