@@ -20,6 +20,9 @@ final class V2OriginalSession: ObservableObject, V2SharedMarksProvider {
     @Published private(set) var newsNotice = "Noticias privadas no disponibles."
     @Published private(set) var notice = "Sin sesión privada de V2."
     @Published private(set) var busy = false
+    @Published private(set) var actionBusy = false
+    private var revisions: [String: Int] = [:]
+    private var submitted = Set<String>()
 
     typealias Transport = (URLRequest) async throws -> (Data, URLResponse)
     private let transport: Transport
@@ -58,6 +61,7 @@ final class V2OriginalSession: ObservableObject, V2SharedMarksProvider {
         cookie = nil
         authenticated = false
         entries.removeAll()
+        revisions.removeAll()
         rankingAt = nil
         rankedAt = nil
         publicationCount = nil
@@ -165,8 +169,9 @@ final class V2OriginalSession: ObservableObject, V2SharedMarksProvider {
     }
 
     func ranking() async throws -> Data {
-        guard authenticated else { throw Failure.unauthorized }
+        guard authenticated, !actionBusy else { throw Failure.unauthorized }
         entries.removeAll()
+        revisions.removeAll()
         rankingAt = nil
         rankedAt = nil
         let (data, _) = try await exchange("/api/state/web-top30.json")
@@ -176,6 +181,7 @@ final class V2OriginalSession: ObservableObject, V2SharedMarksProvider {
               let captured = V2TrendFeed.date(root["captured_at"] as? String),
               (-30.0...2700.0).contains(Date().timeIntervalSince(captured)) else { throw Failure.staleRanking }
         var next: [String: String] = [:]
+        var nextRevisions: [String: Int] = [:]
         var ranks = Set<Int>()
         for row in rows {
             guard let id = row["trend_id"] as? String, V2TrendFeed.validID(id), next[id] == nil,
@@ -185,8 +191,10 @@ final class V2OriginalSession: ObservableObject, V2SharedMarksProvider {
                 throw Failure.staleRanking
             }
             next[id] = stamp
+            nextRevisions[id] = rev
         }
         entries = next
+        revisions = nextRevisions
         rankingAt = captured
         rankedAt = Date()
         return data
@@ -242,7 +250,7 @@ final class V2OriginalSession: ObservableObject, V2SharedMarksProvider {
 
     func refreshPublicationCount() async {
         publicationCount = nil
-        guard authenticated else { return }
+        guard authenticated, !actionBusy else { return }
         do {
             let (data, _) = try await exchange("/api/publication-count")
             let root = try object(data)
@@ -292,12 +300,130 @@ final class V2OriginalSession: ObservableObject, V2SharedMarksProvider {
     }
 
     func trendImage(_ item: V2TrendRecord) async throws -> Data {
-        guard authenticated, item.imageAvailable, V2TrendFeed.validID(item.id),
+        guard authenticated, item.imageAvailable, revisions[item.id] == item.revision, V2TrendFeed.validID(item.id),
               (1...100000).contains(item.revision),
               let stamp = entries[item.id], V2TrendFeed.date(stamp) == item.enteredAt,
               let rankedAt, Date().timeIntervalSince(rankedAt) <= 180 else { throw Failure.staleRanking }
         let (data, _) = try await exchange("/api/image/" + item.id + "?revision=" + String(item.revision), image: true)
         guard authenticated, entries[item.id] == stamp else { throw Failure.staleRanking }
         return data
+    }
+
+    enum TrendAction: String { case pu, rex, retryImage, showImage, hideImage, restoreImage }
+
+    func available(_ item: V2TrendRecord, _ action: TrendAction) -> Bool {
+        let key = item.id + ":" + String(item.revision) + ":" + action.rawValue
+        guard authenticated, !busy, !actionBusy, revisions[item.id] == item.revision,
+              let stamp = entries[item.id], let entered = item.enteredAt,
+              V2TrendFeed.date(stamp) == entered,
+              let rankedAt, Date().timeIntervalSince(rankedAt) <= 120,
+              item.status == "explicada", !item.reInProgress else { return false }
+        switch action {
+        case .pu, .rex: return !submitted.contains(key)
+        case .retryImage: return item.imageIncident && !item.imageAvailable && !item.imageInProgress && !submitted.contains(key)
+        case .showImage, .hideImage: return item.publicImageVisible != nil && item.imageAvailable && !item.imageSuppressed
+        case .restoreImage: return item.publicImageVisible != nil && item.imageSuppressed
+        }
+    }
+
+    func trendAction(_ item: V2TrendRecord, action: TrendAction, hints: String = "") async throws {
+        guard available(item, action), let stamp = entries[item.id] else { throw Failure.staleRanking }
+        actionBusy = true
+        defer { actionBusy = false }
+        let key = item.id + ":" + String(item.revision) + ":" + action.rawValue
+        var body: [String: Any] = ["trend_id": item.id, "revision": item.revision]
+        let path: String
+        switch action {
+        case .pu:
+            let event = UUID().uuidString.lowercased()
+            body["event_id"] = event
+            body["entered_top30_at"] = stamp
+            // Fence ambiguous receipts for this revision. Do not resend automatically.
+            submitted.insert(key)
+            publicationCount = nil
+            let (data, _) = try await exchange("/api/publication-count", body: body)
+            let reply = try object(data)
+            guard reply["marked_red"] as? Bool == true,
+                  let count = reply["count"] as? Int, (0...500).contains(count),
+                  let events = reply["events"] as? [[String: Any]], events.count == count,
+                  events.contains(where: { $0["event_id"] as? String == event &&
+                      $0["trend_id"] as? String == item.id && $0["revision"] as? Int == item.revision }) else {
+                throw Failure.unconfirmed
+            }
+            publicationCount = count
+            return
+        case .rex:
+            let text = hints.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard (10...1200).contains(text.count) else { throw Failure.invalidResponse }
+            path = "/api/re-explain"
+            body["entered_top30_at"] = stamp
+            body["mode"] = "x"
+            body["hints"] = text
+        case .retryImage: path = "/api/trend-image-retry"
+        case .showImage:
+            path = "/api/image-visibility"
+            body["scope"] = "public"
+            body["visible"] = !(item.publicImageVisible ?? false)
+        case .hideImage, .restoreImage:
+            path = "/api/image-visibility"
+            body["scope"] = "both"
+            body["hidden"] = action == .hideImage
+        }
+        if action == .rex || action == .retryImage { submitted.insert(key) }
+        let (data, _) = try await exchange(path, body: body)
+        let reply = try object(data)
+        guard reply["ok"] as? Bool == true, reply["trend_id"] as? String == item.id else {
+            throw Failure.unconfirmed
+        }
+        switch action {
+        case .rex:
+            guard reply["queued"] as? Bool == true, reply["base_revision"] as? Int == item.revision,
+                  reply["mode"] as? String == "x" else { throw Failure.unconfirmed }
+        case .retryImage:
+            guard reply["queued"] as? Bool == true, reply["revision"] as? Int == item.revision else {
+                throw Failure.unconfirmed
+            }
+        case .showImage:
+            guard reply["revision"] as? Int == item.revision, reply["scope"] as? String == "public",
+                  (reply["visible"] as? Bool) == (body["visible"] as? Bool) else { throw Failure.unconfirmed }
+        case .hideImage, .restoreImage:
+            guard reply["revision"] as? Int == item.revision, reply["scope"] as? String == "both",
+                  reply["hidden"] as? Bool == (action == .hideImage) else { throw Failure.unconfirmed }
+        case .pu: break
+        }
+    }
+
+    func newsAction(_ item: V2OriginalNewsPage.Article, action: String, query: String) async throws {
+        guard authenticated, !actionBusy, !newsLoading,
+              let current = newsPage, current.items.contains(where: { $0.id == item.id &&
+                  $0.marked_red == item.marked_red && $0.published_at == item.published_at }),
+              ["red", "suppress", "published"].contains(action),
+              action == "red" || item.published_at == nil else { throw Failure.staleRanking }
+        actionBusy = true
+        defer { actionBusy = false }
+        var body: [String: Any] = ["id": item.id, "action": action]
+        if action == "red" { body["value"] = !item.marked_red }
+        newsPage = nil
+        let (data, _) = try await exchange("/api/news-master-action", body: body)
+        let reply = try object(data)
+        guard reply["ok"] as? Bool == true, reply["id"] as? String == item.id else { throw Failure.unconfirmed }
+        if action == "red" {
+            guard reply["marked_red"] as? Bool == !item.marked_red else { throw Failure.unconfirmed }
+        } else if action == "published" {
+            guard reply["marked_red"] as? Bool == true else { throw Failure.unconfirmed }
+        } else {
+            guard reply["action"] as? String == "suppress" else { throw Failure.unconfirmed }
+        }
+        await refreshNews(query: query, page: current.page)
+        if action == "published" { await refreshNewsPublicationCount() }
+        guard let updated = newsPage else { throw Failure.unconfirmed }
+        if action == "red" {
+            guard updated.items.first(where: { $0.id == item.id })?.marked_red == !item.marked_red else { throw Failure.unconfirmed }
+        } else if action == "published" {
+            guard let row = updated.items.first(where: { $0.id == item.id }),
+                  row.published_at != nil, row.marked_red else { throw Failure.unconfirmed }
+        } else {
+            guard !updated.items.contains(where: { $0.id == item.id }) else { throw Failure.unconfirmed }
+        }
     }
 }

@@ -56,6 +56,13 @@ struct V2OriginalNewsPanel: View {
     @ObservedObject var session: V2OriginalSession
     @State private var search = ""
     @State private var expanded: String?
+    @State private var confirmation: NewsConfirmation?
+    @State private var actionMessage = ""
+    private struct NewsConfirmation: Identifiable {
+        let item: V2OriginalNewsPage.Article
+        let action: String
+        var id: String { item.id + action }
+    }
     @Environment(\.openURL) private var openURL
 
     var body: some View {
@@ -68,6 +75,7 @@ struct V2OriginalNewsPanel: View {
                 .onSubmit { Task { await session.refreshNews(query: search, page: 1) } }
             Button("Buscar") { Task { await session.refreshNews(query: search, page: 1) } }
                 .buttonStyle(V2NativeChipStyle()).disabled(session.newsLoading)
+            if !actionMessage.isEmpty { Text(actionMessage).font(.caption).foregroundStyle(V2NativeTheme.muted) }
             if let result = session.newsPage {
                 Text("\(result.total) noticias").font(.caption).foregroundStyle(V2NativeTheme.muted)
                 LazyVStack(spacing: 9) {
@@ -96,14 +104,19 @@ struct V2OriginalNewsPanel: View {
                                 }
                             }
                             HStack(spacing: 6) {
-                                Button("R") {}.disabled(true)
-                                Button("SUPRIMIR") {}.disabled(true)
+                                Button(item.marked_red ? "R 🔴" : "R") {
+                                    Task { await perform(item, "red") }
+                                }.disabled(session.newsLoading || session.actionBusy)
+                                Button("SUPRIMIR") { confirmation = .init(item: item, action: "suppress") }
+                                    .disabled(session.newsLoading || session.actionBusy || item.published_at != nil)
                                 Button("P-X") {
                                     var components = URLComponents(string: "https://x.com/intent/tweet")
                                     components?.queryItems = [.init(name: "text", value: item.post)]
                                     if let url = components?.url { openURL(url) }
                                 }.disabled(item.published_at != nil || session.newsLoading)
-                                Button(item.published_at == nil ? "PU" : "PU ✓") {}.disabled(true)
+                                Button(item.published_at == nil ? "PU" : "PU ✓") {
+                                    confirmation = .init(item: item, action: "published")
+                                }.disabled(session.newsLoading || session.actionBusy || item.published_at != nil)
                             }.buttonStyle(V2NativeChipStyle(size: 11))
                         }.padding(12).frame(maxWidth: .infinity, alignment: .leading)
                             .background(V2NativeTheme.hex(item.marked_red ? 0x6b1e27 : 0x131b27),
@@ -124,6 +137,20 @@ struct V2OriginalNewsPanel: View {
                     .font(.subheadline).foregroundStyle(V2NativeTheme.muted)
             }
         }.padding(12)
+        .alert(item: $confirmation) { choice in
+            Alert(title: Text(choice.action == "suppress" ? "¿Suprimir de V1 y V2?" : "¿Ya publicada en X?"),
+                  message: Text(choice.item.title),
+                  primaryButton: .default(Text("Confirmar")) {
+                      Task { await perform(choice.item, choice.action) }
+                  }, secondaryButton: .cancel())
+        }
+    }
+
+    private func perform(_ item: V2OriginalNewsPage.Article, _ action: String) async {
+        do {
+            try await session.newsAction(item, action: action, query: search)
+            actionMessage = "Cambio confirmado en V2."
+        } catch { actionMessage = "Resultado no confirmado. Actualiza antes de repetir." }
     }
 }
 
@@ -133,14 +160,20 @@ struct V2OriginalTrendImage: View {
     @State private var image: UIImage?
     @State private var unavailable = false
 
-    var body: some View {
-        Group {
+    private var imageIdentity: String {
+        [item.id, String(item.revision), String(item.imageAvailable), String(session.authenticated)].joined(separator: ":")
+    }
+
+    @ViewBuilder private var imageContent: some View {
             if session.authenticated && item.imageAvailable {
                 if let image { Image(uiImage: image).resizable().scaledToFit().clipShape(RoundedRectangle(cornerRadius: 12)) }
                 else if unavailable { Text("Imagen privada no disponible.").font(.caption) }
                 else { ProgressView() }
             }
-        }.task(id: item.id + ":" + String(item.revision) + ":" + String(item.imageAvailable)) {
+    }
+
+    var body: some View {
+        imageContent.task(id: imageIdentity) {
             image = nil
             unavailable = false
             guard session.authenticated, item.imageAvailable else { return }

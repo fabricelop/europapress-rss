@@ -190,7 +190,7 @@ struct V2NativeDashboard: View {
                     }.buttonStyle(V2NativeChipStyle())
                     .disabled(original.busy || !(16...256).contains(password.count))
                 }
-                Text("R, contadores PU, Noticias e imágenes utilizan el servidor original cuando está disponible. Las acciones privadas adicionales siguen pendientes.")
+                Text("R, PU, Noticias, RE-X, REI-IA y visibilidad utilizan el servidor original cuando está disponible. BOL sigue copiando el prompt.")
                     .font(.caption).foregroundStyle(V2NativeTheme.muted)
                 Button("Abrir aplicación anterior") {
                     openLegacyAfterInfo = true
@@ -298,6 +298,7 @@ struct V2NativeDashboard: View {
     }
 
     private func refresh() async {
+        guard !original.actionBusy else { return }
         await feed.refresh()
         await feed.refreshSharedMarks()
         if original.authenticated {

@@ -21,6 +21,11 @@ struct V2TrendRecord: Identifiable {
     let positionsChanged: Int
     let previousRank: Int?
     let causeStatus: String?
+    let publicImageVisible: Bool?
+    let imageSuppressed: Bool
+    let reInProgress: Bool
+    let imageIncident: Bool
+    let imageInProgress: Bool
 
     var isExplained: Bool { !explanation.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     var isWorking: Bool { ["en_elaboracion", "in_progress"].contains(status) }
@@ -110,7 +115,12 @@ enum V2TrendFeed {
                 movement: row["movement"] as? String ?? "",
                 positionsChanged: row["positions_changed"] as? Int ?? 0,
                 previousRank: row["previous_rank"] as? Int,
-                causeStatus: row["cause_status"] as? String
+                causeStatus: row["cause_status"] as? String,
+                publicImageVisible: row["public_image_visible"] as? Bool,
+                imageSuppressed: row["image_suppressed"] as? Bool == true,
+                reInProgress: row["re_in_progress"] as? Bool == true,
+                imageIncident: row["image_incident_available"] as? Bool == true,
+                imageInProgress: row["image_in_progress"] as? Bool == true
             )
         }
         guard entries.count == raw.count else { throw FeedError.invalid }
@@ -427,6 +437,15 @@ struct V2TrendsFallbackView: View {
     @State private var search = ""
     @State private var expandedID: String?
     @State private var message = ""
+    @State private var trendConfirmation: TrendConfirmation?
+    @State private var reXItem: V2TrendRecord?
+    @State private var reXHints = ""
+    private struct TrendConfirmation: Identifiable {
+        let item: V2TrendRecord
+        let action: V2OriginalSession.TrendAction
+        let question: String
+        var id: String { item.id + action.rawValue }
+    }
     @State private var manualXPhotoShare: TTManualXPhotoShare?
     @State private var preparingXPhotoID: String?
     @State private var localMarks = Set(UserDefaults.standard.stringArray(
@@ -517,6 +536,28 @@ struct V2TrendsFallbackView: View {
         .task {
             await feed.refreshIfStale(interval: 180)
             await feed.refreshSharedMarks()
+        }
+        .alert(item: $trendConfirmation) { choice in
+            Alert(title: Text(choice.question), message: Text(choice.item.name),
+                  primaryButton: .default(Text("Confirmar")) {
+                      Task { await performTrendAction(choice.item, choice.action) }
+                  }, secondaryButton: .cancel())
+        }
+        .sheet(item: $reXItem, onDismiss: { reXHints = "" }) { item in
+            VStack(alignment: .leading, spacing: 12) {
+                Text("RE-X · " + item.name).font(.headline)
+                Text("Aporta pistas para la nueva investigación.").font(.caption)
+                TextEditor(text: $reXHints).frame(minHeight: 100)
+                HStack {
+                    Button("Cancelar") { reXItem = nil }
+                    Spacer()
+                    Button("Solicitar RE-X") {
+                        let hints = reXHints
+                        reXItem = nil
+                        Task { await performTrendAction(item, .rex, hints: hints) }
+                    }.disabled(!(10...1200).contains(reXHints.trimmingCharacters(in: .whitespacesAndNewlines).count))
+                }
+            }.padding().presentationDetents([.medium])
         }
         .sheet(item: $manualXPhotoShare) { share in
             TTManualXPhotoShareSheet(text: share.text, image: share.image)
@@ -662,7 +703,10 @@ struct V2TrendsFallbackView: View {
             v2Group("Publicación", fill: 0x15291f, border: 0x35664d) {
                 HStack(spacing: 6) {
                     Button("P-X") { prepareManualXText(item) }.disabled(!canPrepareX(item))
-                    Button("PU") {}.disabled(true)
+                    Button("PU") {
+                        trendConfirmation = .init(item: item, action: .pu,
+                            question: "¿Confirmas que ya has publicado en X? Se registrará PU y R.")
+                    }.disabled(!canAct(item, .pu))
                     if item.imageAvailable {
                         Button("P-IA") {
                             Task {
@@ -681,16 +725,25 @@ struct V2TrendsFallbackView: View {
                 HStack(spacing: 6) {
                     Button("REI-T") { copy(editorialPrompt(item), message: "Orden V2 copiada: pégala en ChatGPT") }
                         .accessibilityHint("Copia la orden; requiere confirmación posterior")
-                    Button("RE-X") {}.disabled(true)
-                    Button("REI-IA") {}.disabled(true)
+                    Button("RE-X") { reXHints = ""; reXItem = item }.disabled(!canAct(item, .rex))
+                    Button("REI-IA") {
+                        trendConfirmation = .init(item: item, action: .retryImage,
+                            question: "¿Reintentar solo la imagen, sin cambiar la explicación?")
+                    }.disabled(!canAct(item, .retryImage))
                 }.buttonStyle(V2NativeChipStyle())
                 Text("REI-T copia la orden; no la envía automáticamente.").font(.caption2).foregroundStyle(V2NativeTheme.muted)
             }
             v2Group("Imagen", fill: 0x25212b, border: 0x584b69) {
-                if item.imageAvailable {
+                if item.imageAvailable || (feed.hasOriginalRanking && item.imageSuppressed && item.publicImageVisible != nil) {
                     HStack(spacing: 6) {
-                        Button("Mostrar Imagen") {}.disabled(true)
-                        Button("Quitar IA") {}.disabled(true)
+                        Button(item.publicImageVisible == true ? "Mostrar Imagen ✓" : "Mostrar Imagen") {
+                            trendConfirmation = .init(item: item, action: .showImage,
+                                question: item.publicImageVisible == true ? "¿Ocultar en V1 y RSS?" : "¿Mostrar también en V1 y RSS? Los lectores pueden guardar copias.")
+                        }.disabled(!canAct(item, .showImage))
+                        Button(item.imageSuppressed ? "Restaurar IA" : "Quitar IA") {
+                            trendConfirmation = .init(item: item, action: item.imageSuppressed ? .restoreImage : .hideImage,
+                                question: item.imageSuppressed ? "¿Restaurar la imagen conservada?" : "¿Ocultar la IA en V1 y V2 sin borrar el original?")
+                        }.disabled(!canAct(item, item.imageSuppressed ? .restoreImage : .hideImage))
                     }.buttonStyle(V2NativeChipStyle())
                 } else {
                     VStack(alignment: .leading, spacing: 6) {
@@ -703,8 +756,30 @@ struct V2TrendsFallbackView: View {
                     }.buttonStyle(V2NativeChipStyle())
                 }
             }
-            Text("R, PU y los controles privados sin conexión están deshabilitados. No se ha confirmado su estado en D1.")
-                .font(.caption2).foregroundStyle(V2NativeTheme.muted)
+            if !feed.hasOriginalRanking {
+                Text("Acciones privadas no disponibles sin sesión V2.")
+                    .font(.caption2).foregroundStyle(V2NativeTheme.muted)
+            }
+        }
+    }
+
+    private func canAct(_ item: V2TrendRecord, _ action: V2OriginalSession.TrendAction) -> Bool {
+        feed.hasOriginalRanking && !feed.isLoading && !feed.markPending &&
+            (feed.original?.available(item, action) ?? false)
+    }
+
+    @MainActor private func performTrendAction(_ item: V2TrendRecord, _ action: V2OriginalSession.TrendAction, hints: String = "") async {
+        guard canAct(item, action), let session = feed.original else { return }
+        do {
+            try await session.trendAction(item, action: action, hints: hints)
+            await feed.refresh()
+            await feed.refreshSharedMarks()
+            message = action == .rex || action == .retryImage ?
+                "Solicitud registrada en V2; elaboración pendiente." : "Operación confirmada por V2."
+        } catch {
+            message = "Resultado no confirmado. Actualiza antes de repetir."
+            await feed.refresh()
+            await feed.refreshSharedMarks()
         }
     }
 

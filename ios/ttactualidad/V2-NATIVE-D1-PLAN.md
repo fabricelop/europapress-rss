@@ -33,3 +33,7 @@ Acceso explícito en Radar mediante contraseña de V2, sesión firmada existente
 ### Siguiente incremento: Noticias y lectura original de imágenes
 
 Consulta autenticada de lista maestra, paginación y búsqueda. Contadores separados de Noticias/Tendencias. Imágenes de tendencias desde endpoint privado existente con verificación del ETag SHA256; P-IA comparte manualmente. Sin cambios de D1/Worker/radar. Acciones de Noticias y visibilidad no habilitadas todavía. No distribuir antes de CI y prueba de conexión autorizada.
+
+### Build 114
+
+Corrección de expresión SwiftUI en lectura de imagen. Acciones PU, RE-X, REI-IA (solo incidencia admitida; recuperación de login no automatizada), Mostrar Imagen en V1/RSS, Quitar/Restaurar IA y R/PU/SUPRIMIR en Noticias mediante endpoints originales, con confirmación explícita e identidad/ACK. PU impide otra solicitud de la misma revisión durante la sesión; no hay garantía persistente tras reiniciar. REI-T conserva copia de prompt y BOL solo borrador. Sin cambios de radar, Worker, D1 ni tareas. Validación CI y conexión real pendientes.
