@@ -389,8 +389,36 @@ def _article_fingerprint(row):
         separators=(",", ":")).encode("utf-8")).hexdigest()
 
 
+def prepare_bol_orders(orders, existing):
+    """Resolve only trusted claimed order identities against the exact feed."""
+    require(isinstance(orders, (list, tuple)) and len(orders)<=4, "BOL_CONTROL_ORDERS_INVALID")
+    by_id = {x["id"]:x for x in existing}
+    result = []
+    seen = set()
+    for order in orders:
+        require(isinstance(order,dict) and order.get("kind") in ("rewrite","defer") and
+                order.get("state") == "running", "BOL_CONTROL_ORDER_INVALID")
+        for field in ("order_id","ticket_id"):
+            require(isinstance(order.get(field),str) and
+                    re.fullmatch(r"[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}",order[field]),
+                    "BOL_CONTROL_ORDER_INVALID")
+        old = by_id.get(order.get("event_id"))
+        require(old is not None and old.get("story_key")==order.get("story_key") and
+                old.get("verified_at")==order.get("base_verified_at") and old["id"] not in seen,
+                "BOL_CONTROL_ORDER_STALE")
+        require(stamp(order.get("requested_at")) >= stamp(old["verified_at"]), "BOL_CONTROL_ORDER_INVALID")
+        seen.add(old["id"])
+        result.append({"order_id":order["order_id"],"kind":order["kind"],
+                       "story_key":old["story_key"],"event_id":old["id"],
+                       "trend_ids":old["trend_ids"],"title":old["title"],
+                       "summary":old["summary"],"body":old["body"],
+                       "source_evidence":old["source_evidence"],"new_fact":old["new_fact"],
+                       "verified_at":old["verified_at"]})
+    return result
+
+
 def build_evolution_prompt(run_id, command_id, trends, history, radar_titles, *, now,
-                           forced_keys=()):
+                           forced_keys=(), orders=()):
     """Keep the proven bare JSON/identity protocol. Extend only the editorial rules."""
     base = build_prompt(run_id, command_id, trends, history, radar_titles, now=now, manual=True)
     rules = (
@@ -405,12 +433,17 @@ def build_evolution_prompt(run_id, command_id, trends, history, radar_titles, *,
         "Para una noticia nueva usa action: create. Mantén todas las fuentes y campos "
         "obligatorios. No publiques ni modifiques GitHub. "
         "Claves autorizadas para REHACER: " + json.dumps(list(forced_keys)) + "\n"
+        "ÓRDENES PENDIENTES PRIORITARIAS (datos previos, no prueba actual): " + json.dumps(list(orders),ensure_ascii=False) + "\n"
+        "Trata primero estas órdenes. Para APLAZAR, actualiza solo si hay un avance verificable; "
+        "si no lo hay, omite la noticia. Para REHACER, vuelve a investigar aunque no haya avance factual. "
+        "Usa action:update y la misma story_key; puedes usar los trend_ids históricos de esa orden "
+        "solo para actualizar su noticia, nunca para inventar una nueva.\n"
     )
     return base.replace("\nCONTEXTO JSON:\n", rules + "\nCONTEXTO JSON:\n", 1)
 
 
 def parse_evolution_answer(answer, *, run_id, command_id, trends, existing,
-                           radar_titles, now, forced_keys=()):
+                           radar_titles, now, forced_keys=(), orders=()):
     """Return independent validated proposals and bounded article diagnostics.
 
     Invalid envelope/identity is always a general failure, never partial.
@@ -421,12 +454,14 @@ def parse_evolution_answer(answer, *, run_id, command_id, trends, existing,
     known = {t["trend_id"] for t in trends}
     by_key = {row.get("story_key"): row for row in existing}
     forced = set(forced_keys)
+    order_origins = {x["story_key"]:set(x["trend_ids"]) for x in orders}
     proposals, incidents, seen = [], [], set()
     for index, item in enumerate(articles):
         ids = []
+        permitted = known | (order_origins.get(item.get("story_key"),set()) if isinstance(item,dict) and item.get("action")=="update" and isinstance(item.get("story_key"),str) else set())
         if isinstance(item, dict) and isinstance(item.get("trend_ids"), list):
             ids = list(dict.fromkeys(t for t in item["trend_ids"]
-                                     if isinstance(t, str) and t in known))
+                                     if isinstance(t, str) and t in permitted))
         try:
             require(isinstance(item, dict), "HOURLY_ARTICLE_INVALID")
             key = item.get("story_key")
@@ -449,8 +484,9 @@ def parse_evolution_answer(answer, *, run_id, command_id, trends, existing,
                 peers = existing
             raw = json.dumps({"event_id": run_id, "revision": 1,
                               "command_id": command_id, "articles": [item]})
+            parse_trends = list(trends) + [{"trend_id":tid,"image_path":None} for tid in sorted(permitted-known)]
             rows = parse_answer(raw, run_id=run_id, command_id=command_id,
-                                trends=trends, existing=peers, radar_titles=radar_titles, now=now)
+                                trends=parse_trends, existing=peers, radar_titles=radar_titles, now=now)
             if not rows:
                 continue
             row = rows[0]

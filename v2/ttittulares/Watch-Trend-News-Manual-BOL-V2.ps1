@@ -9,6 +9,7 @@ if((Get-Content -LiteralPath $enabled -Raw).Trim() -ne 'TT_BOL_MANUAL_ONLY=YES')
 $endpoint='https://ttactualidad-v2-private-test.fabricelop.workers.dev/api/trend-bulletin-machine'
 $receipt=Join-Path $root 'manual-result.json'
 $selectionFile=Join-Path $root 'manual-selection.json'
+$ordersFile=Join-Path $root 'manual-orders.json'
 $healthFile=Join-Path $root 'manual-control-status.json'
 $code=Join-Path $root 'code'
 $settingsFile=Join-Path $root 'settings.json'
@@ -120,18 +121,27 @@ if($job.state -eq 'RUNNING' -and $job.started_at){
 if($job.state -ne 'QUEUED' -or -not $job.request_id -or -not $job.selected){return}
 if(-not (Test-Path -LiteralPath (Join-Path $code 'v2\ttittulares\trend_hourly_runner_v2.py'))){throw 'BOL_RUNNER_NOT_INSTALLED'}
 # One atomic claim per user's click. Other tabs or pollers cannot relaunch it.
-try{$null=Invoke-BolApi 'POST' @{action='start';request_id=$job.request_id;protocol=2}}catch{
+try{
+ $claim=Invoke-BolApi 'POST' @{action='start';request_id=$job.request_id;protocol=2}
+ if($claim.state -ne 'RUNNING' -or $claim.request_id -ne $job.request_id){throw 'BOL_CLAIM_UNCONFIRMED'}
+}catch{
  # No ChatGPT launch without proof of a successful atomic claim. A lost
  # response must never be mistaken for a clean task completion.
  Set-BolHealth 'CLAIM_UNCONFIRMED' (Get-BolErrorCode $_) $job
  throw 'BOL_CLAIM_UNCONFIRMED'
 }
 Set-BolHealth 'RUNNING' '' $job
-$result='INCIDENT';$created=0
+$result='INCIDENT';$created=0;$updatedIds=@()
 try{
  $utf8=New-Object Text.UTF8Encoding($false)
  $selected=ConvertTo-Json -InputObject @($job.selected) -Depth 5 -Compress
  [IO.File]::WriteAllText($selectionFile,$selected,$utf8)
+ if(Test-Path -LiteralPath $ordersFile){Remove-Item -LiteralPath $ordersFile -Force}
+ if($claim.orders){
+  $orders=@($claim.orders)
+  if($orders.Count -gt 4 -or @($orders|Where-Object {$_.ticket_id -ne $job.request_id}).Count){throw 'BOL_CONTROL_ORDER_INVALID'}
+  [IO.File]::WriteAllText($ordersFile,(ConvertTo-Json -InputObject $orders -Depth 6 -Compress),$utf8)
+ }
  $logs=Join-Path $root 'logs'
  New-Item -ItemType Directory -Path $logs -Force|Out-Null
  $stamp=Get-Date -Format 'yyyyMMdd-HHmmss'
@@ -140,6 +150,7 @@ try{
  $python=(Get-Command py.exe -ErrorAction Stop).Source
  $runnerArgs=@('-3','-m','v2.ttittulares.trend_hourly_runner_v2','--run','--root',('"'+$root+'"'))
  if($job.evolution_enabled -eq $true){$runnerArgs+='--evolution'}
+ if(Test-Path -LiteralPath $ordersFile){$runnerArgs+=@('--orders-file',('"'+$ordersFile+'"'))}
  $p=Start-Process -FilePath $python -WorkingDirectory $code -WindowStyle Hidden -Wait -PassThru `
   -ArgumentList $runnerArgs `
   -RedirectStandardOutput $stdout -RedirectStandardError $stderr
@@ -149,6 +160,29 @@ try{
   $answer=$last|ConvertFrom-Json
   if($p.ExitCode -eq 0 -and $answer.state -in @('PERSISTED','RECOVERED','NO_NEWS','NO_EXPLAINED_TRENDS','INCIDENT')){
    $result=$answer.state;$created=[Math]::Max(0,[Math]::Min(4,[int]$answer.created))
+   if($answer.updated_ids){$updatedIds=@($answer.updated_ids|Where-Object {$_ -match '^ttn2-[a-f0-9]{24}
+  }
+ }
+}catch{}finally{
+ # This private, single-purpose ticket is not an editorial artifact.
+ if(Test-Path -LiteralPath $selectionFile){Remove-Item -LiteralPath $selectionFile -Force}
+ if(Test-Path -LiteralPath $ordersFile){Remove-Item -LiteralPath $ordersFile -Force}
+}
+$finish=@{action='finish';request_id=$job.request_id;result=$result;created=$created;mode=[string]$job.mode;protocol=2;updated_ids=@($updatedIds)}
+# Persist the final receipt before attempting the local counter and remote ACK.
+[IO.File]::WriteAllText($receipt,($finish|ConvertTo-Json -Depth 4 -Compress),(New-Object Text.UTF8Encoding($false)))
+try{
+ Confirm-BolAutoOutcome $finish
+ $null=Invoke-BolApi 'POST' $finish
+ Remove-Item -LiteralPath $receipt -Force
+ Set-BolHealth $result '' $job
+}catch{
+ # Retry ACK on the next watcher tick. Do not rerun the news operation.
+ [IO.File]::WriteAllText($receipt,($finish|ConvertTo-Json -Depth 4 -Compress),(New-Object Text.UTF8Encoding($false)))
+ Set-BolHealth 'FINISH_ACK_PENDING' (Get-BolErrorCode $_) $job
+ throw 'BOL_FINISH_ACK_PENDING'
+}
+}|Select-Object -Unique -First 4)}
   }
  }
 }catch{}finally{

@@ -26,7 +26,7 @@ from ..ttendencias.chrome_profile_process_v2 import exact_chrome_profile_pids
 from .trend_hourly_contract_v2 import (BRANCH, REPO, PATH, HourlyContractError,
     build_prompt, empty_feed, merge_feed, parse_answer, snapshot_trends, stable_id,
     stamp, validate_feed, select_manual_trends, build_evolution_prompt,
-    parse_evolution_answer, merge_evolution_feed)
+    parse_evolution_answer, merge_evolution_feed, prepare_bol_orders)
 
 RAW = "https://raw.githubusercontent.com/" + REPO + "/"
 API = "https://api.github.com/repos/" + REPO + "/contents/" + PATH
@@ -139,7 +139,7 @@ def commit_articles(token, proposals, original, *, retries=5, selected_snapshot=
             stats = {"created": len(updated["items"]) - len(feed["items"]),
                      "updated": 0, "incidents": []}
         if updated == feed:
-            return {"new": 0, "updated": 0, "incidents": stats["incidents"], "replayed": True}
+            return {"new": 0, "updated": 0, "updated_ids": [], "incidents": stats["incidents"], "replayed": True}
         # Do not block BOL because the radar also covered this fact.
         # merge_feed() only dedupes against already-written BOL articles.
         body = {"message": "TTNoticias: boletín horario de tendencias verificado",
@@ -156,15 +156,17 @@ def commit_articles(token, proposals, original, *, retries=5, selected_snapshot=
         # Read authoritative branch AFTER commit, not merely response status.
         stored, _ = read_feed(token)
         added_ids = {x["id"] for x in updated["items"]} - {x["id"] for x in feed["items"]}
+        updated_ids = []
         if evolution:
             before = {x["id"]: x for x in feed["items"]}
             after = {x["id"]: x for x in stored["items"]}
             changed = [x for x in updated["items"] if before.get(x["id"]) != x]
             if any(after.get(x["id"]) != x for x in changed):
                 raise HourlyRuntimeError("BOL_EVOLUTION_READBACK_FAILED")
+            updated_ids = [x["id"] for x in changed if x["id"] in before]
         elif not added_ids.issubset({x["id"] for x in stored["items"]}):
             raise HourlyRuntimeError("HOURLY_GITHUB_READBACK_FAILED")
-        return {"new": len(added_ids), "updated": stats["updated"],
+        return {"new": len(added_ids), "updated": stats["updated"], "updated_ids": updated_ids,
                 "incidents": stats["incidents"], "replayed": False,
                 "commit": response.get("commit", {}).get("html_url")}
     raise HourlyRuntimeError("HOURLY_GITHUB_CONFLICT_RETRY_EXHAUSTED")
@@ -229,16 +231,17 @@ def recover_captured(root, token, current_trends, radar_titles):
     return total
 
 
-def perform(root, *, selection, browser_factory=ChromeJob, evolution=False, forced_keys=()):
+def perform(root, *, selection, browser_factory=ChromeJob, evolution=False, forced_keys=(), orders=()):
     """Retain the captured answer locally if GitHub is unavailable; no resend."""
-    # No CLI or scheduled task enables evolution yet. A future authenticated
-    # controller must supply the exact forced keys from verified user actions.
-    if forced_keys and not evolution:
+    # Evolution and control orders require the explicit authenticated ticket path.
+    if (forced_keys or orders) and not evolution:
         raise HourlyRuntimeError("BOL_EVOLUTION_NOT_ENABLED")
     lock = exclusive_lock(root)
     try:
         token = github_token()
         feed, _ = read_feed(token)
+        controls = prepare_bol_orders(orders,feed["items"]) if evolution else []
+        forced_keys = tuple(set(forced_keys)|{x["story_key"] for x in controls if x["kind"]=="rewrite"})
         candidates, radar_titles, captured = read_sources(include_visibility=True, include_pending=True)
         # BOL is strictly opt-in. Never process the rest of the Top30, and do
         # not replay an unrelated old hourly journal behind the owner's back.
@@ -251,7 +254,7 @@ def perform(root, *, selection, browser_factory=ChromeJob, evolution=False, forc
         command_id = "trend-hourly-" + uid
         if evolution:
             prompt = build_evolution_prompt(run_id, command_id, trends, feed["items"],
-                                            radar_titles, now=hour, forced_keys=forced_keys)
+                                            radar_titles, now=hour, forced_keys=forced_keys, orders=controls)
         else:
             prompt = build_prompt(run_id, command_id, trends, feed["items"], radar_titles, now=hour,manual=True)
         profile = root / "sessions" / uid / "Profile"
@@ -268,6 +271,7 @@ def perform(root, *, selection, browser_factory=ChromeJob, evolution=False, forc
                    "captured": False, "closed": False, "persisted": False,
                    "source_snapshot_at": captured,
                    "evolution": evolution,
+                   "control_order_ids":[x["order_id"] for x in controls],
                    "trends": trends,
                    "existing": [{"story_key": x.get("story_key"), "title": x.get("title")}
                                 for x in feed["items"]],
@@ -392,7 +396,7 @@ def perform(root, *, selection, browser_factory=ChromeJob, evolution=False, forc
         if evolution:
             proposals, incidents = parse_evolution_answer(journal["answer"], run_id=run_id,
                 command_id=command_id, trends=trends, existing=feed["items"],
-                radar_titles=radar_titles, now=datetime.now(timezone.utc), forced_keys=forced_keys)
+                radar_titles=radar_titles, now=datetime.now(timezone.utc), forced_keys=forced_keys, orders=controls)
             journal["article_incidents"] = incidents
             write_private(journal_file, journal)
         else:
@@ -407,7 +411,7 @@ def perform(root, *, selection, browser_factory=ChromeJob, evolution=False, forc
                 return {"state": "INCIDENT", "code": "BOL_ARTICLE_VALIDATION_FAILED",
                         "created": 0, "updated": 0, "incidents": incidents, "closed": True}
             return {"state": "NO_NEWS", "created": 0, "closed": True}
-        outcome = commit_articles(token, proposals, trends, selected_snapshot=frozen_selection,
+        outcome = commit_articles(token, proposals, trends, selected_snapshot=frozen_selection or bool(controls),
                                   evolution=True) if evolution else commit_articles(
                                       token, proposals, trends, selected_snapshot=frozen_selection)
         journal["persisted"] = True
@@ -422,7 +426,7 @@ def perform(root, *, selection, browser_factory=ChromeJob, evolution=False, forc
         if evolution:
             state = "INCIDENT" if incidents else ("PERSISTED" if outcome["new"] or outcome["updated"] else "NO_NEWS")
             return {"state": state, "created": outcome["new"], "updated": outcome["updated"],
-                    "incidents": incidents, "commit": outcome.get("commit"), "closed": True,
+                    "incidents": incidents, "updated_ids": outcome["updated_ids"], "commit": outcome.get("commit"), "closed": True,
                     **({"code": "BOL_PARTIAL_INCIDENT"} if incidents else {})}
         return {"state": "PERSISTED", "created": outcome["new"],
                 "commit": outcome.get("commit"), "closed": True}
@@ -435,6 +439,7 @@ def main():
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--run", action="store_true")
     group.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--orders-file", type=Path, help="Claimed control orders from the authenticated watcher")
     parser.add_argument("--evolution", action="store_true", help="Use the explicit new BOL protocol only on a verified ticket")
     parser.add_argument("--root", type=Path,
                         default=Path(os.environ.get("LOCALAPPDATA", ".")) / "TTActualidadTrendNewsHourly")
@@ -452,7 +457,10 @@ def main():
             if not selection_file.is_file():
                 raise HourlyRuntimeError("BOL_SELECTION_REQUIRED")
             selection = json.loads(selection_file.read_text(encoding="utf-8-sig"))
-            outcome = perform(args.root,selection=selection,evolution=True) if args.evolution else perform(args.root,selection=selection)
+            orders = json.loads(args.orders_file.read_text(encoding="utf-8-sig")) if args.orders_file else []
+            if orders and not args.evolution:
+                raise HourlyRuntimeError("BOL_EVOLUTION_NOT_ENABLED")
+            outcome = perform(args.root,selection=selection,evolution=True,orders=orders) if args.evolution else perform(args.root,selection=selection)
             print(json.dumps(outcome))
         except (RuntimeError, HourlyContractError, OSError, URLError, HTTPError, ValueError) as exc:
             # Secrets/chat text/URLs are never sent to stdout.
