@@ -1,11 +1,31 @@
 {
-  "generated_at": "2026-11-25T15:06:02.136Z",
-  "fetched_at": "2026-11-25T15:05:27.230Z",
+  "generated_at": "2026-11-25T16:05:38.490Z",
+  "fetched_at": "2026-11-25T16:05:16.407Z",
   "mode": "incremental",
   "query": "\"recordadme\" OR \"que alguien me recuerde\" OR \"alguien que me recuerde\" OR \"alguien me recuerde\" OR \"que me recuerden\" OR \"@SeLoRecordamos\"",
-  "status": "no_new_candidates",
-  "note": "Sin candidatos nuevos. Extraídos: 24; ya vistos: 24; descartados: 0.",
-  "extracted": 24,
-  "already_seen": 24,
-  "new_found": []
+  "status": "ok",
+  "note": "1 candidatos nuevos de 21 tuits extraídos.",
+  "extracted": 21,
+  "already_seen": 19,
+  "new_found": [
+    {
+      "id": "2125612200085606532",
+      "user": "@Diphendara",
+      "text": "Recordadme que el domingo monte el árbol de navidad",
+      "datetime": "2026-11-25T15:26:55.000Z",
+      "url": "https://x.com/Diphendara/status/2125612200085606532",
+      "first_seen_at": "2026-11-25T16:05:16.407Z",
+      "status": "pending",
+      "filter_status": "candidate"
+    },
+    {
+      "id": "2125609122657956349",
+      "user": "@SaraArana734868",
+      "text": "Ya no te podré volver a ver, pero siempre habrá otros que me recuerden a ti",
+      "datetime": "2026-11-25T15:14:41.000Z",
+      "url": "https://x.com/SaraArana734868/status/2125609122657956349",
+      "reason": "excluded_phrase_me_recuerden_a",
+      "filter_status": "rejected"
+    }
+  ]
 }
