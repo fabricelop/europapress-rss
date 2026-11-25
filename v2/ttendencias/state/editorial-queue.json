@@ -40480,12 +40480,12 @@
       "trend_id": "trv2-5f25feca3caf29c636c5e7b0",
       "name": "Ester Muñoz",
       "revision": 2,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "72cfa80dc5894998",
       "requested_at": "2026-11-25T04:18:47.386001+00:00",
       "updated_at": "2026-11-25T04:18:47.386001+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -40498,7 +40498,13 @@
         }
       ],
       "review_mode": "standard",
-      "incident_retries": 0
+      "incident_retries": 0,
+      "lease": {
+        "token": "89ba8cc4523bdd312fe4645551e8f7f80d13f5ec0445adeb",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-25T04:20:00.653529+00:00",
+        "expires_at": "2026-11-25T05:00:00.653529+00:00"
+      }
     },
     "trv2-833dca84c5eca65917e87acc": {
       "trend_id": "trv2-833dca84c5eca65917e87acc",
