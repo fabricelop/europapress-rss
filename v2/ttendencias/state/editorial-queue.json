@@ -39238,12 +39238,12 @@
       "trend_id": "trv2-23a250464673892ac1d82eeb",
       "name": "Felipe González",
       "revision": 2,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "d33cabeb0bef4609",
       "requested_at": "2026-11-25T04:14:25.051965+00:00",
       "updated_at": "2026-11-25T04:14:25.051965+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "image_incident": {
         "project": "ttendencias-v2",
         "trend_id": "trv2-23a250464673892ac1d82eeb",
@@ -39267,7 +39267,13 @@
         }
       ],
       "review_mode": "standard",
-      "incident_retries": 0
+      "incident_retries": 0,
+      "lease": {
+        "token": "32bd04158f36d3bbf8974dbffb66a8213d7f47d4bd6bd24f",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-25T04:16:02.576985+00:00",
+        "expires_at": "2026-11-25T04:56:02.576985+00:00"
+      }
     },
     "trv2-14f09abe7b3a823d3f8ad8ec": {
       "trend_id": "trv2-14f09abe7b3a823d3f8ad8ec",
