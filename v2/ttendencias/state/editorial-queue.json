@@ -44929,13 +44929,13 @@
       "trend_id": "trv2-6fd1df7efb1ce0ea753dc2fc",
       "name": "Vamos España",
       "revision": 2,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "ac3c182c222a8d30",
       "requested_at": "2026-11-25T09:16:38.817106+00:00",
       "updated_at": "2026-11-25T09:16:38.817106+00:00",
       "previous_explanation": null,
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -44948,7 +44948,13 @@
           "archived_at": "2026-11-25T09:16:38.817106+00:00"
         }
       ],
-      "incident_retries": 1
+      "incident_retries": 1,
+      "lease": {
+        "token": "b338c02ecdae747007e4ead37f0dce608f1ec2ac5e003676",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-25T09:18:30.791265+00:00",
+        "expires_at": "2026-11-25T09:58:30.791265+00:00"
+      }
     }
   },
   "pending_count": 1090,
