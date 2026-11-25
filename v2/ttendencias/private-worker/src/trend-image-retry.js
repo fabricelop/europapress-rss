@@ -4,6 +4,8 @@ import {readImageIncident} from "./image-incidents.js";
 
 const ID=/^trv2-[a-f0-9]{24}$/;
 const UNSAFE=/(AUTH|LOGIN|CREDENTIAL|DISK|CLEANUP|CAPTCHA|LEASE_EXPIRED)/;
+const LOGIN_RECOVERY="V2_IMAGE_PROFILE_LOGIN_REQUIRED";
+const loginRecovery=incident=>incident.code===LOGIN_RECOVERY&&incident.retry_mode==="manual_only";
 const RETRY_WINDOW_MS=3*60*60*1000;
 const MAX_LIVE_RECONCILIATIONS=10;
 let recentReconciliation=null;
@@ -46,7 +48,8 @@ async function effectiveImageRetries(rows,readIncident,now){
    const detail=await readIncident({project:"ttendencias-v2",id:row.trend_id,revision:row.revision,
     includeIdentity:true,fetcher:oncePerPoll});
    if(detail.editorial_sha256!==row.editorial_sha256||!detail.available||
-      !detail.incident||detail.incident.retry_mode==="none"||UNSAFE.test(detail.incident.code))continue;
+      !detail.incident||detail.incident.retry_mode==="none"||
+      (UNSAFE.test(detail.incident.code)&&!(loginRecovery(detail.incident)&&detail.incident.at===row.incident_at)))continue;
    const currentAt=Date.parse(detail.incident.at);
    if(!Number.isFinite(currentAt)||currentAt<Date.parse(row.incident_at))continue;
    effective={...row,incident_at:detail.incident.at};
@@ -96,8 +99,11 @@ export async function trendImageRetry(request,env,{json,sameOrigin,currentRankin
    return json({error:"image_retry_not_current"},409);
   const detail=await readIncident({project:"ttendencias-v2",id:trend_id,revision,includeIdentity:true});
   const incident=detail.incident;
-  if(!detail.available||!incident||incident.retry_mode==="none"||UNSAFE.test(incident.code))
+  if(!detail.available||!incident||incident.retry_mode==="none"||(UNSAFE.test(incident.code)&&!loginRecovery(incident)))
    return json({error:"image_retry_not_safe"},409);
+  // A fresh, exact-incident confirmation is required after the owner signs in.
+  if(loginRecovery(incident)&&(body.login_recovered!==true||body.incident_at!==incident.at))
+   return json({error:"image_login_recovery_required",incident_at:incident.at},409);
   // Verify the immutable editorial fingerprint against GitHub's current
   // incident rather than trusting the browser's image/revision metadata.
   const hash=detail.editorial_sha256;

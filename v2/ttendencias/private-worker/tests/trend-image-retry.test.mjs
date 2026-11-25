@@ -107,3 +107,25 @@ test("REI-IA write endpoint is private while the image daemon sees only bounded 
   assert.deepEqual((await publicData.json()).requests,[]);
  }finally{globalThis.fetch=original;}
 });
+
+
+test("login recovery requires explicit fresh confirmation and cannot carry over to a newer login incident",async()=>{
+ const storage=db(),env={MARKS_DB:storage};
+ const login={...safe,incident:{...safe.incident,code:"V2_IMAGE_PROFILE_LOGIN_REQUIRED"}};
+ const ctx=context(storage,[item],login);
+ const rejected=await trendImageRetry(request({trend_id,revision}),env,ctx);
+ assert.equal(rejected.status,409);assert.equal(rejected.body.error,"image_login_recovery_required");
+ assert.equal(storage.rows.length,0);
+ const stale=await trendImageRetry(request({trend_id,revision,login_recovered:true,incident_at:"2026-11-19T00:00:00Z"}),env,ctx);
+ assert.equal(stale.status,409);assert.equal(storage.rows.length,0);
+ const confirmed={trend_id,revision,login_recovered:true,incident_at:at};
+ assert.equal((await trendImageRetry(request(confirmed),env,ctx)).status,202);
+ assert.equal((await trendImageRetry(request(confirmed),env,ctx)).status,202);
+ assert.equal(storage.rows.length,1);
+ const poll=new Request("https://example.test/api/public-trend-image-retries");
+ const visible=await publicTrendImageRetries(poll,env,{json,readIncident:async()=>login});
+ assert.deepEqual(visible.body.requests,storage.rows);
+ const newer={...login,incident:{...login.incident,at:"2026-11-20T22:18:59Z"}};
+ const ignored=await publicTrendImageRetries(poll,env,{json,readIncident:async()=>newer,now:Date.now()+61000});
+ assert.deepEqual(ignored.body.requests,[]);
+});

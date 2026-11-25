@@ -230,6 +230,9 @@ class SplitTest(unittest.TestCase):
                     {**request, "editorial_sha256": "d" * 64},{**request, "request_id": "../../"}]:
             self.assertIsNone(image.manual_retry_for(row,[bad]))
         row["image_incident"]["code"] = "V2_IMAGE_PROFILE_LOGIN_REQUIRED"
+        self.assertEqual(image.manual_retry_for(row,[request]), request)
+        self.assertIsNone(image.manual_retry_for(row,[{**request, "incident_at": "2026-11-19T00:00:00Z"}]))
+        row["image_incident"]["code"] = "V2_IMAGE_CAPTCHA_REQUIRED"
         self.assertIsNone(image.manual_retry_for(row,[request]))
         row["image_incident"]["code"] = "V2_IMAGE_NOT_READY"
         row["image_progress"] = {"status":"in_progress", "revision":1,
