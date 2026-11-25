@@ -47035,13 +47035,13 @@
       "trend_id": "trv2-87f6f4c67453453688d4ad7f",
       "name": "Bayern",
       "revision": 2,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "40378a19a2e6df0f",
       "requested_at": "2026-11-25T23:17:50.049985+00:00",
       "updated_at": "2026-11-25T23:17:50.049985+00:00",
       "previous_explanation": null,
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -47054,7 +47054,13 @@
           "archived_at": "2026-11-25T23:17:50.049985+00:00"
         }
       ],
-      "incident_retries": 1
+      "incident_retries": 1,
+      "lease": {
+        "token": "73f41244034f2ec37267a56cc7719f2c8e999638e75734b6",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-25T23:18:43.671741+00:00",
+        "expires_at": "2026-11-25T23:58:43.671741+00:00"
+      }
     }
   },
   "pending_count": 1134,
