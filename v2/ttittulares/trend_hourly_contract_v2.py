@@ -455,6 +455,12 @@ def parse_evolution_answer(answer, *, run_id, command_id, trends, existing,
                 continue
             row = rows[0]
             if action == "update":
+                # Preserve the current image only if its exact path is still approved.
+                # Never silently replace an existing news image or restore a hidden one.
+                old_image = old.get("image_url")
+                approved = {"https://raw.githubusercontent.com/" + REPO + "/" + BRANCH + "/" + t["image_path"]
+                            for t in trends if t.get("image_path") and t["trend_id"] in ids}
+                row["image_url"] = old_image if old_image in approved else None
                 row["_bol_update_base"] = _article_fingerprint(old)
                 row["_bol_forced"] = key in forced
             proposals.append(row)
