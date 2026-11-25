@@ -792,14 +792,14 @@
       "entered_top30_at": "2026-11-25T09:01:47.031344+00:00",
       "trend_id": "trv2-6fd1df7efb1ce0ea753dc2fc",
       "revision": 2,
-      "status": "en_elaboracion",
-      "status_label": "En elaboración",
-      "editorial_status": "in_progress",
+      "status": "incidencia",
+      "status_label": "Incidencia",
+      "editorial_status": "capture_recovery",
       "editorial_failure": {
-        "code": "session_5min_inactivity",
-        "label": "Sin actividad durante 5 minutos",
-        "guidance": "Se liberó la sesión. Se probará otra tendencia; no necesitas usar RE-X.",
-        "recovery_suggested": false
+        "code": "captured_locally_needs_persist",
+        "label": "Respuesta capturada; falta guardarla",
+        "guidance": "No es necesario volver a investigar. El sistema debe recuperar el guardado.",
+        "recovery_suggested": true
       },
       "re_in_progress": false,
       "automatic_reexplanation": false,
