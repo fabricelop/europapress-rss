@@ -19761,13 +19761,13 @@
       "trend_id": "trv2-73a6d197ee2d060a389a6f04",
       "name": "#LaMesa",
       "revision": 2,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "52c57e1bbf94551d",
       "requested_at": "2026-11-25T23:04:02.360579+00:00",
       "updated_at": "2026-11-25T23:04:02.360579+00:00",
       "previous_explanation": null,
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -19780,7 +19780,13 @@
           "archived_at": "2026-11-25T23:04:02.360579+00:00"
         }
       ],
-      "incident_retries": 1
+      "incident_retries": 1,
+      "lease": {
+        "token": "ac99afd6b6f8af45ebfdb9276ec9deff0c5c751d5150fb16",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-25T23:12:22.676553+00:00",
+        "expires_at": "2026-11-25T23:52:22.676553+00:00"
+      }
     },
     "trv2-52b631a76312142d5d3608e1": {
       "trend_id": "trv2-52b631a76312142d5d3608e1",
