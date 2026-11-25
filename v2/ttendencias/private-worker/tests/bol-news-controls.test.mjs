@@ -39,7 +39,7 @@ test("queue validates current version and does not duplicate requests",async()=>
  const db={prepare(sql){return {
   async run(){return {success:true};},
   bind(...a){return {async first(){
-   assert.match(sql,/NOT EXISTS/);assert.match(sql,/WHERE bol_news_orders.state='done'/);
+   assert.match(sql,/NOT EXISTS/);assert.match(sql,/WHERE bol_news_orders.state IN/);
    if(stored)return null;
    stored={event_id:a[0],story_key:a[1],order_id:a[2],kind:a[3],state:a[4],base_verified_at:a[5],requested_at:a[6]};
    return stored;

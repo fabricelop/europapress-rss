@@ -1,5 +1,7 @@
 // A single-owner manual queue. Only a human click can enqueue a bulletin;
 // the Windows watcher polls cheaply, without starting editorial work by itself.
+import {evolutionEnabled,pendingRewrites,claimBolOrders,settleBolOrders} from "./bol-news-controls.js";
+import {newsMasterTable,currentBolArticle} from "./news-master.js";
 const TREND=/^trv2-[a-f0-9]{24}$/;
 const REPO="https://raw.githubusercontent.com/fabricelop/europapress-rss/feature/ttactualidad-v2-clean/";
 const TOP=REPO+"v2/ttendencias/state/web-top30.json";
@@ -118,7 +120,7 @@ export const autoAvailable=env=>env?.BOL_AUTO_ENABLED==="YES"&&env?.BOL_EVOLUTIO
 export function decodeTicket(raw){
  const value=JSON.parse(raw);
  if(Array.isArray(value))return {selected:value,mode:"manual"};
- if(value?.schema===2&&value.mode==="auto"&&["hourly","five_new"].includes(value.reason)&&Array.isArray(value.selected))
+ if(value?.schema===2&&value.mode==="auto"&&["hourly","five_new","rewrite"].includes(value.reason)&&Array.isArray(value.selected))
   return {selected:value.selected,mode:"auto",reason:value.reason};
  throw Error("BOL_TICKET_INVALID");
 }
@@ -237,39 +239,65 @@ export async function machineBulletin(request,env,{json,fetcher=fetch,clock=Date
   if(request.method==="GET"){
    const row=await current(env.MARKS_DB);
    const ticket=row?.state==="QUEUED"?decodeTicket(row.selected):{selected:[],mode:"manual"};
+   const controls=evolutionEnabled(env);
+   let rewrites=0;
+   if(controls){await newsMasterTable(env.MARKS_DB);rewrites=await pendingRewrites(env.MARKS_DB);}
    return json({...publicStatus(row),selected:ticket.selected,mode:ticket.mode,
-    ...(ticket.reason?{reason:ticket.reason}:{}),auto_available:autoAvailable(env),evolution_enabled:env.BOL_EVOLUTION_ENABLED==="YES"});
+    ...(ticket.reason?{reason:ticket.reason}:{}),auto_available:autoAvailable(env),evolution_enabled:env.BOL_EVOLUTION_ENABLED==="YES",
+    pending_rewrites:rewrites});
   }
-  if(Number(request.headers.get("content-length")||0)>1000)return json({error:"invalid_payload"},413);
-  let data;try{data=await request.json();}catch{return json({error:"invalid_payload"},400);}
+  if(Number(request.headers.get("content-length")||0)>12000)return json({error:"invalid_payload"},413);
+  let data;try{const raw=await request.text();if(raw.length>12000)return json({error:"invalid_payload"},413);data=JSON.parse(raw);}catch{return json({error:"invalid_payload"},400);}
   if(!/^[0-9a-f-]{36}$/.test(data?.request_id||""))return json({error:"invalid_identity"},400);
-  const now=clock();let updated;
+  const now=clock();let updated,orders=[];
   if(data.action==="queue_auto"){
-   if(!autoAvailable(env)||data.protocol!==2||!["hourly","five_new"].includes(data.reason)||
+   if(!autoAvailable(env)||data.protocol!==2||!["hourly","five_new","rewrite"].includes(data.reason)||
       !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(data.request_id))
     return json({error:"auto_disabled_or_invalid"},403);
+   if(data.reason==="rewrite"){
+    if(!evolutionEnabled(env))return json({error:"auto_disabled_or_invalid"},403);
+    await newsMasterTable(env.MARKS_DB);
+    if(!await pendingRewrites(env.MARKS_DB))return json({error:"auto_snapshot_outdated"},409);
+   }
    let top;try{top=await readTop(fetcher);}catch{return json({error:"top30_unavailable"},503);}
    const result=await enqueueAutomatic(env.MARKS_DB,data,top,now);
    return json(result,result.ok?202:409);
   }
   if(data.action==="start"){
    const before=await current(env.MARKS_DB);
-   if(before?.request_id===data.request_id&&decodeTicket(before.selected).mode==="auto"&&(!autoAvailable(env)||data.protocol!==2))
+   if(before?.request_id===data.request_id&&((decodeTicket(before.selected).mode==="auto"&&!autoAvailable(env))||(env.BOL_EVOLUTION_ENABLED==="YES"||decodeTicket(before.selected).mode==="auto")&&data.protocol!==2))
     return json({error:"auto_protocol_required"},403);
    updated=await env.MARKS_DB.prepare("UPDATE trend_manual_bulletin SET state='RUNNING',started_ms=? WHERE slot=1 AND request_id=? AND state='QUEUED' RETURNING request_id,state,selected,requested_ms,started_ms,finished_ms,result,created")
     .bind(now,data.request_id).first();
+   if(updated&&evolutionEnabled(env)){
+    await newsMasterTable(env.MARKS_DB);
+    orders=await claimBolOrders(env.MARKS_DB,data.request_id,decodeTicket(updated.selected).reason);
+   }
   }else if(data.action==="finish"&&["PERSISTED","RECOVERED","NO_NEWS","NO_EXPLAINED_TRENDS","INCIDENT"].includes(data.result)
      &&Number.isSafeInteger(data.created)&&data.created>=0&&data.created<=4){
    const state=data.result==="INCIDENT"?"INCIDENT":data.result.startsWith("NO_")?"NO_NEWS":"DONE";
+   if(evolutionEnabled(env)){
+    const before=await current(env.MARKS_DB);
+    if(before?.request_id!==data.request_id||before.state!=="RUNNING")return json({error:"request_not_current"},409);
+    const ids=data.updated_ids||[];
+    if(data.protocol!==2||!Array.isArray(ids)||ids.length>4||new Set(ids).size!==ids.length||ids.some(x=>!/^ttn2-[a-f0-9]{24}$/.test(x)))
+     return json({error:"invalid_payload"},400);
+    await settleBolOrders(env.MARKS_DB,data.request_id,ids,id=>currentBolArticle(id,fetcher));
+   }
    updated=await env.MARKS_DB.prepare("UPDATE trend_manual_bulletin SET state=?,finished_ms=?,result=?,created=? WHERE slot=1 AND request_id=? AND state='RUNNING' RETURNING request_id,state,selected,requested_ms,started_ms,finished_ms,result,created")
     .bind(state,now,data.result,data.created,data.request_id).first();
   }else if(data.action==="expire"){
+   if(evolutionEnabled(env)){
+    const before=await current(env.MARKS_DB);
+    if(before?.request_id!==data.request_id||before.state!=="RUNNING"||before.started_ms>=now-3600000)return json({error:"request_not_current"},409);
+    await settleBolOrders(env.MARKS_DB,data.request_id,[],async()=>null);
+   }
    // A crashed Windows watcher cannot hold the one-slot queue indefinitely.
    // Never restart ChatGPT automatically; only release after its 45m limit.
    updated=await env.MARKS_DB.prepare("UPDATE trend_manual_bulletin SET state='INCIDENT',finished_ms=?,result='WATCHER_TIMEOUT',created=0 WHERE slot=1 AND request_id=? AND state='RUNNING' AND started_ms<? RETURNING request_id,state,selected,requested_ms,started_ms,finished_ms,result,created")
     .bind(now,data.request_id,now-3600000).first();
   }else{return json({error:"invalid_transition"},400);}
   if(!updated)return json({error:"request_not_current"},409);
-  return json({ok:true,...publicStatus(updated)});
+  return json({ok:true,...publicStatus(updated),...(data.action==="start"&&evolutionEnabled(env)?{orders}: {})});
  }catch{return json({error:"bulletin_control_unavailable"},503);}
 }

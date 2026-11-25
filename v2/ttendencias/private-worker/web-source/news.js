@@ -108,8 +108,8 @@
    published.addEventListener("click",()=>void action(item,"published"));
    controls.append(red,remove,post);
    if(data.bol_controls_enabled===true&&item.origin==="trend_hourly"&&!item.published_at){
-    if(item.bol_order){
-     controls.append(node("span","news-meta","BOL · "+(item.bol_order.state==="incident"?"incidencia":item.bol_order.state==="running"?"en curso":"pendiente")));
+    if(item.bol_order&&item.bol_order.state!=="incident"){
+     controls.append(node("span","news-meta","BOL · "+(item.bol_order.state==="running"?"en curso":"pendiente")));
     }else{
      for(const [choice,label] of [["rewrite","REHACER"],["defer","APLAZAR"]]){
       const control=node("button","publish-action",label);control.type="button";

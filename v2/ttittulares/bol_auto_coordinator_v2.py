@@ -11,7 +11,7 @@ from pathlib import Path
 import uuid
 from urllib.error import HTTPError
 
-from .bol_auto_policy_v2 import eligible_episodes, initial_state, observe, decide, claimed, settled
+from .bol_auto_policy_v2 import eligible_episodes, initial_state, observe, decide, claimed, settled, utc_hour
 from .trend_hourly_runner_v2 import request_json, RAW, BRANCH, TOP_PATH, exclusive_lock
 from .editorial_consumer_v2 import github_token
 from .editorial_browser_v2 import write_private
@@ -83,6 +83,8 @@ def tick(path, top, now, status, enqueue, *, save=write_private, new_id=lambda: 
     save(path, state)
     busy = status.get("state") not in TERMINAL | {"IDLE"}
     decision = decide(state, now, enabled=True, busy=busy)
+    if decision is None and not busy and state.get("active") is None and status.get("pending_rewrites",0)>0:
+        decision={"hour":utc_hour(now),"reason":"rewrite","episodes":list(state["pending"])}
     if decision is None or not episodes:
         return {"state": "WAIT", "pending": len(state["pending"])}
     ticket = new_id()
