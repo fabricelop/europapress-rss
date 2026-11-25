@@ -105,7 +105,7 @@ struct V2NativeDashboard: View {
             if request != nil { showLegacy = true }
         }
         .sheet(isPresented: $showBOL) {
-            V2NativeBulletinSheet(items: feed.items).preferredColorScheme(.dark)
+            V2NativeBulletinSheet(items: feed.items, capturedAt: feed.isCached ? nil : feed.radarAt).preferredColorScheme(.dark)
         }
         .sheet(isPresented: $showPU) {
             VStack(alignment: .leading, spacing: 16) {
@@ -246,6 +246,8 @@ struct V2NativeDashboard: View {
 
 private struct V2NativeBulletinSheet: View {
     let items: [V2TrendRecord]
+    let capturedAt: Date?
+    @State private var copied = false
     @Environment(\.dismiss) private var dismiss
     @State private var selection = Set<String>()
 
@@ -258,7 +260,7 @@ private struct V2NativeBulletinSheet: View {
             }
             Text("Selecciona las tendencias del Top 30 sobre las que quieras preparar noticias. No se publicará nada en X.")
                 .font(.system(size: 14)).foregroundStyle(V2NativeTheme.muted)
-            Text("Vista previa de la selección. BOL no puede enviarse hasta verificar el estado y la selección en el servidor original.")
+            Text("Copia la orden y pégala en ChatGPT para investigar las tendencias. No inicia BOL automáticamente ni guarda noticias en V2.")
                 .font(.system(size: 13)).foregroundStyle(V2NativeTheme.hex(0xa8e7ec))
             ScrollView {
                 LazyVStack(spacing: 5) {
@@ -288,8 +290,24 @@ private struct V2NativeBulletinSheet: View {
             HStack {
                 Text("\(selection.count) seleccionadas").font(.caption)
                 Spacer()
-                Button("Generar boletín") {}.buttonStyle(V2NativeChipStyle(fill: V2NativeTheme.hex(0x146357)))
-                    .disabled(true)
+                Button(copied ? "Copiado ✓" : "Copiar prompt BOL") {
+                    guard let prompt = V2MobileBulletinPrompt.build(items: items, selected: selection, capturedAt: capturedAt) else { return }
+                    UIPasteboard.general.string = prompt
+                    copied = true
+                }.buttonStyle(V2NativeChipStyle(fill: V2NativeTheme.hex(0x146357)))
+                    .disabled(V2MobileBulletinPrompt.build(items: items, selected: selection, capturedAt: capturedAt) == nil)
+            }
+            if copied {
+                Text("Prompt copiado. Pégalo en un chat nuevo. Las noticias aún no están guardadas.")
+                    .font(.caption).foregroundStyle(V2NativeTheme.muted)
+            }
+            Button("Abrir ChatGPT") {
+                if let url = URL(string: "https://chatgpt.com/") { UIApplication.shared.open(url) }
+            }.buttonStyle(V2NativeChipStyle())
+            Text("Solo puedes copiar una selección de un Top 30 reciente y completo.")
+                .font(.caption2).foregroundStyle(V2NativeTheme.muted)
+            // Keep the copy operation separate from any editorial send.
+            Group { EmptyView()
             }
         }.padding(14).background(V2NativeTheme.hex(0x152031))
     }

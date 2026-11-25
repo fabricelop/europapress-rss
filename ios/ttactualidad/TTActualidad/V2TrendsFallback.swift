@@ -602,7 +602,7 @@ struct V2TrendsFallbackView: View {
 
     private func v2Details(_ item: V2TrendRecord) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(item.isExplained ? item.explanation : "Todavía no hay explicación de esta revisión.")
+            Text(item.isExplained ? V2NativeComposer.display(item) : "Todavía no hay explicación de esta revisión.")
                 .font(.system(size: 14)).lineSpacing(4).textSelection(.enabled)
                 .foregroundStyle(V2NativeTheme.hex(0xcbd0d9))
             if let url = item.imageURL {
@@ -832,15 +832,19 @@ struct V2TrendsFallbackView: View {
         UINotificationFeedbackGenerator().notificationOccurred(.success)
     }
 
+    private func xDraft(_ item: V2TrendRecord) -> String? {
+        nativeV2 ? V2NativeComposer.post(item) : V2TrendXDraft.post(from: item.explanation, trendID: item.id)
+    }
+
     private func canPrepareX(_ item: V2TrendRecord) -> Bool {
         !feed.isCached && item.status == "explicada" &&
-        V2TrendXDraft.post(from: item.explanation, trendID: item.id) != nil
+        xDraft(item) != nil
     }
 
     private func prepareManualXText(_ item: V2TrendRecord) {
         guard canPrepareX(item),
               feed.items.contains(where: { $0.id == item.id && $0.revision == item.revision && $0.explanation == item.explanation }),
-              let draft = V2TrendXDraft.post(from: item.explanation, trendID: item.id) else {
+              let draft = xDraft(item) else {
             message = "Actualiza V2 antes de preparar la publicación."
             return
         }
@@ -859,7 +863,7 @@ struct V2TrendsFallbackView: View {
         guard preparingXPhotoID == nil, canPrepareX(item),
               let url = item.imageURL, url.scheme == "https",
               url.host == "raw.githubusercontent.com",
-              let draft = V2TrendXDraft.post(from: item.explanation, trendID: item.id),
+              let draft = xDraft(item),
               feed.items.contains(where: { $0.id == item.id && $0.revision == item.revision }) else {
             message = "No hay texto y foto verificados para esta revisión. Actualiza el Top 30."
             return
