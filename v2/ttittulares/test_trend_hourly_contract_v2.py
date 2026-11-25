@@ -670,5 +670,56 @@ class BolEvolutionTests(unittest.TestCase):
         self.assertEqual(errors[0]["scope"], "unattributed")
         self.assertEqual(errors[0]["trend_ids"], [])
 
+
+class BolAutoPolicyTests(unittest.TestCase):
+    def setUp(self):
+        from . import bol_auto_policy_v2 as policy
+        self.policy=policy
+        self.now=datetime(2026,11,25,18,tzinfo=timezone.utc)
+        self.state=policy.initial_state({"old"},self.now)
+
+    def test_activation_does_not_count_existing_and_hourly_runs_without_novelty(self):
+        from datetime import timedelta
+        self.assertIsNone(self.policy.decide(self.state,self.now,enabled=True,busy=False))
+        decision=self.policy.decide(self.state,self.now+timedelta(hours=1),enabled=True,busy=False)
+        self.assertEqual(decision["reason"],"hourly")
+        self.assertEqual(decision["episodes"],[])
+
+    def test_five_new_only_once_and_arrivals_during_run_are_retained(self):
+        state=self.policy.observe(self.state,{"old","a","b","c","d","e"})
+        decision=self.policy.decide(state,self.now,enabled=True,busy=False)
+        self.assertEqual(decision["reason"],"five_new")
+        self.assertIsNone(self.policy.decide(state,self.now,enabled=True,busy=True))
+        state=self.policy.claimed(state,"ticket",decision)
+        state=self.policy.observe(state,{"old","f","g"})
+        self.assertIsNone(self.policy.decide(state,self.now,enabled=True,busy=False))
+        state=self.policy.settled(state,"ticket",success=True)
+        self.assertEqual(state["pending"],["f","g"])
+        self.assertIsNone(self.policy.decide(state,self.now,enabled=True,busy=False))
+
+    def test_failure_preserves_count_without_immediate_repeat(self):
+        from datetime import timedelta
+        state=self.policy.observe(self.state,{"a","b","c","d","e"})
+        decision=self.policy.decide(state,self.now,enabled=True,busy=False)
+        state=self.policy.claimed(state,"ticket",decision)
+        state=self.policy.settled(state,"ticket",success=False)
+        self.assertEqual(len(state["pending"]),5)
+        self.assertIsNone(self.policy.decide(state,self.now,enabled=True,busy=False))
+        self.assertEqual(self.policy.decide(state,self.now+timedelta(hours=1),enabled=True,busy=False)["reason"],"hourly")
+
+    def test_disabled_does_not_schedule(self):
+        state=self.policy.observe(self.state,{"a","b","c","d","e"})
+        self.assertIsNone(self.policy.decide(state,self.now,enabled=False,busy=False))
+
+    def test_same_episode_revision_does_not_increment(self):
+        rows=[{"rank":i+1,"trend_id":"trv2-"+format(i,"024x"),
+               "revision":1,"status":"explicada","explanation":"Texto",
+               "entered_top30_at":self.now.isoformat()} for i in range(30)]
+        before=self.policy.eligible_episodes({"items":rows})
+        rows[0]["revision"]=2
+        self.assertEqual(self.policy.eligible_episodes({"items":rows}),before)
+        with self.assertRaisesRegex(ValueError,"BOL_TOP_INCOMPLETE"):
+            self.policy.eligible_episodes({"items":rows[:-1]})
+
 if __name__ == "__main__":
     unittest.main()
