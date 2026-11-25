@@ -47034,24 +47034,27 @@
     "trv2-87f6f4c67453453688d4ad7f": {
       "trend_id": "trv2-87f6f4c67453453688d4ad7f",
       "name": "Bayern",
-      "revision": 1,
-      "status": "in_progress",
-      "reason": "first_explanation",
+      "revision": 2,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "40378a19a2e6df0f",
-      "requested_at": "2026-11-25T23:02:47.979650+00:00",
-      "updated_at": "2026-11-25T23:11:10.527181+00:00",
+      "requested_at": "2026-11-25T23:17:50.049985+00:00",
+      "updated_at": "2026-11-25T23:17:50.049985+00:00",
       "previous_explanation": null,
-      "attempts": 1,
-      "lease": {
-        "token": "a39feb7b25d1402b84897712c5291f26840cfcd2b08e6c58",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-11-25T23:10:35.881365+00:00",
-        "expires_at": "2026-11-25T23:50:35.881365+00:00"
-      },
-      "send_intent": {
-        "token": "a39feb7b25d1402b84897712c5291f26840cfcd2b08e6c58",
-        "at": "2026-11-25T23:11:10.526467+00:00"
-      }
+      "attempts": 0,
+      "previous_attempts": [
+        {
+          "revision": 1,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-11-25T23:10:35.881365+00:00",
+          "send_intent_at": "2026-11-25T23:11:10.526467+00:00",
+          "incident_reason": "session_5min_inactivity",
+          "archived_at": "2026-11-25T23:17:50.049985+00:00"
+        }
+      ],
+      "incident_retries": 1
     }
   },
   "pending_count": 1134,
@@ -48187,9 +48190,9 @@
     "trv2-61c0f6c708221c9133abfa66",
     "trv2-635a2dbed16395080ba7219a",
     "trv2-7c83a39433339984dc50503f",
-    "trv2-87f6f4c67453453688d4ad7f",
     "trv2-d19ddf2f3f06223015eeda31",
-    "trv2-73a6d197ee2d060a389a6f04"
+    "trv2-73a6d197ee2d060a389a6f04",
+    "trv2-87f6f4c67453453688d4ad7f"
   ],
   "effects_enabled": false
 }
