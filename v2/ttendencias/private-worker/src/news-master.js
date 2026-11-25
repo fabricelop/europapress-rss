@@ -1,5 +1,6 @@
 // The radar master remains independent and unchanged. A second, isolated
 // hourly feed may add researched trend-derived articles; no legacy jobs.
+import {evolutionEnabled,bolOrderProjection,readBolOrders,queueBolOrder} from "./bol-news-controls.js";
 const MASTER_URL="https://raw.githubusercontent.com/fabricelop/europapress-rss/ttactualidad-v2-radar-live/v2/ttittulares/state/radar/master-news.json";
 const HOURLY_URL="https://raw.githubusercontent.com/fabricelop/europapress-rss/feature/ttactualidad-v2-clean/v2/ttittulares/state/trend-hourly-news.json";
 const IMAGE_PREFIX="https://raw.githubusercontent.com/fabricelop/europapress-rss/feature/ttactualidad-v2-clean/v2/ttendencias/generated-images/";
@@ -78,7 +79,7 @@ export function validateHourly(raw){
   ids.add(x.id);keys.add(x.story_key);
   items.push({id:x.id,origin:"trend_hourly",story_key:x.story_key,title:x.title,
    summary:x.summary,body:x.body,x_text:x.x_text,new_fact:x.new_fact,
-   trend_ids:x.trend_ids,verified_at:x.verified_at,first_seen_at:x.verified_at,
+   trend_ids:x.trend_ids,verified_at:x.verified_at,first_seen_at:Number.isFinite(Date.parse(x.first_verified_at))&&Date.parse(x.first_verified_at)<=Date.parse(x.verified_at)?x.first_verified_at:x.verified_at,
    last_seen_at:x.verified_at,url:sources[0].url,
    permalink:BOL_NEWS_PERMALINK_BASE+x.id,source_count:families.size,
    sources,image_url:x.image_url||null});
@@ -170,12 +171,15 @@ export async function fetchCombined(fetcher=fetch){
 // that a long-form BOL article was removed. A single authoritative recheck
 // runs ONLY on a missing ID, never during ordinary page loads.
 export async function verifyCurrentBOLId(id,fetcher=fetch){
+ return Boolean(await currentBolArticle(id,fetcher));
+}
+export async function currentBolArticle(id,fetcher=fetch){
  const response=await fetcher(HOURLY_URL+"?fresh_action_verify="+Date.now(),{
   headers:{Accept:"application/json"},cf:{cacheTtl:0}});
  if(!response.ok)throw Error("HOURLY_ACTION_SOURCE_UNAVAILABLE");
  const raw=await response.text();
  if(raw.length>8000000)throw Error("HOURLY_ACTION_SOURCE_TOO_LARGE");
- return validateHourly(JSON.parse(raw)).some(item=>item.id===id);
+ return validateHourly(JSON.parse(raw)).find(item=>item.id===id)||null;
 }
 
 export async function newsMasterTable(db){
@@ -187,13 +191,14 @@ export async function newsMasterTable(db){
  masterTableReady=true;
 }
 
-export function projectMaster(master,flags,params=new URLSearchParams()){
+export function projectMaster(master,flags,params=new URLSearchParams(),{orders=[],privateView=false,controlsEnabled=false}={}){
  const states=new Map(flags.map(x=>[x.event_id,x]));
  const q=(params.get("q")||"").trim().toLocaleLowerCase("es").slice(0,120);
- const allItems=master.items.filter(row=>!states.get(row.id)?.suppressed_at).map(row=>({
+ const visible=controlsEnabled?bolOrderProjection(master.items,orders):master.items;
+ const allItems=visible.filter(row=>!states.get(row.id)?.suppressed_at).map(row=>({
   ...row,published_at:states.get(row.id)?.published_at||null,
   marked_red:states.get(row.id)?.marked_red===1
- }));
+ })).map(row=>{if(privateView)return row;const {bol_order,...publicRow}=row;return publicRow;});
  // The badge spans the entire current master, never just the visible page or
  // a search result. Count stories newer than the most recently verified red R.
  const newestFirst=allItems.slice().sort((a,b)=>Date.parse(b.verified_at)-Date.parse(a.verified_at)||a.id.localeCompare(b.id));
@@ -203,13 +208,15 @@ export function projectMaster(master,flags,params=new URLSearchParams()){
  const pageRaw=Number(params.get("page")||"1");
  const pages=Math.max(1,Math.ceil(items.length/40));
  const page=Math.min(pages,Number.isSafeInteger(pageRaw)&&pageRaw>0?pageRaw:1);
- return {...master,total:items.length,pages,page,unmarked_since_last_red,items:items.slice((page-1)*40,page*40)};
+ return {...master,total:items.length,pages,page,unmarked_since_last_red,items:items.slice((page-1)*40,page*40),...(privateView?{bol_controls_enabled:controlsEnabled}: {})};
 }
 
-export async function readNewsMaster(env,params=new URLSearchParams(),{fetcher=fetch}={}){
+export async function readNewsMaster(env,params=new URLSearchParams(),{fetcher=fetch,privateView=false}={}){
  const [master]=await Promise.all([fetchCombined(fetcher),newsMasterTable(env.MARKS_DB)]);
  const state=await env.MARKS_DB.prepare("SELECT event_id,suppressed_at,published_at,marked_red FROM news_master_flags").all();
- return projectMaster(master,state.results||[],params);
+ const enabled=evolutionEnabled(env);
+ const orders=enabled?await readBolOrders(env.MARKS_DB):[];
+ return projectMaster(master,state.results||[],params,{orders,privateView,controlsEnabled:enabled});
 }
 
 export async function actOnMaster(request,env,{json,sameOrigin}){
@@ -217,9 +224,18 @@ export async function actOnMaster(request,env,{json,sameOrigin}){
  if(Number(request.headers.get("content-length")||0)>2000)return json({error:"invalid_payload"},413);
  let body;try{body=await request.json();}catch{return json({error:"invalid_payload"},400);}
  const id=body?.id,action=body?.action;
- if(!ID.test(id||"")||!["suppress","published","red"].includes(action)||
+ const isBolOrder=["rewrite","defer"].includes(action);
+ if(!ID.test(id||"")||(!["suppress","published","red"].includes(action)&&!(isBolOrder&&evolutionEnabled(env)))||
     (action==="red"&&typeof body.value!=="boolean"))return json({error:"invalid_payload"},400);
  try{
+  if(isBolOrder){
+   const row=await currentBolArticle(id);
+   if(!row)return json({error:"news_not_current"},409);
+   await newsMasterTable(env.MARKS_DB);
+   const saved=await queueBolOrder(env.MARKS_DB,row,action,body.verified_at);
+   if(!saved.ok)return json({error:saved.error},409);
+   return json({ok:true,id,action,order_id:saved.order.order_id,state:"queued",publication_sent:false},202);
+  }
   // The normal combined read may omit BOL temporarily because it uses a
   // cached GitHub response and intentionally tolerates an unavailable BOL
   // source. Verify the exact current BOL identity before returning 409.
