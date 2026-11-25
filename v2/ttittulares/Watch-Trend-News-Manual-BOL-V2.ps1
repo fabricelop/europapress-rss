@@ -64,7 +64,7 @@ function Invoke-BolAuto([string[]]$Arguments){
  }finally{Pop-Location}
 }
 function Confirm-BolAutoOutcome([object]$finish){
- if(-not $autoEnabled){return}
+ if(-not $autoEnabled -or $finish.mode -ne "auto"){return}
  $argsForAuto=@('--settle',[string]$finish.request_id)
  if($finish.result -in @('PERSISTED','RECOVERED','NO_NEWS','NO_EXPLAINED_TRENDS')){$argsForAuto+= '--success'}
  Invoke-BolAuto $argsForAuto
@@ -155,7 +155,7 @@ try{
  # This private, single-purpose ticket is not an editorial artifact.
  if(Test-Path -LiteralPath $selectionFile){Remove-Item -LiteralPath $selectionFile -Force}
 }
-$finish=@{action='finish';request_id=$job.request_id;result=$result;created=$created}
+$finish=@{action='finish';request_id=$job.request_id;result=$result;created=$created;mode=[string]$job.mode}
 # Persist the final receipt before attempting the local counter and remote ACK.
 [IO.File]::WriteAllText($receipt,($finish|ConvertTo-Json -Depth 4 -Compress),(New-Object Text.UTF8Encoding($false)))
 try{

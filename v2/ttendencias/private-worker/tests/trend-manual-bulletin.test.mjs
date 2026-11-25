@@ -236,7 +236,7 @@ test("automatic selection requires the same fresh complete Top30 and explained t
  assert.equal(decodeTicket(JSON.stringify([one])).mode,"manual");
 });
 
-test("automatic and manual requests share one SQLite slot, with durable replay fencing",async()=>{
+test("automatic and manual requests share one SQLite slot, with durable replay fencing",{skip:Number(process.versions.node.split(".")[0])<22},async()=>{
  const {DatabaseSync}=await import("node:sqlite");
  const sqlite=new DatabaseSync(":memory:");
  const db={prepare(sql){

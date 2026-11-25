@@ -8,7 +8,8 @@ const row={id,story_key:key,origin:"trend_hourly",title:"Noticia suficientemente
 const order={event_id:id,story_key:key,order_id:"1".repeat(8)+"-"+"2".repeat(4)+"-"+"3".repeat(4)+"-"+"4".repeat(4)+"-"+"5".repeat(12),kind:"rewrite",state:"queued",base_verified_at:base,requested_at:requested};
 test("control state is off by default, never changes legacy behavior",()=>{
  assert.equal(evolutionEnabled({}),false);
- assert.equal(evolutionEnabled({BOL_EVOLUTION_ENABLED:"YES"}),true);
+ assert.equal(evolutionEnabled({BOL_EVOLUTION_ENABLED:"YES"}),false);
+ assert.equal(evolutionEnabled({BOL_EVOLUTION_ENABLED:"YES",BOL_NEWS_CONTROLS_ENABLED:"YES"}),true);
  const master={items:[row]};
  assert.equal(projectMaster(master,[],undefined,{orders:[{...order,kind:"defer"}]}).total,1);
 });

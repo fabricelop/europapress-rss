@@ -4,7 +4,7 @@ const ID=/^ttn2-[a-f0-9]{24}$/;
 const KEY=/^[a-z0-9][a-z0-9-]{9,119}$/;
 const UUID=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 const active=new Set(["queued","running","incident"]);
-export function evolutionEnabled(env){return env?.BOL_EVOLUTION_ENABLED==="YES";}
+export function evolutionEnabled(env){return env?.BOL_EVOLUTION_ENABLED==="YES"&&env?.BOL_NEWS_CONTROLS_ENABLED==="YES";}
 const validDate=v=>typeof v==="string"&&Number.isFinite(Date.parse(v));
 export function validBolOrder(order){
  return !!order&&ID.test(order.event_id||"")&&KEY.test(order.story_key||"")&&
