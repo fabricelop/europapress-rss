@@ -40220,12 +40220,12 @@
       "trend_id": "trv2-4e6a211ce7412c9dfea79e56",
       "name": "#DebateA8RTVE",
       "revision": 3,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "152b3967aafc3eed",
       "requested_at": "2026-11-25T04:15:02.359502+00:00",
       "updated_at": "2026-11-25T04:15:02.359502+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -40248,7 +40248,13 @@
         }
       ],
       "review_mode": "standard",
-      "incident_retries": 1
+      "incident_retries": 1,
+      "lease": {
+        "token": "aab72dcd242f35a6f50e50211eb80833b000a2cf9003d38f",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-25T04:16:49.517258+00:00",
+        "expires_at": "2026-11-25T04:56:49.517258+00:00"
+      }
     },
     "trv2-1e6281b0a5ed66e1a0920c8c": {
       "trend_id": "trv2-1e6281b0a5ed66e1a0920c8c",
