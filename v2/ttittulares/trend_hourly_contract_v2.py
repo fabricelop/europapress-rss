@@ -284,7 +284,7 @@ def load_bol_json(payload):
     return json.loads(repaired)
 
 
-def parse_answer(answer, *, run_id, command_id, trends, existing, radar_titles, now):
+def _answer_articles(answer, *, run_id, command_id):
     begin, end = answer.find(MARKER_BEGIN), answer.find(MARKER_END)
     if begin >= 0 or end >= 0:
         require(begin >= 0 and end > begin, "HOURLY_RESPONSE_INCOMPLETE")
@@ -309,6 +309,11 @@ def parse_answer(answer, *, run_id, command_id, trends, existing, radar_titles, 
     articles = data.get("articles")
     require(isinstance(articles, list) and len(articles) <= LIMIT,
             "HOURLY_ARTICLE_COUNT_INVALID")
+    return articles
+
+
+def parse_answer(answer, *, run_id, command_id, trends, existing, radar_titles, now):
+    articles = _answer_articles(answer, run_id=run_id, command_id=command_id)
     known = {t["trend_id"] for t in trends}
     existing_keys = {x.get("story_key") for x in existing}
     # Radar coverage is a short alert, not a previously written BOL article.
@@ -375,3 +380,131 @@ def merge_feed(feed, proposals):
         items.append(row)
         keys.add(row["story_key"])
     return {**feed, "items": items}
+
+
+# Evolution is deliberately separate from the deployed legacy BOL contract.
+# A caller must opt in, and keep the trusted original feed for CAS updates.
+def _article_fingerprint(row):
+    return hashlib.sha256(json.dumps(row, ensure_ascii=False, sort_keys=True,
+        separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+def build_evolution_prompt(run_id, command_id, trends, history, radar_titles, *, now,
+                           forced_keys=()):
+    """Keep the proven bare JSON/identity protocol. Extend only the editorial rules."""
+    base = build_prompt(run_id, command_id, trends, history, radar_titles, now=now, manual=True)
+    rules = (
+        "\nREGLAS DE EVOLUCIÓN (prevalecen sobre las reglas anteriores de deduplicación): "
+        "Devuelve hasta cuatro propuestas en total, nuevas o actualizaciones. "
+        "Para actualizar una noticia existente, usa exactamente su story_key, "
+        "action: update, y describe en new_fact el avance verificable frente a su versión previa. "
+        "Conserva el mismo acontecimiento, no reutilices una clave para otro hecho. "
+        "Una crónica final contrastada puede actualizar una previa o un marcador parcial. "
+        "Sin hechos nuevos, omite la noticia; solo las claves explícitamente autorizadas "
+        "para REHACER admiten nueva redacción sin avance factual. "
+        "Para una noticia nueva usa action: create. Mantén todas las fuentes y campos "
+        "obligatorios. No publiques ni modifiques GitHub. "
+        "Claves autorizadas para REHACER: " + json.dumps(list(forced_keys)) + "\n"
+    )
+    return base.replace("\nCONTEXTO JSON:\n", rules + "\nCONTEXTO JSON:\n", 1)
+
+
+def parse_evolution_answer(answer, *, run_id, command_id, trends, existing,
+                           radar_titles, now, forced_keys=()):
+    """Return independent validated proposals and bounded article diagnostics.
+
+    Invalid envelope/identity is always a general failure, never partial.
+    Only IDs from the trusted input can appear in diagnostics. An article
+    validation failure is attributed to the group, not to a guessed culprit.
+    """
+    articles = _answer_articles(answer, run_id=run_id, command_id=command_id)
+    known = {t["trend_id"] for t in trends}
+    by_key = {row.get("story_key"): row for row in existing}
+    forced = set(forced_keys)
+    proposals, incidents, seen = [], [], set()
+    for index, item in enumerate(articles):
+        ids = []
+        if isinstance(item, dict) and isinstance(item.get("trend_ids"), list):
+            ids = list(dict.fromkeys(t for t in item["trend_ids"]
+                                     if isinstance(t, str) and t in known))
+        try:
+            require(isinstance(item, dict), "HOURLY_ARTICLE_INVALID")
+            key = item.get("story_key")
+            require(isinstance(key, str) and KEY.fullmatch(key), "HOURLY_STORY_KEY_INVALID")
+            if key in seen:
+                continue
+            action = item.get("action", "create")
+            require(action in ("create", "update"), "BOL_EVOLUTION_ACTION_INVALID")
+            old = by_key.get(key)
+            if action == "update":
+                require(old is not None, "BOL_UPDATE_TARGET_UNKNOWN")
+                require(bool(set(ids) & set(old.get("trend_ids", []))), "BOL_UPDATE_ORIGIN_MISMATCH")
+                require(key in forced or normalized_title(str(item.get("new_fact", ""))) !=
+                        normalized_title(str(old.get("new_fact", ""))), "BOL_UPDATE_NO_NEW_FACT")
+                require(key in forced or any(item.get(field) != old.get(field)
+                        for field in ("title", "summary", "body")), "BOL_UPDATE_NO_CONTENT_CHANGE")
+                # Existing URLs/identities are never reassigned by the model.
+                peers = [x for x in existing if x.get("story_key") != key]
+            else:
+                peers = existing
+            raw = json.dumps({"event_id": run_id, "revision": 1,
+                              "command_id": command_id, "articles": [item]})
+            rows = parse_answer(raw, run_id=run_id, command_id=command_id,
+                                trends=trends, existing=peers, radar_titles=radar_titles, now=now)
+            if not rows:
+                continue
+            row = rows[0]
+            if action == "update":
+                row["_bol_update_base"] = _article_fingerprint(old)
+                row["_bol_forced"] = key in forced
+            proposals.append(row)
+            seen.add(key)
+        except (HourlyContractError, TypeError, ValueError) as exc:
+            code = str(exc)
+            if not re.fullmatch(r"[A-Z][A-Z0-9_]{0,99}", code):
+                code = "BOL_ARTICLE_VALIDATION_FAILED"
+            incidents.append({"article_index": index + 1, "code": code,
+                              "trend_ids": ids, "scope": "article_group" if ids else "unattributed"})
+    return proposals, incidents
+
+
+def merge_evolution_feed(feed, proposals):
+    """Preserve IDs, creation time and unknown existing metadata; fence updates.
+
+    Compare the entire original row at write time. If it changed since research
+    (including a manual action), do not overwrite it with a stale answer.
+    """
+    validate_feed(feed)
+    items = list(feed["items"])
+    incidents = []
+    created = updated = 0
+    for proposal in proposals:
+        row = dict(proposal)
+        expected = row.pop("_bol_update_base", None)
+        forced = row.pop("_bol_forced", False)
+        if expected is None:
+            merged = merge_feed({**feed, "items": items}, [row])
+            if len(merged["items"]) > len(items):
+                items = merged["items"]
+                created += 1
+            continue
+        index = next((i for i, old in enumerate(items) if old["id"] == row["id"]), None)
+        if index is None or _article_fingerprint(items[index]) != expected:
+            incidents.append({"code": "BOL_UPDATE_BASE_CHANGED", "trend_ids": row["trend_ids"],
+                              "scope": "article_group"})
+            continue
+        old = items[index]
+        if stamp(row["verified_at"]) <= stamp(old["verified_at"]):
+            incidents.append({"code": "BOL_UPDATE_NOT_NEWER", "trend_ids": row["trend_ids"],
+                              "scope": "article_group"})
+            continue
+        if not forced and normalized_title(row["new_fact"]) == normalized_title(old.get("new_fact", "")):
+            continue
+        # Whitelist content changes; leave publisher metadata, ID and origin alone.
+        editable = ("title", "summary", "body", "x_text", "new_fact", "trend_ids",
+                    "source_evidence", "verified_at", "image_url")
+        new = {**old, **{k: row[k] for k in editable}}
+        new["first_verified_at"] = old.get("first_verified_at") or old["verified_at"]
+        items[index] = new
+        updated += 1
+    return {**feed, "items": items}, {"created": created, "updated": updated, "incidents": incidents}
