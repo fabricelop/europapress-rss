@@ -44928,14 +44928,13 @@
     "trv2-6fd1df7efb1ce0ea753dc2fc": {
       "trend_id": "trv2-6fd1df7efb1ce0ea753dc2fc",
       "name": "Vamos España",
-      "revision": 2,
-      "status": "captured_review",
-      "reason": "retry_after_incident",
+      "revision": 3,
+      "status": "review_pending",
+      "reason": "user_reexplanation",
       "episode_token": "ac3c182c222a8d30",
-      "requested_at": "2026-11-25T09:16:38.817106+00:00",
-      "updated_at": "2026-11-25T09:30:22.504934+00:00",
-      "previous_explanation": null,
-      "attempts": 1,
+      "requested_at": "2026-11-25T09:46:47.020551+00:00",
+      "updated_at": "2026-11-25T09:46:47.020551+00:00",
+      "attempts": 0,
       "previous_attempts": [
         {
           "revision": 1,
@@ -44948,37 +44947,10 @@
           "archived_at": "2026-11-25T09:16:38.817106+00:00"
         }
       ],
-      "incident_retries": 1,
+      "incident_retries": 0,
       "capture_recovery_reason": "captured_locally_needs_persist",
-      "capture": {
-        "revision": 2,
-        "chat_url": "https://chatgpt.com/c/6b06a806-1650-83eb-8cb4-8c7b02ae87fd",
-        "sha256": "df027477a08a6a00116c1fbd00245967d8ebcb6aaa423282b7cf2709a96d8790",
-        "answer": "Vamos España — La selección española se prepara para la Copa Davis\n\n25 de noviembre de 2026 · España · Deportes / Tenis\n\nESTADO_CAUSA: NO_CONFIRMADA\n\nESTADO_X: INACCESIBLE\n\nExplicación principal para X\nWriting\n\nVamos España podría ser tendencia por el apoyo a la selección española de tenis, que mañana se enfrenta a Austria en los cuartos de la Copa Davis.\n\nHashtags: #VamosEspaña #CopaDavis #Tenis\n\nRemate: A por la séptima ensaladera.\n\nInvestigación y contraste\n\nLa Real Federación Española de Tenis confirma que España debutará contra Austria el jueves 26 de noviembre, a partir de las 17:00 horas, en Bolonia. \nRFET, Real Federación Española de Tenis\n\nEl País publica hoy una entrevista con David Ferrer sobre las aspiraciones españolas en la competición. \nEl País\n\nSe han localizado publicaciones recientes en LinkedIn que utilizan expresamente #VamosEspaña para apoyar al equipo español de Copa Davis. \nJosé Carlos Vázquez\n+1\n\nExiste otra posible explicación: la selección española de baloncesto también utiliza esta expresión antes de su encuentro contra Montenegro del 26 de noviembre. \nFederación Española de Baloncesto\n\nFuentes\n\nReal Federación Española de Tenis: https://www.rfet.es/index.php?Idioma=es&Page=copa-davis-proxima-eliminatoria\n\nEl País (25/11/2026): https://elpais.com/deportes/tenis/2026-11-25/david-ferrer-quiero-ganar-esta-copa-davis-pero-no-me-va-la-vida-en-ello.html\n\nCadena SER (24/11/2026): https://cadenaser.com/nacional/2026/11/24/alcaraz-no-entrena-en-bolonia-a-dos-dias-de-los-cuartos-para-espana-y-sera-prudente-con-su-debut-en-la-davis-cadena-ser/\n\nLimitaciones: X devuelve un error 403 y las búsquedas externas no permiten recuperar publicaciones recientes verificables. La Copa Davis constituye una hipótesis respaldada por indicios, pero no se puede acreditar que sea el motivo predominante de la tendencia ni verificar independientemente su posición entre las tendencias españolas.",
-        "verified_complete": true,
-        "editorial_validated": false,
-        "captured_at": "2026-11-25T09:28:52.544537+00:00",
-        "image": {
-          "sha256": "8b1342e075d5b562c4d475421f27aebe5d5397947196a8c5d386b3c4c6443173",
-          "path": "v2/ttendencias/generated-images/trv2-6fd1df7efb1ce0ea753dc2fc-r2-8b1342e075d5b562c4d47542.png",
-          "mime": "image/png",
-          "revision": 2,
-          "backend": "github_v1_style",
-          "command_id": "v2-img-trv2-6fd1df7efb1ce0ea753dc2fc-r2-a1-826293fa44b110ebc527e465",
-          "attempt": 1,
-          "status": "saved",
-          "image_chat_url": "https://chatgpt.com/c/6b06aa87-5dfc-83ed-8e7f-1fbe5020301c"
-        }
-      },
-      "image_retry_summary": {
-        "revision": 2,
-        "editorial_sha256": "df027477a08a6a00116c1fbd00245967d8ebcb6aaa423282b7cf2709a96d8790",
-        "state": "saved",
-        "send_attempts": 1,
-        "send_limit": 3,
-        "pre_send_failures": 0,
-        "pre_send_limit": 3
-      }
+      "review_mode": "x",
+      "review_hints": "Es porque lo está usando el PP en la campaña electoral"
     }
   },
   "pending_count": 1090,
