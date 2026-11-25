@@ -20,6 +20,7 @@ struct V2TrendRecord: Identifiable {
     let movement: String
     let positionsChanged: Int
     let previousRank: Int?
+    let causeStatus: String?
 
     var isExplained: Bool { !explanation.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     var isWorking: Bool { ["en_elaboracion", "in_progress"].contains(status) }
@@ -108,7 +109,8 @@ enum V2TrendFeed {
                 chatURL: safeChat,
                 movement: row["movement"] as? String ?? "",
                 positionsChanged: row["positions_changed"] as? Int ?? 0,
-                previousRank: row["previous_rank"] as? Int
+                previousRank: row["previous_rank"] as? Int,
+                causeStatus: row["cause_status"] as? String
             )
         }
         guard entries.count == raw.count else { throw FeedError.invalid }

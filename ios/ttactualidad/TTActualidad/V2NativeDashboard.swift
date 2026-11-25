@@ -306,9 +306,7 @@ private struct V2NativeBulletinSheet: View {
             }.buttonStyle(V2NativeChipStyle())
             Text("Solo puedes copiar una selección de un Top 30 reciente y completo.")
                 .font(.caption2).foregroundStyle(V2NativeTheme.muted)
-            // Keep the copy operation separate from any editorial send.
-            Group { EmptyView()
-            }
         }.padding(14).background(V2NativeTheme.hex(0x152031))
+            .onChange(of: selection) { _, _ in copied = false }
     }
 }

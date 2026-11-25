@@ -10,7 +10,7 @@ enum V2MobileBulletinPrompt {
               selected.isSubset(of: Set(items.map(\.id))) else { return nil }
         let rows = items.filter { selected.contains($0.id) }.sorted { $0.rank < $1.rank }
         guard rows.allSatisfy({ V2TrendFeed.validID($0.id) && $0.revision > 0 }) else { return nil }
-        let chosen = rows.map { ["trend_id": $0.id, "revision": String($0.revision)] }
+        let chosen: [[String: Any]] = rows.map { ["trend_id": $0.id, "revision": $0.revision] }
         guard let data = try? JSONSerialization.data(withJSONObject: chosen, options: [.sortedKeys]),
               let json = String(data: data, encoding: .utf8) else { return nil }
         return """

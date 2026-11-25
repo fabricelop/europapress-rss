@@ -21,3 +21,7 @@ Numeración interna 0.4.92/110 en app y extensión, comprobaciones de empaquetad
 ### Build 111: rediseño de entrada V2
 
 Pantalla principal nativa basada en estilos CSS originales V2, cabeceras Radar/BOL/PU, pestañas y contadores, Top30 compacto y acciones agrupadas. Aplicación anterior accesible por información de Radar. Noticias privadas, BOL, R y PU siguen sin conexión autorizada; no confundir maquetación con funcionamiento. No se ha verificado paridad visual en dispositivo. No ampliar permisos ni publicar.
+
+### Build 112: correcciones tras revisión del usuario de build 111
+
+La explicación visible y P-X/P-IA nativos usan el mismo formateador puro JS de V2 web-source/app.js en JavaScriptCore local, sin DOM, red ni ejecución de texto editorial como código. Dossier original conservado. BOL copia un prompt explícitamente de borrador, con selección de ID/revisión validada y Top30 completo reciente; no encola, no guarda, no publica, no permite afirmar persistencia sin recibo. Usuario deja aparcado VMware. R, PU y contador real, RE-X, REI-IA, Mostrar Imagen, Quitar IA, Noticias privadas y persistencia BOL siguen pendientes de canal autorizado; no presentar copia como sustituto total ni activar operaciones simuladas. CI y validación en dispositivo pendientes.

@@ -23,7 +23,7 @@ enum V2NativeComposer {
         guard context.exception == nil,
               let value = context.objectForKeyedSubscript("explanationText")?.call(withArguments: [
                   item.explanation,
-                  ["trend_id": item.id, "rank": item.rank, "name": item.name] as [String: Any]
+                  ["trend_id": item.id, "rank": item.rank, "name": item.name, "cause_status": item.causeStatus ?? ""] as [String: Any]
               ]), context.exception == nil, value.isString else { return nil }
         return value.toString()
     }
