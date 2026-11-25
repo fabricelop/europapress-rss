@@ -70,7 +70,7 @@ final class V2OriginalSession: ObservableObject, V2SharedMarksProvider {
         newsNotice = "Noticias privadas no disponibles."
     }
 
-    private func exchange(_ path: String, body: [String: Any]? = nil, login: Bool = false, image: Bool = false)
+    private func exchange(_ path: String, body: [String: Any]? = nil, login: Bool = false, image: Bool = false, bolImage: Bool = false)
     async throws -> (Data, HTTPURLResponse) {
         guard path.hasPrefix("/api/"), let url = URL(string: Self.origin + path),
               login || cookie != nil else { throw Failure.unauthorized }
@@ -96,10 +96,11 @@ final class V2OriginalSession: ObservableObject, V2SharedMarksProvider {
             guard http.statusCode == 200 || http.statusCode == 202 else { throw Failure.refused }
             if image {
                 guard ["image/png", "image/jpeg", "image/webp"].contains(http.mimeType?.lowercased() ?? ""),
-                      (100_000...8_388_608).contains(data.count),
-                      let tag = http.value(forHTTPHeaderField: "ETag") else { throw Failure.invalidResponse }
-                let digest = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
-                guard tag == "\"" + digest + "\"" else { throw Failure.invalidResponse }
+                      (100_000...8_388_608).contains(data.count) else { throw Failure.invalidResponse }
+                if !bolImage {
+                    let digest = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+                    guard http.value(forHTTPHeaderField: "ETag") == "\"" + digest + "\"" else { throw Failure.invalidResponse }
+                }
             } else {
                 guard http.mimeType?.lowercased() == "application/json",
                       !data.isEmpty, data.count <= 2_000_000 else { throw Failure.invalidResponse }
@@ -317,7 +318,11 @@ final class V2OriginalSession: ObservableObject, V2SharedMarksProvider {
               let stamp = entries[item.id], let entered = item.enteredAt,
               V2TrendFeed.date(stamp) == entered,
               let rankedAt, Date().timeIntervalSince(rankedAt) <= 120,
-              item.status == "explicada", !item.reInProgress else { return false }
+              !item.reInProgress else { return false }
+        if action == .rex && item.status == "incidencia" {
+            return ["in_progress", "capture_recovery", "cancelled", "captured_review", "ready", "published"].contains(item.editorialStatus ?? "") && !submitted.contains(key)
+        }
+        guard item.status == "explicada" else { return false }
         switch action {
         case .pu, .rex: return !submitted.contains(key)
         case .retryImage: return item.imageIncident && !item.imageAvailable && !item.imageInProgress && !submitted.contains(key)
@@ -355,9 +360,13 @@ final class V2OriginalSession: ObservableObject, V2SharedMarksProvider {
         case .rex:
             let text = hints.trimmingCharacters(in: .whitespacesAndNewlines)
             guard (10...1200).contains(text.count) else { throw Failure.invalidResponse }
-            path = "/api/re-explain"
-            body["entered_top30_at"] = stamp
-            body["mode"] = "x"
+            if item.status == "incidencia" {
+                path = "/api/incident-rex"
+            } else {
+                path = "/api/re-explain"
+                body["entered_top30_at"] = stamp
+                body["mode"] = "x"
+            }
             body["hints"] = text
         case .retryImage: path = "/api/trend-image-retry"
         case .showImage:
@@ -378,7 +387,7 @@ final class V2OriginalSession: ObservableObject, V2SharedMarksProvider {
         switch action {
         case .rex:
             guard reply["queued"] as? Bool == true, reply["base_revision"] as? Int == item.revision,
-                  reply["mode"] as? String == "x" else { throw Failure.unconfirmed }
+                  (item.status == "incidencia" || reply["mode"] as? String == "x") else { throw Failure.unconfirmed }
         case .retryImage:
             guard reply["queued"] as? Bool == true, reply["revision"] as? Int == item.revision else {
                 throw Failure.unconfirmed
@@ -425,5 +434,29 @@ final class V2OriginalSession: ObservableObject, V2SharedMarksProvider {
         } else {
             guard !updated.items.contains(where: { $0.id == item.id }) else { throw Failure.unconfirmed }
         }
+    }
+
+    // V2's BOL image endpoint validates the article and its associated image.
+    // Pinned originals also carry a SHA-256 prefix; never download the raw URL.
+    func newsImage(_ item: V2OriginalNewsPage.Article) async throws -> Data {
+        guard authenticated, item.origin == "trend_hourly", item.published_at == nil,
+              item.id.range(of: #"^ttn2-[a-f0-9]{24}$"#, options: .regularExpression) != nil,
+              let imageURL = item.image_url,
+              newsPage?.items.contains(where: { $0.id == item.id && $0.image_url == imageURL && $0.published_at == nil }) == true,
+              imageURL.hasPrefix(V2TrendFeed.base + "v2/ttendencias/generated-images/") else {
+            throw Failure.staleRanking
+        }
+        let name = String(imageURL.dropFirst((V2TrendFeed.base + "v2/ttendencias/generated-images/").count))
+        guard name.range(of: #"^trv2-[a-f0-9]{24}(?:-r[1-9][0-9]*-[a-f0-9]{24}\.(?:png|jpg|webp)|\.image)$"#,
+                         options: .regularExpression) != nil else { throw Failure.invalidResponse }
+        let (data, _) = try await exchange("/api/news-master-image/" + item.id, image: true, bolImage: true)
+        if let match = name.range(of: #"[a-f0-9]{24}(?=\.(?:png|jpg|webp)$)"#, options: .regularExpression) {
+            let digest = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+            guard digest.hasPrefix(String(name[match])) else { throw Failure.invalidResponse }
+        }
+        guard authenticated, newsPage?.items.contains(where: {
+            $0.id == item.id && $0.image_url == imageURL && $0.published_at == nil
+        }) == true else { throw Failure.staleRanking }
+        return data
     }
 }

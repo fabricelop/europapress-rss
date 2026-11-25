@@ -18,6 +18,7 @@ struct V2OriginalNewsPage: Decodable {
         let summary: String?
         let body: String?
         let x_text: String?
+        let image_url: String?
         let sources: [Source]
         let url: String
 
@@ -58,6 +59,8 @@ struct V2OriginalNewsPanel: View {
     @State private var expanded: String?
     @State private var confirmation: NewsConfirmation?
     @State private var actionMessage = ""
+    @State private var photoShare: TTManualXPhotoShare?
+    @State private var preparingPhoto = false
     private struct NewsConfirmation: Identifiable {
         let item: V2OriginalNewsPage.Article
         let action: String
@@ -114,6 +117,10 @@ struct V2OriginalNewsPanel: View {
                                     components?.queryItems = [.init(name: "text", value: item.post)]
                                     if let url = components?.url { openURL(url) }
                                 }.disabled(item.published_at != nil || session.newsLoading)
+                                if item.origin == "trend_hourly" && item.image_url != nil {
+                                    Button("P-IA") { Task { await sharePhoto(item) } }
+                                        .disabled(item.published_at != nil || session.newsLoading || preparingPhoto)
+                                }
                                 Button(item.published_at == nil ? "PU" : "PU ✓") {
                                     confirmation = .init(item: item, action: "published")
                                 }.disabled(session.newsLoading || session.actionBusy || item.published_at != nil)
@@ -137,12 +144,32 @@ struct V2OriginalNewsPanel: View {
                     .font(.subheadline).foregroundStyle(V2NativeTheme.muted)
             }
         }.padding(12)
+        .sheet(item: $photoShare) { share in
+            TTManualXPhotoShareSheet(text: share.text, image: share.image)
+        }
+        .onChange(of: session.authenticated) { _, connected in
+            if !connected { photoShare = nil }
+        }
         .alert(item: $confirmation) { choice in
             Alert(title: Text(choice.action == "suppress" ? "¿Suprimir de V1 y V2?" : "¿Ya publicada en X?"),
                   message: Text(choice.item.title),
                   primaryButton: .default(Text("Confirmar")) {
                       Task { await perform(choice.item, choice.action) }
                   }, secondaryButton: .cancel())
+        }
+    }
+
+    @MainActor private func sharePhoto(_ item: V2OriginalNewsPage.Article) async {
+        guard !preparingPhoto else { return }
+        preparingPhoto = true
+        defer { preparingPhoto = false }
+        do {
+            let data = try await session.newsImage(item)
+            guard session.authenticated, let photo = UIImage(data: data) else { return }
+            UIPasteboard.general.string = item.post
+            photoShare = TTManualXPhotoShare(text: item.post, image: photo)
+        } catch {
+            actionMessage = "No se pudo verificar la imagen. No se ha publicado nada."
         }
     }
 

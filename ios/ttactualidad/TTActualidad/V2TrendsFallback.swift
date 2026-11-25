@@ -21,6 +21,7 @@ struct V2TrendRecord: Identifiable {
     let positionsChanged: Int
     let previousRank: Int?
     let causeStatus: String?
+    let editorialStatus: String?
     let publicImageVisible: Bool?
     let imageSuppressed: Bool
     let reInProgress: Bool
@@ -116,6 +117,7 @@ enum V2TrendFeed {
                 positionsChanged: row["positions_changed"] as? Int ?? 0,
                 previousRank: row["previous_rank"] as? Int,
                 causeStatus: row["cause_status"] as? String,
+                editorialStatus: row["editorial_status"] as? String,
                 publicImageVisible: row["public_image_visible"] as? Bool,
                 imageSuppressed: row["image_suppressed"] as? Bool == true,
                 reInProgress: row["re_in_progress"] as? Bool == true,
