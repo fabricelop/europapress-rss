@@ -568,5 +568,107 @@ class HourlyContractTests(unittest.TestCase):
         self.assertIsNone(saved["feed"]["items"][0]["image_url"])
 
 
+
+class BolEvolutionTests(unittest.TestCase):
+    def setUp(self):
+        from .trend_hourly_contract_v2 import parse_evolution_answer, merge_evolution_feed
+        self.parse_evolution = parse_evolution_answer
+        self.merge_evolution = merge_evolution_feed
+        self.now = datetime(2026, 11, 22, 14, tzinfo=timezone.utc)
+        self.run_id = "ttn2-" + "b"*24
+        self.command = "hourly-123"
+        top, queue = trend_data()
+        self.trends = snapshot_trends(top, queue, {"visibility": [
+            {"trend_id": ID, "revision": 2, "visible": 1}]})
+        self.original = parse_answer(response([article()]), run_id=self.run_id,
+            command_id=self.command, trends=self.trends, existing=[], radar_titles=[], now=self.now)[0]
+        self.original["publisher_metadata"] = {"manual": True}
+        self.feed = merge_feed(empty_feed(), [self.original])
+        self.update = article(action="update",
+            title="La institución confirma el desenlace definitivo del acontecimiento",
+            body="La institución confirma que el acontecimiento ha terminado con un resultado definitivo. " * 10,
+            new_fact="El resultado definitivo del acontecimiento ya ha sido confirmado por dos fuentes.")
+        from datetime import timedelta
+        self.later = self.now + timedelta(hours=1)
+
+    def parse(self, rows, forced=(), trends=None):
+        return self.parse_evolution(response(rows), run_id=self.run_id, command_id=self.command,
+            trends=self.trends if trends is None else trends, existing=self.feed["items"],
+            radar_titles=[], now=self.later, forced_keys=forced)
+
+    def test_update_preserves_identity_creation_and_metadata(self):
+        proposals, errors = self.parse([self.update])
+        self.assertFalse(errors)
+        changed, report = self.merge_evolution(self.feed, proposals)
+        self.assertEqual(report["updated"], 1)
+        self.assertEqual(report["created"], 0)
+        self.assertEqual(len(changed["items"]), 1)
+        row = changed["items"][0]
+        self.assertEqual(row["id"], self.original["id"])
+        self.assertEqual(row["first_verified_at"], self.original["verified_at"])
+        self.assertEqual(row["publisher_metadata"], self.original["publisher_metadata"])
+        self.assertEqual(row["image_url"], self.original["image_url"])
+        self.assertEqual(row["title"], self.update["title"])
+        self.assertFalse(any(key.startswith("_bol_") for key in row))
+        validate_feed(changed)
+        replay, report = self.merge_evolution(changed, proposals)
+        self.assertEqual(replay, changed)
+        self.assertEqual(report["updated"], 0)
+
+    def test_unchanged_fact_and_unknown_targets_are_not_updates(self):
+        proposals, errors = self.parse([article(action="update"),
+            {**self.update, "story_key": "unknown-story-key-not-in-feed"}])
+        self.assertEqual(proposals, [])
+        self.assertEqual([e["code"] for e in errors], [
+            "BOL_UPDATE_NO_NEW_FACT", "BOL_UPDATE_TARGET_UNKNOWN"])
+        self.assertEqual(errors[0]["trend_ids"], [ID])
+
+    def test_forced_rewrite_is_explicit(self):
+        row = article(action="update")
+        proposals, errors = self.parse([row], forced=[row["story_key"]])
+        self.assertFalse(errors)
+        changed, report = self.merge_evolution(self.feed, proposals)
+        self.assertEqual(report["updated"], 1)
+        self.assertEqual(changed["items"][0]["id"], self.original["id"])
+
+    def test_invalid_article_does_not_discard_valid_article(self):
+        new = article(story_key="nuevo-hecho-distinto-20261122",
+                      title="Una empresa anuncia un acontecimiento independiente")
+        proposals, errors = self.parse([{**self.update, "source_evidence": sources()[:1]}, new])
+        self.assertEqual(len(proposals), 1)
+        self.assertEqual(len(errors), 1)
+        self.assertEqual(errors[0]["code"], "HOURLY_TWO_SOURCES_REQUIRED")
+        self.assertEqual(errors[0]["trend_ids"], [ID])
+        changed, report = self.merge_evolution(self.feed, proposals)
+        self.assertEqual(report["created"], 1)
+        self.assertEqual(len(changed["items"]), 2)
+
+    def test_global_identity_failure_never_accepts_articles(self):
+        with self.assertRaisesRegex(HourlyContractError, "IDENTITY_MISMATCH"):
+            self.parse_evolution(response([self.update], command="wrong"),
+                run_id=self.run_id, command_id=self.command, trends=self.trends,
+                existing=self.feed["items"], radar_titles=[], now=self.later)
+
+    def test_stale_update_does_not_overwrite_later_edits(self):
+        proposals, errors = self.parse([self.update])
+        self.assertFalse(errors)
+        other = {**self.feed, "items": [{**self.original, "publisher_metadata": {"changed": True}}]}
+        changed, report = self.merge_evolution(other, proposals)
+        self.assertEqual(changed, other)
+        self.assertEqual(report["incidents"][0]["code"], "BOL_UPDATE_BASE_CHANGED")
+
+    def test_update_cannot_restore_hidden_image(self):
+        trends = [{**row, "image_path": None} for row in self.trends]
+        proposals, errors = self.parse([self.update], trends=trends)
+        self.assertFalse(errors)
+        changed, report = self.merge_evolution(self.feed, proposals)
+        self.assertIsNone(changed["items"][0]["image_url"])
+
+    def test_update_does_not_claim_unknown_trend_is_at_fault(self):
+        proposals, errors = self.parse([{**self.update, "trend_ids": ["trv2-"+"f"*24]}])
+        self.assertFalse(proposals)
+        self.assertEqual(errors[0]["scope"], "unattributed")
+        self.assertEqual(errors[0]["trend_ids"], [])
+
 if __name__ == "__main__":
     unittest.main()
