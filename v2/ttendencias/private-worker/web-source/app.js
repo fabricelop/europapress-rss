@@ -725,9 +725,17 @@ function appendEditorialReButtons(editing,item){
    if(imageRetry.disabled)return;
    imageRetry.disabled=true;
    try{
-    const response=await fetch("/api/trend-image-retry",{method:"POST",credentials:"same-origin",
+    const requestRetry=extra=>fetch("/api/trend-image-retry",{method:"POST",credentials:"same-origin",
       headers:{"content-type":"application/json","x-ttv2-action":"1"},
-      body:JSON.stringify({trend_id:item.trend_id,revision:item.revision})});
+      body:JSON.stringify({trend_id:item.trend_id,revision:item.revision,...extra})});
+    let response=await requestRetry({});
+    if(response.status===409){
+     const detail=await response.clone().json().catch(()=>null);
+     if(detail?.error==="image_login_recovery_required"){
+      if(!window.confirm("¿Has vuelto a iniciar sesión en el Chrome exclusivo de imágenes? Se solicitará un único intento para esta incidencia.")){imageRetry.disabled=false;return;}
+      response=await requestRetry({login_recovered:true,incident_at:detail.incident_at});
+     }
+    }
     if(!response.ok)throw Error(response.status===409?"La incidencia ya no permite este reintento; actualiza la ficha.":"HTTP "+response.status);
     const result=await response.json();
     item.image_incident_at=result.incident_at;
