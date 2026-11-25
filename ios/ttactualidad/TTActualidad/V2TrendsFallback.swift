@@ -19,6 +19,7 @@ struct V2TrendRecord: Identifiable {
     let chatURL: URL?
     let movement: String
     let positionsChanged: Int
+    let previousRank: Int?
 
     var isExplained: Bool { !explanation.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     var isWorking: Bool { ["en_elaboracion", "in_progress"].contains(status) }
@@ -106,7 +107,8 @@ enum V2TrendFeed {
                 imageURL: imageAvailable ? imageURL(for: id, revision: revision, entry: images[id]) : nil,
                 chatURL: safeChat,
                 movement: row["movement"] as? String ?? "",
-                positionsChanged: row["positions_changed"] as? Int ?? 0
+                positionsChanged: row["positions_changed"] as? Int ?? 0,
+                previousRank: row["previous_rank"] as? Int
             )
         }
         guard entries.count == raw.count else { throw FeedError.invalid }
@@ -379,6 +381,7 @@ private enum V2TrendFilter: String, CaseIterable {
 
 struct V2TrendsFallbackView: View {
     @ObservedObject var feed: V2TrendsFallbackStore
+    var nativeV2 = false
     @State private var filter: V2TrendFilter = .all
     @State private var search = ""
     @State private var expandedID: String?
@@ -404,7 +407,8 @@ struct V2TrendsFallbackView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 11) {
+        VStack(alignment: .leading, spacing: nativeV2 ? 0 : 11) {
+            if !nativeV2 {
             HStack(spacing: 7) {
                 Label("Respaldo V2 · GitHub", systemImage: "checkmark.shield")
                     .foregroundStyle(TTTheme.teal)
@@ -451,17 +455,21 @@ struct V2TrendsFallbackView: View {
                     .tint(filter == option ? TTTheme.teal : TTTheme.muted)
                 }
             }
+            } else if feed.isCached {
+                Text(feed.notice).font(.caption)
+                    .foregroundStyle(V2NativeTheme.muted).padding(12)
+            }
             if !message.isEmpty {
-                Text(message).font(.caption).foregroundStyle(TTTheme.teal)
+                Text(message).font(.caption).foregroundStyle(TTTheme.teal).padding(.horizontal, nativeV2 ? 14 : 0)
             }
             if filtered.isEmpty {
                 Text(feed.isLoading ? "Cargando tendencias…" : "No hay tendencias en este filtro.")
                     .font(.caption).foregroundStyle(TTTheme.muted)
                     .padding(16)
             }
-            LazyVStack(spacing: 8) {
-                ForEach(filtered) { item in
-                    card(item)
+            LazyVStack(spacing: nativeV2 ? 0 : 8) {
+                ForEach(nativeV2 ? feed.items : filtered) { item in
+                    if nativeV2 { v2Row(item) } else { card(item) }
                 }
             }
         }
@@ -471,6 +479,183 @@ struct V2TrendsFallbackView: View {
         }
         .sheet(item: $manualXPhotoShare) { share in
             TTManualXPhotoShareSheet(text: share.text, image: share.image)
+        }
+    }
+
+    private func v2Row(_ item: V2TrendRecord) -> some View {
+        TimelineView(.periodic(from: .now, by: 15)) { context in
+            let state = feed.markState(item, now: context.date)
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 6) {
+                    Button {
+                        expandedID = expandedID == item.id ? nil : item.id
+                    } label: {
+                        HStack(spacing: 6) {
+                            Text("T" + String(item.rank))
+                                .font(.system(size: 16, weight: .bold)).monospacedDigit()
+                                .foregroundStyle(V2NativeTheme.hex(state == .marked ? 0xffccd1 : 0xa5afbe))
+                                .frame(width: 30, alignment: .leading)
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(item.name)
+                                    .font(.system(size: 16, weight: .bold))
+                                    .foregroundStyle(V2NativeTheme.text)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                if let entered = item.enteredAt {
+                                    Text((["reentry", "short_return"].contains(item.movement) ? "Regresó al Top 30 el: " : "En el Top 30 desde: ") + V2NativeTheme.stamp(entered))
+                                        .font(.system(size: 11)).foregroundStyle(V2NativeTheme.hex(0x8797aa))
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                                if let explained = item.explainedAt {
+                                    Text("Explicada: " + V2NativeTheme.stamp(explained))
+                                        .font(.system(size: 11)).foregroundStyle(V2NativeTheme.hex(0xb7c2d2))
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                                if let badge = v2Age(item) {
+                                    v2Badge(badge.0, fill: badge.1, ink: badge.2)
+                                }
+                            }.frame(maxWidth: .infinity, alignment: .leading)
+                            let move = v2Movement(item)
+                            v2Badge(move.0, fill: move.1, ink: move.2)
+                            Circle().fill(v2Status(item)).frame(width: 9, height: 9)
+                                .accessibilityLabel(item.statusLabel)
+                            if item.imageAvailable {
+                                Image(systemName: "photo").font(.system(size: 12))
+                                    .foregroundStyle(V2NativeTheme.hex(0x9bd3ff))
+                                    .accessibilityLabel("Archivo de imagen disponible; supresión no verificada")
+                            }
+                        }.contentShape(Rectangle())
+                    }.buttonStyle(.plain)
+                    Button("R") {
+                        Task { await feed.toggleSharedMark(item) }
+                    }
+                    .buttonStyle(V2NativeChipStyle(fill: V2NativeTheme.hex(state == .marked ? 0xf9e5e7 : 0x17191f),
+                                                   edge: V2NativeTheme.hex(0x6f3b40),
+                                                   ink: V2NativeTheme.hex(state == .marked ? 0x83202b : 0xfa8a93), height: 28))
+                    .disabled(!feed.canReadSharedMarks || state == .unknown || feed.markPending)
+                    .accessibilityLabel(state == .unknown ? "R compartida desconocida" : (state == .marked ? "Quitar marca roja" : "Marcar en rojo"))
+                    Button("BUS-X") { searchOnX(item) }
+                        .buttonStyle(V2NativeChipStyle(fill: V2NativeTheme.hex(0x1b2b40), edge: V2NativeTheme.hex(0x718cae),
+                                                       ink: V2NativeTheme.hex(0xd6eaff), height: 28, size: 10))
+                }.padding(.horizontal, 14).padding(.vertical, 15)
+                if expandedID == item.id {
+                    v2Details(item)
+                        .padding(.leading, 52).padding(.trailing, 14).padding(.bottom, 18)
+                }
+                Rectangle().fill(V2NativeTheme.hex(state == .marked ? 0x9a3943 : 0x272b33)).frame(height: 1)
+            }.background(state == .marked ? V2NativeTheme.hex(0x6b1e27) : V2NativeTheme.base)
+        }
+    }
+
+    private func v2Badge(_ text: String, fill: UInt32, ink: UInt32) -> some View {
+        Text(text).font(.system(size: 10, weight: .heavy)).foregroundStyle(V2NativeTheme.hex(ink))
+            .padding(.horizontal, 5).padding(.vertical, 4)
+            .background(V2NativeTheme.hex(fill), in: RoundedRectangle(cornerRadius: 6))
+            .fixedSize(horizontal: true, vertical: false)
+    }
+
+    private func v2Movement(_ item: V2TrendRecord) -> (String, UInt32, UInt32) {
+        if let previous = item.previousRank, (1...40).contains(previous) {
+            let difference = previous - item.rank
+            if difference > 0 { return ("↑ " + String(difference), 0x103c2d, 0x70e3ad) }
+            if difference < 0 { return ("↓ " + String(-difference), 0x4c2029, 0xff9da3) }
+            return ("—", 0x252b35, 0xacb5c1)
+        }
+        if ["reentry", "short_return"].contains(item.movement) { return ("Vuelve", 0x32243d, 0xd9b7fa) }
+        if item.movement == "entry" { return ("Nueva", 0x1a3050, 0xa6c9ff) }
+        return ("—", 0x242832, 0x949dab)
+    }
+
+    private func v2Age(_ item: V2TrendRecord) -> (String, UInt32, UInt32)? {
+        guard item.status == "explicada", let entered = item.enteredAt, let explained = item.explainedAt else { return nil }
+        let difference = entered.timeIntervalSince(explained)
+        if difference > 86400 { return ("ANTIGUA", 0x642333, 0xffd8dd) }
+        if difference > 0 { return ("REVISAR", 0x463511, 0xffe5a8) }
+        return ("VIGENTE", 0x123b2d, 0xa2f2ce)
+    }
+
+    private func v2Status(_ item: V2TrendRecord) -> Color {
+        switch item.status {
+        case "explicada": return V2NativeTheme.hex(0x3acb8e)
+        case "pendiente": return V2NativeTheme.hex(0xe4ad54)
+        case "en_elaboracion", "in_progress": return V2NativeTheme.hex(0x65a9f3)
+        case "incidencia": return V2NativeTheme.hex(0xee6d6d)
+        default: return V2NativeTheme.hex(0x8a929d)
+        }
+    }
+
+    private func searchOnX(_ item: V2TrendRecord) {
+        var url = URLComponents(string: "https://x.com/search")
+        url?.queryItems = [URLQueryItem(name: "q", value: item.name), URLQueryItem(name: "f", value: "live")]
+        if let target = url?.url { openURL(target) }
+    }
+
+    private func v2Group<Content: View>(_ title: String, fill: UInt32, border: UInt32,
+                                        @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 7) {
+            Text(title.uppercased()).font(.system(size: 10, weight: .bold))
+                .foregroundStyle(V2NativeTheme.hex(0x9db1ce))
+            content()
+        }.padding(9).frame(maxWidth: .infinity, alignment: .leading)
+            .background(V2NativeTheme.hex(fill), in: RoundedRectangle(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(V2NativeTheme.hex(border)))
+    }
+
+    private func v2Details(_ item: V2TrendRecord) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(item.isExplained ? item.explanation : "Todavía no hay explicación de esta revisión.")
+                .font(.system(size: 14)).lineSpacing(4).textSelection(.enabled)
+                .foregroundStyle(V2NativeTheme.hex(0xcbd0d9))
+            if let url = item.imageURL {
+                AsyncImage(url: url) { phase in
+                    if let image = phase.image {
+                        image.resizable().scaledToFit().clipShape(RoundedRectangle(cornerRadius: 12))
+                    } else if phase.error != nil {
+                        Text("No se pudo cargar la imagen.").font(.caption)
+                    } else { ProgressView() }
+                }
+                Text("Imagen de respaldo · supresión de V2 no verificada")
+                    .font(.caption2).foregroundStyle(V2NativeTheme.muted)
+            }
+            v2Group("Publicación", fill: 0x15291f, border: 0x35664d) {
+                HStack(spacing: 6) {
+                    Button("P-X") { prepareManualXText(item) }.disabled(!canPrepareX(item))
+                    Button("PU") {}.disabled(true)
+                    if item.imageAvailable {
+                        Button("P-IA") { Task { await prepareManualXPhotoShare(item) } }
+                            .disabled(item.imageURL == nil || !canPrepareX(item) || preparingXPhotoID != nil)
+                    }
+                }.buttonStyle(V2NativeChipStyle(fill: V2NativeTheme.hex(0x214737),
+                                                edge: V2NativeTheme.hex(0x558c6d),
+                                                ink: V2NativeTheme.hex(0xd6ffeb)))
+            }
+            v2Group("Gestión y reelaboración", fill: 0x131e2b, border: 0x334458) {
+                HStack(spacing: 6) {
+                    Button("REI-T") { copy(editorialPrompt(item), message: "Orden V2 copiada: pégala en ChatGPT") }
+                        .accessibilityHint("Copia la orden; requiere confirmación posterior")
+                    Button("RE-X") {}.disabled(true)
+                    Button("REI-IA") {}.disabled(true)
+                }.buttonStyle(V2NativeChipStyle())
+                Text("REI-T copia la orden; no la envía automáticamente.").font(.caption2).foregroundStyle(V2NativeTheme.muted)
+            }
+            v2Group("Imagen", fill: 0x25212b, border: 0x584b69) {
+                if item.imageAvailable {
+                    HStack(spacing: 6) {
+                        Button("Mostrar Imagen") {}.disabled(true)
+                        Button("Quitar IA") {}.disabled(true)
+                    }.buttonStyle(V2NativeChipStyle())
+                } else {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Button("Copiar prompt IA") { copy(imagePrompt(item), message: "Orden de imagen copiada") }
+                            .disabled(!item.isExplained)
+                        HStack {
+                            Button("GPT IMA") { if let url = URL(string: "https://chatgpt.com/images/") { openURL(url) } }
+                            Button("Pegar IA") {}.disabled(true)
+                        }
+                    }.buttonStyle(V2NativeChipStyle())
+                }
+            }
+            Text("R, PU y los controles privados sin conexión están deshabilitados. No se ha confirmado su estado en D1.")
+                .font(.caption2).foregroundStyle(V2NativeTheme.muted)
         }
     }
 

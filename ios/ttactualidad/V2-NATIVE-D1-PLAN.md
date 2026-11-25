@@ -17,3 +17,7 @@ Cliente Swift V2SharedMarksHTTPProvider con HTTPS, sesión efímera, sin cookies
 ### Build 110: candidato parcial, no paridad V2
 
 Numeración interna 0.4.92/110 en app y extensión, comprobaciones de empaquetado principal y auxiliar alineadas; no cambia configuración de producción. R compartida no operativa: proveedor sin configurar, endpoint no desplegado, faltan autorización y pruebas reales. No recomendar instalar como sustitución completa de V2. P-IA de respaldo aún no acredita supresiones vigentes. Esperar CI completa; mantener app instalada hasta que el usuario decida explícitamente si desea una versión parcial y conozca sus limitaciones. No publicar ni modificar D1, V1, V2, PC o BOL.
+
+### Build 111: rediseño de entrada V2
+
+Pantalla principal nativa basada en estilos CSS originales V2, cabeceras Radar/BOL/PU, pestañas y contadores, Top30 compacto y acciones agrupadas. Aplicación anterior accesible por información de Radar. Noticias privadas, BOL, R y PU siguen sin conexión autorizada; no confundir maquetación con funcionamiento. No se ha verificado paridad visual en dispositivo. No ampliar permisos ni publicar.

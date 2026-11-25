@@ -1,0 +1,296 @@
+import SwiftUI
+import UIKit
+
+// Native presentation of the original V2 index.html / styles.css.
+// Existing V1 tools remain reachable, separately identified. No new service.
+enum V2NativeTheme {
+    static func hex(_ rgb: UInt32) -> Color {
+        Color(red: Double((rgb >> 16) & 255) / 255,
+              green: Double((rgb >> 8) & 255) / 255,
+              blue: Double(rgb & 255) / 255)
+    }
+    static let base = hex(0x090b0f)
+    static let text = hex(0xf0f2f5)
+    static let muted = hex(0xaab5c5)
+    static let border = hex(0x272b33)
+    static let header = hex(0x121720)
+    static let navigation = hex(0x10141b)
+    static func stamp(_ date: Date) -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "es_ES")
+        f.timeZone = TimeZone(identifier: "Europe/Madrid")
+        f.dateFormat = "dd/MM HH:mm"
+        return f.string(from: date)
+    }
+}
+
+struct V2NativeChipStyle: ButtonStyle {
+    var fill: Color = V2NativeTheme.hex(0x203247)
+    var edge: Color = V2NativeTheme.hex(0x54708b)
+    var ink: Color = V2NativeTheme.hex(0xf3f6fb)
+    var height: CGFloat = 38
+    var size: CGFloat = 12
+    @Environment(\.isEnabled) private var enabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: size, weight: .bold))
+            .foregroundStyle(ink)
+            .padding(.horizontal, 7)
+            .frame(minHeight: height)
+            .background(fill, in: RoundedRectangle(cornerRadius: 8))
+            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(edge))
+            .opacity(!enabled ? 0.45 : (configuration.isPressed ? 0.75 : 1))
+    }
+}
+
+struct V2NativeDashboard: View {
+    @StateObject private var feed = V2TrendsFallbackStore()
+    @ObservedObject private var quickActions = HomeQuickActionRouter.shared
+    @State private var news = false
+    @State private var showBOL = false
+    @State private var showPU = false
+    @State private var showLegacy = false
+    @State private var showInfo = false
+    @State private var newsQuery = ""
+    @Environment(\.scenePhase) private var scenePhase
+
+    var body: some View {
+        VStack(spacing: 0) {
+            header
+            tabs
+            ScrollView {
+                if news { newsPanel }
+                else { V2TrendsFallbackView(feed: feed, nativeV2: true) }
+                Color.clear.frame(height: 76)
+            }
+            .refreshable { await refresh() }
+            .overlay(alignment: .bottomTrailing) {
+                Button {
+                    Task { await refresh() }
+                } label: {
+                    ZStack {
+                        Circle().fill(V2NativeTheme.hex(0x202735))
+                        Circle().strokeBorder(V2NativeTheme.hex(0x434e61))
+                        if feed.isLoading {
+                            ProgressView().tint(V2NativeTheme.text)
+                        } else {
+                            Text("↻").font(.system(size: 26)).foregroundStyle(V2NativeTheme.text)
+                        }
+                    }.frame(width: 42, height: 42)
+                        .shadow(color: .black.opacity(0.5), radius: 8, y: 3)
+                }.buttonStyle(.plain)
+                .disabled(feed.isLoading)
+                .accessibilityLabel(news ? "Actualizar noticias" : "Actualizar tendencias")
+                .padding(12)
+            }
+        }
+        .background(V2NativeTheme.base.ignoresSafeArea())
+        .preferredColorScheme(.dark)
+        .task { await refresh() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active {
+                Task {
+                    await feed.refreshIfStale(interval: 180)
+                    await feed.refreshSharedMarks()
+                }
+            }
+        }
+        .onOpenURL { url in
+            guard url.scheme == "ttactualidad" else { return }
+            if url.host == "listas" { showLegacy = true }
+            else { news = url.host == "noticias" }
+        }
+        .onReceive(quickActions.$request) { request in
+            if request != nil { showLegacy = true }
+        }
+        .sheet(isPresented: $showBOL) {
+            V2NativeBulletinSheet(items: feed.items).preferredColorScheme(.dark)
+        }
+        .sheet(isPresented: $showPU) {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack {
+                    Text("Publicaciones · últimas 24 horas").font(.headline)
+                    Spacer()
+                    Button("Cerrar") { showPU = false }
+                }
+                Text("Registro manual al pulsar PU. No implica una publicación automática.")
+                    .font(.subheadline).foregroundStyle(V2NativeTheme.muted)
+                Text("El contador compartido no está disponible. No se han recuperado ni modificado tus publicaciones.")
+                    .font(.subheadline).foregroundStyle(V2NativeTheme.muted)
+                Spacer()
+            }.padding(20).background(V2NativeTheme.header)
+                .presentationDetents([.medium])
+        }
+        .sheet(isPresented: $showInfo, onDismiss: {
+            if openLegacyAfterInfo { openLegacyAfterInfo = false; showLegacy = true }
+        }) {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack {
+                    Text("TTActualidad V2").font(.headline)
+                    Spacer()
+                    Button("Cerrar") { showInfo = false }
+                }
+                Text("Interfaz V2 nativa. Tendencias disponibles desde la copia de GitHub; R, PU, Noticias privadas y BOL requieren una conexión autorizada al servidor original.")
+                    .font(.subheadline).foregroundStyle(V2NativeTheme.muted)
+                Button("Abrir aplicación anterior") {
+                    openLegacyAfterInfo = true
+                    showInfo = false
+                }.buttonStyle(V2NativeChipStyle())
+                Spacer()
+            }.padding(20).background(V2NativeTheme.header)
+                .presentationDetents([.medium])
+        }
+        .fullScreenCover(isPresented: $showLegacy) {
+            VStack(spacing: 0) {
+                Button("← Volver a V2") { showLegacy = false }
+                    .buttonStyle(.plain).foregroundStyle(V2NativeTheme.text)
+                    .frame(maxWidth: .infinity, minHeight: 36)
+                    .background(V2NativeTheme.header)
+                TTDashboard()
+            }
+        }
+    }
+
+    @State private var openLegacyAfterInfo = false
+
+    private var header: some View {
+        HStack(spacing: 6) {
+            Button {
+                showInfo = true
+            } label: {
+                Text(news ? "Noticias · sin conexión" :
+                     (feed.radarAt.map { "Radar · " + V2NativeTheme.stamp($0) } ?? "Radar · cargando…"))
+                    .font(.system(size: 11))
+                    .foregroundStyle(V2NativeTheme.hex(0xb4c3d4))
+                    .lineLimit(2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }.buttonStyle(.plain)
+                .accessibilityHint("Información y acceso a la aplicación anterior")
+            Button("BOL") { showBOL = true }
+                .buttonStyle(V2NativeChipStyle(fill: V2NativeTheme.hex(0x154349),
+                                               edge: V2NativeTheme.hex(0x67bec1),
+                                               ink: V2NativeTheme.hex(0xc9ffff), height: 33))
+            Button("PU · — / 24 h") { showPU = true }
+                .buttonStyle(V2NativeChipStyle(fill: V2NativeTheme.hex(0x214439),
+                                               edge: V2NativeTheme.hex(0x488e73),
+                                               ink: V2NativeTheme.hex(0xb9ffe1), height: 33))
+        }
+        .padding(.horizontal, 12).frame(minHeight: 51)
+        .background(V2NativeTheme.header)
+        .overlay(alignment: .bottom) { Rectangle().fill(V2NativeTheme.hex(0x384250)).frame(height: 1) }
+    }
+
+    private var tabs: some View {
+        HStack(spacing: 4) {
+            tab("Tendencias", selected: !news) { news = false }
+            tab("Noticias", selected: news) { news = true }
+            Spacer(minLength: 2)
+            TimelineView(.periodic(from: .now, by: 15)) { context in
+                counter("Tend. " + (feed.unreviewedCount(now: context.date).map { String($0) } ?? "—") + "/30",
+                        fill: 0x1b3146, edge: 0x487196, ink: 0xc7e8ff)
+            }
+            counter("Not. —", fill: 0x3a2a18, edge: 0x9b713f, ink: 0xffe5b4)
+        }
+        .padding(.horizontal, 9).padding(.vertical, 8)
+        .background(V2NativeTheme.navigation)
+        .overlay(alignment: .bottom) { Rectangle().fill(V2NativeTheme.border).frame(height: 1) }
+    }
+
+    private func tab(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title).font(.system(size: 12, weight: .bold))
+                .foregroundStyle(V2NativeTheme.hex(selected ? 0xedf5ff : 0xaab7c9))
+                .padding(.horizontal, 8).padding(.vertical, 8)
+                .background(selected ? V2NativeTheme.hex(0x243348) : Color.clear,
+                            in: RoundedRectangle(cornerRadius: 9))
+        }.buttonStyle(.plain)
+    }
+
+    private func counter(_ text: String, fill: UInt32, edge: UInt32, ink: UInt32) -> some View {
+        Text(text).font(.system(size: 10, weight: .heavy)).monospacedDigit()
+            .foregroundStyle(V2NativeTheme.hex(ink))
+            .padding(.horizontal, 6).padding(.vertical, 6)
+            .background(V2NativeTheme.hex(fill), in: Capsule())
+            .overlay(Capsule().strokeBorder(V2NativeTheme.hex(edge)))
+            .fixedSize(horizontal: true, vertical: false)
+    }
+
+    private var newsPanel: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            TextField("Buscar por titular o fuente…", text: $newsQuery)
+                .font(.system(size: 15))
+                .padding(13).background(V2NativeTheme.hex(0x131b27), in: RoundedRectangle(cornerRadius: 10))
+                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(V2NativeTheme.hex(0x354358)))
+                .disabled(true)
+            Text("Noticias del radar verificadas").font(.system(size: 11))
+                .foregroundStyle(V2NativeTheme.hex(0x879ab4))
+            Text("No se ha podido cargar la lista privada de Noticias de V2. Falta la conexión autorizada al servidor original.")
+                .font(.system(size: 14))
+                .foregroundStyle(V2NativeTheme.hex(0xffd4da))
+                .padding(13).frame(maxWidth: .infinity, alignment: .leading)
+                .background(V2NativeTheme.hex(0x3e242a), in: RoundedRectangle(cornerRadius: 10))
+            Text("No se mezclan noticias de la aplicación anterior ni se muestran registros cuya supresión no se pueda verificar.")
+                .font(.caption).foregroundStyle(V2NativeTheme.muted)
+            Button("Abrir aplicación anterior") { showLegacy = true }
+                .buttonStyle(V2NativeChipStyle())
+        }.padding(12).frame(maxWidth: .infinity, alignment: .leading)
+            .background(V2NativeTheme.hex(0x0d1118))
+    }
+
+    private func refresh() async {
+        await feed.refresh()
+        await feed.refreshSharedMarks()
+    }
+}
+
+private struct V2NativeBulletinSheet: View {
+    let items: [V2TrendRecord]
+    @Environment(\.dismiss) private var dismiss
+    @State private var selection = Set<String>()
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("Boletín manual · BOL").font(.system(size: 18, weight: .bold))
+                Spacer()
+                Button("Cerrar") { dismiss() }.buttonStyle(V2NativeChipStyle())
+            }
+            Text("Selecciona las tendencias del Top 30 sobre las que quieras preparar noticias. No se publicará nada en X.")
+                .font(.system(size: 14)).foregroundStyle(V2NativeTheme.muted)
+            Text("Vista previa de la selección. BOL no puede enviarse hasta verificar el estado y la selección en el servidor original.")
+                .font(.system(size: 13)).foregroundStyle(V2NativeTheme.hex(0xa8e7ec))
+            ScrollView {
+                LazyVStack(spacing: 5) {
+                    ForEach(items) { item in
+                        Button {
+                            if !selection.insert(item.id).inserted { selection.remove(item.id) }
+                        } label: {
+                            HStack(spacing: 10) {
+                                Image(systemName: selection.contains(item.id) ? "checkmark.square.fill" : "square")
+                                    .foregroundStyle(V2NativeTheme.hex(0x4fcbbb))
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text("#\(item.rank) · \(item.name)").font(.system(size: 15, weight: .semibold))
+                                    Text(item.status == "explicada" ? "Explicada" : "Sin explicación actual")
+                                        .font(.system(size: 12)).foregroundStyle(V2NativeTheme.muted)
+                                }
+                                Spacer()
+                            }.padding(10).background(V2NativeTheme.hex(0x1a2b40), in: RoundedRectangle(cornerRadius: 9))
+                        }.buttonStyle(.plain)
+                    }
+                }
+            }
+            HStack {
+                Button("Seleccionar todas") { selection = Set(items.map(\.id)) }
+                Button("Quitar selección") { selection.removeAll() }
+            }.buttonStyle(V2NativeChipStyle())
+            Divider()
+            HStack {
+                Text("\(selection.count) seleccionadas").font(.caption)
+                Spacer()
+                Button("Generar boletín") {}.buttonStyle(V2NativeChipStyle(fill: V2NativeTheme.hex(0x146357)))
+                    .disabled(true)
+            }
+        }.padding(14).background(V2NativeTheme.hex(0x152031))
+    }
+}
