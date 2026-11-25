@@ -89,9 +89,9 @@ def tick(path, top, now, status, enqueue, *, save=write_private, new_id=lambda: 
     state = {**state, "intent": {"id": ticket, "decision": decision}}
     save(path, state)  # Intent precedes network call.
     receipt = enqueue(ticket, decision["reason"], captured)
-    if receipt.get("state") == "BUSY":
+    if receipt.get("state") in {"BUSY", "STALE"}:
         save(path, {**state, "intent": None})
-        return {"state": "BUSY", "pending": len(state["pending"])}
+        return {"state": receipt["state"], "pending": len(state["pending"])}
     if receipt.get("request_id") != ticket or receipt.get("state") != "QUEUED":
         raise ValueError("BOL_AUTO_CLAIM_UNCONFIRMED")
     state = {**claimed(state, ticket, decision), "intent": None}
@@ -138,8 +138,16 @@ def main():
                     current = request_json(CONTROL, token=token, timeout=18)
                     if current.get("request_id") == ticket:
                         return current
-                    if current.get("state") in {"QUEUED","RUNNING"}:
+                    try:
+                        rejection = json.loads(exc.read(4096))
+                    except (ValueError, OSError):
+                        rejection = {}
+                    # Only explicitly documented pre-commit rejections allow
+                    # another ticket; an ambiguous/lost response remains fenced.
+                    if rejection.get("error") == "bulletin_already_requested":
                         return {"state":"BUSY"}
+                    if rejection.get("error") == "auto_snapshot_outdated":
+                        return {"state":"STALE"}
                 raise
         print(json.dumps(tick(path, top, now, status, enqueue)))
     finally:
