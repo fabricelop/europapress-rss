@@ -41,3 +41,7 @@ Corrección de expresión SwiftUI en lectura de imagen. Acciones PU, RE-X, REI-I
 ### Build 115
 
 RE-X para incidencias usa /api/incident-rex, según el estado editorial exacto permitido por el servidor. P-IA de Noticias usa /api/news-master-image/<id> autenticada, valida identidad, tamaño y MIME, y verifica prefijo SHA de imágenes fijadas; no descarga directamente el enlace bruto. Compartir manual, sin PU automático. Pegar IA pendiente de integrar el ticket de un solo uso y comprobar la lectura de imágenes manuales. CI y prueba real pendientes. No se altera producción.
+
+### Build 116 (experimental, pendiente de CI)
+
+Pegar IA: portapapeles o archivo PNG/JPEG/WebP, vista previa y confirmación; exacta revisión, catálogo original validado, ticket de 5 minutos, desactivar visibilidad V1/RSS y comprobar estado privado, enviar bytes y ticket de un solo uso al mismo endpoint Site que usa la web (sin contraseña/cookie); verificar recibo, catálogo, MIME y SHA256 tras guardar. No reenviar automáticamente. Las imágenes manuales se asocian solo en sesión autenticada con flags válidos, comprobación privada antes y después de recuperar el raster. No cambiar radar, D1, Worker, Sites ni automatizaciones. No se ha probado una subida real; los límites y errores de servicio podrían impedirla. Sin persistencia BOL desde chat, sin deduplicación duradera de PU tras reiniciar.

@@ -27,6 +27,7 @@ struct V2TrendRecord: Identifiable {
     let reInProgress: Bool
     let imageIncident: Bool
     let imageInProgress: Bool
+    let manualImage: V2ManualImageRecord?
 
     var isExplained: Bool { !explanation.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     var isWorking: Bool { ["en_elaboracion", "in_progress"].contains(status) }
@@ -90,7 +91,7 @@ enum V2TrendFeed {
         return entries
     }
 
-    static func decode(_ data: Data, images: [String: ImageEntry]) throws -> ([V2TrendRecord], Date?) {
+    static func decode(_ data: Data, images: [String: ImageEntry], manual: [String: V2ManualImageRecord] = [:]) throws -> ([V2TrendRecord], Date?) {
         guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any],
               let raw = root["items"] as? [[String: Any]],
               raw.count <= 30 else { throw FeedError.invalid }
@@ -100,7 +101,12 @@ enum V2TrendFeed {
                   let rank = row["rank"] as? Int, (1...30).contains(rank),
                   let revision = row["revision"] as? Int, revision >= 1,
                   let name = row["name"] as? String, !name.isEmpty else { return nil }
-            let imageAvailable = row["image_available"] as? Bool ?? false
+            let manualImage = manual[id + ":" + String(revision)]
+            let privateFlagsVerified = row["public_image_visible"] as? Bool != nil
+            let manualReady = privateFlagsVerified && row["status"] as? String == "explicada" &&
+                row["image_suppressed"] as? Bool != true && row["re_in_progress"] as? Bool != true &&
+                manualImage?.valid == true
+            let imageAvailable = row["image_available"] as? Bool == true || manualReady
             let chat = URL(string: row["chat_url"] as? String ?? "")
             let safeChat = chat?.scheme == "https" && chat?.host == "chatgpt.com" ? chat : nil
             return V2TrendRecord(
@@ -122,7 +128,8 @@ enum V2TrendFeed {
                 imageSuppressed: row["image_suppressed"] as? Bool == true,
                 reInProgress: row["re_in_progress"] as? Bool == true,
                 imageIncident: row["image_incident_available"] as? Bool == true,
-                imageInProgress: row["image_in_progress"] as? Bool == true
+                imageInProgress: row["image_in_progress"] as? Bool == true,
+                manualImage: manualReady ? manualImage : nil
             )
         }
         guard entries.count == raw.count else { throw FeedError.invalid }
@@ -359,7 +366,8 @@ final class V2TrendsFallbackStore: ObservableObject {
         if let original, original.authenticated {
             do {
                 let top = try await original.ranking()
-                let parsed = try V2TrendFeed.decode(top, images: [:])
+                let catalog = await original.refreshManualCatalog()
+                let parsed = try V2TrendFeed.decode(top, images: [:], manual: catalog)
                 guard original.authenticated, parsed.0.count == 30 else { throw V2TrendFeed.FeedError.invalid }
                 items = parsed.0
                 radarAt = parsed.1
@@ -441,6 +449,7 @@ struct V2TrendsFallbackView: View {
     @State private var message = ""
     @State private var trendConfirmation: TrendConfirmation?
     @State private var reXItem: V2TrendRecord?
+    @State private var pasteItem: V2TrendRecord?
     @State private var reXHints = ""
     private struct TrendConfirmation: Identifiable {
         let item: V2TrendRecord
@@ -560,6 +569,15 @@ struct V2TrendsFallbackView: View {
                     }.disabled(!(10...1200).contains(reXHints.trimmingCharacters(in: .whitespacesAndNewlines).count))
                 }
             }.padding().presentationDetents([.medium])
+        }
+        .sheet(item: $pasteItem) { item in
+            if let session = feed.original, session.authenticated {
+                V2ManualImageSheet(session: session, item: item) {
+                    await feed.refresh()
+                    await feed.refreshSharedMarks()
+                    message = "Imagen asociada y verificada en V2."
+                }
+            }
         }
         .sheet(item: $manualXPhotoShare) { share in
             TTManualXPhotoShareSheet(text: share.text, image: share.image)
@@ -753,7 +771,9 @@ struct V2TrendsFallbackView: View {
                             .disabled(!item.isExplained)
                         HStack {
                             Button("GPT IMA") { if let url = URL(string: "https://chatgpt.com/images/") { openURL(url) } }
-                            Button("Pegar IA") {}.disabled(true)
+                            Button("Pegar IA") { pasteItem = item }
+                                .disabled(!feed.hasOriginalRanking || feed.isLoading || feed.markPending ||
+                                          feed.original?.canSaveManualImage(item) != true)
                         }
                     }.buttonStyle(V2NativeChipStyle())
                 }

@@ -23,6 +23,8 @@ final class V2OriginalSession: ObservableObject, V2SharedMarksProvider {
     @Published private(set) var actionBusy = false
     private var revisions: [String: Int] = [:]
     private var submitted = Set<String>()
+    private var manualCatalog: [String: V2ManualImageRecord]?
+    private var manualCatalogAt: Date?
 
     typealias Transport = (URLRequest) async throws -> (Data, URLResponse)
     private let transport: Transport
@@ -67,6 +69,8 @@ final class V2OriginalSession: ObservableObject, V2SharedMarksProvider {
         publicationCount = nil
         newsPublicationCount = nil
         newsPage = nil
+        manualCatalog = nil
+        manualCatalogAt = nil
         newsNotice = "Noticias privadas no disponibles."
     }
 
@@ -305,6 +309,19 @@ final class V2OriginalSession: ObservableObject, V2SharedMarksProvider {
               (1...100000).contains(item.revision),
               let stamp = entries[item.id], V2TrendFeed.date(stamp) == item.enteredAt,
               let rankedAt, Date().timeIntervalSince(rankedAt) <= 180 else { throw Failure.staleRanking }
+        if let manual = item.manualImage {
+            guard manualCatalog?[manual.key] == manual,
+                  item.publicImageVisible != nil, !item.imageSuppressed, !item.reInProgress else {
+                throw Failure.staleRanking
+            }
+            try await checkManualState(item, stamp: stamp)
+            let data = try await readManualAsset(manual)
+            try await checkManualState(item, stamp: stamp)
+            guard authenticated, entries[item.id] == stamp, revisions[item.id] == item.revision else {
+                throw Failure.staleRanking
+            }
+            return data
+        }
         let (data, _) = try await exchange("/api/image/" + item.id + "?revision=" + String(item.revision), image: true)
         guard authenticated, entries[item.id] == stamp else { throw Failure.staleRanking }
         return data
@@ -458,5 +475,147 @@ final class V2OriginalSession: ObservableObject, V2SharedMarksProvider {
             $0.id == item.id && $0.image_url == imageURL && $0.published_at == nil
         }) == true else { throw Failure.staleRanking }
         return data
+    }
+
+    // Same two fixed origins as the existing V2 web. The public Site receives
+    // only a one-use ticket and selected image, never the V2 session cookie.
+    private func siteExchange(_ path: String, upload: Data? = nil, boundary: String? = nil,
+                              image: Bool = false) async throws -> (Data, HTTPURLResponse) {
+        guard authenticated,
+              path == "/api/manual-v2-image/catalog" || path == "/api/manual-v2-image" ||
+              (image && path.hasPrefix("/images/v2-manual/")),
+              let url = URL(string: V2ManualImageRecord.site + path) else { throw Failure.unauthorized }
+        let current = generation
+        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 25)
+        request.setValue(image ? "image/png, image/jpeg, image/webp" : "application/json", forHTTPHeaderField: "Accept")
+        request.setValue("no-store", forHTTPHeaderField: "Cache-Control")
+        if let upload, let boundary {
+            request.httpMethod = "POST"
+            request.setValue("multipart/form-data; boundary=" + boundary, forHTTPHeaderField: "Content-Type")
+            request.httpBody = upload
+        }
+        let (data, response) = try await transport(request)
+        guard current == generation, authenticated,
+              let http = response as? HTTPURLResponse, http.url == url,
+              [200, 201].contains(http.statusCode),
+              !data.isEmpty, data.count <= (image ? 8_388_608 : 4_000_000) else {
+            throw Failure.invalidResponse
+        }
+        if !image && http.mimeType?.lowercased() != "application/json" { throw Failure.invalidResponse }
+        return (data, http)
+    }
+
+    func refreshManualCatalog() async -> [String: V2ManualImageRecord] {
+        manualCatalog = nil
+        manualCatalogAt = nil
+        do {
+            let (data, _) = try await siteExchange("/api/manual-v2-image/catalog")
+            let catalog = try V2ManualImageRecord.catalog(data)
+            guard authenticated else { return [:] }
+            manualCatalog = catalog
+            manualCatalogAt = Date()
+            return catalog
+        } catch { return [:] }
+    }
+
+    func canSaveManualImage(_ item: V2TrendRecord) -> Bool {
+        let key = item.id + ":" + String(item.revision)
+        guard authenticated, !busy, !actionBusy,
+              revisions[item.id] == item.revision,
+              let stamp = entries[item.id], let entered = item.enteredAt,
+              V2TrendFeed.date(stamp) == entered,
+              let rankedAt, Date().timeIntervalSince(rankedAt) <= 120,
+              let manualCatalog, let manualCatalogAt, Date().timeIntervalSince(manualCatalogAt) <= 120,
+              manualCatalog[key] == nil,
+              item.status == "explicada", item.publicImageVisible != nil,
+              !item.reInProgress, !item.imageSuppressed, !item.imageAvailable,
+              !item.imageInProgress, !submitted.contains(key + ":manual") else { return false }
+        return true
+    }
+
+    private func checkManualState(_ item: V2TrendRecord, stamp: String, requireNoImage: Bool = false,
+                                  requirePrivate: Bool = false) async throws {
+        let (fresh, _) = try await exchange("/api/state/web-top30.json")
+        let root = try object(fresh)
+        guard root["project"] as? String == "ttactualidad-v2",
+              let rows = root["items"] as? [[String: Any]],
+              let captured = V2TrendFeed.date(root["captured_at"] as? String),
+              (-30.0...2700.0).contains(Date().timeIntervalSince(captured)),
+              rows.contains(where: { row in
+                  row["trend_id"] as? String == item.id &&
+                  row["revision"] as? Int == item.revision &&
+                  row["entered_top30_at"] as? String == stamp &&
+                  row["status"] as? String == "explicada" &&
+                  row["public_image_visible"] as? Bool != nil &&
+                  row["image_suppressed"] as? Bool != true &&
+                  row["re_in_progress"] as? Bool != true &&
+                  (!requireNoImage || (row["image_available"] as? Bool != true &&
+                      row["image_in_progress"] as? Bool != true)) &&
+                  (!requirePrivate || row["public_image_visible"] as? Bool == false)
+              }) else { throw Failure.staleRanking }
+    }
+
+    private func readManualAsset(_ record: V2ManualImageRecord) async throws -> Data {
+        guard record.valid else { throw Failure.invalidResponse }
+        let path = String(record.image_url.dropFirst(V2ManualImageRecord.site.count))
+        let (data, response) = try await siteExchange(path, image: true)
+        guard response.mimeType?.lowercased() == record.mime,
+              V2ManualImageRecord.format(data) == record.mime,
+              V2ManualImageRecord.digest(data) == record.sha256 else { throw Failure.invalidResponse }
+        return data
+    }
+
+    func saveManualImage(_ item: V2TrendRecord, data: Data) async throws {
+        guard canSaveManualImage(item), let stamp = entries[item.id],
+              let mime = V2ManualImageRecord.format(data),
+              let ext = V2ManualImageRecord.suffixes[mime] else { throw Failure.staleRanking }
+        actionBusy = true
+        defer { actionBusy = false }
+        let hash = V2ManualImageRecord.digest(data)
+        let key = item.id + ":" + String(item.revision)
+        try await checkManualState(item, stamp: stamp, requireNoImage: true)
+        let latest = await refreshManualCatalog()
+        guard manualCatalog != nil, latest[key] == nil else { throw Failure.staleRanking }
+        let (claim, _) = try await exchange("/api/manual-image-ticket", body: [
+            "trend_id": item.id, "revision": item.revision, "sha256": hash, "mime": mime, "bytes": data.count
+        ])
+        let ticketReply = try object(claim)
+        guard ticketReply["ok"] as? Bool == true, ticketReply["trend_id"] as? String == item.id,
+              ticketReply["revision"] as? Int == item.revision,
+              let ticket = ticketReply["ticket"] as? String,
+              ticket.range(of: #"^[A-Za-z0-9_-]{43}$"#, options: .regularExpression) != nil,
+              let expiry = ticketReply["expires_at_ms"] as? Double,
+              expiry / 1000 > Date().timeIntervalSince1970 else { throw Failure.unconfirmed }
+        let (visibility, _) = try await exchange("/api/image-visibility", body: [
+            "trend_id": item.id, "revision": item.revision, "scope": "public", "visible": false
+        ])
+        let flags = try object(visibility)
+        guard flags["ok"] as? Bool == true, flags["trend_id"] as? String == item.id,
+              flags["revision"] as? Int == item.revision, flags["scope"] as? String == "public",
+              flags["visible"] as? Bool == false else { throw Failure.unconfirmed }
+        try await checkManualState(item, stamp: stamp, requireNoImage: true, requirePrivate: true)
+        let boundary = "TTActualidad-" + UUID().uuidString
+        var form = Data()
+        for (name, value) in [("ticket", ticket), ("trend_id", item.id), ("revision", String(item.revision))] {
+            form.append(Data("--\(boundary)\r\nContent-Disposition: form-data; name=\"\(name)\"\r\n\r\n\(value)\r\n".utf8))
+        }
+        form.append(Data("--\(boundary)\r\nContent-Disposition: form-data; name=\"image\"; filename=\"imagen.\(ext)\"\r\nContent-Type: \(mime)\r\n\r\n".utf8))
+        form.append(data)
+        form.append(Data("\r\n--\(boundary)--\r\n".utf8))
+        // A failed response may still represent an uploaded image. Never
+        // automatically send a second ticket or retry this revision.
+        submitted.insert(key + ":manual")
+        let (saved, _) = try await siteExchange("/api/manual-v2-image", upload: form, boundary: boundary)
+        let reply = try object(saved)
+        guard let row = reply["image"] as? [String: Any] else { throw Failure.unconfirmed }
+        let record = try JSONDecoder().decode(V2ManualImageRecord.self,
+                       from: JSONSerialization.data(withJSONObject: row))
+        guard record.valid, record.key == key, record.sha256 == hash, record.mime == mime else {
+            throw Failure.unconfirmed
+        }
+        let readback = await refreshManualCatalog()
+        guard readback[key] == record else { throw Failure.unconfirmed }
+        _ = try await readManualAsset(record)
+        try await checkManualState(item, stamp: stamp, requirePrivate: true)
     }
 }
