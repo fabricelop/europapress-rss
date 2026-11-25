@@ -205,6 +205,14 @@ enum V2MobileRePrompt {
     }
 }
 
+// Only an explicitly approved, authenticated integration may implement this
+// interface. No public GitHub feed, local defaults, proxy or admin token.
+@MainActor
+protocol V2SharedMarksProvider {
+    func read() async throws -> V2SharedMarkPolicy.Snapshot
+    func set(_ request: V2SharedMarkPolicy.Request) async throws -> V2SharedMarkPolicy.Receipt
+}
+
 @MainActor
 final class V2TrendsFallbackStore: ObservableObject {
     @Published private(set) var items: [V2TrendRecord] = []
@@ -213,13 +221,86 @@ final class V2TrendsFallbackStore: ObservableObject {
     @Published private(set) var isLoading = false
     @Published private(set) var isCached = true
     @Published private(set) var notice = "Cargando Top 30 de V2 desde GitHub…"
+    @Published private(set) var sharedMarks: V2SharedMarkPolicy.Snapshot?
+    @Published private(set) var markPending = false
+    @Published private(set) var markNotice = "R compartida: conexión autorizada pendiente."
+    private let marksProvider: (any V2SharedMarksProvider)?
+    private var marksReading = false
+    private var markGeneration = 0
+
+    var canReadSharedMarks: Bool { marksProvider != nil }
+
+    private func episode(_ item: V2TrendRecord) -> V2SharedMarkPolicy.Episode {
+        .init(id: item.id, rank: item.rank, enteredAt: item.enteredAt)
+    }
+
+    func markState(_ item: V2TrendRecord, now: Date) -> V2SharedMarkPolicy.Mark {
+        guard !isCached else { return .unknown }
+        return V2SharedMarkPolicy.state(for: episode(item), snapshot: sharedMarks, now: now)
+    }
+
+    func unreviewedCount(now: Date) -> Int? {
+        guard !isCached else { return nil }
+        return V2SharedMarkPolicy.remaining(items.map { episode($0) }, snapshot: sharedMarks, now: now)
+    }
+
+    func refreshSharedMarks() async {
+        guard let marksProvider, !marksReading, !markPending else { return }
+        marksReading = true
+        let generation = markGeneration
+        defer { marksReading = false }
+        do {
+            let snapshot = try await marksProvider.read()
+            guard generation == markGeneration else { return }
+            guard snapshot.complete, Date().timeIntervalSince(snapshot.capturedAt) >= -30,
+                  Date().timeIntervalSince(snapshot.capturedAt) <= 120 else {
+                sharedMarks = nil
+                markNotice = "R compartida: respuesta incompleta o caducada."
+                return
+            }
+            sharedMarks = snapshot
+            markNotice = "R compartida: estado confirmado."
+        } catch {
+            guard generation == markGeneration else { return }
+            sharedMarks = nil
+            markNotice = "No se pudo verificar R compartida."
+        }
+    }
+
+    func toggleSharedMark(_ item: V2TrendRecord) async {
+        guard let marksProvider, !markPending, !marksReading, !isCached,
+              let enteredAt = item.enteredAt,
+              let current = items.first(where: { $0.id == item.id && $0.enteredAt == enteredAt }) else { return }
+        let state = markState(current, now: Date())
+        guard state != .unknown else { return }
+        let request = V2SharedMarkPolicy.Request(operationID: UUID(), trendID: item.id,
+                                                  enteredAt: enteredAt, marked: state == .unmarked)
+        markPending = true
+        markGeneration += 1
+        sharedMarks = nil
+        markNotice = "R: esperando confirmación de V2…"
+        defer { markPending = false }
+        do {
+            let receipt = try await marksProvider.set(request)
+            guard let confirmed = items.first(where: { $0.id == request.trendID && $0.enteredAt == request.enteredAt }),
+                  V2SharedMarkPolicy.confirms(receipt, request: request, episode: episode(confirmed), now: Date()) else {
+                markNotice = "R: resultado no confirmado. Actualiza antes de reintentar."
+                return
+            }
+            sharedMarks = receipt.snapshot
+            markNotice = request.marked ? "R guardada en V2." : "R retirada de V2."
+        } catch {
+            markNotice = "R: resultado no confirmado. Actualiza antes de reintentar."
+        }
+    }
 
     private var imageIndex: [String: V2TrendFeed.ImageEntry] = [:]
     private let cacheRoot = FileManager.default.urls(for: .cachesDirectory,
                                                      in: .userDomainMask)[0]
         .appendingPathComponent("TTActualidadV2Fallback", isDirectory: true)
 
-    init() {
+    init(marksProvider: (any V2SharedMarksProvider)? = nil) {
+        self.marksProvider = marksProvider
         if let data = try? Data(contentsOf: cacheRoot.appendingPathComponent("images.json")),
            let decoded = try? JSONDecoder().decode([String: V2TrendFeed.ImageEntry].self, from: data) {
             imageIndex = decoded
@@ -338,6 +419,20 @@ struct V2TrendsFallbackView: View {
 
             Text(feed.notice)
                 .font(.caption).foregroundStyle(feed.isCached ? Color.orange : TTTheme.muted)
+            TimelineView(.periodic(from: .now, by: 15)) { context in
+                HStack {
+                    Text("Tend. " + (feed.unreviewedCount(now: context.date).map { String($0) } ?? "—") + "/30")
+                        .font(.caption.weight(.semibold))
+                    Spacer()
+                    Button("Actualizar R") {
+                        Task { await feed.refreshSharedMarks() }
+                    }
+                    .font(.caption)
+                    .disabled(!feed.canReadSharedMarks || feed.markPending)
+                }
+            }
+            Text(feed.markNotice)
+                .font(.caption).foregroundStyle(TTTheme.muted)
             TextField("Buscar en V2", text: $search)
                 .textFieldStyle(.roundedBorder)
                 .autocorrectionDisabled()
@@ -370,7 +465,10 @@ struct V2TrendsFallbackView: View {
                 }
             }
         }
-        .task { await feed.refreshIfStale(interval: 180) }
+        .task {
+            await feed.refreshIfStale(interval: 180)
+            await feed.refreshSharedMarks()
+        }
         .sheet(item: $manualXPhotoShare) { share in
             TTManualXPhotoShareSheet(text: share.text, image: share.image)
         }
@@ -408,13 +506,36 @@ struct V2TrendsFallbackView: View {
                         Image(systemName: "photo.fill").foregroundStyle(TTTheme.teal)
                     }
                     if localMarks.contains(item.id) {
-                        Image(systemName: "flag.fill").foregroundStyle(.red)
+                        Image(systemName: "flag.fill").foregroundStyle(.orange).accessibilityLabel("Marca local, no sincronizada")
                     }
                     Image(systemName: expandedID == item.id ? "chevron.up" : "chevron.down")
                         .foregroundStyle(TTTheme.muted)
                 }
             }
             .buttonStyle(.plain)
+            TimelineView(.periodic(from: .now, by: 15)) { context in
+                let state = feed.markState(item, now: context.date)
+                HStack {
+                    Button {
+                        Task { await feed.toggleSharedMark(item) }
+                    } label: {
+                        Text("R")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(state == .marked ? Color.white : Color.red)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 5)
+                            .background(state == .marked ? Color.red : Color.clear,
+                                        in: RoundedRectangle(cornerRadius: 6))
+                            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Color.red.opacity(0.5)))
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(!feed.canReadSharedMarks || state == .unknown || feed.markPending)
+                    .accessibilityLabel(state == .unknown ? "R compartida desconocida" : (state == .marked ? "Quitar R compartida" : "Marcar R compartida"))
+                    Text(state == .unknown ? "Estado R no verificado" : (state == .marked ? "Revisada" : "Sin R"))
+                        .font(.caption2).foregroundStyle(TTTheme.muted)
+                    Spacer()
+                }
+            }
             if expandedID == item.id {
                 Text("V2 · Revisión " + String(item.revision))
                     .font(.caption2.weight(.medium)).foregroundStyle(TTTheme.teal)

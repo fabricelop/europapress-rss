@@ -12,11 +12,34 @@ enum V2SharedMarkPolicy {
     struct Snapshot {
         let capturedAt: Date
         let marks: [String: Date]
+        // Complete coverage is an assertion by the authenticated provider,
+        // not inferred from an empty list or from a public ranking file.
+        let complete: Bool
+    }
+
+    struct Request: Equatable {
+        let operationID: UUID
+        let trendID: String
+        let enteredAt: Date
+        let marked: Bool
+    }
+
+    struct Receipt {
+        let request: Request
+        let persisted: Bool
+        let snapshot: Snapshot
+    }
+
+    static func confirms(_ receipt: Receipt, request: Request, episode: Episode, now: Date) -> Bool {
+        guard receipt.persisted, receipt.request == request,
+              episode.id == request.trendID, episode.enteredAt == request.enteredAt else { return false }
+        return state(for: episode, snapshot: receipt.snapshot, now: now) ==
+            (request.marked ? .marked : .unmarked)
     }
 
     static func state(for episode: Episode, snapshot: Snapshot?, now: Date,
                       maxAge: TimeInterval = 120) -> Mark {
-        guard let snapshot, let entered = episode.enteredAt,
+        guard let snapshot, snapshot.complete, let entered = episode.enteredAt,
               now.timeIntervalSince(snapshot.capturedAt) >= -30,
               now.timeIntervalSince(snapshot.capturedAt) <= maxAge,
               entered <= snapshot.capturedAt else { return .unknown }
