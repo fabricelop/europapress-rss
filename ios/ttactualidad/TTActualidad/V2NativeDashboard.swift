@@ -45,7 +45,15 @@ struct V2NativeChipStyle: ButtonStyle {
 }
 
 struct V2NativeDashboard: View {
-    @StateObject private var feed = V2TrendsFallbackStore()
+    @StateObject private var original: V2OriginalSession
+    @StateObject private var feed: V2TrendsFallbackStore
+    @State private var password = ""
+
+    @MainActor init() {
+        let session = V2OriginalSession()
+        _original = StateObject(wrappedValue: session)
+        _feed = StateObject(wrappedValue: V2TrendsFallbackStore(original: session))
+    }
     @ObservedObject private var quickActions = HomeQuickActionRouter.shared
     @State private var news = false
     @State private var showBOL = false
@@ -87,12 +95,27 @@ struct V2NativeDashboard: View {
         }
         .background(V2NativeTheme.base.ignoresSafeArea())
         .preferredColorScheme(.dark)
-        .task { await refresh() }
+        .task {
+            await refresh()
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(100))
+                guard !Task.isCancelled else { break }
+                if original.authenticated && scenePhase == .active {
+                    await refresh()
+                }
+            }
+        }
+        .onChange(of: original.authenticated) { _, authenticated in
+            if !authenticated {
+                feed.invalidateOriginal()
+                Task { await feed.refresh() }
+            }
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 Task {
-                    await feed.refreshIfStale(interval: 180)
-                    await feed.refreshSharedMarks()
+                    if original.authenticated { await refresh() }
+                    else { await feed.refreshIfStale(interval: 180) }
                 }
             }
         }
@@ -116,13 +139,14 @@ struct V2NativeDashboard: View {
                 }
                 Text("Registro manual al pulsar PU. No implica una publicación automática.")
                     .font(.subheadline).foregroundStyle(V2NativeTheme.muted)
-                Text("El contador compartido no está disponible. No se han recuperado ni modificado tus publicaciones.")
+                Text(original.publicationCount.map { "\($0) publicaciones registradas en V2 · últimas 24 horas." } ?? "El contador compartido no está disponible.")
                     .font(.subheadline).foregroundStyle(V2NativeTheme.muted)
                 Spacer()
             }.padding(20).background(V2NativeTheme.header)
                 .presentationDetents([.medium])
         }
         .sheet(isPresented: $showInfo, onDismiss: {
+            password = ""
             if openLegacyAfterInfo { openLegacyAfterInfo = false; showLegacy = true }
         }) {
             VStack(alignment: .leading, spacing: 16) {
@@ -131,8 +155,35 @@ struct V2NativeDashboard: View {
                     Spacer()
                     Button("Cerrar") { showInfo = false }
                 }
-                Text("Interfaz V2 nativa. Tendencias disponibles desde la copia de GitHub; R, PU, Noticias privadas y BOL requieren una conexión autorizada al servidor original.")
+                Text(original.notice)
                     .font(.subheadline).foregroundStyle(V2NativeTheme.muted)
+                if original.authenticated {
+                    Button("Cerrar sesión privada") {
+                        Task {
+                            await original.logout()
+                            feed.invalidateOriginal()
+                            await feed.refresh()
+                        }
+                    }.buttonStyle(V2NativeChipStyle()).disabled(original.busy)
+                } else {
+                    Text("Acceso al servidor V2 original. Introduce la misma contraseña de V2 solo desde un entorno autorizado. No se guarda en el iPhone.")
+                        .font(.caption).foregroundStyle(V2NativeTheme.muted)
+                    SecureField("Contraseña de V2", text: $password)
+                        .textContentType(.password)
+                        .textFieldStyle(.roundedBorder)
+                        .autocorrectionDisabled()
+                    Button(original.busy ? "Conectando…" : "Conectar con V2") {
+                        let entered = password
+                        password = ""
+                        Task {
+                            await original.login(entered)
+                            if original.authenticated { await refresh(); showInfo = false }
+                        }
+                    }.buttonStyle(V2NativeChipStyle())
+                    .disabled(original.busy || !(16...256).contains(password.count))
+                }
+                Text("R y contador PU utilizan el servidor original cuando está disponible. Las demás acciones privadas aún no están conectadas.")
+                    .font(.caption).foregroundStyle(V2NativeTheme.muted)
                 Button("Abrir aplicación anterior") {
                     openLegacyAfterInfo = true
                     showInfo = false
@@ -171,7 +222,7 @@ struct V2NativeDashboard: View {
                 .buttonStyle(V2NativeChipStyle(fill: V2NativeTheme.hex(0x154349),
                                                edge: V2NativeTheme.hex(0x67bec1),
                                                ink: V2NativeTheme.hex(0xc9ffff), height: 33))
-            Button("PU · — / 24 h") { showPU = true }
+            Button("PU · " + (original.publicationCount.map(String.init) ?? "—") + " / 24 h") { showPU = true }
                 .buttonStyle(V2NativeChipStyle(fill: V2NativeTheme.hex(0x214439),
                                                edge: V2NativeTheme.hex(0x488e73),
                                                ink: V2NativeTheme.hex(0xb9ffe1), height: 33))
@@ -241,6 +292,7 @@ struct V2NativeDashboard: View {
     private func refresh() async {
         await feed.refresh()
         await feed.refreshSharedMarks()
+        if original.authenticated { await original.refreshPublicationCount() }
     }
 }
 

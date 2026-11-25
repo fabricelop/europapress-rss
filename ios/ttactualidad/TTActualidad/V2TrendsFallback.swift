@@ -2,8 +2,8 @@ import Foundation
 import SwiftUI
 import UIKit
 
-// Read-only native fallback. It deliberately never calls the V1 action API,
-// the V2 private Worker, D1 or the Windows listeners.
+// GitHub fallback is read-only. The explicitly authenticated original session
+// is separate; private ranking and marks are never written to the fallback cache.
 struct V2TrendRecord: Identifiable {
     let id: String
     let revision: Int
@@ -229,27 +229,32 @@ final class V2TrendsFallbackStore: ObservableObject {
     @Published private(set) var markPending = false
     @Published private(set) var markNotice = "R compartida: conexión autorizada pendiente."
     private let marksProvider: (any V2SharedMarksProvider)?
+    private let original: V2OriginalSession?
+    @Published private(set) var hasOriginalRanking = false
     private var marksReading = false
     private var markGeneration = 0
 
-    var canReadSharedMarks: Bool { marksProvider != nil }
+    var canReadSharedMarks: Bool {
+        if let original { return original.authenticated && hasOriginalRanking && !isLoading }
+        return marksProvider != nil
+    }
 
     private func episode(_ item: V2TrendRecord) -> V2SharedMarkPolicy.Episode {
         .init(id: item.id, rank: item.rank, enteredAt: item.enteredAt)
     }
 
     func markState(_ item: V2TrendRecord, now: Date) -> V2SharedMarkPolicy.Mark {
-        guard !isCached else { return .unknown }
+        guard !isCached, canReadSharedMarks else { return .unknown }
         return V2SharedMarkPolicy.state(for: episode(item), snapshot: sharedMarks, now: now)
     }
 
     func unreviewedCount(now: Date) -> Int? {
-        guard !isCached else { return nil }
+        guard !isCached, canReadSharedMarks else { return nil }
         return V2SharedMarkPolicy.remaining(items.map { episode($0) }, snapshot: sharedMarks, now: now)
     }
 
     func refreshSharedMarks() async {
-        guard let marksProvider, !marksReading, !markPending else { return }
+        guard let marksProvider, canReadSharedMarks, !marksReading, !markPending else { return }
         marksReading = true
         let generation = markGeneration
         defer { marksReading = false }
@@ -272,7 +277,7 @@ final class V2TrendsFallbackStore: ObservableObject {
     }
 
     func toggleSharedMark(_ item: V2TrendRecord) async {
-        guard let marksProvider, !markPending, !marksReading, !isCached,
+        guard let marksProvider, canReadSharedMarks, !markPending, !marksReading, !isCached,
               let enteredAt = item.enteredAt,
               let current = items.first(where: { $0.id == item.id && $0.enteredAt == enteredAt }) else { return }
         let state = markState(current, now: Date())
@@ -303,8 +308,9 @@ final class V2TrendsFallbackStore: ObservableObject {
                                                      in: .userDomainMask)[0]
         .appendingPathComponent("TTActualidadV2Fallback", isDirectory: true)
 
-    init(marksProvider: (any V2SharedMarksProvider)? = nil) {
-        self.marksProvider = marksProvider
+    init(marksProvider: (any V2SharedMarksProvider)? = nil, original: V2OriginalSession? = nil) {
+        self.original = original
+        self.marksProvider = marksProvider ?? original
         if let data = try? Data(contentsOf: cacheRoot.appendingPathComponent("images.json")),
            let decoded = try? JSONDecoder().decode([String: V2TrendFeed.ImageEntry].self, from: data) {
             imageIndex = decoded
@@ -322,10 +328,43 @@ final class V2TrendsFallbackStore: ObservableObject {
         await refresh()
     }
 
+    func invalidateOriginal() {
+        guard hasOriginalRanking else { return }
+        hasOriginalRanking = false
+        sharedMarks = nil
+        markGeneration += 1
+        items = []
+        radarAt = nil
+        checkedAt = nil
+        isCached = true
+        notice = "Sesión privada no disponible. Actualiza para cargar el respaldo."
+    }
+
     func refresh() async {
-        guard !isLoading else { return }
+        guard !isLoading, !markPending, !marksReading else { return }
         isLoading = true
         defer { isLoading = false }
+        if let original, original.authenticated {
+            do {
+                let top = try await original.ranking()
+                let parsed = try V2TrendFeed.decode(top, images: [:])
+                guard original.authenticated, parsed.0.count == 30 else { throw V2TrendFeed.FeedError.invalid }
+                items = parsed.0
+                radarAt = parsed.1
+                checkedAt = Date()
+                isCached = false
+                hasOriginalRanking = true
+                sharedMarks = nil
+                markNotice = "Comprobando R compartida…"
+                notice = "Top 30 oficial de V2."
+                return
+            } catch {
+                invalidateOriginal()
+                markNotice = "R privada no disponible."
+            }
+        } else {
+            invalidateOriginal()
+        }
         let nonce = String(Int(Date().timeIntervalSince1970))
         do {
             // A failed large image ledger must never hide a valid, fresh Top 30.
