@@ -19760,20 +19760,27 @@
     "trv2-73a6d197ee2d060a389a6f04": {
       "trend_id": "trv2-73a6d197ee2d060a389a6f04",
       "name": "#LaMesa",
-      "revision": 1,
-      "status": "in_progress",
-      "reason": "first_explanation",
+      "revision": 2,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "52c57e1bbf94551d",
-      "requested_at": "2026-11-18T23:03:05.234195+00:00",
-      "updated_at": "2026-11-18T23:03:05.234195+00:00",
+      "requested_at": "2026-11-25T23:04:02.360579+00:00",
+      "updated_at": "2026-11-25T23:04:02.360579+00:00",
       "previous_explanation": null,
-      "attempts": 1,
-      "lease": {
-        "token": "3a5001333951f5923d4d90d27205e9a983550a3509582ba9",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-11-18T23:07:36.132759+00:00",
-        "expires_at": "2026-11-18T23:47:36.132759+00:00"
-      }
+      "attempts": 0,
+      "previous_attempts": [
+        {
+          "revision": 1,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-11-18T23:07:36.132759+00:00",
+          "send_intent_at": null,
+          "incident_reason": "github_access_or_rate_limit",
+          "archived_at": "2026-11-25T23:04:02.360579+00:00"
+        }
+      ],
+      "incident_retries": 1
     },
     "trv2-52b631a76312142d5d3608e1": {
       "trend_id": "trv2-52b631a76312142d5d3608e1",
@@ -47330,7 +47337,6 @@
     "trv2-cd5b6dc84a34487290167dc4",
     "trv2-e2686d18eabfbf4314e3430c",
     "trv2-158095d616778e48fc27160a",
-    "trv2-73a6d197ee2d060a389a6f04",
     "trv2-86929e452ff5aedffe919596",
     "trv2-ae72a3740548224e16a1a274",
     "trv2-df65b8669ab36e3830aee7a1",
@@ -47983,7 +47989,8 @@
     "trv2-635a2dbed16395080ba7219a",
     "trv2-7c83a39433339984dc50503f",
     "trv2-87f6f4c67453453688d4ad7f",
-    "trv2-d19ddf2f3f06223015eeda31"
+    "trv2-d19ddf2f3f06223015eeda31",
+    "trv2-73a6d197ee2d060a389a6f04"
   ],
   "effects_enabled": false
 }
