@@ -44928,24 +44928,27 @@
     "trv2-6fd1df7efb1ce0ea753dc2fc": {
       "trend_id": "trv2-6fd1df7efb1ce0ea753dc2fc",
       "name": "Vamos España",
-      "revision": 1,
-      "status": "in_progress",
-      "reason": "first_explanation",
+      "revision": 2,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "ac3c182c222a8d30",
-      "requested_at": "2026-11-25T09:01:47.031344+00:00",
-      "updated_at": "2026-11-25T09:10:30.768710+00:00",
+      "requested_at": "2026-11-25T09:16:38.817106+00:00",
+      "updated_at": "2026-11-25T09:16:38.817106+00:00",
       "previous_explanation": null,
-      "attempts": 1,
-      "lease": {
-        "token": "b10fbd147198dcc82de5f74a275b1b5831aa4f12e9ce0760",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-11-25T09:08:09.574476+00:00",
-        "expires_at": "2026-11-25T09:48:09.574476+00:00"
-      },
-      "send_intent": {
-        "token": "b10fbd147198dcc82de5f74a275b1b5831aa4f12e9ce0760",
-        "at": "2026-11-25T09:10:30.768684+00:00"
-      }
+      "attempts": 0,
+      "previous_attempts": [
+        {
+          "revision": 1,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-11-25T09:08:09.574476+00:00",
+          "send_intent_at": "2026-11-25T09:10:30.768684+00:00",
+          "incident_reason": "session_5min_inactivity",
+          "archived_at": "2026-11-25T09:16:38.817106+00:00"
+        }
+      ],
+      "incident_retries": 1
     }
   },
   "pending_count": 1090,
@@ -46038,8 +46041,8 @@
     "trv2-4c055c1571c959eac3d62daf",
     "trv2-5359d43e55c92dc1f6ffdc64",
     "trv2-01c89684ea2047e6d58f5679",
-    "trv2-6fd1df7efb1ce0ea753dc2fc",
-    "trv2-b2897bc80c1a531cb94e850c"
+    "trv2-b2897bc80c1a531cb94e850c",
+    "trv2-6fd1df7efb1ce0ea753dc2fc"
   ],
   "effects_enabled": false
 }
