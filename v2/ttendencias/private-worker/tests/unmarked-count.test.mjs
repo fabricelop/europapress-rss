@@ -69,3 +69,19 @@ test("Noticias independently fetches Top 30 and R marks despite skipping the tre
  assert.match(app,/if\(newsViewMode\)void refreshTrendsBadgeOnly\(\)/);
  assert.match(app,/if\(remaining===null\)\{node\.textContent="—\/30";/);
 });
+
+test("News badge coalesces repeated trend refreshes but respects the manual refresh and five-minute interval",async()=>{
+ const start=app.indexOf("let newsCounterCheckedAt=0,newsCounterPending=null;");
+ const end=app.indexOf('addEventListener("ttv2:news-master-refreshed"',start);
+ assert.ok(start>=0&&end>start);
+ let now=1000000,requests=0,display=0;
+ const read=new Function("fetch","Date","updateNewsAfterRedCounter",
+  app.slice(start,end)+"\nreturn {load:loadNewsAfterRedCounter,force:()=>{newsCounterCheckedAt=0;}};")(
+   async()=>{requests++;return {ok:true,json:async()=>({project:"ttittulares-v2",kind:"master_news",unmarked_since_last_red:requests})}},
+   {now:()=>now},value=>{display=value});
+ await Promise.all([read.load(),read.load(),read.load()]);
+ assert.equal(requests,1);assert.equal(display,1);
+ now+=299000;await read.load();assert.equal(requests,1);
+ now+=1001;await read.load();assert.equal(requests,2);
+ read.force();await read.load();assert.equal(requests,3);
+});

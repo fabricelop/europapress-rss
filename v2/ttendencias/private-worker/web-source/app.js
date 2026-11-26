@@ -258,14 +258,24 @@ function updateNewsAfterRedCounter(count){
  node.setAttribute("aria-label",node.title);
  node.hidden=false;
 }
+let newsCounterCheckedAt=0,newsCounterPending=null;
 async function loadNewsAfterRedCounter(){
+ // This badge is unrelated to trend actions; do not download 40 news rows
+ // for every such action. A deliberate refresh still checks it immediately.
+ if(newsCounterPending)return newsCounterPending;
+ if(newsCounterCheckedAt&&Date.now()-newsCounterCheckedAt<300000)return;
+ const pending=(async()=>{
  const response=await fetch("/api/news-master?page=1",{cache:"no-store",credentials:"same-origin"});
  if(!response.ok)throw Error("Contador de noticias no disponible");
  const data=await response.json();
  if(data.project!=="ttittulares-v2"||data.kind!=="master_news"||!Number.isSafeInteger(data.unmarked_since_last_red))throw Error("Contador de noticias incoherente");
  updateNewsAfterRedCounter(data.unmarked_since_last_red);
+ newsCounterCheckedAt=Date.now();
+ })();
+ newsCounterPending=pending;
+ try{await pending;}finally{if(newsCounterPending===pending)newsCounterPending=null;}
 }
-addEventListener("ttv2:news-master-refreshed",event=>updateNewsAfterRedCounter(event.detail?.count));
+addEventListener("ttv2:news-master-refreshed",event=>{updateNewsAfterRedCounter(event.detail?.count);newsCounterCheckedAt=Date.now();});
 async function loadSharedMarks() {
  const res=await fetch("/api/marks",{cache:"no-store",credentials:"same-origin"});
  if(!res.ok)throw Error("No se pueden sincronizar las marcas R (HTTP "+res.status+")");
@@ -1162,6 +1172,7 @@ async function refresh(){
   if(!state.items.length)$("results").replaceChildren(el("p","loading","Sin datos disponibles."));
  }finally{refreshing=false;button.disabled=false;button.classList.remove("loading-refresh")}
 }
+$("refresh").addEventListener("click",()=>{newsCounterCheckedAt=0;});
 $("refresh").addEventListener("click",refresh);
 $("publication-summary").addEventListener("click",()=>{$("publication-dialog").showModal();void loadPublications().catch(()=>{})});
 addEventListener("ttv2:publication-recorded",()=>void loadPublications().catch(()=>{}));
