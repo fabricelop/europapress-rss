@@ -259,11 +259,11 @@ function updateNewsAfterRedCounter(count){
  node.hidden=false;
 }
 let newsCounterCheckedAt=0,newsCounterPending=null;
-async function loadNewsAfterRedCounter(force=false){
+async function loadNewsAfterRedCounter(){
  // This badge is unrelated to trend actions; do not download 40 news rows
  // for every such action. A deliberate refresh still checks it immediately.
  if(newsCounterPending)return newsCounterPending;
- if(!force&&Date.now()-newsCounterCheckedAt<300000)return;
+ if(newsCounterCheckedAt&&Date.now()-newsCounterCheckedAt<300000)return;
  const pending=(async()=>{
  const response=await fetch("/api/news-master?page=1",{cache:"no-store",credentials:"same-origin"});
  if(!response.ok)throw Error("Contador de noticias no disponible");
@@ -1137,8 +1137,7 @@ async function refreshTrendsBadgeOnly(){
  state.items=data.items.slice().sort((a,b)=>a.rank-b.rank);
  updateTop30WithoutRCounter();
 }
-async function refresh(event){
- const manual=event?.type==="click";
+async function refresh(){
  if(new URLSearchParams(location.search).get("view")==="noticias")return;
  if(refreshing)return;
  const button=$("refresh");refreshing=true;button.disabled=true;button.classList.add("loading-refresh");
@@ -1161,7 +1160,7 @@ async function refresh(event){
   try{await loadIncidentRetryRequests()}catch{state.incidentRetryRequests=[]}
   try{await loadImageRetryRequests()}catch{state.imageRetryRequests=[]}
   try{await loadPublications()}catch{$("publication-summary").textContent="PU · — / 24 h"}
-  if(!newsViewMode)try{await loadNewsAfterRedCounter(manual)}catch{}
+  if(!newsViewMode)try{await loadNewsAfterRedCounter()}catch{}
   try{await loadManualImages()}catch{}
   applyManualImages();
   render();
@@ -1173,6 +1172,7 @@ async function refresh(event){
   if(!state.items.length)$("results").replaceChildren(el("p","loading","Sin datos disponibles."));
  }finally{refreshing=false;button.disabled=false;button.classList.remove("loading-refresh")}
 }
+$("refresh").addEventListener("click",()=>{newsCounterCheckedAt=0;});
 $("refresh").addEventListener("click",refresh);
 $("publication-summary").addEventListener("click",()=>{$("publication-dialog").showModal();void loadPublications().catch(()=>{})});
 addEventListener("ttv2:publication-recorded",()=>void loadPublications().catch(()=>{}));
