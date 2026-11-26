@@ -258,14 +258,24 @@ function updateNewsAfterRedCounter(count){
  node.setAttribute("aria-label",node.title);
  node.hidden=false;
 }
-async function loadNewsAfterRedCounter(){
+let newsCounterCheckedAt=0,newsCounterPending=null;
+async function loadNewsAfterRedCounter(force=false){
+ // This badge is unrelated to trend actions; do not download 40 news rows
+ // for every such action. A deliberate refresh still checks it immediately.
+ if(newsCounterPending)return newsCounterPending;
+ if(!force&&Date.now()-newsCounterCheckedAt<300000)return;
+ const pending=(async()=>{
  const response=await fetch("/api/news-master?page=1",{cache:"no-store",credentials:"same-origin"});
  if(!response.ok)throw Error("Contador de noticias no disponible");
  const data=await response.json();
  if(data.project!=="ttittulares-v2"||data.kind!=="master_news"||!Number.isSafeInteger(data.unmarked_since_last_red))throw Error("Contador de noticias incoherente");
  updateNewsAfterRedCounter(data.unmarked_since_last_red);
+ newsCounterCheckedAt=Date.now();
+ })();
+ newsCounterPending=pending;
+ try{await pending;}finally{if(newsCounterPending===pending)newsCounterPending=null;}
 }
-addEventListener("ttv2:news-master-refreshed",event=>updateNewsAfterRedCounter(event.detail?.count));
+addEventListener("ttv2:news-master-refreshed",event=>{updateNewsAfterRedCounter(event.detail?.count);newsCounterCheckedAt=Date.now();});
 async function loadSharedMarks() {
  const res=await fetch("/api/marks",{cache:"no-store",credentials:"same-origin"});
  if(!res.ok)throw Error("No se pueden sincronizar las marcas R (HTTP "+res.status+")");
@@ -1127,7 +1137,8 @@ async function refreshTrendsBadgeOnly(){
  state.items=data.items.slice().sort((a,b)=>a.rank-b.rank);
  updateTop30WithoutRCounter();
 }
-async function refresh(){
+async function refresh(event){
+ const manual=event?.type==="click";
  if(new URLSearchParams(location.search).get("view")==="noticias")return;
  if(refreshing)return;
  const button=$("refresh");refreshing=true;button.disabled=true;button.classList.add("loading-refresh");
@@ -1150,7 +1161,7 @@ async function refresh(){
   try{await loadIncidentRetryRequests()}catch{state.incidentRetryRequests=[]}
   try{await loadImageRetryRequests()}catch{state.imageRetryRequests=[]}
   try{await loadPublications()}catch{$("publication-summary").textContent="PU · — / 24 h"}
-  if(!newsViewMode)try{await loadNewsAfterRedCounter()}catch{}
+  if(!newsViewMode)try{await loadNewsAfterRedCounter(manual)}catch{}
   try{await loadManualImages()}catch{}
   applyManualImages();
   render();

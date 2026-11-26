@@ -211,12 +211,61 @@ export function projectMaster(master,flags,params=new URLSearchParams(),{orders=
  return {...master,total:items.length,pages,page,unmarked_since_last_red,items:items.slice((page-1)*40,page*40),...(privateView?{bol_controls_enabled:controlsEnabled}: {})};
 }
 
+
+ // Keep the historical flags authoritative. A persistent one-row snapshot
+ // replaces repeated full scans on both the public and private list routes.
+ // SQL triggers invalidate it in the same transaction as EVERY flag change,
+ // including changes made through a different Worker isolate or D1 API.
+ const newsFlagsReady=new WeakMap();
+ const FLAGS_TABLE_SQL="CREATE TABLE IF NOT EXISTS news_master_flags_snapshot_v1 (id INTEGER PRIMARY KEY CHECK(id=1),payload TEXT NOT NULL,cached_at_ms INTEGER NOT NULL)";
+ const FLAGS_TRIGGERS=["INSERT","UPDATE","DELETE"].map(op=>"CREATE TRIGGER IF NOT EXISTS news_master_flags_snapshot_v1_"+op.toLowerCase()+" AFTER "+op+" ON news_master_flags BEGIN DELETE FROM news_master_flags_snapshot_v1 WHERE id=1; END");
+ const FLAGS_READ="SELECT payload FROM news_master_flags_snapshot_v1 WHERE id=1 AND cached_at_ms>? AND cached_at_ms<=?";
+ const FLAGS_FILL="INSERT INTO news_master_flags_snapshot_v1(id,payload,cached_at_ms) SELECT 1,(SELECT COALESCE(json_group_array(json_object('event_id',event_id,'suppressed_at',suppressed_at,'published_at',published_at,'marked_red',marked_red)),'[]') FROM news_master_flags),? WHERE NOT EXISTS (SELECT 1 FROM news_master_flags_snapshot_v1 WHERE id=1 AND cached_at_ms>? AND cached_at_ms<=?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,cached_at_ms=excluded.cached_at_ms";
+ const FLAGS_DIRECT="SELECT event_id,suppressed_at,published_at,marked_red FROM news_master_flags";
+ async function ensureNewsFlagsSnapshot(db){
+  let pending=newsFlagsReady.get(db);
+  if(!pending){
+   pending=(async()=>{
+    // DDL is atomic; a partial setup must never authorize a cached read.
+    await db.batch([FLAGS_TABLE_SQL,...FLAGS_TRIGGERS].map(sql=>db.prepare(sql)));
+   })();
+   newsFlagsReady.set(db,pending);
+   pending.catch(()=>{if(newsFlagsReady.get(db)===pending)newsFlagsReady.delete(db);});
+  }
+  await pending;
+ }
+ function decodeNewsFlags(row){
+  if(typeof row?.payload!=="string")throw Error("NEWS_FLAGS_SNAPSHOT_INVALID");
+  const values=JSON.parse(row.payload);
+  if(!Array.isArray(values)||values.some(x=>!x||typeof x.event_id!=="string"||![0,1].includes(x.marked_red)||!(x.suppressed_at===null||typeof x.suppressed_at==="string")||!(x.published_at===null||typeof x.published_at==="string")))throw Error("NEWS_FLAGS_SNAPSHOT_INVALID");
+  return values;
+ }
+ export async function readNewsFlags(db,clock=Date.now){
+  try{
+   await ensureNewsFlagsSnapshot(db);
+   const now=clock(),cutoff=now-900000;
+   const hit=await db.prepare(FLAGS_READ).bind(cutoff,now).first();
+   if(hit)return decodeNewsFlags(hit);
+   // Recheck, build and read in ONE database transaction. Concurrent requests
+   // cannot overwrite a more recent invalidation with old flags.
+   const result=await db.batch([
+    db.prepare(FLAGS_FILL).bind(now,cutoff,now),
+    db.prepare(FLAGS_READ).bind(cutoff,now)
+   ]);
+   return decodeNewsFlags(result[1]?.results?.[0]);
+  }catch{
+   // Unsupported DDL, oversized cache, malformed payload or transient error:
+   // direct authoritative read, never an old snapshot or empty synthetic list.
+   return (await db.prepare(FLAGS_DIRECT).all()).results||[];
+  }
+ }
+
 export async function readNewsMaster(env,params=new URLSearchParams(),{fetcher=fetch,privateView=false}={}){
  const [master]=await Promise.all([fetchCombined(fetcher),newsMasterTable(env.MARKS_DB)]);
- const state=await env.MARKS_DB.prepare("SELECT event_id,suppressed_at,published_at,marked_red FROM news_master_flags").all();
+ const flags=await readNewsFlags(env.MARKS_DB);
  const enabled=evolutionEnabled(env);
  const orders=enabled?await readBolOrders(env.MARKS_DB):[];
- return projectMaster(master,state.results||[],params,{orders,privateView,controlsEnabled:enabled});
+ return projectMaster(master,flags,params,{orders,privateView,controlsEnabled:enabled});
 }
 
 export async function actOnMaster(request,env,{json,sameOrigin}){
