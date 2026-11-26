@@ -264,7 +264,7 @@ def project(s):
  # The user explicitly authorizes replacing build 117. Keep the original
  # bundle identifier; installation also requires the same signing identity.
  assert s.count('PRODUCT_BUNDLE_IDENTIFIER: com.fabricelop.ttactualidad.native\n')==1
- s=s.replace('"0.4.92"','"0.4.98"').replace('"117"','"123"')
+ s=s.replace('"0.4.92"','"0.4.99"').replace('"117"','"124"')
  s=replace(s,'        NSSupportsLiveActivities: true\n','        NSSupportsLiveActivities: false\n')
  s=replace(s,'    dependencies:\n      - target: TTActualidadLive\n','')
  s=replace(s,'        TTActualidadLive: all\n','')
@@ -457,6 +457,114 @@ def persistent_read_news(s):
  s=replace(s,'            } catch { unavailable = true }\n        }.onChange','            } catch { if !Task.isCancelled { unavailable = true } }\n        }.onChange')
  return s
 
+
+def force_radar_session(s):
+ s=replace(s,'    func labBulletin(_ selection: [String:Int], requestID: UUID) async throws -> String {','''    func forceRadar(requestID: UUID, start: Bool) async throws -> String {
+        guard labMode, authenticated, !actionBusy else { throw Failure.unauthorized }
+        let current = generation
+        do {
+            let state = try await nativeLab.forceRadar(requestID: requestID, start: start)
+            guard current == generation, authenticated else { throw Failure.unauthorized }
+            return state
+        } catch V2SupabaseNativeClient.Failure.unauthorized {
+            clear()
+            notice = "Sesión Supabase caducada. Conecta de nuevo."
+            throw Failure.unauthorized
+        }
+    }
+
+    func labBulletin(_ selection: [String:Int], requestID: UUID) async throws -> String {''')
+ return s
+
+def force_radar_dashboard(s):
+ s=replace(s,'    @State private var refreshing = false','''    @State private var refreshing = false
+    @State private var forcingRadar = false
+    @State private var radarForceID: UUID?
+    @State private var radarForceMessage = ""''')
+ s=replace(s,'            .overlay(alignment: .bottomTrailing) {\n                Button {','''            .overlay(alignment: .bottomTrailing) {
+                VStack(alignment: .trailing, spacing: 6) {
+                    if !news && !radarForceMessage.isEmpty {
+                        Text(radarForceMessage).font(.caption)
+                            .foregroundStyle(V2NativeTheme.text)
+                            .padding(8)
+                            .background(V2NativeTheme.header, in: RoundedRectangle(cornerRadius: 9))
+                            .accessibilityLabel(radarForceMessage)
+                    }
+                    HStack(spacing: 8) {
+                        if !news && original.labMode && original.authenticated {
+                            Button {
+                                Task { await forceRadar() }
+                            } label: {
+                                HStack(spacing: 5) {
+                                    if forcingRadar { ProgressView().tint(V2NativeTheme.text) }
+                                    else { Image(systemName: "bolt.horizontal.circle") }
+                                    Text("Forzar radar")
+                                }.font(.system(size: 12, weight: .semibold))
+                            }
+                            .buttonStyle(V2NativeChipStyle())
+                            .disabled(forcingRadar || original.actionBusy)
+                            .accessibilityHint("Solicita la última captura de tendencias sin esperar a la sincronización normal.")
+                        }
+                        Button {''')
+ s=replace(s,'                .accessibilityLabel(news ? "Actualizar noticias" : "Actualizar tendencias")\n                .padding(12)\n            }','''                .accessibilityLabel(news ? "Actualizar noticias" : "Actualizar tendencias")
+                    }
+                }.padding(12)
+            }''')
+ s=replace(s,'            if !authenticated {\n                feed.invalidateOriginal()','''            if !authenticated {
+                radarForceID = nil
+                radarForceMessage = ""
+                feed.invalidateOriginal()''')
+ s=replace(s,'    private func refresh() async {','''    private func forceRadar() async {
+        guard !forcingRadar, original.authenticated, !original.actionBusy else { return }
+        forcingRadar = true
+        defer { forcingRadar = false }
+        let id = radarForceID ?? UUID()
+        radarForceID = id
+        radarForceMessage = "Solicitando última captura…"
+        do {
+            var state = try await original.forceRadar(requestID: id, start: true)
+            if state == "busy" {
+                radarForceMessage = "Hay otra actualización en curso."
+                radarForceID = nil
+                return
+            }
+            for _ in 0..<14 {
+                if state != "queued" && state != "busy" { break }
+                radarForceMessage = "Radar solicitado · pendiente de servidor."
+                try await Task.sleep(for: .seconds(10))
+                guard original.authenticated else { return }
+                state = try await original.forceRadar(requestID: id, start: false)
+            }
+            switch state {
+            case "imported", "unchanged", "not_modified", "already_checked":
+                radarForceID = nil
+                while refreshing && original.authenticated && !Task.isCancelled {
+                    try await Task.sleep(for: .milliseconds(500))
+                }
+                await refresh()
+                radarForceMessage = state == "imported" ? "Nueva captura recibida." : "Radar comprobado · sin captura nueva."
+            case "rate_limited":
+                radarForceID = nil
+                radarForceMessage = "Límite de refresco temporal alcanzado."
+            case "budget_stop":
+                radarForceID = nil
+                radarForceMessage = "Refresco forzado temporalmente desactivado."
+            case "failed", "expired":
+                radarForceID = nil
+                radarForceMessage = "No se pudo actualizar el radar."
+            default:
+                radarForceMessage = "Solicitud pendiente · pulsa para comprobarla."
+            }
+        } catch {
+            if original.authenticated {
+                radarForceMessage = "Resultado no confirmado · pulsa para comprobarlo."
+            }
+        }
+    }
+
+    private func refresh() async {''')
+ return s
+
 def main():
  p=argparse.ArgumentParser();p.add_argument('source',type=Path);p.add_argument('destination',type=Path);a=p.parse_args()
  src=a.source.resolve();dst=a.destination.resolve()
@@ -472,6 +580,8 @@ def main():
  changed['TTActualidad/V2TrendsFallback.swift']=editorial_display_feed(changed['TTActualidad/V2TrendsFallback.swift'])
  for name,fn in {'TTActualidad/V2OriginalSession.swift':persistent_read_session,'TTActualidad/V2NativeDashboard.swift':persistent_read_dashboard,'TTActualidad/V2TrendsFallback.swift':persistent_read_feed,'TTActualidad/V2OriginalNews.swift':persistent_read_news}.items():
   changed[name]=fn(changed[name])
+ changed['TTActualidad/V2OriginalSession.swift']=force_radar_session(changed['TTActualidad/V2OriginalSession.swift'])
+ changed['TTActualidad/V2NativeDashboard.swift']=force_radar_dashboard(changed['TTActualidad/V2NativeDashboard.swift'])
  shutil.copytree(src,dst)
  for name,content in changed.items(): (dst/name).write_text(content)
  shutil.copyfile(Path(__file__).with_name('V2SupabaseNativeClient.swift'),dst/'TTActualidad/V2SupabaseNativeClient.swift')

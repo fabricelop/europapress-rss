@@ -207,6 +207,18 @@ final class V2SupabaseNativeClient {
               (r["request_id"] as? String)?.lowercased()==id.lowercased() else { throw Failure.invalidResponse }
         return (r,http)
     }
+    func forceRadar(requestID: UUID, start: Bool) async throws -> String {
+        let id = requestID.uuidString.lowercased()
+        let (data, _) = try await api(["op":"native_force_radar","request_id":id,"start":start])
+        let root = try Self.json(data)
+        guard root["ok"] as? Bool == true, let state = root["state"] as? String,
+              ["queued","busy","imported","unchanged","not_modified","already_checked","rate_limited","budget_stop","failed","expired"].contains(state) else { throw Failure.invalidResponse }
+        if ["queued","imported","unchanged","not_modified","already_checked","failed","expired"].contains(state) {
+            guard root["request_id"] as? String == id else { throw Failure.invalidResponse }
+        }
+        return state
+    }
+
     func bulletin(selection: [String:Int], requestID: UUID) async throws -> String {
         guard authenticated,let snapshotSHA,let rankingAt,Date().timeIntervalSince(rankingAt)<=120,
               (1...30).contains(selection.count), selection.allSatisfy({episodes[$0.key]?.revision==$0.value}) else {throw Failure.staleRanking}
