@@ -52,7 +52,7 @@ jobs:
       - name: News automation and original-image regression on Windows
         run: |
           python -m pip install jsonschema==4.23.0 Pillow playwright==1.57.0 psutil
-          python -m unittest v2.ttittulares.test_news_workflow_v2 v2.ttittulares.test_news_images_v2 v2.ttittulares.test_editorial_install_v2
+          python -m unittest v2.ttittulares.test_news_workflow_v2 v2.ttittulares.test_news_images_v2 v2.ttittulares.test_editorial_install_v2 v2.ttittulares.test_trend_hourly_contract_v2
       - name: Parse all news installers without launching jobs
         shell: powershell
         run: |
@@ -150,6 +150,12 @@ jobs:
           expected={"ASSETS":"assets","MARKS_DB":"d1","LOGIN_LIMITER":"ratelimit",
               "AUTH_PASSWORD":"secret_text","SESSION_SECRET":"secret_text",
               "REELABORATION_ENABLED":"plain_text","SESSION_HOURS":"plain_text"}
+          bol_flags={"BOL_EVOLUTION_ENABLED":"YES","BOL_NEWS_CONTROLS_ENABLED":"YES","BOL_AUTO_ENABLED":"YES"}
+          for key in bol_flags:
+              if key in bindings:
+                  if bindings[key].get("type")!="plain_text" or bindings[key].get("text") not in ("YES","NO"):
+                      raise SystemExit("BOL_FLAG_NOT_VERIFIED")
+                  expected[key]="plain_text"
           if {k:v.get("type") for k,v in bindings.items()}!=expected:
               raise SystemExit("CLOUDFLARE_BINDINGS_CHANGED_NO_DEPLOY")
           db=bindings["MARKS_DB"]
@@ -173,7 +179,7 @@ jobs:
               "ratelimits":[{"name":"LOGIN_LIMITER","namespace_id":namespace,
                  "simple":{"limit":cfg_limit["limit"],"period":cfg_limit["period"]}}],
               "vars":{"REELABORATION_ENABLED":bindings["REELABORATION_ENABLED"].get("text"),
-                      "SESSION_HOURS":bindings["SESSION_HOURS"].get("text")},
+                      "SESSION_HOURS":bindings["SESSION_HOURS"].get("text"),**bol_flags},
               "triggers":{"crons":crons}}
           if any(not isinstance(x,str) or len(x)>100 for x in config["vars"].values()):
               raise SystemExit("CLOUDFLARE_VARS_NOT_VERIFIED")
@@ -186,6 +192,21 @@ jobs:
         working-directory: v2/ttendencias/private-worker
         run: |
           npx wrangler deploy --keep-vars --config wrangler.json
+      - name: Verificar activacion BOL en configuracion remota
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request
+          account=os.environ["CLOUDFLARE_ACCOUNT_ID"]
+          token=os.environ["CLOUDFLARE_API_TOKEN"]
+          url="https://api.cloudflare.com/client/v4/accounts/"+account+"/workers/scripts/ttactualidad-v2-private-test/settings"
+          req=urllib.request.Request(url,headers={"Authorization":"Bearer "+token,"Accept":"application/json"})
+          with urllib.request.urlopen(req,timeout=30) as resp: result=json.load(resp)
+          if result.get("success") is not True: raise SystemExit("BOL_FLAGS_UNVERIFIED")
+          bindings={b.get("name"):b for b in result["result"]["bindings"]}
+          for key in ("BOL_EVOLUTION_ENABLED","BOL_NEWS_CONTROLS_ENABLED","BOL_AUTO_ENABLED"):
+              if bindings.get(key,{}).get("type")!="plain_text" or bindings[key].get("text")!="YES": raise SystemExit("BOL_FLAG_NOT_ACTIVE: "+key)
+          print("TT_BOL_SERVER_FLAGS_VERIFIED=YES")
+          PY
       - name: Verificar version y rutas del Worker publicado
         run: |
           python3 - <<'PY'
