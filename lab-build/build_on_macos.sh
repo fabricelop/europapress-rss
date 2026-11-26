@@ -8,6 +8,11 @@ command -v rsvg-convert >/dev/null
 HERE=$(cd -- "$(dirname -- "$0")" && pwd)
 python3 "$HERE/prepare_lab.py" "$1" "$2"
 cd "$2"
+# Parse the actual transformed sources before the expensive full build.
+for source in TTActualidad/V2OriginalSession.swift TTActualidad/V2NativeDashboard.swift TTActualidad/V2TrendsFallback.swift TTActualidad/V2OriginalNews.swift TTActualidad/V2SharedMarkPolicy.swift TTActualidad/V2SupabaseNativeClient.swift; do
+  xcrun swiftc -frontend -parse "$source"
+done
+echo "PASS: patched Swift sources parse"
 mkdir -p TTActualidad/Assets.xcassets/AppIcon.appiconset
 rsvg-convert --width 1024 --height 1024 --format png --output TTActualidad/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png art/AppIcon.svg
 xcodegen generate

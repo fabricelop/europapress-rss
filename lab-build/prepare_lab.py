@@ -64,7 +64,7 @@ def session(s):
             } catch { clear(); notice = "No se pudo verificar el acceso Supabase o el Top 30 reciente." }
             return
         }''')
- s=replace(s,'    func newsImage(_ item: V2OriginalNewsPage.Article) async throws -> Data {',''''    func newsImage(_ item: V2OriginalNewsPage.Article) async throws -> Data {
+ s=replace(s,'    func newsImage(_ item: V2OriginalNewsPage.Article) async throws -> Data {','''    func newsImage(_ item: V2OriginalNewsPage.Article) async throws -> Data {
         if labMode {
             let marker = "/api/news-master-image/" + item.id
             guard authenticated, item.origin == "trend_hourly", item.published_at == nil,
