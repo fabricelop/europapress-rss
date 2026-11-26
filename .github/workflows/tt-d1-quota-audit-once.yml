@@ -55,13 +55,13 @@ jobs:
               def counts(group): return [sum(int(x["sum"].get(k) or 0) for x in group) for k in ("rowsRead","rowsWritten","readQueries")]
               out["days"][d]={"account":counts(all_rows),"v2":counts(v2),"db_count":len(all_rows)}
           pub="""-----BEGIN PUBLIC KEY-----
-          MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA58w/kGeNryaRZpjHGNBS
-          h2csBwMA7tNy9P2PeCaLZ4iNEGVfp7e8BA5TUjOvBK0NZ3YgSjo3weVPfq96t4zv
-          D3W5pRD/IeWME9F9we8Sv+eQTByzUmS9+oaJ8ychbcqQT2yps2OAWM+lmDvtvdpH
-          USwp94y09l8GhIGellf2y3429i/M6yXmMKXu4rH+2XrWA4Mkk+9XG3two/pfj+vp
-          bHZJkHDgN1+/70OTs16Ni1WNPMbUD0dMcDjplIpHHvSfgu60ZadhdeF6RNjmrYZ+
-          mwntadxpFJCo1HaXKKbu+2iyVK11SP28HdY0WdDJvji4oO6Ms9VjuTth07Zdh7kh
-          oQIDAQAB
+          MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA33IKs/Zu8IcXqYYUD5Cc
+          gfgA/M7bq0zCRGwaJ6vyhmjTUL3cwfJEEOMKk7x2QY6JI1k38N/tQ02YfUi1fw2E
+          K3Zj3x3VFoLrovEw0byEbnTw6Mj5Bo89WCK28YrOuorJNwEE89IYtPX5qfYW1+N1
+          OnD/x+wUKgvQIJwZctZxp8uoXMnD7sYLWtR205pZBGBiZ6fqK+cYRhzdpnzjkT2z
+          fAX0kGcbr2agrlOcwPhKCn5vUslDKIQR4SI2Yq2TUCvqm5o+wc+WR+wzkILSlY4/
+          sbXXtJEQ62x3sVXZlaNWR49MvQfSoXfRQ0UypJRTVzmcnJTYX+i303UIBgo+U0Up
+          1wIDAQAB
           -----END PUBLIC KEY-----"""
           # Public repository: encrypt account analytics, never log IDs, queries or numbers.
           with tempfile.TemporaryDirectory() as tmp:
@@ -78,7 +78,7 @@ jobs:
                  }
                 }}
               }"""
-              q2result=get("https://api.cloudflare.com/client/v4/graphql",{"query":q2,"variables":{"accountTag":account,"filter":{"AND":[{"datetimeHour_geq":now.date().isoformat()+"T00:00:00Z","datetimeHour_leq":now.strftime("%Y-%m-%dT%H:00:00Z"),"databaseId":db}]}}})
+              q2result=get("https://api.cloudflare.com/client/v4/graphql",{"query":q2,"variables":{"accountTag":account,"filter":{"AND":[{"datetimeHour_geq":(now-datetime.timedelta(hours=3)).strftime("%Y-%m-%dT%H:00:00Z"),"datetimeHour_leq":now.strftime("%Y-%m-%dT%H:00:00Z"),"databaseId":db}]}}})
               if q2result.get("errors") or not q2result.get("data"):
                   print("D1_QUERY_ATTRIBUTION_UNAVAILABLE")
               else:
