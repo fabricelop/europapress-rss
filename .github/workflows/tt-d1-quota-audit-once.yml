@@ -1,0 +1,73 @@
+name: D1 quota audit (read only, encrypted)
+on:
+  push:
+    branches: [audit/d1-quota-20261126]
+    paths: ['.github/workflows/tt-d1-quota-audit-once.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Read daily D1 analytics without executing SQL
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          python3 - <<'PY'
+          import json,os,urllib.request,urllib.error,datetime,subprocess,tempfile,base64
+          from pathlib import Path
+          token=os.environ.get("CF_TOKEN","")
+          account=os.environ.get("CF_ACCOUNT","")
+          if not token or not account: raise SystemExit("ANALYTICS_CREDENTIALS_UNAVAILABLE")
+          headers={"Authorization":"Bearer "+token,"Content-Type":"application/json","Accept":"application/json"}
+          def get(url,body=None):
+              req=urllib.request.Request(url,headers=headers,data=None if body is None else json.dumps(body).encode())
+              try:
+                  with urllib.request.urlopen(req,timeout=25) as r: return json.load(r)
+              except urllib.error.HTTPError as e: raise SystemExit("ANALYTICS_HTTP_"+str(e.code))
+          settings=get("https://api.cloudflare.com/client/v4/accounts/"+account+"/workers/scripts/ttactualidad-v2-private-test/settings")
+          if settings.get("success") is not True: raise SystemExit("SETTINGS_UNVERIFIED")
+          binding=next((x for x in settings["result"]["bindings"] if x.get("name")=="MARKS_DB" and x.get("type")=="d1"),{})
+          db=binding.get("id") or binding.get("database_id")
+          if not db: raise SystemExit("V2_D1_BINDING_UNVERIFIED")
+          now=datetime.datetime.now(datetime.timezone.utc)
+          start=(now.date()-datetime.timedelta(days=1)).isoformat()
+          end=now.date().isoformat()
+          q="""query($account:string!,$start:Date,$end:Date){
+            viewer{accounts(filter:{accountTag:$account}){
+              d1AnalyticsAdaptiveGroups(limit:1000,filter:{date_geq:$start,date_leq:$end},orderBy:[date_DESC]){
+                dimensions{date databaseId} sum{rowsRead rowsWritten readQueries writeQueries}
+              }
+            }}
+          }"""
+          raw=get("https://api.cloudflare.com/client/v4/graphql",{"query":q,"variables":{"account":account,"start":start,"end":end}})
+          if raw.get("errors") or not raw.get("data"): raise SystemExit("ANALYTICS_GRAPHQL_UNAVAILABLE")
+          ac=raw["data"]["viewer"]["accounts"]
+          if len(ac)!=1: raise SystemExit("ANALYTICS_ACCOUNT_UNVERIFIED")
+          rows=ac[0]["d1AnalyticsAdaptiveGroups"]
+          if not isinstance(rows,list) or len(rows)>=1000: raise SystemExit("ANALYTICS_INCOMPLETE")
+          out={"utc":now.strftime("%Y-%m-%dT%H:%MZ"),"days":{}}
+          for d in (start,end):
+              all_rows=[x for x in rows if x["dimensions"]["date"]==d]
+              v2=[x for x in all_rows if x["dimensions"]["databaseId"]==db]
+              def counts(group): return [sum(int(x["sum"].get(k) or 0) for x in group) for k in ("rowsRead","rowsWritten","readQueries")]
+              out["days"][d]={"account":counts(all_rows),"v2":counts(v2),"db_count":len(all_rows)}
+          pub="""-----BEGIN PUBLIC KEY-----
+          MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA58w/kGeNryaRZpjHGNBS
+          h2csBwMA7tNy9P2PeCaLZ4iNEGVfp7e8BA5TUjOvBK0NZ3YgSjo3weVPfq96t4zv
+          D3W5pRD/IeWME9F9we8Sv+eQTByzUmS9+oaJ8ychbcqQT2yps2OAWM+lmDvtvdpH
+          USwp94y09l8GhIGellf2y3429i/M6yXmMKXu4rH+2XrWA4Mkk+9XG3two/pfj+vp
+          bHZJkHDgN1+/70OTs16Ni1WNPMbUD0dMcDjplIpHHvSfgu60ZadhdeF6RNjmrYZ+
+          mwntadxpFJCo1HaXKKbu+2iyVK11SP28HdY0WdDJvji4oO6Ms9VjuTth07Zdh7kh
+          oQIDAQAB
+          -----END PUBLIC KEY-----"""
+          # Public repository: encrypt account analytics, never log IDs, queries or numbers.
+          with tempfile.TemporaryDirectory() as tmp:
+              p=Path(tmp)/"pub.pem"; p.write_text(pub+"\n")
+              for day,counts in out["days"].items():
+                  data=json.dumps([out["utc"],day,counts["account"],counts["v2"],counts["db_count"]],separators=(",",":")).encode()
+                  enc=subprocess.run(["openssl","pkeyutl","-encrypt","-pubin","-inkey",str(p),"-pkeyopt","rsa_padding_mode:oaep","-pkeyopt","rsa_oaep_md:sha256"],input=data,stdout=subprocess.PIPE,check=True).stdout
+                  print("D1_AUDIT_ENCRYPTED="+base64.b64encode(enc).decode())
+          PY
