@@ -50356,13 +50356,13 @@
       "trend_id": "trv2-a8cd4962ad4cef22ac3400bf",
       "name": "Mazón",
       "revision": 2,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "fb3b4cc0c7a224b3",
       "requested_at": "2026-11-26T23:13:21.856545+00:00",
       "updated_at": "2026-11-26T23:13:21.856545+00:00",
       "previous_explanation": null,
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -50375,7 +50375,13 @@
           "archived_at": "2026-11-26T23:13:21.856545+00:00"
         }
       ],
-      "incident_retries": 1
+      "incident_retries": 1,
+      "lease": {
+        "token": "d195d4dd4d3e8a2f95b9a4efeb47d4724c23f8a75527959e",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-26T23:31:06.463822+00:00",
+        "expires_at": "2026-11-27T00:11:06.463822+00:00"
+      }
     },
     "trv2-6c4f2d05f0de745434d6178d": {
       "trend_id": "trv2-6c4f2d05f0de745434d6178d",
