@@ -264,7 +264,7 @@ def project(s):
  # The user explicitly authorizes replacing build 117. Keep the original
  # bundle identifier; installation also requires the same signing identity.
  assert s.count('PRODUCT_BUNDLE_IDENTIFIER: com.fabricelop.ttactualidad.native\n')==1
- s=s.replace('"0.4.92"','"0.4.97"').replace('"117"','"122"')
+ s=s.replace('"0.4.92"','"0.4.98"').replace('"117"','"123"')
  s=replace(s,'        NSSupportsLiveActivities: true\n','        NSSupportsLiveActivities: false\n')
  s=replace(s,'    dependencies:\n      - target: TTActualidadLive\n','')
  s=replace(s,'        TTActualidadLive: all\n','')
@@ -350,6 +350,113 @@ def editorial_display_feed(s):
                      "Todavía no hay explicación de esta revisión.")''')
  return s
 
+
+def persistent_read_session(s):
+ s=replace(s,'    @Published private(set) var newsLoading = false','''    @Published private(set) var newsLoading = false
+    @Published private(set) var newsDataStale = false
+    @Published private(set) var publicationDataStale = false
+    @Published private(set) var newsPublicationDataStale = false
+    @Published private(set) var rankingReadSequence = 0''')
+ s=replace(s,'        entries.removeAll()\n        revisions.removeAll()\n        rankingAt = nil\n        rankedAt = nil\n        let (data, _) = try await exchange("/api/state/web-top30.json")','''        // Preserve the last confirmed identity map during the read; fence writes.
+        rankedAt = nil
+        let (data, _) = try await exchange("/api/state/web-top30.json")''')
+ s=replace(s,'        rankedAt = Date()\n        return data','        rankedAt = Date()\n        rankingReadSequence += 1\n        return data')
+ s=replace(s,'        } catch { publicationCount = nil; publicationEntries = [] }','        } catch { publicationDataStale = true }')
+ s=replace(s,'        } catch { newsPublicationCount = nil; newsPublicationEntries = [] }','        } catch { newsPublicationDataStale = true }')
+ s=replace(s,'            publicationEntries = try decodePUEntries(events)\n            publicationCount = count\n        } catch','            publicationEntries = try decodePUEntries(events)\n            publicationCount = count\n            publicationDataStale = false\n        } catch')
+ s=replace(s,'            newsPublicationEntries = try decodePUEntries(events)\n            newsPublicationCount = count\n        } catch','            newsPublicationEntries = try decodePUEntries(events)\n            newsPublicationCount = count\n            newsPublicationDataStale = false\n        } catch')
+ s=replace(s,'            submitted.insert(key)\n            publicationCount = nil','            submitted.insert(key)\n            publicationDataStale = true')
+ s=replace(s,'            publicationEntries = try decodePUEntries(events)\n            publicationCount = count\n            return','            publicationEntries = try decodePUEntries(events)\n            publicationCount = count\n            publicationDataStale = false\n            return')
+ s=replace(s,'        publicationEntries = []; newsPublicationEntries = []','        publicationEntries = []; newsPublicationEntries = []\n        publicationDataStale = false; newsPublicationDataStale = false; newsDataStale = false')
+ s=replace(s,'            newsPage = value\n        } catch {\n            newsPage = nil\n            newsNotice = "No se pudo consultar la lista privada de Noticias."','''            newsPage = value
+            newsDataStale = false
+            newsNotice = ""
+        } catch {
+            newsDataStale = true
+            newsNotice = newsPage == nil ? "No se pudo consultar la lista privada de Noticias." :
+                "No se pudo actualizar · últimas noticias confirmadas."''')
+ s=replace(s,'        guard authenticated, !actionBusy, !newsLoading,\n              let current = newsPage','        guard authenticated, !actionBusy, !newsLoading, !newsDataStale,\n              let current = newsPage')
+ return s
+
+def persistent_read_feed(s):
+ s=replace(s,'    func markState(_ item: V2TrendRecord, now: Date) -> V2SharedMarkPolicy.Mark {\n','''    private func rankingMarks(_ data: Data, records: [V2TrendRecord]) -> V2SharedMarkPolicy.Snapshot? {
+        guard let root = (try? JSONSerialization.jsonObject(with: data)) as? [String:Any],
+              let rows = root["items"] as? [[String:Any]], rows.count == 30,
+              let stamp = V2TrendFeed.date(root["marks_captured_at"] as? String),
+              (-30...120).contains(Date().timeIntervalSince(stamp)) else { return nil }
+        var known: [String:Date] = [:]
+        var marks: [String:Date] = [:]
+        for row in rows {
+            guard let id = row["trend_id"] as? String,
+                  let entered = V2TrendFeed.date(row["entered_top30_at"] as? String),
+                  records.contains(where: { $0.id == id && $0.enteredAt == entered }),
+                  let marked = row["marked_red"] as? Bool, entered <= stamp else { continue }
+            known[id] = entered
+            if marked { marks[id] = entered }
+        }
+        return .init(capturedAt: stamp, marks: marks, complete: known.count == 30, knownEntries: known)
+    }
+
+    func canToggleSharedMark(_ item: V2TrendRecord) -> Bool {
+        canReadSharedMarks && !isCached && !markPending && !marksReading &&
+        V2SharedMarkPolicy.state(for: episode(item), snapshot: sharedMarks, now: Date()) != .unknown
+    }
+
+    func unreviewedText(now: Date) -> String {
+        guard items.count == 30 else { return "—/30" }
+        let states = items.map { markState($0, now: now) }
+        let unmarked = states.filter { $0 == .unmarked }.count
+        let unknown = states.filter { $0 == .unknown }.count
+        if unknown == 30 { return "—/30" }
+        return String(unmarked) + (unknown == 0 ? "" : "+?") + "/30"
+    }
+
+    func markState(_ item: V2TrendRecord, now: Date) -> V2SharedMarkPolicy.Mark {
+        if let original, original.labMode {
+            guard original.authenticated, hasOriginalRanking else { return .unknown }
+            // Read-only continuity: never treat a stale display as permission to write.
+            return V2SharedMarkPolicy.state(for: episode(item), snapshot: sharedMarks, now: now,
+                                             maxAge: .greatestFiniteMagnitude)
+        }
+''')
+ s=replace(s,'        let state = markState(current, now: Date())','        let state = V2SharedMarkPolicy.state(for: episode(current), snapshot: sharedMarks, now: Date())')
+ s=replace(s,'                sharedMarks = nil\n                markNotice = "R compartida: respuesta incompleta o caducada."','''                if original?.labMode != true { sharedMarks = nil }
+                markNotice = "R: última comprobación conservada; actualización incompleta."''')
+ s=replace(s,'            sharedMarks = nil\n            markNotice = "No se pudo verificar R compartida."','''            if original?.labMode != true { sharedMarks = nil }
+            markNotice = "R: última comprobación conservada; no se pudo actualizar."''')
+ s=replace(s,'                markNotice = "Comprobando R compartida…"\n                notice = "Top 30 oficial de V2."','''                if original.labMode, let snapshot = rankingMarks(top, records: parsed.0) {
+                    sharedMarks = snapshot
+                    markNotice = snapshot.complete ? "R: estado confirmado." : "R: algunas entradas por confirmar."
+                } else {
+                    markNotice = "Comprobando R compartida…"
+                }
+                notice = "Top 30 actualizado."''')
+ s=s.replace('!feed.canReadSharedMarks || state == .unknown || feed.markPending','!feed.canToggleSharedMark(item)')
+ s=replace(s,'Text("Tend. " + (feed.unreviewedCount(now: context.date).map { String($0) } ?? "—") + "/30")','Text("Tend. " + feed.unreviewedText(now: context.date))')
+ return s
+
+def persistent_read_dashboard(s):
+ s=replace(s,'counter("Tend. " + (feed.unreviewedCount(now: context.date).map { String($0) } ?? "—") + "/30",','counter("Tend. " + feed.unreviewedText(now: context.date),')
+ s=replace(s,'+ " / 24 h") { showPU = true }','+ " / 24 h" + ((news ? original.newsPublicationDataStale : original.publicationDataStale) ? "*" : "")) { showPU = true }')
+ s=replace(s,'        await feed.refreshSharedMarks()\n        if original.authenticated {','        if !original.labMode || feed.sharedMarks == nil { await feed.refreshSharedMarks() }\n        if original.authenticated {')
+ s=replace(s,'if news || original.newsPage == nil { await original.refreshNews(); await original.refreshNewsPublicationCount() }','if news { await original.refreshNews(); await original.refreshNewsPublicationCount() }')
+ return s
+
+def persistent_read_news(s):
+ s=replace(s,'            if let result = session.newsPage {\n                Text','            if let result = session.newsPage {\n                if session.newsDataStale { Text(session.newsNotice).font(.caption).foregroundStyle(V2NativeTheme.muted) }\n                Text')
+ s=replace(s,'    @State private var unavailable = false\n\n    private var imageIdentity','    @State private var unavailable = false\n    @State private var loadedIdentity: String?\n\n    private var imageIdentity')
+ s=replace(s,'[item.id, String(item.revision), String(item.imageAvailable), String(session.authenticated)].joined(separator: ":")','[item.id, String(item.revision), String(item.enteredAt?.timeIntervalSince1970 ?? 0), String(item.imageAvailable), String(session.authenticated)].joined(separator: ":")')
+ s=replace(s,'        imageContent.task(id: imageIdentity) {\n            image = nil\n            unavailable = false\n            guard session.authenticated, item.imageAvailable else { return }','''        imageContent.task(id: imageIdentity + ":" + String(session.rankingReadSequence)) {
+            if loadedIdentity != imageIdentity {
+                image = nil
+                unavailable = false
+                loadedIdentity = imageIdentity
+            }
+            guard session.authenticated, item.imageAvailable, image == nil else { return }
+            unavailable = false''')
+ s=replace(s,'            } catch { unavailable = true }\n        }.onChange','            } catch { if !Task.isCancelled { unavailable = true } }\n        }.onChange')
+ return s
+
 def main():
  p=argparse.ArgumentParser();p.add_argument('source',type=Path);p.add_argument('destination',type=Path);a=p.parse_args()
  src=a.source.resolve();dst=a.destination.resolve()
@@ -363,6 +470,8 @@ def main():
  for name,fn in {'TTActualidad/V2OriginalSession.swift':stable_refresh_session,'TTActualidad/V2NativeDashboard.swift':stable_refresh_dashboard,'TTActualidad/V2TrendsFallback.swift':stable_refresh_feed}.items():
   changed[name]=fn(changed[name])
  changed['TTActualidad/V2TrendsFallback.swift']=editorial_display_feed(changed['TTActualidad/V2TrendsFallback.swift'])
+ for name,fn in {'TTActualidad/V2OriginalSession.swift':persistent_read_session,'TTActualidad/V2NativeDashboard.swift':persistent_read_dashboard,'TTActualidad/V2TrendsFallback.swift':persistent_read_feed,'TTActualidad/V2OriginalNews.swift':persistent_read_news}.items():
+  changed[name]=fn(changed[name])
  shutil.copytree(src,dst)
  for name,content in changed.items(): (dst/name).write_text(content)
  shutil.copyfile(Path(__file__).with_name('V2SupabaseNativeClient.swift'),dst/'TTActualidad/V2SupabaseNativeClient.swift')
