@@ -303,31 +303,73 @@ async function invalidateMarksSnapshot(db){
 }
 // Only use a complete, recent observed Top30. A stale/partial/failed capture
 // must not clear marks; nor may an old capture erase a newer manual mark.
-export async function expireTrendMarks(db,view){
+function validatedMarkCleanup(db,view){
   const captured=Date.parse(view?.captured_at||"");
   const items=view?.items;
   if(!db||!Number.isFinite(captured)||captured>Date.now()+60000||
-     Date.now()-captured>45*60000||!Array.isArray(items)||items.length!==30)return false;
+     Date.now()-captured>45*60000||!Array.isArray(items)||items.length!==30)return null;
   const active=Object.create(null),ranks=new Set();
   for(const row of items){
     const entered=Date.parse(entryStamp(row));
     if(!TREND_ID.test(row.trend_id||"")||Object.hasOwn(active,row.trend_id)||
        !Number.isInteger(row.rank)||row.rank<1||row.rank>30||ranks.has(row.rank)||
-       !Number.isFinite(entered)||entered>captured)return false;
+       !Number.isFinite(entered)||entered>captured)return null;
     ranks.add(row.rank);active[row.trend_id]=new Date(entered).toISOString();
   }
-  // One bounded query per confirmed capture, not per browser poll.
-  const result=await db.prepare("DELETE FROM red_marks WHERE julianday(entered_top30_at)<=julianday(?) AND NOT EXISTS (SELECT 1 FROM json_each(?) AS active WHERE active.key=red_marks.trend_id AND julianday(active.value)<=julianday(red_marks.entered_top30_at))")
-    .bind(new Date(captured).toISOString(),JSON.stringify(active)).run();
+  return {captured,stamp:new Date(captured).toISOString(),active:JSON.stringify(active)};
+}
+const MARK_CLEANUP_SQL="DELETE FROM red_marks WHERE julianday(entered_top30_at)<=julianday(?) AND NOT EXISTS (SELECT 1 FROM json_each(?) AS active WHERE active.key=red_marks.trend_id AND julianday(active.value)<=julianday(red_marks.entered_top30_at))";
+export async function expireTrendMarks(db,view){
+  const valid=validatedMarkCleanup(db,view);
+  if(!valid)return false;
+  const result=await db.prepare(MARK_CLEANUP_SQL).bind(valid.stamp,valid.active).run();
   if(result?.meta?.changes!==0)await invalidateMarksSnapshot(db);
   return true;
 }
 const lastMarkCleanup=new WeakMap();
-async function expireTrendMarksOnce(db,view){
-  if(!db||!view)return;
-  const captured=Date.parse(view.captured_at||"");
-  if(!Number.isFinite(captured)||captured<=(lastMarkCleanup.get(db)||0))return;
-  if(await expireTrendMarks(db,view))lastMarkCleanup.set(db,captured);
+const cleanupSchemaReady=new WeakMap();
+const CLEANUP_STATE="SELECT captured_ms FROM red_marks_cleanup_v1 WHERE id=1";
+const CLEANUP_GATE="NOT EXISTS (SELECT 1 FROM red_marks_cleanup_v1 WHERE id=1 AND captured_ms>=?)";
+async function ensureCleanupSchema(db){
+  let pending=cleanupSchemaReady.get(db);
+  if(!pending){
+    pending=db.batch([
+      db.prepare("CREATE TABLE IF NOT EXISTS red_marks_cleanup_v1 (id INTEGER PRIMARY KEY CHECK(id=1),captured_ms INTEGER NOT NULL)"),
+      db.prepare("CREATE TABLE IF NOT EXISTS red_marks_snapshot (id INTEGER PRIMARY KEY CHECK(id=1),payload TEXT NOT NULL,cached_at_ms INTEGER NOT NULL)")
+    ]);
+    cleanupSchemaReady.set(db,pending);
+    pending.catch(()=>{if(cleanupSchemaReady.get(db)===pending)cleanupSchemaReady.delete(db);});
+  }
+  await pending;
+}
+export async function expireTrendMarksOnce(db,view){
+  const valid=validatedMarkCleanup(db,view);
+  if(!valid)return false;
+  const {captured,stamp,active}=valid;
+  if(captured<=(lastMarkCleanup.get(db)||0))return false;
+  let previous;
+  try{previous=await db.prepare(CLEANUP_STATE).first();}
+  catch(error){
+    // No repeated DDL on ordinary polling; initialize only if the schema is absent.
+    if(!/no such table[^\n]*red_marks_cleanup_v1/i.test(String(error)))throw error;
+    await ensureCleanupSchema(db);
+    previous=await db.prepare(CLEANUP_STATE).first();
+  }
+  if(Number.isSafeInteger(previous?.captured_ms)&&previous.captured_ms>=captured){
+    lastMarkCleanup.set(db,previous.captured_ms);return false;
+  }
+  // D1 batch is atomic. Recheck the shared stamp in each statement so an older
+  // or concurrent capture cannot clear newer R marks or redo the cleanup.
+  // Refresh the marks snapshot only for a newly processed capture, in the same
+  // transaction. No browser memory or cross-POP cache is authoritative here.
+  const results=await db.batch([
+    db.prepare(MARK_CLEANUP_SQL+" AND "+CLEANUP_GATE).bind(stamp,active,captured),
+    db.prepare("UPDATE red_marks_snapshot SET cached_at_ms=0 WHERE id=1 AND cached_at_ms<>0 AND "+CLEANUP_GATE).bind(captured),
+    db.prepare("INSERT INTO red_marks_cleanup_v1(id,captured_ms) VALUES(1,?) ON CONFLICT(id) DO UPDATE SET captured_ms=excluded.captured_ms WHERE excluded.captured_ms>red_marks_cleanup_v1.captured_ms").bind(captured)
+  ]);
+  if(results.some(x=>x?.success===false))throw Error("MARK_CLEANUP_UNCONFIRMED");
+  lastMarkCleanup.set(db,captured);
+  return true;
 }
 async function redMarks(request,env) {
   if(!env.MARKS_DB) return json({error:"marks_storage_not_configured"},503);
