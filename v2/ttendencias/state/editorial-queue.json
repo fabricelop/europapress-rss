@@ -50353,24 +50353,27 @@
     "trv2-a8cd4962ad4cef22ac3400bf": {
       "trend_id": "trv2-a8cd4962ad4cef22ac3400bf",
       "name": "Mazón",
-      "revision": 1,
-      "status": "in_progress",
-      "reason": "first_explanation",
+      "revision": 2,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "fb3b4cc0c7a224b3",
-      "requested_at": "2026-11-26T23:03:50.325853+00:00",
-      "updated_at": "2026-11-26T23:06:32.999814+00:00",
+      "requested_at": "2026-11-26T23:13:21.856545+00:00",
+      "updated_at": "2026-11-26T23:13:21.856545+00:00",
       "previous_explanation": null,
-      "attempts": 1,
-      "lease": {
-        "token": "dd8d12307db912e52637e15d2a150b9f8feed54f59f433fc",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-11-26T23:06:06.850188+00:00",
-        "expires_at": "2026-11-26T23:46:06.850188+00:00"
-      },
-      "send_intent": {
-        "token": "dd8d12307db912e52637e15d2a150b9f8feed54f59f433fc",
-        "at": "2026-11-26T23:06:32.999776+00:00"
-      }
+      "attempts": 0,
+      "previous_attempts": [
+        {
+          "revision": 1,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-11-26T23:06:06.850188+00:00",
+          "send_intent_at": "2026-11-26T23:06:32.999776+00:00",
+          "incident_reason": "session_5min_inactivity",
+          "archived_at": "2026-11-26T23:13:21.856545+00:00"
+        }
+      ],
+      "incident_retries": 1
     },
     "trv2-6c4f2d05f0de745434d6178d": {
       "trend_id": "trv2-6c4f2d05f0de745434d6178d",
@@ -51753,11 +51756,11 @@
     "trv2-8d10c6084d53accbc1cd5524",
     "trv2-8dea2614169468c63834dfba",
     "trv2-93599f48fbd348179fd7dff2",
-    "trv2-a8cd4962ad4cef22ac3400bf",
     "trv2-c692134c679bd7da98064a5d",
     "trv2-c820856c3087e446066ea05e",
     "trv2-d9003ac41df5b60fa272510c",
-    "trv2-576333afb8818f77944f4ab4"
+    "trv2-576333afb8818f77944f4ab4",
+    "trv2-a8cd4962ad4cef22ac3400bf"
   ],
   "effects_enabled": false
 }
