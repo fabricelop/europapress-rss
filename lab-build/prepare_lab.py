@@ -264,7 +264,7 @@ def project(s):
  # The user explicitly authorizes replacing build 117. Keep the original
  # bundle identifier; installation also requires the same signing identity.
  assert s.count('PRODUCT_BUNDLE_IDENTIFIER: com.fabricelop.ttactualidad.native\n')==1
- s=s.replace('"0.4.92"','"0.4.96"').replace('"117"','"121"')
+ s=s.replace('"0.4.92"','"0.4.97"').replace('"117"','"122"')
  s=replace(s,'        NSSupportsLiveActivities: true\n','        NSSupportsLiveActivities: false\n')
  s=replace(s,'    dependencies:\n      - target: TTActualidadLive\n','')
  s=replace(s,'        TTActualidadLive: all\n','')
@@ -339,6 +339,17 @@ def stable_refresh_feed(s):
         }''')
  return s
 
+
+def editorial_display_feed(s):
+ # Optional server-derived short prose. Preserve dossier for publication actions.
+ s=replace(s,'    let explanation: String\n    let explainedAt: Date?','    let explanation: String\n    var controlText: String? = nil\n    let explainedAt: Date?')
+ s=replace(s,'                explanation: row["explanation"] as? String ?? "",\n                explainedAt:','                explanation: row["explanation"] as? String ?? "",\n                controlText: row["control_text"] as? String,\n                explainedAt:')
+ s=replace(s,'Text(item.isExplained ? V2NativeComposer.display(item) : "Todavía no hay explicación de esta revisión.")','''Text(item.reInProgress ? "Reelaboración solicitada." :
+                 item.isExplained ? (feed.original?.labMode == true ?
+                     (item.controlText ?? "Explicación breve no disponible.") : V2NativeComposer.display(item)) :
+                     "Todavía no hay explicación de esta revisión.")''')
+ return s
+
 def main():
  p=argparse.ArgumentParser();p.add_argument('source',type=Path);p.add_argument('destination',type=Path);a=p.parse_args()
  src=a.source.resolve();dst=a.destination.resolve()
@@ -351,6 +362,7 @@ def main():
  changed={name:fn((src/name).read_text()) for name,fn in transforms.items()}
  for name,fn in {'TTActualidad/V2OriginalSession.swift':stable_refresh_session,'TTActualidad/V2NativeDashboard.swift':stable_refresh_dashboard,'TTActualidad/V2TrendsFallback.swift':stable_refresh_feed}.items():
   changed[name]=fn(changed[name])
+ changed['TTActualidad/V2TrendsFallback.swift']=editorial_display_feed(changed['TTActualidad/V2TrendsFallback.swift'])
  shutil.copytree(src,dst)
  for name,content in changed.items(): (dst/name).write_text(content)
  shutil.copyfile(Path(__file__).with_name('V2SupabaseNativeClient.swift'),dst/'TTActualidad/V2SupabaseNativeClient.swift')

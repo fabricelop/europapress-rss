@@ -20,5 +20,5 @@ xcodebuild -project TTActualidad.xcodeproj -scheme TTActualidad -configuration R
 APP='.build/Build/Products/Release-iphoneos/TTActualidad.app'
 mkdir -p dist/Payload
 cp -R "$APP" dist/Payload/
-(cd dist && zip -qr TTActualidad-0.4.96-build121-Supabase-LAB-PlumeImpactor-unsigned.ipa Payload)
-python3 "$HERE/verify_ipa.py" dist/TTActualidad-0.4.96-build121-Supabase-LAB-PlumeImpactor-unsigned.ipa
+(cd dist && zip -qr TTActualidad-0.4.97-build122-Supabase-LAB-PlumeImpactor-unsigned.ipa Payload)
+python3 "$HERE/verify_ipa.py" dist/TTActualidad-0.4.97-build122-Supabase-LAB-PlumeImpactor-unsigned.ipa
