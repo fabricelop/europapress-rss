@@ -96,6 +96,7 @@ Invoke-HourlyCommand $git ('-C '+$quotedCode+' sparse-checkout set --no-cone '+
  '/v2/ttittulares/*.py /v2/ttittulares/*.ps1 /v2/ttittulares/*.vbs '+
  '/v2/ttittulares/source_catalog_v2.json /v2/ttittulares/schemas/** /v2/ttendencias/*.py') 'SPARSE_CHECKOUT'|Out-Null
 foreach($path in @('v2\ttittulares\trend_hourly_runner_v2.py','v2\ttittulares\trend_hourly_contract_v2.py',
+                   'v2\ttittulares\bol_auto_policy_v2.py','v2\ttittulares\bol_auto_coordinator_v2.py',
                    'v2\ttittulares\editorial_browser_v2.py','v2\ttittulares\Launch-News-Hidden.vbs',
                    'v2\ttittulares\Watch-Trend-News-Manual-BOL-V2.ps1')){
  if(-not (Test-Path -LiteralPath (Join-Path $code $path))){throw 'HOURLY_RELEASE_NOT_READY'}
@@ -118,9 +119,10 @@ $wscript=Join-Path $env:SystemRoot 'System32\wscript.exe'
 $launcher=Join-Path $root 'Launch-News-Hidden.vbs'
 $watcher=Join-Path $root 'Watch-Trend-News-Manual-BOL-V2.ps1'
 $action=New-ScheduledTaskAction -Execute $wscript -Argument ('//B //Nologo "'+$launcher+'" "'+$watcher+'"')
-# Polling a single-row D1 status every 2 min does NOT create any news. Only a
-# BOL click does. No extra automatic HH:00 editorial job remains enabled.
-$first=(Get-Date).AddMinutes(1)
+# Reuse the existing 2-minute watcher. No second automatic task is installed.
+# The explicit auto.enabled marker and the server flags are not set here.
+$now=Get-Date
+$first=$now.Date.AddMinutes([Math]::Floor($now.TimeOfDay.TotalMinutes/2)*2+2)
 $trigger=New-ScheduledTaskTrigger -Once -At $first -RepetitionInterval (New-TimeSpan -Minutes 2) -RepetitionDuration (New-TimeSpan -Days 3650)
 $principal=New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
 $options=New-ScheduledTaskSettingsSet -Hidden -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 45) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries

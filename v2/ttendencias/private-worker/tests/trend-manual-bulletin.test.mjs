@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {validSelection,selectionMatches,freezeSelection,userBulletin,machineBulletin} from "../src/trend-manual-bulletin.js";
+import {validSelection,selectionMatches,freezeSelection,userBulletin,machineBulletin,automaticSelection,decodeTicket,validatedRunReport} from "../src/trend-manual-bulletin.js";
 
 const one={trend_id:"trv2-"+"a".repeat(24),revision:2};
 const two={trend_id:"trv2-"+"b".repeat(24),revision:1};
@@ -222,4 +222,81 @@ test("crashed BOL watcher is not retried or released until its 45m ceiling has p
  assert.equal(early.status,409);
  const late=await machineBulletin(request("POST",{action:"expire",request_id:queued.body.request_id},true),env,{...base,clock:()=>5000000});
  assert.equal(late.body.state,"INCIDENT");
+});
+
+test("automatic selection requires the same fresh complete Top30 and explained trends",()=>{
+ const now=Date.parse("2026-11-25T18:00:00Z");
+ const top={captured_at:new Date(now).toISOString(),items:Array.from({length:30},(_,i)=>({
+  trend_id:"trv2-"+i.toString(16).padStart(24,"0"),revision:1,rank:i+1,name:"Tema "+i,
+  status:i===0?"pendiente":"explicada",explanation:i===0?"":"Texto verificado"}))};
+ assert.equal(automaticSelection(top,top.captured_at,now).length,29);
+ assert.equal(automaticSelection(top,top.captured_at,now+21*60000),null);
+ assert.equal(automaticSelection({...top,items:top.items.slice(0,29)},top.captured_at,now),null);
+ assert.equal(automaticSelection(top,new Date(now-1000).toISOString(),now),null);
+ assert.equal(decodeTicket(JSON.stringify([one])).mode,"manual");
+});
+
+test("automatic and manual requests share one SQLite slot, with durable replay fencing",{skip:Number(process.versions.node.split(".")[0])<22},async()=>{
+ const {DatabaseSync}=await import("node:sqlite");
+ const sqlite=new DatabaseSync(":memory:");
+ const db={prepare(sql){
+  let args=[];
+  const q={bind(...a){args=a;return q;},async run(){return sqlite.prepare(sql).run(...args);},
+   async first(){return sqlite.prepare(sql).get(...args)||null;},
+   async all(){return {results:sqlite.prepare(sql).all(...args)};}};
+  return q;
+ },async batch(statements){
+  sqlite.exec("BEGIN");
+  try{for(const s of statements)await s.run();sqlite.exec("COMMIT");}
+  catch(e){sqlite.exec("ROLLBACK");throw e;}
+ }};
+ try{
+  // The original module caches table creation globally in this process.
+  // Recreate the actual schema explicitly for this independent in-memory DB.
+  sqlite.exec("CREATE TABLE trend_manual_bulletin(slot INTEGER PRIMARY KEY CHECK(slot=1),request_id TEXT NOT NULL,state TEXT NOT NULL,selected TEXT NOT NULL,requested_ms INTEGER NOT NULL,started_ms INTEGER,finished_ms INTEGER,result TEXT,created INTEGER)");
+  let now=Date.parse("2026-11-25T18:00:00Z");
+  let top;
+  const fresh=()=>({captured_at:new Date(now).toISOString(),items:Array.from({length:30},(_,i)=>({
+   trend_id:"trv2-"+i.toString(16).padStart(24,"0"),revision:1,rank:i+1,name:"Tema "+i,
+   status:"explicada",explanation:"Texto verificado"}))});
+  top=fresh();
+  const env={MARKS_DB:db,SESSION_SECRET:"x".repeat(50),BOL_AUTO_ENABLED:"YES",BOL_EVOLUTION_ENABLED:"YES"};
+  const opts={json,sameOrigin:()=>true,clock:()=>now,fetcher:async url=>url.includes("api.github.com/user")?
+   {ok:true,json:async()=>({id:7257052,login:"fabricelop"})}:{ok:true,text:async()=>JSON.stringify(top)}};
+  const autoId="12345678-1234-1234-1234-123456789abc";
+  const cmd=()=>({action:"queue_auto",request_id:autoId,protocol:2,reason:"hourly",captured_at:top.captured_at});
+  const disabled=await machineBulletin(request("POST",cmd(),true),{...env,BOL_AUTO_ENABLED:"NO"},opts);
+  assert.equal(disabled.status,403);
+  const auto=await machineBulletin(request("POST",cmd(),true),env,opts);
+  assert.equal(auto.status,202);assert.equal(auto.body.request_id,autoId);
+  const manual=await userBulletin(request("POST",{selected:[{trend_id:top.items[0].trend_id,revision:1}]}),env,opts);
+  assert.equal(manual.status,409);
+  const ticket=await machineBulletin(request("GET",undefined,true),env,opts);
+  assert.equal(ticket.body.mode,"auto");
+  assert.equal(ticket.body.selected.length,30);
+  const old=await machineBulletin(request("POST",{action:"start",request_id:autoId},true),env,opts);
+  assert.equal(old.status,403);
+  const claim=await machineBulletin(request("POST",{action:"start",request_id:autoId,protocol:2},true),env,opts);
+  assert.equal(claim.body.state,"RUNNING");
+  const done=await machineBulletin(request("POST",{action:"finish",request_id:autoId,result:"NO_NEWS",created:0,protocol:2,updated_ids:[]},true),env,opts);
+  assert.equal(done.body.state,"NO_NEWS");
+  now+=180000;top=fresh();
+  const later=await userBulletin(request("POST",{selected:[{trend_id:top.items[0].trend_id,revision:1}]}),env,opts);
+  assert.equal(later.status,202);
+  const repeat=await machineBulletin(request("POST",cmd(),true),env,opts);
+  assert.equal(repeat.status,409);
+  assert.equal(repeat.body.error,"auto_ticket_already_recorded");
+  assert.equal((await machineBulletin(request("GET",undefined,true),env,opts)).body.request_id,later.body.request_id);
+ }finally{sqlite.close();}
+});
+
+test("BOL report distinguishes article groups from a general failure and uses trusted trend names",()=>{
+ const ticket={selected:[{...one,snapshot:{name:"Madrid"}}]};
+ const group={code:"HOURLY_TWO_SOURCES_REQUIRED",scope:"article_group",trend_ids:[one.trend_id]};
+ const report=validatedRunReport({result:"INCIDENT",created:1,updated_ids:[],incidents:[group]},ticket);
+ assert.equal(report.created,1);
+ assert.deepEqual(report.incidents[0].trend_names,["Madrid"]);
+ assert.equal(report.general_incident,null);
+ assert.equal(validatedRunReport({result:"INCIDENT",created:0,code:"BOL_RUN_FAILED"},ticket).general_incident,"BOL_RUN_FAILED");
+ assert.equal(validatedRunReport({result:"PERSISTED",created:4,updated_ids:["ttn2-"+"a".repeat(24)]},ticket),null);
 });

@@ -1,5 +1,7 @@
 // A single-owner manual queue. Only a human click can enqueue a bulletin;
 // the Windows watcher polls cheaply, without starting editorial work by itself.
+import {evolutionEnabled,pendingRewrites,claimBolOrders,settleBolOrders} from "./bol-news-controls.js";
+import {newsMasterTable,currentBolArticle} from "./news-master.js";
 const TREND=/^trv2-[a-f0-9]{24}$/;
 const REPO="https://raw.githubusercontent.com/fabricelop/europapress-rss/feature/ttactualidad-v2-clean/";
 const TOP=REPO+"v2/ttendencias/state/web-top30.json";
@@ -114,9 +116,89 @@ async function current(db){
  return db.prepare("SELECT request_id,state,selected,requested_ms,started_ms,finished_ms,result,created FROM trend_manual_bulletin WHERE slot=1").first();
 }
 
+export const autoAvailable=env=>env?.BOL_AUTO_ENABLED==="YES"&&env?.BOL_EVOLUTION_ENABLED==="YES";
+export function decodeTicket(raw){
+ const value=JSON.parse(raw);
+ if(Array.isArray(value))return {selected:value,mode:"manual"};
+ if(value?.schema===2&&value.mode==="auto"&&["hourly","five_new","rewrite"].includes(value.reason)&&Array.isArray(value.selected))
+  return {selected:value.selected,mode:"auto",reason:value.reason};
+ throw Error("BOL_TICKET_INVALID");
+}
+export function automaticSelection(top,requestedCapture,now){
+ const captured=Date.parse(top?.captured_at);
+ if(!Number.isFinite(captured)||captured!==Date.parse(requestedCapture)||captured>now+30000||now-captured>20*60000||
+    !Array.isArray(top.items)||top.items.length!==30)return null;
+ const ranks=new Set(top.items.map(x=>x?.rank));
+ const ids=top.items.map(x=>({trend_id:x?.trend_id,revision:x?.revision}));
+ if(ranks.size!==30||!top.items.every(x=>Number.isSafeInteger(x?.rank)&&x.rank>=1&&x.rank<=30)||!validSelection(ids))return null;
+ const selection=top.items.filter(x=>x.status==="explicada"&&typeof x.explanation==="string"&&x.explanation.trim())
+  .map(x=>({trend_id:x.trend_id,revision:x.revision}));
+ if(!validSelection(selection))return null;
+ return freezeSelection(selection,top);
+}
+async function enqueueAutomatic(db,data,top,now){
+ const selected=automaticSelection(top,data.captured_at,now);
+ if(!selected)return {error:"auto_snapshot_outdated"};
+ await db.prepare("CREATE TABLE IF NOT EXISTS bol_auto_receipts (request_id TEXT PRIMARY KEY,reason TEXT NOT NULL,requested_ms INTEGER NOT NULL)").run();
+ const stored=JSON.stringify({schema:2,mode:"auto",reason:data.reason,selected});
+ // One D1 transaction reserves the same singleton slot as the manual button
+ // and writes a durable dedupe receipt. Manual/automatic cannot both win.
+ await db.batch([
+  db.prepare("INSERT INTO trend_manual_bulletin(slot,request_id,state,selected,requested_ms) SELECT 1,?,'QUEUED',?,? WHERE NOT EXISTS (SELECT 1 FROM bol_auto_receipts WHERE request_id=?) ON CONFLICT(slot) DO UPDATE SET request_id=excluded.request_id,state='QUEUED',selected=excluded.selected,requested_ms=excluded.requested_ms,started_ms=NULL,finished_ms=NULL,result=NULL,created=NULL WHERE trend_manual_bulletin.state IN ('DONE','NO_NEWS','INCIDENT') AND trend_manual_bulletin.requested_ms<?")
+   .bind(data.request_id,stored,now,data.request_id,now-COOLDOWN_MS),
+  db.prepare("INSERT INTO bol_auto_receipts(request_id,reason,requested_ms) SELECT request_id,?,requested_ms FROM trend_manual_bulletin WHERE slot=1 AND request_id=? ON CONFLICT(request_id) DO NOTHING")
+   .bind(data.reason,data.request_id)
+ ]);
+ const row=await current(db);
+ if(row?.request_id!==data.request_id){
+  const previous=await db.prepare("SELECT request_id FROM bol_auto_receipts WHERE request_id=?").bind(data.request_id).first();
+  return {error:previous?"auto_ticket_already_recorded":"bulletin_already_requested",...publicStatus(row)};
+ }
+ const ticket=decodeTicket(row.selected);
+ if(ticket.mode!=="auto"||ticket.reason!==data.reason)return {error:"auto_ticket_identity_mismatch"};
+ return {ok:true,...publicStatus(row)};
+}
+
+const reportReady=new WeakSet();
+const CODE=/^[A-Z][A-Z0-9_]{0,99}$/;
+export function validatedRunReport(data,ticket){
+ const ids=data.updated_ids||[],groups=data.incidents||[];
+ if(!Array.isArray(ids)||ids.length>4||new Set(ids).size!==ids.length||ids.some(x=>typeof x!=="string"||!/^ttn2-[a-f0-9]{24}$/.test(x))||
+    !Number.isSafeInteger(data.created)||data.created<0||data.created+ids.length>4||
+    !Array.isArray(groups)||groups.length>8)return null;
+ const names=new Map(ticket.selected.map(x=>[x.trend_id,x.snapshot?.name||x.trend_id]));
+ const incidents=[];
+ for(const group of groups){
+  if(!group||!CODE.test(group.code||"")||!["article_group","unattributed"].includes(group.scope)||!Array.isArray(group.trend_ids)||group.trend_ids.length>30||
+    group.trend_ids.some(x=>typeof x!=="string"||!TREND.test(x)))return null;
+  const unique=[...new Set(group.trend_ids)];
+  incidents.push({code:group.code,scope:group.scope,trend_ids:unique,trend_names:unique.map(id=>names.get(id)||id)});
+ }
+ const code=typeof data.code==="string"&&CODE.test(data.code)?data.code:null;
+ return {created:data.created,updated:ids.length,updated_ids:ids,incidents,
+   general_incident:data.result==="INCIDENT"&&!incidents.length?(code||"BOL_RUN_FAILED"):null};
+}
+async function reportTable(db){
+ if(reportReady.has(db))return;
+ await db.prepare("CREATE TABLE IF NOT EXISTS bol_run_reports (request_id TEXT PRIMARY KEY,body TEXT NOT NULL)").run();
+ reportReady.add(db);
+}
+async function saveRunReport(db,id,report){
+ await reportTable(db);
+ const body=JSON.stringify(report);
+ await db.prepare("INSERT INTO bol_run_reports(request_id,body) VALUES(?,?) ON CONFLICT(request_id) DO NOTHING").bind(id,body).run();
+ const stored=await db.prepare("SELECT body FROM bol_run_reports WHERE request_id=?").bind(id).first();
+ if(stored?.body!==body)throw Error("BOL_REPORT_RECEIPT_MISMATCH");
+}
+async function readRunReport(db,row){
+ if(!row||!["DONE","NO_NEWS","INCIDENT"].includes(row.state))return null;
+ await reportTable(db);
+ const record=await db.prepare("SELECT body FROM bol_run_reports WHERE request_id=?").bind(row.request_id).first();
+ return record?JSON.parse(record.body):null;
+}
 export function publicStatus(row){
  if(!row)return {state:"IDLE",selected_count:0};
- let selected=[];try{selected=JSON.parse(row.selected);}catch{}
+ let selected=[];try{selected=decodeTicket(row.selected).selected;}catch{}
  const date=ms=>Number.isSafeInteger(ms)&&ms>0?new Date(ms).toISOString():null;
  return {state:row.state,request_id:row.request_id,selected_count:selected.length,
   requested_at:date(row.requested_ms),started_at:date(row.started_ms),
@@ -131,10 +213,12 @@ export async function userBulletin(request,env,{json,sameOrigin,fetcher=fetch,cl
  try{
   await table(env.MARKS_DB);
   if(request.method==="GET"){
-   const state=publicStatus(await current(env.MARKS_DB));
+   const row=await current(env.MARKS_DB);
+   const state=publicStatus(row);
+   const report=env.BOL_EVOLUTION_ENABLED==="YES"?await readRunReport(env.MARKS_DB,row):null;
    let top;try{top=await readTop(fetcher);}catch{return json({error:"top30_unavailable"},503);}
    const snapshot=verifiedTop(top,clock());
-   return json({...state,snapshot,snapshot_signature:await signSnapshot(snapshot,env.SESSION_SECRET)});
+   return json({...state,snapshot,snapshot_signature:await signSnapshot(snapshot,env.SESSION_SECRET),...(report?{report}: {})});
   }
   let body;
   try{
@@ -193,27 +277,66 @@ export async function machineBulletin(request,env,{json,fetcher=fetch,clock=Date
   await table(env.MARKS_DB);
   if(request.method==="GET"){
    const row=await current(env.MARKS_DB);
-   return json({...publicStatus(row),selected:row?.state==="QUEUED"?JSON.parse(row.selected):[]});
+   const ticket=row?.state==="QUEUED"?decodeTicket(row.selected):{selected:[],mode:"manual"};
+   const controls=evolutionEnabled(env);
+   let rewrites=0;
+   if(controls){await newsMasterTable(env.MARKS_DB);rewrites=await pendingRewrites(env.MARKS_DB);}
+   return json({...publicStatus(row),selected:ticket.selected,mode:ticket.mode,
+    ...(ticket.reason?{reason:ticket.reason}:{}),auto_available:autoAvailable(env),evolution_enabled:env.BOL_EVOLUTION_ENABLED==="YES",
+    pending_rewrites:rewrites});
   }
-  if(Number(request.headers.get("content-length")||0)>1000)return json({error:"invalid_payload"},413);
-  let data;try{data=await request.json();}catch{return json({error:"invalid_payload"},400);}
+  if(Number(request.headers.get("content-length")||0)>12000)return json({error:"invalid_payload"},413);
+  let data;try{const raw=await request.text();if(raw.length>12000)return json({error:"invalid_payload"},413);data=JSON.parse(raw);}catch{return json({error:"invalid_payload"},400);}
   if(!/^[0-9a-f-]{36}$/.test(data?.request_id||""))return json({error:"invalid_identity"},400);
-  const now=clock();let updated;
+  const now=clock();let updated,orders=[];
+  if(data.action==="queue_auto"){
+   if(!autoAvailable(env)||data.protocol!==2||!["hourly","five_new","rewrite"].includes(data.reason)||
+      !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(data.request_id))
+    return json({error:"auto_disabled_or_invalid"},403);
+   if(data.reason==="rewrite"){
+    if(!evolutionEnabled(env))return json({error:"auto_disabled_or_invalid"},403);
+    await newsMasterTable(env.MARKS_DB);
+    if(!await pendingRewrites(env.MARKS_DB))return json({error:"auto_snapshot_outdated"},409);
+   }
+   let top;try{top=await readTop(fetcher);}catch{return json({error:"top30_unavailable"},503);}
+   const result=await enqueueAutomatic(env.MARKS_DB,data,top,now);
+   return json(result,result.ok?202:409);
+  }
   if(data.action==="start"){
+   const before=await current(env.MARKS_DB);
+   if(before?.request_id===data.request_id&&((decodeTicket(before.selected).mode==="auto"&&!autoAvailable(env))||(env.BOL_EVOLUTION_ENABLED==="YES"||decodeTicket(before.selected).mode==="auto")&&data.protocol!==2))
+    return json({error:"auto_protocol_required"},403);
    updated=await env.MARKS_DB.prepare("UPDATE trend_manual_bulletin SET state='RUNNING',started_ms=? WHERE slot=1 AND request_id=? AND state='QUEUED' RETURNING request_id,state,selected,requested_ms,started_ms,finished_ms,result,created")
     .bind(now,data.request_id).first();
+   if(updated&&evolutionEnabled(env)){
+    await newsMasterTable(env.MARKS_DB);
+    orders=await claimBolOrders(env.MARKS_DB,data.request_id,decodeTicket(updated.selected).reason);
+   }
   }else if(data.action==="finish"&&["PERSISTED","RECOVERED","NO_NEWS","NO_EXPLAINED_TRENDS","INCIDENT"].includes(data.result)
      &&Number.isSafeInteger(data.created)&&data.created>=0&&data.created<=4){
    const state=data.result==="INCIDENT"?"INCIDENT":data.result.startsWith("NO_")?"NO_NEWS":"DONE";
+   if(env.BOL_EVOLUTION_ENABLED==="YES"){
+    const before=await current(env.MARKS_DB);
+    if(before?.request_id!==data.request_id||before.state!=="RUNNING")return json({error:"request_not_current"},409);
+    const report=validatedRunReport(data,decodeTicket(before.selected));
+    if(data.protocol!==2||!report)return json({error:"invalid_payload"},400);
+    if(evolutionEnabled(env))await settleBolOrders(env.MARKS_DB,data.request_id,report.updated_ids,id=>currentBolArticle(id,fetcher));
+    await saveRunReport(env.MARKS_DB,data.request_id,report);
+   }
    updated=await env.MARKS_DB.prepare("UPDATE trend_manual_bulletin SET state=?,finished_ms=?,result=?,created=? WHERE slot=1 AND request_id=? AND state='RUNNING' RETURNING request_id,state,selected,requested_ms,started_ms,finished_ms,result,created")
     .bind(state,now,data.result,data.created,data.request_id).first();
   }else if(data.action==="expire"){
+   if(evolutionEnabled(env)){
+    const before=await current(env.MARKS_DB);
+    if(before?.request_id!==data.request_id||before.state!=="RUNNING"||before.started_ms>=now-3600000)return json({error:"request_not_current"},409);
+    await settleBolOrders(env.MARKS_DB,data.request_id,[],async()=>null);
+   }
    // A crashed Windows watcher cannot hold the one-slot queue indefinitely.
    // Never restart ChatGPT automatically; only release after its 45m limit.
    updated=await env.MARKS_DB.prepare("UPDATE trend_manual_bulletin SET state='INCIDENT',finished_ms=?,result='WATCHER_TIMEOUT',created=0 WHERE slot=1 AND request_id=? AND state='RUNNING' AND started_ms<? RETURNING request_id,state,selected,requested_ms,started_ms,finished_ms,result,created")
     .bind(now,data.request_id,now-3600000).first();
   }else{return json({error:"invalid_transition"},400);}
   if(!updated)return json({error:"request_not_current"},409);
-  return json({ok:true,...publicStatus(updated)});
+  return json({ok:true,...publicStatus(updated),...(data.action==="start"&&evolutionEnabled(env)?{orders}: {})});
  }catch{return json({error:"bulletin_control_unavailable"},503);}
 }

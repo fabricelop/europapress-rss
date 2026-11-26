@@ -78,6 +78,15 @@
    setButtonState(state.state);
    status.textContent=blocked?"Ya hay un boletín "+(state.state==="RUNNING"?"en elaboración":"solicitado")+". Espera a que termine antes de crear otro.":
     (state.finished_at?"Último resultado: "+(state.result==="PERSISTED"?`${state.created} noticias creadas`:state.result==="NO_NEWS"?"sin novedades":state.result==="INCIDENT"?"incidencia; consulta registros Windows":state.result||"completado")+". ":"")+"Elige de 1 a 30 tendencias.";
+   if(!blocked&&state.report){
+    const report=state.report;
+    let detail="Último BOL: "+report.created+" nuevas, "+report.updated+" actualizadas.";
+    if(report.general_incident)detail+=" Incidencia general ("+report.general_incident+"); no se atribuye a una tendencia concreta.";
+    for(const incident of report.incidents||[]){
+     detail+=" "+incident.code+": "+(incident.trend_names?.length?incident.trend_names.join(", "):"sin atribución")+".";
+    }
+    status.textContent=detail+" Elige de 1 a 30 tendencias.";
+   }
    renderRows();
   }catch(error){blocked=true;status.textContent=error.message;inlineError.textContent=error.message;inlineError.hidden=false;update();}
  }

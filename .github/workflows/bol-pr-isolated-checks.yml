@@ -5,8 +5,15 @@ on:
     paths:
       - "v2/ttittulares/trend_hourly_contract_v2.py"
       - "v2/ttittulares/trend_hourly_runner_v2.py"
+      - "v2/ttittulares/bol_auto_policy_v2.py"
+      - "v2/ttittulares/bol_auto_coordinator_v2.py"
+      - "v2/ttittulares/Watch-Trend-News-Manual-BOL-V2.ps1"
+      - "v2/ttendencias/private-worker/src/trend-manual-bulletin.js"
+      - "v2/ttendencias/private-worker/tests/trend-manual-bulletin.test.mjs"
       - "v2/ttittulares/test_trend_hourly_contract_v2.py"
       - "v2/ttendencias/private-worker/src/news-master.js"
+      - "v2/ttendencias/private-worker/src/bol-news-controls.js"
+      - "v2/ttendencias/private-worker/tests/bol-news-controls.test.mjs"
       - "v2/ttendencias/private-worker/web-source/news.js"
       - "v2/ttendencias/private-worker/tests/trend-hourly-news.test.mjs"
       - "v2/ttendencias/private-worker/tests/news-ui-contract.test.mjs"
@@ -25,6 +32,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Parse PowerShell without executing scripts
+        shell: pwsh
+        run: |
+          foreach ($path in @('v2/ttittulares/Watch-Trend-News-Manual-BOL-V2.ps1','v2/ttittulares/Install-Trend-News-Hourly-V2.ps1')) {
+            $tokens=$null; $errors=$null
+            [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $path).Path,[ref]$tokens,[ref]$errors)
+            if($errors.Count){$errors|ForEach-Object {Write-Error $_};throw 'BOL_POWERSHELL_SYNTAX'}
+          }
       - name: Python contract tests only, no browser or network action
         run: |
           python -m pip install --disable-pip-version-check playwright==1.57.0 psutil Pillow jsonschema==4.23.0
@@ -36,4 +51,6 @@ jobs:
         run: |
           node --check v2/ttendencias/private-worker/web-source/news.js
           node --check v2/ttendencias/private-worker/src/news-master.js
-          node --test v2/ttendencias/private-worker/tests/trend-hourly-news.test.mjs v2/ttendencias/private-worker/tests/news-ui-contract.test.mjs v2/ttendencias/private-worker/tests/news-master.test.mjs
+          node --check v2/ttendencias/private-worker/src/bol-news-controls.js
+          node --check v2/ttendencias/private-worker/src/trend-manual-bulletin.js
+          node --test v2/ttendencias/private-worker/tests/trend-hourly-news.test.mjs v2/ttendencias/private-worker/tests/news-ui-contract.test.mjs v2/ttendencias/private-worker/tests/news-master.test.mjs v2/ttendencias/private-worker/tests/bol-news-controls.test.mjs v2/ttendencias/private-worker/tests/trend-manual-bulletin.test.mjs

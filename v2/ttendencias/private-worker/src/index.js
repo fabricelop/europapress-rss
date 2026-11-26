@@ -803,7 +803,7 @@ export default {
     if(url.pathname.startsWith("/api/news-master-image/"))return readBolImage(request);
     if(url.pathname==="/api/news-master"){
       if(request.method!=="GET")return json({error:"method_not_allowed"},405);
-      try{return json(await readNewsMaster(env,url.searchParams));}
+      try{return json(await readNewsMaster(env,url.searchParams,{privateView:true}));}
       catch{return json({error:"news_master_unavailable"},503);}
     }
     if(url.pathname==="/api/news-actions")return newsAction(request,env,{json,sameOrigin});

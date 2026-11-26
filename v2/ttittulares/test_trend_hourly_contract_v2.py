@@ -568,5 +568,321 @@ class HourlyContractTests(unittest.TestCase):
         self.assertIsNone(saved["feed"]["items"][0]["image_url"])
 
 
+
+class BolEvolutionTests(unittest.TestCase):
+    def setUp(self):
+        from .trend_hourly_contract_v2 import parse_evolution_answer, merge_evolution_feed
+        self.parse_evolution = parse_evolution_answer
+        self.merge_evolution = merge_evolution_feed
+        self.now = datetime(2026, 11, 22, 14, tzinfo=timezone.utc)
+        self.run_id = "ttn2-" + "b"*24
+        self.command = "hourly-123"
+        top, queue = trend_data()
+        self.trends = snapshot_trends(top, queue, {"visibility": [
+            {"trend_id": ID, "revision": 2, "visible": 1}]})
+        self.original = parse_answer(response([article()]), run_id=self.run_id,
+            command_id=self.command, trends=self.trends, existing=[], radar_titles=[], now=self.now)[0]
+        self.original["publisher_metadata"] = {"manual": True}
+        self.feed = merge_feed(empty_feed(), [self.original])
+        self.update = article(action="update",
+            title="La institución confirma el desenlace definitivo del acontecimiento",
+            body="La institución confirma que el acontecimiento ha terminado con un resultado definitivo. " * 10,
+            new_fact="El resultado definitivo del acontecimiento ya ha sido confirmado por dos fuentes.")
+        from datetime import timedelta
+        self.later = self.now + timedelta(hours=1)
+
+    def parse(self, rows, forced=(), trends=None):
+        return self.parse_evolution(response(rows), run_id=self.run_id, command_id=self.command,
+            trends=self.trends if trends is None else trends, existing=self.feed["items"],
+            radar_titles=[], now=self.later, forced_keys=forced)
+
+    def test_update_preserves_identity_creation_and_metadata(self):
+        proposals, errors = self.parse([self.update])
+        self.assertFalse(errors)
+        changed, report = self.merge_evolution(self.feed, proposals)
+        self.assertEqual(report["updated"], 1)
+        self.assertEqual(report["created"], 0)
+        self.assertEqual(len(changed["items"]), 1)
+        row = changed["items"][0]
+        self.assertEqual(row["id"], self.original["id"])
+        self.assertEqual(row["first_verified_at"], self.original["verified_at"])
+        self.assertEqual(row["publisher_metadata"], self.original["publisher_metadata"])
+        self.assertEqual(row["image_url"], self.original["image_url"])
+        self.assertEqual(row["title"], self.update["title"])
+        self.assertFalse(any(key.startswith("_bol_") for key in row))
+        validate_feed(changed)
+        replay, report = self.merge_evolution(changed, proposals)
+        self.assertEqual(replay, changed)
+        self.assertEqual(report["updated"], 0)
+
+    def test_unchanged_fact_and_unknown_targets_are_not_updates(self):
+        proposals, errors = self.parse([article(action="update"),
+            {**self.update, "story_key": "unknown-story-key-not-in-feed"}])
+        self.assertEqual(proposals, [])
+        self.assertEqual([e["code"] for e in errors], [
+            "BOL_UPDATE_NO_NEW_FACT", "BOL_UPDATE_TARGET_UNKNOWN"])
+        self.assertEqual(errors[0]["trend_ids"], [ID])
+
+    def test_forced_rewrite_is_explicit(self):
+        row = article(action="update")
+        proposals, errors = self.parse([row], forced=[row["story_key"]])
+        self.assertFalse(errors)
+        changed, report = self.merge_evolution(self.feed, proposals)
+        self.assertEqual(report["updated"], 1)
+        self.assertEqual(changed["items"][0]["id"], self.original["id"])
+
+    def test_invalid_article_does_not_discard_valid_article(self):
+        new = article(story_key="nuevo-hecho-distinto-20261122",
+                      title="Una empresa anuncia un acontecimiento independiente")
+        proposals, errors = self.parse([{**self.update, "source_evidence": sources()[:1]}, new])
+        self.assertEqual(len(proposals), 1)
+        self.assertEqual(len(errors), 1)
+        self.assertEqual(errors[0]["code"], "HOURLY_TWO_SOURCES_REQUIRED")
+        self.assertEqual(errors[0]["trend_ids"], [ID])
+        changed, report = self.merge_evolution(self.feed, proposals)
+        self.assertEqual(report["created"], 1)
+        self.assertEqual(len(changed["items"]), 2)
+
+    def test_global_identity_failure_never_accepts_articles(self):
+        with self.assertRaisesRegex(HourlyContractError, "IDENTITY_MISMATCH"):
+            self.parse_evolution(response([self.update], command="wrong"),
+                run_id=self.run_id, command_id=self.command, trends=self.trends,
+                existing=self.feed["items"], radar_titles=[], now=self.later)
+
+    def test_stale_update_does_not_overwrite_later_edits(self):
+        proposals, errors = self.parse([self.update])
+        self.assertFalse(errors)
+        other = {**self.feed, "items": [{**self.original, "publisher_metadata": {"changed": True}}]}
+        changed, report = self.merge_evolution(other, proposals)
+        self.assertEqual(changed, other)
+        self.assertEqual(report["incidents"][0]["code"], "BOL_UPDATE_BASE_CHANGED")
+
+    def test_update_cannot_restore_hidden_image(self):
+        trends = [{**row, "image_path": None} for row in self.trends]
+        proposals, errors = self.parse([self.update], trends=trends)
+        self.assertFalse(errors)
+        changed, report = self.merge_evolution(self.feed, proposals)
+        self.assertIsNone(changed["items"][0]["image_url"])
+
+    def test_update_does_not_claim_unknown_trend_is_at_fault(self):
+        proposals, errors = self.parse([{**self.update, "trend_ids": ["trv2-"+"f"*24]}])
+        self.assertFalse(proposals)
+        self.assertEqual(errors[0]["scope"], "unattributed")
+        self.assertEqual(errors[0]["trend_ids"], [])
+
+    def test_runner_evolution_cas_persists_updated_content_and_checks_readback(self):
+        from .trend_hourly_runner_v2 import commit_articles
+        proposals, errors = self.parse([self.update])
+        self.assertFalse(errors)
+        saved = {"feed": self.feed, "writes": 0}
+
+        def mock_request(url, **kwargs):
+            self.assertEqual(kwargs["method"], "PUT")
+            self.assertEqual(kwargs["body"]["sha"], "current-sha")
+            saved["feed"] = json.loads(base64.b64decode(kwargs["body"]["content"]))
+            saved["writes"] += 1
+            return {"commit": {"html_url": "https://github.com/example/commit/test"}}
+
+        with (patch("v2.ttittulares.trend_hourly_runner_v2.read_sources",
+                    return_value=(self.trends, [], TIME)),
+              patch("v2.ttittulares.trend_hourly_runner_v2.read_feed",
+                    side_effect=lambda token: (saved["feed"], "current-sha")),
+              patch("v2.ttittulares.trend_hourly_runner_v2.request_json",
+                    side_effect=mock_request)):
+            result = commit_articles("test-token", proposals, self.trends, evolution=True)
+        self.assertEqual(result["updated"], 1)
+        self.assertEqual(result["new"], 0)
+        self.assertEqual(saved["writes"], 1)
+        self.assertEqual(saved["feed"]["items"][0]["id"], self.original["id"])
+        self.assertEqual(saved["feed"]["items"][0]["title"], self.update["title"])
+
+    def test_runner_evolution_stale_content_never_writes(self):
+        from .trend_hourly_runner_v2 import commit_articles
+        proposals, _ = self.parse([self.update])
+        changed = {**self.feed, "items": [{**self.original,
+                                          "publisher_metadata": {"later": True}}]}
+        with (patch("v2.ttittulares.trend_hourly_runner_v2.read_sources",
+                    return_value=(self.trends, [], TIME)),
+              patch("v2.ttittulares.trend_hourly_runner_v2.read_feed",
+                    return_value=(changed, "changed-sha")),
+              patch("v2.ttittulares.trend_hourly_runner_v2.request_json") as write):
+            result = commit_articles("test-token", proposals, self.trends, evolution=True)
+        write.assert_not_called()
+        self.assertEqual(result["updated"], 0)
+        self.assertEqual(result["incidents"][0]["code"], "BOL_UPDATE_BASE_CHANGED")
+        self.assertEqual(result["incidents"][0]["trend_ids"], [ID])
+
+    def test_runner_evolution_never_reports_success_on_old_readback(self):
+        from .trend_hourly_runner_v2 import commit_articles
+        proposals, _ = self.parse([self.update])
+        with (patch("v2.ttittulares.trend_hourly_runner_v2.read_sources",
+                    return_value=(self.trends, [], TIME)),
+              patch("v2.ttittulares.trend_hourly_runner_v2.read_feed",
+                    return_value=(self.feed, "old-sha")),
+              patch("v2.ttittulares.trend_hourly_runner_v2.request_json",
+                    return_value={"commit": {}})):
+            with self.assertRaisesRegex(RuntimeError, "BOL_EVOLUTION_READBACK_FAILED"):
+                commit_articles("test-token", proposals, self.trends, evolution=True)
+
+    def test_runner_evolution_cannot_force_legacy_run(self):
+        from .trend_hourly_runner_v2 import perform
+        with patch("v2.ttittulares.trend_hourly_runner_v2.exclusive_lock") as lock:
+            with self.assertRaisesRegex(RuntimeError, "BOL_EVOLUTION_NOT_ENABLED"):
+                perform(Path("."), selection=[], forced_keys=[self.original["story_key"]])
+        lock.assert_not_called()
+
+    def test_order_uses_verified_historical_origin_only_for_existing_update(self):
+        from .trend_hourly_contract_v2 import prepare_bol_orders,build_evolution_prompt
+        ticket="12345678-1234-1234-1234-123456789abc"
+        order={"kind":"rewrite","state":"running","order_id":ticket,"ticket_id":ticket,
+               "event_id":self.original["id"],"story_key":self.original["story_key"],
+               "base_verified_at":self.original["verified_at"],"requested_at":self.later.isoformat()}
+        controls=prepare_bol_orders([order],self.feed["items"])
+        self.assertEqual(controls[0]["trend_ids"],[ID])
+        other=[{**self.trends[0],"trend_id":"trv2-"+"f"*24,"image_path":None}]
+        proposals,errors=self.parse_evolution(response([self.update]),run_id=self.run_id,
+            command_id=self.command,trends=other,existing=self.feed["items"],radar_titles=[],
+            now=self.later,orders=controls)
+        self.assertFalse(errors);self.assertEqual(len(proposals),1)
+        self.assertIsNone(proposals[0]["image_url"])
+        new=article(story_key="different-new-story-key-20261122",title="Una empresa anuncia un acontecimiento independiente")
+        proposals,errors=self.parse_evolution(response([new]),run_id=self.run_id,
+            command_id=self.command,trends=other,existing=self.feed["items"],radar_titles=[],
+            now=self.later,orders=controls)
+        self.assertFalse(proposals);self.assertTrue(errors)
+        with self.assertRaisesRegex(HourlyContractError,"BOL_CONTROL_ORDER_STALE"):
+            prepare_bol_orders([{**order,"base_verified_at":"2026-11-20T00:00:00Z"}],self.feed["items"])
+        prompt=build_evolution_prompt(self.run_id,self.command,other,self.feed["items"],[],
+             now=self.later,forced_keys=[self.original["story_key"]],orders=controls)
+        self.assertIn("ÓRDENES PENDIENTES PRIORITARIAS",prompt)
+
+
+class BolAutoPolicyTests(unittest.TestCase):
+    def setUp(self):
+        from . import bol_auto_policy_v2 as policy
+        self.policy=policy
+        self.now=datetime(2026,11,25,18,tzinfo=timezone.utc)
+        self.state=policy.initial_state({"old"},self.now)
+
+    def test_activation_does_not_count_existing_and_hourly_runs_without_novelty(self):
+        from datetime import timedelta
+        self.assertIsNone(self.policy.decide(self.state,self.now,enabled=True,busy=False))
+        decision=self.policy.decide(self.state,self.now+timedelta(hours=1),enabled=True,busy=False)
+        self.assertEqual(decision["reason"],"hourly")
+        self.assertEqual(decision["episodes"],[])
+
+    def test_five_new_only_once_and_arrivals_during_run_are_retained(self):
+        state=self.policy.observe(self.state,{"old","a","b","c","d","e"})
+        decision=self.policy.decide(state,self.now,enabled=True,busy=False)
+        self.assertEqual(decision["reason"],"five_new")
+        self.assertIsNone(self.policy.decide(state,self.now,enabled=True,busy=True))
+        state=self.policy.claimed(state,"ticket",decision)
+        state=self.policy.observe(state,{"old","f","g"})
+        self.assertIsNone(self.policy.decide(state,self.now,enabled=True,busy=False))
+        state=self.policy.settled(state,"ticket",success=True)
+        self.assertEqual(state["pending"],["f","g"])
+        self.assertIsNone(self.policy.decide(state,self.now,enabled=True,busy=False))
+
+    def test_failure_preserves_count_without_immediate_repeat(self):
+        from datetime import timedelta
+        state=self.policy.observe(self.state,{"a","b","c","d","e"})
+        decision=self.policy.decide(state,self.now,enabled=True,busy=False)
+        state=self.policy.claimed(state,"ticket",decision)
+        state=self.policy.settled(state,"ticket",success=False)
+        self.assertEqual(len(state["pending"]),5)
+        self.assertIsNone(self.policy.decide(state,self.now,enabled=True,busy=False))
+        self.assertEqual(self.policy.decide(state,self.now+timedelta(hours=1),enabled=True,busy=False)["reason"],"hourly")
+
+    def test_disabled_does_not_schedule(self):
+        state=self.policy.observe(self.state,{"a","b","c","d","e"})
+        self.assertIsNone(self.policy.decide(state,self.now,enabled=False,busy=False))
+
+    def test_same_episode_revision_does_not_increment(self):
+        rows=[{"rank":i+1,"trend_id":"trv2-"+format(i,"024x"),
+               "revision":1,"status":"explicada","explanation":"Texto",
+               "entered_top30_at":self.now.isoformat()} for i in range(30)]
+        before=self.policy.eligible_episodes({"items":rows})
+        rows[0]["revision"]=2
+        self.assertEqual(self.policy.eligible_episodes({"items":rows}),before)
+        with self.assertRaisesRegex(ValueError,"BOL_TOP_INCOMPLETE"):
+            self.policy.eligible_episodes({"items":rows[:-1]})
+
+class BolAutoCoordinatorTests(unittest.TestCase):
+    def setUp(self):
+        from . import bol_auto_coordinator_v2 as coordinator
+        from datetime import timedelta
+        self.coordinator=coordinator
+        self.now=datetime(2026,11,25,18,0,tzinfo=timezone.utc)
+        self.delta=timedelta
+        self.temp=tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.path=Path(self.temp.name)/"auto-state.json"
+        self.ticket="12345678-1234-1234-1234-123456789abc"
+        self.idle={"state":"IDLE"}
+
+    def top(self,now,new=0):
+        rows=[{"rank":i+1,"trend_id":"trv2-"+format(i+100 if i<new else i,"024x"),
+               "revision":1,"status":"explicada","explanation":"Texto editorial",
+               "entered_top30_at":(now if i<new else self.now).isoformat()} for i in range(30)]
+        return {"captured_at":now.isoformat(),"items":rows}
+
+    def save(self,path,state):
+        path.write_text(json.dumps(state),encoding="utf-8")
+
+    def tick(self,top,now,status,queue):
+        return self.coordinator.tick(self.path,top,now,status,queue,
+              save=self.save,new_id=lambda:self.ticket)
+
+    def test_baseline_then_five_arrivals_and_verified_outcome(self):
+        from unittest.mock import Mock
+        queue=Mock(return_value={"state":"QUEUED","request_id":self.ticket})
+        self.assertEqual(self.tick(self.top(self.now),self.now,self.idle,queue)["state"],"BASELINE")
+        queue.assert_not_called()
+        now=self.now+self.delta(minutes=10)
+        result=self.tick(self.top(now,5),now,self.idle,queue)
+        self.assertEqual(result["reason"],"five_new")
+        self.assertEqual(queue.call_count,1)
+        self.assertTrue(self.coordinator.note_outcome(self.path,self.ticket,True,save=self.save))
+        self.assertEqual(self.coordinator.load_state(self.path)["pending"],[])
+        self.assertFalse(self.coordinator.note_outcome(self.path,self.ticket,True,save=self.save))
+
+    def test_lost_claim_response_never_enqueues_a_second_ticket(self):
+        from unittest.mock import Mock
+        queue=Mock(side_effect=OSError("network"))
+        self.tick(self.top(self.now),self.now,self.idle,queue)
+        now=self.now+self.delta(hours=1)
+        with self.assertRaises(OSError):
+            self.tick(self.top(now),now,self.idle,queue)
+        with self.assertRaisesRegex(ValueError,"BOL_AUTO_CLAIM_UNCONFIRMED"):
+            self.tick(self.top(now),now,self.idle,queue)
+        self.assertEqual(queue.call_count,1)
+        confirmed={"state":"QUEUED","request_id":self.ticket}
+        self.assertEqual(self.tick(self.top(now),now,confirmed,queue)["state"],"WAIT")
+        self.assertEqual(self.coordinator.load_state(self.path)["active"]["ticket"],self.ticket)
+        self.assertEqual(queue.call_count,1)
+
+    def test_busy_rejection_keeps_count_and_stale_top_cannot_queue(self):
+        from unittest.mock import Mock
+        queue=Mock(return_value={"state":"BUSY"})
+        self.tick(self.top(self.now),self.now,self.idle,queue)
+        now=self.now+self.delta(minutes=10)
+        self.assertEqual(self.tick(self.top(now,5),now,self.idle,queue)["state"],"BUSY")
+        state=self.coordinator.load_state(self.path)
+        self.assertIsNone(state["intent"])
+        self.assertEqual(len(state["pending"]),5)
+        with self.assertRaisesRegex(ValueError,"BOL_TOP_STALE"):
+            self.tick(self.top(self.now),self.now+self.delta(hours=1),self.idle,queue)
+        self.assertEqual(queue.call_count,1)
+
+    def test_busy_manual_ticket_does_not_start_automatic(self):
+        from unittest.mock import Mock
+        queue=Mock()
+        self.tick(self.top(self.now),self.now,self.idle,queue)
+        now=self.now+self.delta(minutes=10)
+        self.assertEqual(self.tick(self.top(now,5),now,{"state":"RUNNING","request_id":"manual"},queue)["state"],"WAIT")
+        queue.assert_not_called()
+        self.assertEqual(len(self.coordinator.load_state(self.path)["pending"]),5)
+
+
 if __name__ == "__main__":
     unittest.main()

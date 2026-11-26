@@ -29,12 +29,12 @@
   return item.permalink===expected?item.permalink:expected;
  };
  const bolImageUrl=item=>"/api/news-master-image/"+encodeURIComponent(item.id);
- const errorText={news_suppressed:"Esta noticia ya está suprimida.",news_already_published:"La noticia ya se ha registrado como publicada.",news_changed:"El registro ha cambiado. Actualiza la lista.",news_not_current:"La noticia ya no figura en la lista maestra.",method_not_allowed:"El servidor ha rechazado la solicitud de seguridad.",news_master_action_unavailable:"No se ha podido guardar el cambio. Inténtalo de nuevo."};
+ const errorText={bol_order_stale:"La noticia cambió. Actualiza la lista.",bol_order_already_active_or_blocked:"La noticia tiene una orden pendiente o está bloqueada.",news_suppressed:"Esta noticia ya está suprimida.",news_already_published:"La noticia ya se ha registrado como publicada.",news_changed:"El registro ha cambiado. Actualiza la lista.",news_not_current:"La noticia ya no figura en la lista maestra.",method_not_allowed:"El servidor ha rechazado la solicitud de seguridad.",news_master_action_unavailable:"No se ha podido guardar el cambio. Inténtalo de nuevo."};
  async function action(item,choice){
-  const question=choice==="suppress"?"¿Suprimir esta noticia de V1 y V2?":"¿Confirmas que ya has publicado esta noticia en X? Se sumará al contador de 24 horas y quedará marcada en rojo.";
+  const question=choice==="rewrite"?"¿Rehacer esta noticia? Seguirá visible hasta que BOL compruebe la nueva redacción.":choice==="defer"?"¿Aplazar esta noticia? Se ocultará hasta que un BOL posterior verifique su actualización.":choice==="suppress"?"¿Suprimir esta noticia de V1 y V2?":"¿Confirmas que ya has publicado esta noticia en X? Se sumará al contador de 24 horas y quedará marcada en rojo.";
   if(!confirm(question))return;
   try{
-   const response=await fetch("/api/news-master-action",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","x-ttv2-action":"1"},body:JSON.stringify({id:item.id,action:choice})});
+   const response=await fetch("/api/news-master-action",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","x-ttv2-action":"1"},body:JSON.stringify({id:item.id,action:choice,...(["rewrite","defer"].includes(choice)?{verified_at:item.verified_at}:{})})});
    const result=await response.json();
    if(!response.ok)throw Error(errorText[result.error]||"No se pudo registrar la acción.");
    $("news-error").hidden=true;
@@ -107,6 +107,17 @@
    published.title="Registrar una publicación ya realizada en X";
    published.addEventListener("click",()=>void action(item,"published"));
    controls.append(red,remove,post);
+   if(data.bol_controls_enabled===true&&item.origin==="trend_hourly"&&!item.published_at){
+    if(item.bol_order&&item.bol_order.state!=="incident"){
+     controls.append(node("span","news-meta","BOL · "+(item.bol_order.state==="running"?"en curso":"pendiente")));
+    }else{
+     for(const [choice,label] of [["rewrite","REHACER"],["defer","APLAZAR"]]){
+      const control=node("button","publish-action",label);control.type="button";
+      control.addEventListener("click",async()=>{control.disabled=true;try{await action(item,choice);}finally{control.disabled=false;}});
+      controls.append(control);
+     }
+    }
+   }
    // BOL uses the approved related trend image. No publication or PU action.
    if(item.origin==="trend_hourly"&&item.image_url){
     const pia=node("button","publish-action","P-IA");pia.type="button";
