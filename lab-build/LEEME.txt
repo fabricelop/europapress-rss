@@ -1,36 +1,10 @@
-TTActualidad — adaptación nativa Supabase (candidata de código, NO IPA)
-Base: 0.4.92 build 117, commit a123d84675fa6f49441328848c3a8f941f03afc0.
-
-V2SupabaseNativeClient.swift: cliente Foundation para las rutas nativas de la build 117.
-NativeClientTests.swift: pruebas con transporte controlado (no login real).
-prepare_lab.py: prepara una COPIA del árbol ios/ttactualidad; verifica SHA Git exactos
-antes de modificar. No escribe GitHub ni el árbol original. No ejecutado sobre el
-árbol completo todavía: los archivos se inspeccionaron con el conector GitHub,
-pero el contenedor no tiene acceso de red para clonar. Requiere validación completa
-con Xcode en macOS, y revisión del IPA antes de instalar.
-
-Candidata: 0.4.93 build 118, nombre TTActualidad, identificador
-com.fabricelop.ttactualidad.native (sustituye la build 117 si se firma con la misma identidad),
-con login Supabase y REI-T/BOL retenidos sin ejecución. P-X, P-IA, Pegar IA,
-Copiar prompt IA y legado quedan bloqueados en el laboratorio hasta validar
-sus contratos y efectos. No publicar ni abrir órdenes que escriban producción.
-No se cambia Netlify, GitHub, Cloudflare, V1/V2, Windows ni consumidores.
-Los contadores de prueba no representan el total real de publicaciones de D1.
-D1 desactualizado: R/visibilidad/estados de noticias desconocidos no se inventan.
-
-Prueba local realizada:
-  swiftc V2SupabaseNativeClient.swift NativeClientTests.swift -o /tmp/native-test
-  /tmp/native-test
-La compilación SwiftUI/Xcode y la firma PlumeImpactor aún no están realizadas.
-No hay que instalar ni ejecutar este paquete ahora.
-
-Decisión del usuario: reemplazar la 117, no instalar dos aplicaciones. Guardar la IPA 117
-como recuperación. La firma de PlumeImpactor debe conservar el identificador efectivo
-y la identidad/equipo de firma; de lo contrario no se puede garantizar actualización in situ
-ni conservación de datos locales. No borrar la 117 antes de comprobar el resultado.
-
-Ruta de compilación aislada (solo macOS con Xcode/XcodeGen/librsvg ya disponibles):
-  ./build_on_macos.sh <árbol exacto ios/ttactualidad de build117> <directorio nuevo>
-El script no cambia el árbol original, no sube a GitHub, no firma y no instala.
-verify_ipa.py comprueba metadatos internos, ejecutable, assets y ausencia de extensión lab.
-No equivale a validación de firma ni instalación. No distribuir esta candidata incompleta.
+TTActualidad — siguiente candidata 0.4.94 build119 (código, NO IPA).
+Base exacta 0.4.92 build117; mismo identificador que build118 instalada.
+Cliente Swift: marcas parciales conocidas, P-X manual, descarga autenticada de
+imagen privada de tendencia por Supabase; SHA256 verificado también en iOS.
+No se permite descargar imágenes con D1 desactualizado ni usar revisiones antiguas.
+No es una versión final: P-IA de Noticias conectado a catálogo privado; pendiente de D1 fresco. Pegar IA, consumidores, Live Activities,
+publicación real y V1 de producción pendientes. Solicitudes RE/BOL en laboratorio.
+No se modifica la IPA 118 instalada. La build de laboratorio puede compilarse antes de configurar D1; no instalar ni activar efectos reales hasta validar su alcance.
+Pruebas: cliente Foundation con transporte controlado, política R parcial y
+anclajes adicionales de fuente base verificados. No se ha compilado Xcode 119.

@@ -12,7 +12,7 @@ def verify(path):
         root='Payload/TTActualidad.app/'
         assert root+'Info.plist' in names,'Missing Info.plist'
         info=plistlib.loads(z.read(root+'Info.plist'))
-        expected={'CFBundleIdentifier':'com.fabricelop.ttactualidad.native','CFBundleVersion':'118','CFBundleShortVersionString':'0.4.93'}
+        expected={'CFBundleIdentifier':'com.fabricelop.ttactualidad.native','CFBundleVersion':'119','CFBundleShortVersionString':'0.4.94'}
         for k,v in expected.items():
             if str(info.get(k))!=v: raise ValueError(f'{k}: expected {v}, found {info.get(k)}')
         executable=info.get('CFBundleExecutable','')

@@ -27,10 +27,18 @@ import FoundationNetworking
             precondition(req.value(forHTTPHeaderField:"Authorization")=="Bearer example.test.token")
             let op=b["op"] as! String
             calls.append(op)
+            if op=="news_image" {
+                precondition(path=="/functions/v1/ttactualidad-lab-preview" && b["event_id"] as? String==nid && b["verified_at"] as? String==now)
+                return (Data(repeating:1,count:100_000),HTTPURLResponse(url:req.url!,statusCode:200,httpVersion:"HTTP/1.1",headerFields:["Content-Type":"image/png","ETag":"\""+String(repeating:"a",count:64)+"\""])!)
+            }
+            if op=="image" {
+                precondition(path=="/functions/v1/ttactualidad-lab-preview" && b["trend_id"] as? String==tid && b["revision"] as? Int==1)
+                return (Data(repeating:1,count:100_000),HTTPURLResponse(url:req.url!,statusCode:200,httpVersion:"HTTP/1.1",headerFields:["Content-Type":"image/png","ETag":"\""+String(repeating:"a",count:64)+"\""])!)
+            }
             switch op {
             case "native_ranking":j=["project":"ttactualidad-v2","country":"ES","count":30,"captured_at":now,"snapshot_sha":sha,"mode":"lab_persistent","effects_enabled":false,"items":rows]
-            case "native_marks":j=["complete":true,"marks":[:],"captured_at":now]
-            case "native_news":j=["project":"ttittulares-v2","kind":"master_news","items":[],"total":0,"page":1,"pages":1]
+            case "native_marks_partial":j=["ok":true,"mode":"lab_persistent","effects_enabled":false,"complete":false,"unknown_count":29,"known_entries":[tid:entry],"marks":[:],"captured_at":now]
+            case "native_news_images":j=["project":"ttittulares-v2","kind":"master_news","items":[],"total":0,"page":1,"pages":1]
             case "native_publications":
                 let events:[[String:Any]]=b["news"] as? Bool==true ? []:lastPU.map{[["event_id":$0,"trend_id":tid,"revision":1]]} ?? []
                 j=["count":events.count,"window_hours":24,"events":events]
@@ -64,10 +72,18 @@ import FoundationNetworking
     precondition(sent.count==11)
     _=try await c.exchange("/api/marks");_=try await c.exchange("/api/publication-count");_=try await c.exchange("/api/news-master-publications");_=try await c.exchange("/api/news-master?q=prueba&page=1")
     let state=try await c.bulletin(selection:[tid:1,"trv2-"+String(format:"%024x",2):1],requestID:UUID());precondition(state=="queued")
+    let image=try await c.trendImage(path:"/api/image/"+tid+"?revision=1")
+    precondition(image.0.count==100_000)
+    let newsPhoto=try await c.newsImage(eventID:nid,verifiedAt:now)
+    precondition(newsPhoto.0.count==100_000)
     let count=calls.count
+    do {_=try await c.trendImage(path:"https://example.invalid/api/image/"+tid+"?revision=1");fatalError("foreign image host accepted")}catch V2SupabaseNativeClient.Failure.unsupported{}
+    do {_=try await c.trendImage(path:"/api/image/"+tid+"?revision=999");fatalError("old image revision accepted")}catch V2SupabaseNativeClient.Failure.staleRanking{}
     do {_=try await c.exchange("/api/marks",body:r.merging(["revision":999,"marked":true]){_,new in new});fatalError("stale accepted")}catch V2SupabaseNativeClient.Failure.staleRanking{}
     do {_=try await c.exchange("/api/manual-image-ticket",body:r);fatalError("unknown accepted")}catch V2SupabaseNativeClient.Failure.unsupported{}
     do {_=try await c.exchange("https://example.invalid/api/news-master");fatalError("foreign host accepted")}catch V2SupabaseNativeClient.Failure.unsupported{}
+    do {_=try await c.newsImage(eventID:"https://example.invalid/",verifiedAt:now);fatalError("foreign news identity accepted")}catch V2SupabaseNativeClient.Failure.invalidResponse{}
+    do {_=try await c.newsImage(eventID:nid,verifiedAt:"invalid");fatalError("invalid news version accepted")}catch V2SupabaseNativeClient.Failure.invalidResponse{}
     precondition(calls.count==count)
     statusOverride=401
     do {_=try await c.exchange("/api/marks");fatalError("unauth accepted")}catch V2SupabaseNativeClient.Failure.unauthorized{}

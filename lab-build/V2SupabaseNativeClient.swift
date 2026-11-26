@@ -12,6 +12,7 @@ final class V2SupabaseNativeClient {
     static let origin = "https://gafyvotjwnzwspacnfap.supabase.co"
     private static let key = "sb_publishable_l-BIFuM0g_JIyztDY1u2vA_YHfT4-Jo"
     private static let endpoint = "/functions/v1/ttactualidad-lab-buttons"
+    private static let imageEndpoint = "/functions/v1/ttactualidad-lab-preview"
     private let transport: Transport
     private var accessToken: String?
     private var generation = UUID()
@@ -49,9 +50,10 @@ final class V2SupabaseNativeClient {
     private static func json(_ data: Data) throws -> [String:Any] {
         guard let o = try JSONSerialization.jsonObject(with:data) as? [String:Any] else { throw Failure.invalidResponse }; return o
     }
-    private func send(_ path: String, _ body: [String:Any], needsToken: Bool = true) async throws -> (Data,HTTPURLResponse) {
+    private func send(_ path: String, _ body: [String:Any], needsToken: Bool = true, image: Bool = false) async throws -> (Data,HTTPURLResponse) {
         // Fixed allowlist; never forward a bearer to an arbitrary host/path.
-        guard [Self.endpoint,"/auth/v1/token?grant_type=password","/auth/v1/logout?scope=local"].contains(path),
+        guard [Self.endpoint,Self.imageEndpoint,"/auth/v1/token?grant_type=password","/auth/v1/logout?scope=local"].contains(path),
+              !image || (path == Self.imageEndpoint && needsToken),
               let url = URL(string:Self.origin+path) else { throw Failure.unsupported }
         if needsToken && accessToken == nil { throw Failure.unauthorized }
         let current = generation
@@ -59,7 +61,7 @@ final class V2SupabaseNativeClient {
         req.httpMethod = "POST"; req.setValue(Self.key,forHTTPHeaderField:"apikey")
         if needsToken, let accessToken { req.setValue("Bearer "+accessToken,forHTTPHeaderField:"Authorization") }
         req.setValue("application/json",forHTTPHeaderField:"Content-Type")
-        req.setValue("application/json",forHTTPHeaderField:"Accept")
+        req.setValue(image ? "image/png, image/jpeg, image/webp" : "application/json",forHTTPHeaderField:"Accept")
         req.setValue("no-store",forHTTPHeaderField:"Cache-Control")
         req.httpBody = try JSONSerialization.data(withJSONObject:body)
         let (data,response) = try await transport(req)
@@ -67,7 +69,14 @@ final class V2SupabaseNativeClient {
         if [401,403].contains(http.statusCode) { clear(); throw Failure.unauthorized }
         if path.hasPrefix("/auth/v1/logout"), (200...299).contains(http.statusCode) { return (data,http) }
         guard http.statusCode == 200 || http.statusCode == 202 else { throw Failure.refused(http.statusCode) }
-        guard http.mimeType?.lowercased() == "application/json", !data.isEmpty, data.count <= 2_000_000 else { throw Failure.invalidResponse }
+        if image {
+            guard ["image/png","image/jpeg","image/webp"].contains(http.mimeType?.lowercased() ?? ""),
+                  (100_000...8_388_608).contains(data.count),
+                  let etag = http.value(forHTTPHeaderField:"ETag"),
+                  etag.range(of:#"^"[a-f0-9]{64}"$"#,options:.regularExpression) != nil else { throw Failure.invalidResponse }
+        } else {
+            guard http.mimeType?.lowercased() == "application/json", !data.isEmpty, data.count <= 2_000_000 else { throw Failure.invalidResponse }
+        }
         return (data,http)
     }
     func login(email: String, password: String) async throws {
@@ -129,6 +138,30 @@ final class V2SupabaseNativeClient {
               (r["request_id"] as? String)?.lowercased()==id,let state=r["state"] as? String,["queued","leased","done","incident","superseded"].contains(state) else {throw Failure.invalidResponse}
         return state
     }
+    func trendImage(path:String) async throws -> (Data,HTTPURLResponse) {
+        guard let parts=URLComponents(string:path),parts.host==nil,parts.scheme==nil,
+              parts.path.hasPrefix("/api/image/"),parts.queryItems?.count==1,
+              let revision=Int(parts.queryItems?.first(where:{$0.name=="revision"})?.value ?? "") else { throw Failure.unsupported }
+        let id=String(parts.path.dropFirst("/api/image/".count))
+        let e=try episode(["trend_id":id,"revision":revision])
+        let result=try await send(Self.imageEndpoint,["op":"image","trend_id":id,"revision":revision],image:true)
+        _=try episode(e)
+        return result
+    }
+    func newsImage(eventID: String, verifiedAt: String) async throws -> (Data,HTTPURLResponse) {
+        guard Self.validNews(eventID), verifiedAt.count<=64, Self.date(verifiedAt) != nil else { throw Failure.invalidResponse }
+        return try await send(Self.imageEndpoint,["op":"news_image","event_id":eventID,"verified_at":verifiedAt],image:true)
+    }
+    private func checkedMarks(_ data: Data) throws {
+        let root=try Self.json(data)
+        guard root["ok"] as? Bool == true,root["mode"] as? String == "lab_persistent",root["effects_enabled"] as? Bool == false,
+              let complete=root["complete"] as? Bool,let unknown=root["unknown_count"] as? Int,(0...30).contains(unknown),
+              let known=root["known_entries"] as? [String:String],known.count+unknown==30,complete==(unknown==0),
+              let marked=root["marks"] as? [String:String],let captured=Self.date(root["captured_at"] as? String),
+              (-30...120).contains(Date().timeIntervalSince(captured)),
+              known.allSatisfy({ id,stamp in episodes[id].flatMap{Self.date($0.stamp)} == Self.date(stamp) && episodes[id] != nil }),
+              marked.allSatisfy({ id,stamp in guard let entered=Self.date(known[id]),let mark=Self.date(stamp) else{return false};return mark>=entered && mark<=captured }) else { throw Failure.staleRanking }
+    }
     // Maps the actual build-117 V2OriginalSession methods to the isolated
     // API. Unsupported routes fail closed. HTTP response still belongs to
     // Supabase; the caller must never treat it as a Cloudflare cookie login.
@@ -139,8 +172,8 @@ final class V2SupabaseNativeClient {
             switch path {
             case "/api/state/web-top30.json": return try await ranking()
             case "/api/marks":
-                let result=try await api(["op":"native_marks"])
-                guard try Self.json(result.0)["complete"] as? Bool == true else { throw Failure.staleRanking };return result
+                let result=try await api(["op":"native_marks_partial"])
+                try checkedMarks(result.0);return result
             case "/api/publication-count": return try await api(["op":"native_publications","news":false])
             case "/api/news-master-publications": return try await api(["op":"native_publications","news":true])
             default:
@@ -148,7 +181,7 @@ final class V2SupabaseNativeClient {
                 let q=parts.queryItems?.first(where:{$0.name=="q"})?.value ?? ""
                 let page=Int(parts.queryItems?.first(where:{$0.name=="page"})?.value ?? "1") ?? 1
                 guard q.count<=120,(1...10000).contains(page) else { throw Failure.invalidResponse }
-                return try await api(["op":"native_news","page":page,"query":q])
+                return try await api(["op":"native_news_images","page":page,"query":q])
             }
         }
         guard let body else { throw Failure.invalidResponse }

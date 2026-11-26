@@ -12,6 +12,7 @@ HASHES={
  'TTActualidad/TTActualidadApp.swift':'dbd81e57df88d64b5b44727b23340653e3ee62a9',
  'project.yml':'bba27bcdde8090f557f31b08d18f5b9394a15988',
  'Shared/RefreshLiveCountsIntent.swift':'de622ee10be4770c067404b7c7ce04b868222d7b',
+ 'TTActualidad/V2SharedMarkPolicy.swift':'be9e79639db1d9c830620ddb66ab266fea7c362f',
 }
 
 def gitsha(data): return hashlib.sha1(f'blob {len(data)}\0'.encode()+data).hexdigest()
@@ -29,10 +30,18 @@ def session(s):
  s=replace(s,'image: Bool = false, bolImage: Bool = false)\n    async throws -> (Data, HTTPURLResponse) {','''image: Bool = false, bolImage: Bool = false, operationID: UUID? = nil)
     async throws -> (Data, HTTPURLResponse) {
         if labMode {
-            guard !login, !image, authenticated else { throw Failure.refused }
+            guard !login, authenticated, !bolImage else { throw Failure.refused }
             let current = generation
             do {
-                let result = try await nativeLab.exchange(path, body: body, requestID: operationID?.uuidString.lowercased())
+                let result: (Data, HTTPURLResponse)
+                if image {
+                    guard body == nil else { throw Failure.refused }
+                    result = try await nativeLab.trendImage(path: path)
+                    let digest = SHA256.hash(data: result.0).map { String(format: "%02x", $0) }.joined()
+                    guard result.1.value(forHTTPHeaderField: "ETag") == "\\\"" + digest + "\\\"" else { throw Failure.invalidResponse }
+                } else {
+                    result = try await nativeLab.exchange(path, body: body, requestID: operationID?.uuidString.lowercased())
+                }
                 guard current == generation else { throw Failure.invalidResponse }
                 return result
             } catch V2SupabaseNativeClient.Failure.unauthorized {
@@ -55,6 +64,33 @@ def session(s):
             } catch { clear(); notice = "No se pudo verificar el acceso Supabase o el Top 30 reciente." }
             return
         }''')
+ s=replace(s,'    func newsImage(_ item: V2OriginalNewsPage.Article) async throws -> Data {',''''    func newsImage(_ item: V2OriginalNewsPage.Article) async throws -> Data {
+        if labMode {
+            let marker = "/api/news-master-image/" + item.id
+            guard authenticated, item.origin == "trend_hourly", item.published_at == nil,
+                  item.image_url == marker, newsPage?.items.contains(where: {
+                      $0.id == item.id && $0.image_url == marker && $0.verified_at == item.verified_at && $0.published_at == nil
+                  }) == true else { throw Failure.staleRanking }
+            let current = generation
+            let result = try await nativeLab.newsImage(eventID: item.id, verifiedAt: item.verified_at)
+            let digest = SHA256.hash(data: result.0).map { String(format: "%02x", $0) }.joined()
+            guard result.1.value(forHTTPHeaderField: "ETag") == "\\\"" + digest + "\\\"",
+                  current == generation, authenticated, newsPage?.items.contains(where: {
+                      $0.id == item.id && $0.image_url == marker && $0.verified_at == item.verified_at && $0.published_at == nil
+                  }) == true else { throw Failure.staleRanking }
+            return result.0
+        }''')
+ s=replace(s,'        return .init(capturedAt: captured, marks: marks, complete: true)',
+    '''        if labMode {
+            guard let known = root["known_entries"] as? [String:String], let complete = root["complete"] as? Bool else { throw Failure.invalidResponse }
+            var parsed: [String:Date] = [:]
+            for (id, stamp) in known {
+                guard let date = V2TrendFeed.date(stamp), let expected = entries[id], V2TrendFeed.date(expected) == date else { throw Failure.staleRanking }
+                parsed[id] = date
+            }
+            return .init(capturedAt: captured, marks: marks, complete: complete, knownEntries: parsed)
+        }
+        return .init(capturedAt: captured, marks: marks, complete: true)''')
  s=replace(s,'        if cookie != nil { _ = try? await exchange("/api/logout", body: [:]) }','        if labMode { await nativeLab.logout() }\n        else if cookie != nil { _ = try? await exchange("/api/logout", body: [:]) }')
  s=replace(s,'"trend_id": request.trendID, "entered_top30_at": originalStamp, "marked": request.marked\n        ])','"trend_id": request.trendID, "entered_top30_at": originalStamp, "marked": request.marked\n        ], operationID: request.operationID)')
  s=replace(s,'enum TrendAction: String { case pu, rex, retryImage, showImage, hideImage, restoreImage }','enum TrendAction: String { case pu, rex, restart, retryImage, showImage, hideImage, restoreImage }')
@@ -134,11 +170,13 @@ def fallback(s):
  s=replace(s,'Text("REI-T copia la orden; no la envía automáticamente.")','Text("REI-T registra una solicitud en Supabase; consumidor desactivado.")')
  s=replace(s,'Button("Copiar prompt IA") { copy(imagePrompt(item), message: "Orden de imagen copiada") }\n                            .disabled(!item.isExplained)','Button("Copiar prompt IA") { message = "No habilitado en el laboratorio." }\n                            .disabled(true)')
  s=replace(s,'message = action == .rex || action == .retryImage ?','message = action == .rex || action == .restart || action == .retryImage ?')
- s=replace(s,'        !feed.isCached && item.status == "explicada" &&\n        xDraft(item) != nil','        feed.original?.labMode != true && !feed.isCached && item.status == "explicada" &&\n        xDraft(item) != nil')
+ s=replace(s,'            guard snapshot.complete, Date().timeIntervalSince(snapshot.capturedAt) >= -30,','            guard (snapshot.complete || (original?.labMode == true && snapshot.knownEntries != nil)), Date().timeIntervalSince(snapshot.capturedAt) >= -30,')
+ s=replace(s,'            markNotice = "R compartida: estado confirmado."','            markNotice = snapshot.complete ? "R: estado completo confirmado." : "R: solo estados conocidos del laboratorio."')
+ s=replace(s,'        !feed.isCached && item.status == "explicada" &&\n        xDraft(item) != nil','        !feed.isCached && item.status == "explicada" && !item.reInProgress &&\n        (feed.original?.labMode != true || (feed.original?.authenticated == true && feed.hasOriginalRanking && feed.radarAt.map { (-30...2700).contains(Date().timeIntervalSince($0)) } == true)) &&\n        xDraft(item) != nil')
  return s
 
 def news(s):
- return replace(s,'}.disabled(item.published_at != nil || session.newsLoading)\n                                if item.origin','}.disabled(session.labMode || item.published_at != nil || session.newsLoading)\n                                if item.origin')
+ return replace(s,'}.disabled(item.published_at != nil || session.newsLoading)\n                                if item.origin','}.disabled(!session.authenticated || item.published_at != nil || session.newsLoading)\n                                if item.origin')
 
 def app(s):
  return '''import SwiftUI
@@ -162,10 +200,19 @@ def project(s):
  # The user explicitly authorizes replacing build 117. Keep the original
  # bundle identifier; installation also requires the same signing identity.
  assert s.count('PRODUCT_BUNDLE_IDENTIFIER: com.fabricelop.ttactualidad.native\n')==1
- s=s.replace('"0.4.92"','"0.4.93"').replace('"117"','"118"')
+ s=s.replace('"0.4.92"','"0.4.94"').replace('"117"','"119"')
  s=replace(s,'        NSSupportsLiveActivities: true\n','        NSSupportsLiveActivities: false\n')
  s=replace(s,'    dependencies:\n      - target: TTActualidadLive\n','')
  s=replace(s,'        TTActualidadLive: all\n','')
+ return s
+
+def mark_policy(s):
+ s=replace(s,'        let complete: Bool','''        let complete: Bool
+        let knownEntries: [String:Date]?
+        init(capturedAt: Date, marks: [String:Date], complete: Bool, knownEntries: [String:Date]? = nil) {
+            self.capturedAt=capturedAt;self.marks=marks;self.complete=complete;self.knownEntries=knownEntries
+        }''')
+ s=replace(s,'guard let snapshot, snapshot.complete, let entered = episode.enteredAt,','guard let snapshot, let entered = episode.enteredAt,\n              (snapshot.knownEntries.map { $0[episode.id] == entered } ?? snapshot.complete),')
  return s
 
 def main():
@@ -175,7 +222,7 @@ def main():
  for name,expected in HASHES.items():
   actual=gitsha((src/name).read_bytes())
   if actual!=expected: raise SystemExit(f'Source differs from build 117: {name} ({actual})')
- transforms={'TTActualidad/V2OriginalSession.swift':session,'TTActualidad/V2NativeDashboard.swift':dashboard,'TTActualidad/V2TrendsFallback.swift':fallback,'TTActualidad/V2OriginalNews.swift':news,'TTActualidad/TTActualidadApp.swift':app,'Shared/RefreshLiveCountsIntent.swift':live_intent,'project.yml':project}
+ transforms={'TTActualidad/V2OriginalSession.swift':session,'TTActualidad/V2NativeDashboard.swift':dashboard,'TTActualidad/V2TrendsFallback.swift':fallback,'TTActualidad/V2OriginalNews.swift':news,'TTActualidad/TTActualidadApp.swift':app,'Shared/RefreshLiveCountsIntent.swift':live_intent,'project.yml':project,'TTActualidad/V2SharedMarkPolicy.swift':mark_policy}
  # Validate every replacement before creating the destination.
  changed={name:fn((src/name).read_text()) for name,fn in transforms.items()}
  shutil.copytree(src,dst)
