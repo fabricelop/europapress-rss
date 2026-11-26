@@ -33123,12 +33123,12 @@
       "trend_id": "trv2-f952621cc3ae987e78fee0b7",
       "name": "Bono",
       "revision": 3,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "b63c2ebbce407e71",
       "requested_at": "2026-11-26T11:27:20.158Z",
       "updated_at": "2026-11-26T11:27:20.158Z",
-      "attempts": 0,
+      "attempts": 1,
       "capture_recovery_reason": "captured_locally_needs_persist",
       "incident_retries": 0,
       "previous_explanation": {
@@ -33149,7 +33149,13 @@
           "reason": "explicit_RE_reset"
         }
       ],
-      "review_mode": "standard"
+      "review_mode": "standard",
+      "lease": {
+        "token": "4ec289146edb3a7b3896b2416fd8bb89519246eb82abf13c",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-26T12:20:01.411751+00:00",
+        "expires_at": "2026-11-26T13:00:01.411751+00:00"
+      }
     },
     "trv2-464bcf16077669031c4576e1": {
       "trend_id": "trv2-464bcf16077669031c4576e1",
