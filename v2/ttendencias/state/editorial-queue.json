@@ -44121,12 +44121,12 @@
       "trend_id": "trv2-f269013e0398c40a230be4fa",
       "name": "Champions",
       "revision": 2,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "24a4faed87bad38a",
       "requested_at": "2026-11-26T06:18:04.917Z",
       "updated_at": "2026-11-26T06:18:04.917Z",
-      "attempts": 0,
+      "attempts": 1,
       "previous_explanation": {
         "revision": 1,
         "status": "captured_review",
@@ -44146,7 +44146,13 @@
         }
       ],
       "review_mode": "standard",
-      "incident_retries": 0
+      "incident_retries": 0,
+      "lease": {
+        "token": "985db0651626aca7f1973b3d6b10b1821b2586b5d9bbc05a",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-26T12:19:15.932940+00:00",
+        "expires_at": "2026-11-26T12:59:15.932940+00:00"
+      }
     },
     "trv2-6ca154cc4b72d7e9081418b4": {
       "trend_id": "trv2-6ca154cc4b72d7e9081418b4",
