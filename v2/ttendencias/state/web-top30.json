@@ -341,9 +341,10 @@
       "previous_explained_at": "",
       "image_available": false,
       "image_retry": {
-        "state": "unknown",
-        "remaining": null,
-        "attempts": null
+        "state": "blocked",
+        "attempts": 1,
+        "remaining": 0,
+        "pre_send_failures": 0
       },
       "image_in_progress": false,
       "image_incident_available": true,
@@ -494,13 +495,13 @@
       "chat_url": "https://chatgpt.com/c/6b07785b-fa54-83ed-aeb3-b3a64287d356",
       "captured_at": "2026-11-26T00:07:23.349298+00:00",
       "previous_explained_at": "",
-      "image_available": false,
+      "image_available": true,
       "image_retry": {
-        "state": "generating",
-        "remaining": null,
+        "state": "saved",
+        "remaining": 0,
         "attempts": null
       },
-      "image_in_progress": true,
+      "image_in_progress": false,
       "image_incident_available": false,
       "image_incident_at": null,
       "movement": "entry",
