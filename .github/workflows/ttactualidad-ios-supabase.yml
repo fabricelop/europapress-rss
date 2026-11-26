@@ -1,0 +1,35 @@
+name: TTActualidad Supabase lab - build 118
+on:
+  push:
+    branches:
+      - feature/ttactualidad-ios-supabase-build118-ci
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ttactualidad-supabase-build118
+  cancel-in-progress: true
+jobs:
+  compile:
+    if: github.ref == 'refs/heads/feature/ttactualidad-ios-supabase-build118-ci'
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test native client with fake transport
+        run: |
+          swiftc lab-build/V2SupabaseNativeClient.swift lab-build/NativeClientTests.swift -o "$RUNNER_TEMP/native-tests"
+          "$RUNNER_TEMP/native-tests"
+      - name: Install build tools
+        run: brew install xcodegen librsvg
+      - name: Verify base, patch copy, build and inspect unsigned IPA
+        run: bash lab-build/build_on_macos.sh ios/ttactualidad "$RUNNER_TEMP/TTActualidad118"
+      - name: Store lab-only unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: TTActualidad-0.4.93-build118-Supabase-LAB-PlumeImpactor-IPA
+          path: ${{ runner.temp }}/TTActualidad118/dist/TTActualidad-0.4.93-build118-Supabase-LAB-PlumeImpactor-unsigned.ipa
+          retention-days: 7
+          if-no-files-found: error

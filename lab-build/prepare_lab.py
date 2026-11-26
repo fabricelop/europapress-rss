@@ -1,0 +1,186 @@
+#!/usr/bin/env python3
+"""Prepare an isolated source COPY of TTActualidad build 117. No GitHub writes or build."""
+import argparse, hashlib, shutil
+from pathlib import Path
+
+BASE='a123d84675fa6f49441328848c3a8f941f03afc0'
+HASHES={
+ 'TTActualidad/V2OriginalSession.swift':'fd515376cad5ab45688620383b8abdaeb472d427',
+ 'TTActualidad/V2NativeDashboard.swift':'e4be7e82f7af9e24813601af0d98ffdb06f363f5',
+ 'TTActualidad/V2TrendsFallback.swift':'1f78d10b09d562ec433c8d9e90eba23e0ec0d24f',
+ 'TTActualidad/V2OriginalNews.swift':'e54b945d34ecde47adb9ae01cdb1408eb6238328',
+ 'TTActualidad/TTActualidadApp.swift':'dbd81e57df88d64b5b44727b23340653e3ee62a9',
+ 'project.yml':'bba27bcdde8090f557f31b08d18f5b9394a15988',
+ 'Shared/RefreshLiveCountsIntent.swift':'de622ee10be4770c067404b7c7ce04b868222d7b',
+}
+
+def gitsha(data): return hashlib.sha1(f'blob {len(data)}\0'.encode()+data).hexdigest()
+def replace(s,a,b):
+ if s.count(a)!=1: raise ValueError(f'Unexpected anchor ({s.count(a)}): {a[:90]}')
+ return s.replace(a,b,1)
+
+def session(s):
+ s=replace(s,'    private let transport: Transport','''    private let transport: Transport
+    private let nativeLab = V2SupabaseNativeClient()
+    var labMode: Bool { true }''')
+ s=replace(s,'        generation = UUID()\n        cookie = nil','        generation = UUID()\n        nativeLab.clear()\n        cookie = nil')
+ # The copy keeps the original logic behind an unreachable branch, but all
+ # network exchange in the lab is explicitly routed before it.
+ s=replace(s,'image: Bool = false, bolImage: Bool = false)\n    async throws -> (Data, HTTPURLResponse) {','''image: Bool = false, bolImage: Bool = false, operationID: UUID? = nil)
+    async throws -> (Data, HTTPURLResponse) {
+        if labMode {
+            guard !login, !image, authenticated else { throw Failure.refused }
+            let current = generation
+            do {
+                let result = try await nativeLab.exchange(path, body: body, requestID: operationID?.uuidString.lowercased())
+                guard current == generation else { throw Failure.invalidResponse }
+                return result
+            } catch V2SupabaseNativeClient.Failure.unauthorized {
+                clear(); notice = "Sesión Supabase caducada. Conecta de nuevo."; throw Failure.unauthorized
+            } catch V2SupabaseNativeClient.Failure.staleRanking {
+                throw Failure.staleRanking
+            } catch {
+                throw Failure.refused
+            }
+        }''')
+ s=replace(s,'    func login(_ password: String) async {\n        guard !busy else { return }','''    func login(_ password: String, email: String? = nil) async {
+        guard !busy else { return }
+        if labMode {
+            clear(); busy = true
+            defer { busy = false }
+            do {
+                try await nativeLab.login(email: email ?? "", password: password)
+                authenticated = true
+                notice = "Sesión de laboratorio Supabase confirmada. Sin efectos externos."
+            } catch { clear(); notice = "No se pudo verificar el acceso Supabase o el Top 30 reciente." }
+            return
+        }''')
+ s=replace(s,'        if cookie != nil { _ = try? await exchange("/api/logout", body: [:]) }','        if labMode { await nativeLab.logout() }\n        else if cookie != nil { _ = try? await exchange("/api/logout", body: [:]) }')
+ s=replace(s,'"trend_id": request.trendID, "entered_top30_at": originalStamp, "marked": request.marked\n        ])','"trend_id": request.trendID, "entered_top30_at": originalStamp, "marked": request.marked\n        ], operationID: request.operationID)')
+ s=replace(s,'enum TrendAction: String { case pu, rex, retryImage, showImage, hideImage, restoreImage }','enum TrendAction: String { case pu, rex, restart, retryImage, showImage, hideImage, restoreImage }')
+ s=replace(s,'        if action == .rex && item.status == "incidencia" {','''        if action == .restart { return labMode && ["explicada", "pendiente", "en_elaboracion", "incidencia"].contains(item.status) && !submitted.contains(key) }
+        if action == .rex && item.status == "incidencia" {''')
+ s=replace(s,'case .pu, .rex: return !submitted.contains(key)','case .pu, .rex, .restart: return !submitted.contains(key)')
+ s=replace(s,'        case .retryImage: path = "/api/trend-image-retry"','        case .restart:\n            path = "/api/re-explain"\n            body["entered_top30_at"] = stamp\n        case .retryImage: path = "/api/trend-image-retry"')
+ s=replace(s,'if action == .rex || action == .retryImage { submitted.insert(key) }','if action == .rex || action == .restart || action == .retryImage { submitted.insert(key) }')
+ s=replace(s,'        case .retryImage:\n            guard reply["queued"]','        case .restart:\n            guard reply["queued"] as? Bool == true, reply["base_revision"] as? Int == item.revision, reply["marked_red"] as? Bool == false else { throw Failure.unconfirmed }\n        case .retryImage:\n            guard reply["queued"]')
+ s=replace(s,'        guard authenticated,\n              path == "/api/manual-v2-image/catalog"','        guard !labMode, authenticated,\n              path == "/api/manual-v2-image/catalog"')
+ s=replace(s,'        guard authenticated, !busy, !actionBusy,\n              revisions[item.id]','        guard !labMode, authenticated, !busy, !actionBusy,\n              revisions[item.id]')
+ s=replace(s,'    func checkConnection() async {\n        guard !busy','''    func labBulletin(_ selection: [String:Int], requestID: UUID) async throws -> String {
+        guard labMode, authenticated, !actionBusy else { throw Failure.unauthorized }
+        actionBusy = true; defer { actionBusy = false }
+        return try await nativeLab.bulletin(selection: selection, requestID: requestID)
+    }
+
+    func checkConnection() async {
+        if labMode { connectionCheck = "Servidor Supabase del laboratorio. El acceso se verifica al iniciar sesión."; return }
+        guard !busy''')
+ return s
+
+def dashboard(s):
+ s=replace(s,'    @State private var password = ""','    @State private var password = ""\n    @State private var email = ""')
+ s=replace(s,'            if url.host == "listas" { showLegacy = true }','            if url.host == "listas" { if !original.labMode { showLegacy = true } }')
+ s=replace(s,'            if request != nil { showLegacy = true }','            if request != nil && !original.labMode { showLegacy = true }')
+ s=replace(s,'V2NativeBulletinSheet(items: feed.items, capturedAt: feed.isCached ? nil : feed.radarAt)','V2NativeBulletinSheet(items: feed.items, capturedAt: feed.isCached ? nil : feed.radarAt, session: original)')
+ s=replace(s,'Text("Acceso al servidor V2 original. Introduce la misma contraseña de V2 solo desde un entorno autorizado. No se guarda en el iPhone.")','Text("Laboratorio Supabase. Introduce las credenciales de pruebas, no la contraseña de Cloudflare. No se guardan en el iPhone.")')
+ s=replace(s,'                    SecureField("Contraseña de V2", text: $password)','''                    TextField("Correo de Supabase", text: $email)
+                        .textContentType(.emailAddress).keyboardType(.emailAddress)
+                        .textInputAutocapitalization(.never).autocorrectionDisabled().textFieldStyle(.roundedBorder)
+                    SecureField("Contraseña de Supabase", text: $password)''')
+ s=replace(s,'await original.login(entered)','await original.login(entered, email: email)')
+ s=replace(s,'.disabled(original.busy || !(16...256).contains(password.utf16.count))','.disabled(original.busy || email.isEmpty || password.isEmpty || password.utf16.count > 256)')
+ s=replace(s,'Text("R, PU, Noticias, RE-X, REI-IA y visibilidad utilizan el servidor original cuando está disponible. BOL sigue copiando el prompt.")','Text("LABORATORIO · Acciones persistentes en Supabase. No publica, no inicia consumidores, no modifica V1/V2.")')
+ s=replace(s,'                Button("Abrir aplicación anterior") {\n                    openLegacyAfterInfo = true\n                    showInfo = false\n                }.buttonStyle(V2NativeChipStyle())','                // No legacy dashboard in the isolated lab.')
+ s=replace(s,'            Button("Abrir aplicación anterior") { showLegacy = true }\n                .buttonStyle(V2NativeChipStyle())','            // Legacy dashboard unavailable in lab.')
+ a=s.index('        .fullScreenCover(isPresented: $showLegacy) {')
+ b=s.index('\n    }\n\n    @State private var openLegacyAfterInfo',a)
+ s=s[:a]+s[b:]
+ s=replace(s,'    let capturedAt: Date?\n    @State private var copied = false','''    let capturedAt: Date?
+    @ObservedObject var session: V2OriginalSession
+    @State private var copied = false
+    @State private var submitting = false
+    @State private var receipt = ""
+    @State private var requestID = UUID()''')
+ s=replace(s,'Text("Copia la orden y pégala en ChatGPT para investigar las tendencias. No inicia BOL automáticamente ni guarda noticias en V2.")','Text("La selección se guarda en la cola de Supabase. No se inicia el consumidor editorial ni se publica nada.")')
+ a=s.index('                Button(copied ? "Copiado ✓" : "Copiar prompt BOL")')
+ b=s.index('            Text("Solo puedes copiar una selección de un Top 30 reciente y completo.")',a)
+ s=s[:a]+'''                Button(copied ? "Registrado ✓" : "Generar boletín") {
+                    let selected = Dictionary(uniqueKeysWithValues: items.filter { selection.contains($0.id) }.map { ($0.id, $0.revision) })
+                    submitting = true
+                    Task {
+                        defer { submitting = false }
+                        do { receipt = "Solicitud de laboratorio: " + (try await session.labBulletin(selected, requestID: requestID)); copied = true }
+                        catch { receipt = "No confirmado. Actualiza antes de repetir." }
+                    }
+                }.buttonStyle(V2NativeChipStyle(fill: V2NativeTheme.hex(0x146357)))
+                    .disabled(submitting || copied || !session.authenticated || selection.isEmpty || capturedAt == nil)
+            }
+            if !receipt.isEmpty { Text(receipt).font(.caption).foregroundStyle(V2NativeTheme.muted) }
+'''+s[b:]
+ s=replace(s,'if !selection.insert(item.id).inserted { selection.remove(item.id) }','if !submitting, !selection.insert(item.id).inserted { selection.remove(item.id) }')
+ s=replace(s,'Button("Seleccionar todas") { selection = Set(items.map(\\.id)) }','Button("Seleccionar todas") { if !submitting { selection = Set(items.map(\\.id)) } }')
+ s=replace(s,'Button("Quitar selección") { selection.removeAll() }','Button("Quitar selección") { if !submitting { selection.removeAll() } }')
+ s=replace(s,'Text("Solo puedes copiar una selección de un Top 30 reciente y completo.")','Text("Solo puedes registrar una selección de un Top 30 reciente y completo.")')
+ s=replace(s,'.onChange(of: selection) { _, _ in copied = false }','.onChange(of: selection) { _, _ in if !submitting { copied = false; requestID = UUID(); receipt = "" } }')
+ return s
+
+def fallback(s):
+ # Disable raw-GitHub fallback and cached production rows in the lab copy.
+ s=replace(s,'        self.marksProvider = marksProvider ?? original\n        if let data','        self.marksProvider = marksProvider ?? original\n        if original?.labMode == true { notice = "Conecta con Supabase para cargar el laboratorio."; return }\n        if let data')
+ s=replace(s,'        let nonce = String(Int(Date().timeIntervalSince1970))\n        do {','        if original?.labMode == true { notice = "Conecta con Supabase. Sin respaldo de producción."; return }\n        let nonce = String(Int(Date().timeIntervalSince1970))\n        do {')
+ s=replace(s,'Button("REI-T") { copy(editorialPrompt(item), message: "Orden V2 copiada: pégala en ChatGPT") }\n                        .accessibilityHint("Copia la orden; requiere confirmación posterior")','''Button("REI-T") {
+                        trendConfirmation = .init(item: item, action: .restart, question: "¿Solicitar reinicio en el laboratorio Supabase?")
+                    }.disabled(!canAct(item, .restart))''')
+ s=replace(s,'Text("REI-T copia la orden; no la envía automáticamente.")','Text("REI-T registra una solicitud en Supabase; consumidor desactivado.")')
+ s=replace(s,'Button("Copiar prompt IA") { copy(imagePrompt(item), message: "Orden de imagen copiada") }\n                            .disabled(!item.isExplained)','Button("Copiar prompt IA") { message = "No habilitado en el laboratorio." }\n                            .disabled(true)')
+ s=replace(s,'message = action == .rex || action == .retryImage ?','message = action == .rex || action == .restart || action == .retryImage ?')
+ s=replace(s,'        !feed.isCached && item.status == "explicada" &&\n        xDraft(item) != nil','        feed.original?.labMode != true && !feed.isCached && item.status == "explicada" &&\n        xDraft(item) != nil')
+ return s
+
+def news(s):
+ return replace(s,'}.disabled(item.published_at != nil || session.newsLoading)\n                                if item.origin','}.disabled(session.labMode || item.published_at != nil || session.newsLoading)\n                                if item.origin')
+
+def app(s):
+ return '''import SwiftUI
+
+// Isolated lab entry point: no EditorialStore, background legacy sync,
+// production quick-action delegate or automatic Live Activity refresh.
+@main
+struct TTActualidadApp: App {
+    var body: some Scene {
+        WindowGroup { V2NativeDashboard() }
+    }
+}
+'''
+
+def live_intent(s):
+ a=s.index('    func perform() async throws -> some IntentResult {')
+ b=s.index('\n}\n\nprivate enum LiveCountsSource',a)
+ return s[:a]+'    func perform() async throws -> some IntentResult { return .result() }'+s[b:]
+
+def project(s):
+ # The user explicitly authorizes replacing build 117. Keep the original
+ # bundle identifier; installation also requires the same signing identity.
+ assert s.count('PRODUCT_BUNDLE_IDENTIFIER: com.fabricelop.ttactualidad.native\n')==1
+ s=s.replace('"0.4.92"','"0.4.93"').replace('"117"','"118"')
+ s=replace(s,'        NSSupportsLiveActivities: true\n','        NSSupportsLiveActivities: false\n')
+ s=replace(s,'    dependencies:\n      - target: TTActualidadLive\n','')
+ s=replace(s,'        TTActualidadLive: all\n','')
+ return s
+
+def main():
+ p=argparse.ArgumentParser();p.add_argument('source',type=Path);p.add_argument('destination',type=Path);a=p.parse_args()
+ src=a.source.resolve();dst=a.destination.resolve()
+ if dst.exists() or src==dst or src in dst.parents: raise SystemExit('Destination must be new and outside source.')
+ for name,expected in HASHES.items():
+  actual=gitsha((src/name).read_bytes())
+  if actual!=expected: raise SystemExit(f'Source differs from build 117: {name} ({actual})')
+ transforms={'TTActualidad/V2OriginalSession.swift':session,'TTActualidad/V2NativeDashboard.swift':dashboard,'TTActualidad/V2TrendsFallback.swift':fallback,'TTActualidad/V2OriginalNews.swift':news,'TTActualidad/TTActualidadApp.swift':app,'Shared/RefreshLiveCountsIntent.swift':live_intent,'project.yml':project}
+ # Validate every replacement before creating the destination.
+ changed={name:fn((src/name).read_text()) for name,fn in transforms.items()}
+ shutil.copytree(src,dst)
+ for name,content in changed.items(): (dst/name).write_text(content)
+ shutil.copyfile(Path(__file__).with_name('V2SupabaseNativeClient.swift'),dst/'TTActualidad/V2SupabaseNativeClient.swift')
+ print('Replacement source candidate prepared (original bundle ID). Requires full Xcode build and verification before IPA distribution.')
+
+if __name__=='__main__':main()
