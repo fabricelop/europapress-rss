@@ -24057,19 +24057,27 @@
     "trv2-576333afb8818f77944f4ab4": {
       "trend_id": "trv2-576333afb8818f77944f4ab4",
       "name": "El Perro",
-      "revision": 1,
-      "status": "capture_recovery",
-      "reason": "first_explanation",
+      "revision": 2,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "532de38ae7685f1d",
-      "requested_at": "2026-11-19T23:04:43.347354+00:00",
-      "updated_at": "2026-11-19T23:45:00.108782+00:00",
+      "requested_at": "2026-11-26T23:04:23.188281+00:00",
+      "updated_at": "2026-11-26T23:04:23.188281+00:00",
       "previous_explanation": null,
-      "attempts": 1,
-      "send_intent": {
-        "token": "dc33ac0227d514beac52ed96111215796da9efa7899a35fc",
-        "at": "2026-11-19T23:41:36.309687+00:00"
-      },
-      "capture_recovery_reason": "visible_transcript_bound_to_prompt_and_footer"
+      "attempts": 0,
+      "previous_attempts": [
+        {
+          "revision": 1,
+          "status": "capture_recovery",
+          "attempts": 1,
+          "chat_url": "https://chatgpt.com/c/6aff8932-fdfc-83eb-b75b-a6ca2bff619d",
+          "started_at": null,
+          "send_intent_at": "2026-11-19T23:41:36.309687+00:00",
+          "incident_reason": "visible_transcript_bound_to_prompt_and_footer",
+          "archived_at": "2026-11-26T23:04:23.188281+00:00"
+        }
+      ],
+      "incident_retries": 1
     },
     "trv2-4ae3995271dd3b2b03c6d06a": {
       "trend_id": "trv2-4ae3995271dd3b2b03c6d06a",
@@ -50965,7 +50973,6 @@
     "trv2-e4758054ef86fe4d4540023f",
     "trv2-f3747df76de9cd3489c6d77a",
     "trv2-fa95ef6dc5e74f73b9981b9c",
-    "trv2-576333afb8818f77944f4ab4",
     "trv2-65904552069b2710dc708a5f",
     "trv2-104610c6e8a080166c4d0c68",
     "trv2-6521745076760c92f03a50e8",
@@ -51648,7 +51655,8 @@
     "trv2-a8cd4962ad4cef22ac3400bf",
     "trv2-c692134c679bd7da98064a5d",
     "trv2-c820856c3087e446066ea05e",
-    "trv2-d9003ac41df5b60fa272510c"
+    "trv2-d9003ac41df5b60fa272510c",
+    "trv2-576333afb8818f77944f4ab4"
   ],
   "effects_enabled": false
 }
