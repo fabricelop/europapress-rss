@@ -111,6 +111,46 @@ def session(s):
     func checkConnection() async {
         if labMode { connectionCheck = "Servidor Supabase del laboratorio. El acceso se verifica al iniciar sesión."; return }
         guard !busy''')
+ s=replace(s,'    @Published private(set) var publicationCount: Int?',r'''    struct PUEntry: Identifiable {
+        let id: String
+        let name: String
+        let date: Date
+    }
+    @Published private(set) var publicationEntries: [PUEntry] = []
+    @Published private(set) var newsPublicationEntries: [PUEntry] = []
+    @Published private(set) var publicationCount: Int?''')
+ s=replace(s,'        publicationCount = nil\n        newsPublicationCount = nil','        publicationCount = nil\n        newsPublicationCount = nil\n        publicationEntries = []; newsPublicationEntries = []')
+ s=replace(s,'    func refreshPublicationCount() async {',r'''    private func decodePUEntries(_ events: [[String:Any]]) throws -> [PUEntry] {
+        guard events.count <= 1000 else { throw Failure.invalidResponse }
+        var ids=Set<String>()
+        let now=Date()
+        let rows = try events.map { row -> PUEntry in
+            guard let id=row["event_id"] as? String,!id.isEmpty,id.count<=80,ids.insert(id).inserted,
+                  let ms=row["pressed_at_ms"] as? NSNumber,ms.doubleValue.isFinite else { throw Failure.invalidResponse }
+            let date=Date(timeIntervalSince1970:ms.doubleValue/1000)
+            guard (-30...86520).contains(now.timeIntervalSince(date)) else { throw Failure.invalidResponse }
+            let name=(row["trend_name"] as? String) ?? (row["title"] as? String) ?? id
+            return PUEntry(id:id,name:String(name.prefix(500)),date:date)
+        }
+        return rows.sorted { $0.date > $1.date }
+    }
+
+    func restoreLabSession() async {
+        guard labMode, !authenticated, !busy else {return}
+        busy=true;defer {busy=false}
+        do {
+            if try await nativeLab.restore() {
+                authenticated=true
+                notice=nativeLab.sessionSaved ? "Sesión Supabase recuperada." : "Sesión recuperada; Llavero no disponible."
+            }
+        } catch {notice="No se pudo recuperar la sesión; vuelve a conectar si persiste."}
+    }
+
+    func refreshPublicationCount() async {''')
+ s=replace(s,'            publicationCount = count\n        } catch { publicationCount = nil }','            publicationEntries = try decodePUEntries(events)\n            publicationCount = count\n        } catch { publicationCount = nil; publicationEntries = [] }')
+ s=replace(s,'            newsPublicationCount = count\n        } catch { newsPublicationCount = nil }','            newsPublicationEntries = try decodePUEntries(events)\n            newsPublicationCount = count\n        } catch { newsPublicationCount = nil; newsPublicationEntries = [] }')
+ s=replace(s,'            publicationCount = count\n            return','            publicationEntries = try decodePUEntries(events)\n            publicationCount = count\n            return')
+ s=replace(s,'notice = "Sesión de laboratorio Supabase confirmada. Sin efectos externos."','notice = nativeLab.sessionSaved ? "Sesión Supabase guardada en el Llavero." : "Sesión confirmada; el Llavero no está disponible."')
  return s
 
 def dashboard(s):
@@ -158,6 +198,26 @@ def dashboard(s):
  s=replace(s,'Button("Quitar selección") { selection.removeAll() }','Button("Quitar selección") { if !submitting { selection.removeAll() } }')
  s=replace(s,'Text("Solo puedes copiar una selección de un Top 30 reciente y completo.")','Text("Solo puedes registrar una selección de un Top 30 reciente y completo.")')
  s=replace(s,'.onChange(of: selection) { _, _ in copied = false }','.onChange(of: selection) { _, _ in if !submitting { copied = false; requestID = UUID(); receipt = "" } }')
+ s=replace(s,'        .task {\n            await refresh()','        .task {\n            await original.restoreLabSession()\n            await refresh()')
+ s=replace(s,'                    if original.authenticated { await refresh() }\n                    else { await feed.refreshIfStale(interval: 180) }','                    if !original.authenticated { await original.restoreLabSession() }\n                    if original.authenticated { await refresh() }\n                    else { await feed.refreshIfStale(interval: 180) }')
+ s=replace(s,'Text("Laboratorio Supabase. Introduce las credenciales de pruebas, no la contraseña de Cloudflare. No se guardan en el iPhone.")','Text("Supabase. La sesión se conserva en el Llavero del iPhone; nunca la contraseña. Cerrar sesión elimina la sesión guardada.")')
+ a=s.index('        .sheet(isPresented: $showPU) {'); b=s.index('        .sheet(isPresented: $showInfo',a)
+ s=s[:a]+replace(s[a:b],'                Spacer()\n            }.padding(20).background(V2NativeTheme.header)\n                .presentationDetents([.medium])',r'''                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 10) {
+                        ForEach(news ? original.newsPublicationEntries : original.publicationEntries) { entry in
+                            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                                Text(entry.date.formatted(date: .abbreviated, time: .shortened))
+                                    .font(.caption).monospacedDigit().foregroundStyle(V2NativeTheme.muted)
+                                Text(entry.name).font(.subheadline)
+                                Spacer(minLength: 0)
+                            }
+                            Divider()
+                        }
+                    }
+                }
+            }.padding(20).background(V2NativeTheme.header)
+                .presentationDetents([.medium, .large])
+                .task { if news { await original.refreshNewsPublicationCount() } else { await original.refreshPublicationCount() } }''')+s[b:]
  return s
 
 def fallback(s):
@@ -173,6 +233,10 @@ def fallback(s):
  s=replace(s,'            guard snapshot.complete, Date().timeIntervalSince(snapshot.capturedAt) >= -30,','            guard (snapshot.complete || (original?.labMode == true && snapshot.knownEntries != nil)), Date().timeIntervalSince(snapshot.capturedAt) >= -30,')
  s=replace(s,'            markNotice = "R compartida: estado confirmado."','            markNotice = snapshot.complete ? "R: estado completo confirmado." : "R: solo estados conocidos del laboratorio."')
  s=replace(s,'        !feed.isCached && item.status == "explicada" &&\n        xDraft(item) != nil','        !feed.isCached && item.status == "explicada" && !item.reInProgress &&\n        (feed.original?.labMode != true || (feed.original?.authenticated == true && feed.hasOriginalRanking && feed.radarAt.map { (-30...2700).contains(Date().timeIntervalSince($0)) } == true)) &&\n        xDraft(item) != nil')
+ # Keep all unrelated confirmed marks visible while awaiting the write.
+ s=replace(s,'        markGeneration += 1\n        sharedMarks = nil\n        markNotice = "R: esperando confirmación de V2…"','        markGeneration += 1\n        markNotice = "R: esperando confirmación de Supabase…"')
+ s=replace(s,'                markNotice = "R: resultado no confirmado. Actualiza antes de reintentar."\n                return','                sharedMarks = sharedMarks?.without(request.trendID)\n                markNotice = "R: resultado no confirmado. Actualiza antes de reintentar."\n                return')
+ s=replace(s,'        } catch {\n            markNotice = "R: resultado no confirmado. Actualiza antes de reintentar."','        } catch {\n            sharedMarks = sharedMarks?.without(request.trendID)\n            markNotice = "R: resultado no confirmado. Actualiza antes de reintentar."')
  return s
 
 def news(s):
@@ -200,7 +264,7 @@ def project(s):
  # The user explicitly authorizes replacing build 117. Keep the original
  # bundle identifier; installation also requires the same signing identity.
  assert s.count('PRODUCT_BUNDLE_IDENTIFIER: com.fabricelop.ttactualidad.native\n')==1
- s=s.replace('"0.4.92"','"0.4.94"').replace('"117"','"119"')
+ s=s.replace('"0.4.92"','"0.4.95"').replace('"117"','"120"')
  s=replace(s,'        NSSupportsLiveActivities: true\n','        NSSupportsLiveActivities: false\n')
  s=replace(s,'    dependencies:\n      - target: TTActualidadLive\n','')
  s=replace(s,'        TTActualidadLive: all\n','')
@@ -211,6 +275,12 @@ def mark_policy(s):
         let knownEntries: [String:Date]?
         init(capturedAt: Date, marks: [String:Date], complete: Bool, knownEntries: [String:Date]? = nil) {
             self.capturedAt=capturedAt;self.marks=marks;self.complete=complete;self.knownEntries=knownEntries
+        }
+        func without(_ id: String) -> Self {
+            guard var known=knownEntries else {return .init(capturedAt:capturedAt,marks:[:],complete:false)}
+            known.removeValue(forKey:id)
+            var retained=marks;retained.removeValue(forKey:id)
+            return .init(capturedAt:capturedAt,marks:retained,complete:false,knownEntries:known)
         }''')
  s=replace(s,'guard let snapshot, snapshot.complete, let entered = episode.enteredAt,','guard let snapshot, let entered = episode.enteredAt,\n              (snapshot.knownEntries.map { $0[episode.id] == entered } ?? snapshot.complete),')
  return s

@@ -1,17 +1,17 @@
-name: TTActualidad Supabase lab - build 119
+name: TTActualidad Supabase lab - build 120
 on:
   push:
     branches:
-      - feature/ttactualidad-ios-supabase-build119-ci
+      - feature/ttactualidad-ios-supabase-build120-ci
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: ttactualidad-supabase-build119
+  group: ttactualidad-supabase-build120
   cancel-in-progress: true
 jobs:
   compile:
-    if: github.ref == 'refs/heads/feature/ttactualidad-ios-supabase-build119-ci'
+    if: github.ref == 'refs/heads/feature/ttactualidad-ios-supabase-build120-ci'
     runs-on: macos-15
     timeout-minutes: 45
     steps:
@@ -25,11 +25,11 @@ jobs:
       - name: Install build tools
         run: brew install xcodegen librsvg
       - name: Verify base, patch copy, build and inspect unsigned IPA
-        run: bash lab-build/build_on_macos.sh ios/ttactualidad "$RUNNER_TEMP/TTActualidad119"
+        run: bash lab-build/build_on_macos.sh ios/ttactualidad "$RUNNER_TEMP/TTActualidad120"
       - name: Store lab-only unsigned IPA
         uses: actions/upload-artifact@v4
         with:
-          name: TTActualidad-0.4.94-build119-Supabase-LAB-PlumeImpactor-IPA
-          path: ${{ runner.temp }}/TTActualidad119/dist/TTActualidad-0.4.94-build119-Supabase-LAB-PlumeImpactor-unsigned.ipa
+          name: TTActualidad-0.4.95-build120-Supabase-LAB-PlumeImpactor-IPA
+          path: ${{ runner.temp }}/TTActualidad120/dist/TTActualidad-0.4.95-build120-Supabase-LAB-PlumeImpactor-unsigned.ipa
           retention-days: 7
           if-no-files-found: error

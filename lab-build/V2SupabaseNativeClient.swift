@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(Security)
+import Security
+#endif
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif
@@ -15,6 +18,39 @@ final class V2SupabaseNativeClient {
     private static let imageEndpoint = "/functions/v1/ttactualidad-lab-preview"
     private let transport: Transport
     private var accessToken: String?
+    private var refreshToken: String?
+    private var expiresAt: Date?
+    private var refreshTask: Task<Void, Error>?
+    struct SessionStore {
+        let load: () -> String?
+        let save: (String) -> Bool
+        let remove: () -> Void
+        static var device: Self {
+#if canImport(Security)
+            let query: [String:Any] = [kSecClass as String:kSecClassGenericPassword,
+                kSecAttrService as String:"com.fabricelop.ttactualidad.supabase.session.v1",
+                kSecAttrAccount as String:"refresh-token"]
+            return .init(load: {
+                var q=query; q[kSecReturnData as String]=true; q[kSecMatchLimit as String]=kSecMatchLimitOne
+                var result: CFTypeRef?; guard SecItemCopyMatching(q as CFDictionary,&result)==errSecSuccess,
+                    let data=result as? Data else { return nil }; return String(data:data,encoding:.utf8)
+            }, save: { token in
+                let data=Data(token.utf8)
+                let update=SecItemUpdate(query as CFDictionary,[kSecValueData as String:data] as CFDictionary)
+                if update==errSecSuccess { return true }
+                guard update==errSecItemNotFound else { return false }
+                var q=query; q[kSecValueData as String]=data
+                q[kSecAttrAccessible as String]=kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+                return SecItemAdd(q as CFDictionary,nil)==errSecSuccess
+            }, remove: { SecItemDelete(query as CFDictionary) })
+#else
+            return .init(load:{nil},save:{_ in false},remove:{})
+#endif
+        }
+        static var ephemeral: Self { .init(load:{nil},save:{_ in true},remove:{}) }
+    }
+    private let store: SessionStore
+    private(set) var sessionSaved = false
     private var generation = UUID()
     private struct Episode { let revision: Int; let stamp: String }
     private var episodes: [String: Episode] = [:]
@@ -26,7 +62,8 @@ final class V2SupabaseNativeClient {
                         newRequest request: URLRequest,
                         completionHandler: @escaping (URLRequest?) -> Void) { completionHandler(nil) }
     }
-    init(transport: Transport? = nil) {
+    init(transport: Transport? = nil, store: SessionStore? = nil) {
+        self.store = store ?? (transport == nil ? .device : .ephemeral)
         if let transport { self.transport = transport }
         else {
             let config = URLSessionConfiguration.ephemeral
@@ -37,7 +74,50 @@ final class V2SupabaseNativeClient {
         }
     }
     var authenticated: Bool { accessToken != nil }
-    func clear() { generation = UUID(); accessToken = nil; episodes.removeAll(); rankingAt = nil; snapshotSHA = nil }
+    func clear() {
+        generation=UUID();refreshTask?.cancel();refreshTask=nil;accessToken=nil;refreshToken=nil;expiresAt=nil
+        episodes.removeAll();rankingAt=nil;snapshotSHA=nil;sessionSaved=false
+    }
+    private static func validRefresh(_ token: String) -> Bool {
+        (1...8192).contains(token.utf8.count) && token.utf8.allSatisfy{ (33...126).contains($0) }
+    }
+    private func acceptSession(_ data: Data) throws {
+        let p=try Self.json(data)
+        guard let token=p["access_token"] as? String,token.count<=8192,
+              token.range(of:#"^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$"#,options:.regularExpression) != nil,
+              let refresh=p["refresh_token"] as? String,Self.validRefresh(refresh),
+              let seconds=p["expires_in"] as? Int,(1...86400).contains(seconds) else { throw Failure.invalidResponse }
+        accessToken=token;refreshToken=refresh;expiresAt=Date().addingTimeInterval(TimeInterval(seconds))
+        sessionSaved=store.save(refresh)
+    }
+    private func ensureAccess() async throws {
+        if let accessToken, !accessToken.isEmpty, let expiresAt, expiresAt.timeIntervalSinceNow>90 { return }
+        if let task=refreshTask { try await task.value;return }
+        guard let token=refreshToken ?? store.load(),Self.validRefresh(token) else { throw Failure.unauthorized }
+        let current=generation
+        let task=Task { @MainActor in
+            do {
+                let (data,_)=try await self.send("/auth/v1/token?grant_type=refresh_token",["refresh_token":token],needsToken:false)
+                guard current==self.generation,!Task.isCancelled else {throw Failure.unauthorized}
+                try self.acceptSession(data)
+            } catch {
+                if current==self.generation {
+                    if let failure=error as? Failure, failure == .unauthorized || failure == .refused(400) { self.store.remove() }
+                    self.accessToken=nil;self.refreshToken=nil;self.expiresAt=nil
+                }
+                throw error
+            }
+        }
+        refreshTask=task
+        defer { if current==generation {refreshTask=nil} }
+        try await task.value
+    }
+    func restore() async throws -> Bool {
+        guard let token=store.load(),Self.validRefresh(token) else {return false}
+        clear();refreshToken=token
+        do {try await ensureAccess();_ = try await ranking();return true}
+        catch {clear();throw error}
+    }
     private static func date(_ value: String?) -> Date? {
         guard let value else { return nil }
         let parser = ISO8601DateFormatter(); parser.formatOptions = [.withInternetDateTime,.withFractionalSeconds]
@@ -52,10 +132,10 @@ final class V2SupabaseNativeClient {
     }
     private func send(_ path: String, _ body: [String:Any], needsToken: Bool = true, image: Bool = false) async throws -> (Data,HTTPURLResponse) {
         // Fixed allowlist; never forward a bearer to an arbitrary host/path.
-        guard [Self.endpoint,Self.imageEndpoint,"/auth/v1/token?grant_type=password","/auth/v1/logout?scope=local"].contains(path),
+        guard [Self.endpoint,Self.imageEndpoint,"/auth/v1/token?grant_type=password","/auth/v1/token?grant_type=refresh_token","/auth/v1/logout?scope=local"].contains(path),
               !image || (path == Self.imageEndpoint && needsToken),
               let url = URL(string:Self.origin+path) else { throw Failure.unsupported }
-        if needsToken && accessToken == nil { throw Failure.unauthorized }
+        if needsToken { try await ensureAccess() }
         let current = generation
         var req = URLRequest(url:url,cachePolicy:.reloadIgnoringLocalCacheData,timeoutInterval:15)
         req.httpMethod = "POST"; req.setValue(Self.key,forHTTPHeaderField:"apikey")
@@ -66,7 +146,7 @@ final class V2SupabaseNativeClient {
         req.httpBody = try JSONSerialization.data(withJSONObject:body)
         let (data,response) = try await transport(req)
         guard current == generation, let http = response as? HTTPURLResponse, http.url == url else { throw Failure.invalidResponse }
-        if [401,403].contains(http.statusCode) { clear(); throw Failure.unauthorized }
+        if [401,403].contains(http.statusCode) { if needsToken { clear() }; throw Failure.unauthorized }
         if path.hasPrefix("/auth/v1/logout"), (200...299).contains(http.statusCode) { return (data,http) }
         guard http.statusCode == 200 || http.statusCode == 202 else { throw Failure.refused(http.statusCode) }
         if image {
@@ -80,18 +160,18 @@ final class V2SupabaseNativeClient {
         return (data,http)
     }
     func login(email: String, password: String) async throws {
-        clear()
+        clear();store.remove()
         guard email.count <= 254, email.contains("@"), !password.isEmpty, password.utf16.count <= 256 else { throw Failure.unauthorized }
         do {
             let (data,_) = try await send("/auth/v1/token?grant_type=password",["email":email,"password":password],needsToken:false)
-            let payload = try Self.json(data)
-            guard let token = payload["access_token"] as? String, token.count <= 8192,
-                  token.range(of:#"^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$"#,options:.regularExpression) != nil else { throw Failure.invalidResponse }
-            accessToken = token
-            _ = try await ranking() // allowlisted server verification, not just Auth success
-        } catch { clear(); throw error }
+            try acceptSession(data)
+            _ = try await ranking()
+        } catch { clear();store.remove();throw error }
     }
-    func logout() async { if authenticated { _ = try? await send("/auth/v1/logout?scope=local",[:]) }; clear() }
+    func logout() async {
+        if authenticated { _ = try? await send("/auth/v1/logout?scope=local",[:]) }
+        store.remove();clear()
+    }
     private func api(_ body:[String:Any]) async throws -> (Data,HTTPURLResponse) { try await send(Self.endpoint,body) }
     private func checkedRanking(_ data: Data) throws {
         let root = try Self.json(data)

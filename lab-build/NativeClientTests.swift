@@ -13,6 +13,8 @@ import FoundationNetworking
     let tid="trv2-"+String(format:"%024x",1),nid="ttn2-"+String(format:"%024x",1)
     let rows:[[String:Any]]=(1...30).map{["trend_id":"trv2-"+String(format:"%024x",$0),"revision":1,"rank":$0,"entered_top30_at":entry,"name":"Test \($0)","status":"explicada"]}
     var calls=[String](),sent=[String:[String:Any]](),lastPU:String?,statusOverride:Int?
+    var saved: String?, refreshes=0
+    let store=V2SupabaseNativeClient.SessionStore(load:{saved},save:{saved=$0;return true},remove:{saved=nil})
     let c=V2SupabaseNativeClient(transport:{req in
         precondition(req.url?.host=="gafyvotjwnzwspacnfap.supabase.co")
         precondition(req.httpMethod=="POST" && req.value(forHTTPHeaderField:"Cookie")==nil)
@@ -21,7 +23,8 @@ import FoundationNetworking
         var j:[String:Any];var status=200
         if path=="/auth/v1/token" {
             precondition(req.value(forHTTPHeaderField:"Authorization")==nil)
-            j=["access_token":"example.test.token"]
+            if req.url?.query=="grant_type=refresh_token" {precondition(b["refresh_token"] as? String==saved);refreshes+=1}
+            j=["access_token":"example.test.token","refresh_token":"refresh-\(refreshes)","expires_in":3600]
         } else if path=="/auth/v1/logout" {j=[:];status=204}
         else {
             precondition(req.value(forHTTPHeaderField:"Authorization")=="Bearer example.test.token")
@@ -56,8 +59,11 @@ import FoundationNetworking
         }
         if let override=statusOverride {status=override;statusOverride=nil}
         return (try JSONSerialization.data(withJSONObject:j),HTTPURLResponse(url:req.url!,statusCode:status,httpVersion:"HTTP/1.1",headerFields:["Content-Type":"application/json"])!)
-    })
+    },store:store)
     try await c.login(email:"test@example.invalid",password:"local-test-password")
+    precondition(saved=="refresh-0" && c.sessionSaved)
+    c.clear()
+    let restored=try await c.restore();precondition(restored && c.authenticated && saved=="refresh-1" && refreshes==1)
     let r:[String:Any]=["trend_id":tid,"revision":1,"entered_top30_at":entry]
     func mutate(_ path:String,_ fields:[String:Any]) async throws -> [String:Any] {
         let data=try await c.exchange(path,body:r.merging(fields){_,new in new}).0
@@ -87,7 +93,10 @@ import FoundationNetworking
     precondition(calls.count==count)
     statusOverride=401
     do {_=try await c.exchange("/api/marks");fatalError("unauth accepted")}catch V2SupabaseNativeClient.Failure.unauthorized{}
-    precondition(!c.authenticated)
-    print("PASS: native login verification, 11 action mappings, read contracts, BOL, stale revision, unsupported endpoints, foreign host, session invalidation")
+    precondition(!c.authenticated && saved=="refresh-1")
+    let restoredAgain=try await c.restore();precondition(restoredAgain && saved=="refresh-2")
+    await c.logout();precondition(saved==nil && !c.authenticated)
+    let afterLogout=try await c.restore();precondition(!afterLogout)
+    print("PASS: native login verification, 11 action mappings, read contracts, BOL, stale revision, unsupported endpoints, foreign host, session invalidation, persisted refresh rotation and logout")
  }
 }
