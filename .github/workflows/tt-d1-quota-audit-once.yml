@@ -70,4 +70,23 @@ jobs:
                   data=json.dumps([out["utc"],day,counts["account"],counts["v2"],counts["db_count"]],separators=(",",":")).encode()
                   enc=subprocess.run(["openssl","pkeyutl","-encrypt","-pubin","-inkey",str(p),"-pkeyopt","rsa_padding_mode:oaep","-pkeyopt","rsa_oaep_md:sha256"],input=data,stdout=subprocess.PIPE,check=True).stdout
                   print("D1_AUDIT_ENCRYPTED="+base64.b64encode(enc).decode())
+              # Separate sampled query attribution, no database SQL execution.
+              q2="""query($accountTag:string,$filter:ZoneWorkersRequestsFilter_InputObject){
+                viewer{accounts(filter:{accountTag:$accountTag}){
+                 d1QueriesAdaptiveGroups(limit:10,filter:$filter,orderBy:[sum_rowsRead_DESC]){
+                   sum{rowsRead rowsReturned} count dimensions{query databaseId}
+                 }
+                }}
+              }"""
+              q2result=get("https://api.cloudflare.com/client/v4/graphql",{"query":q2,"variables":{"accountTag":account,"filter":{"AND":[{"datetimeHour_geq":now.date().isoformat()+"T00:00:00Z","datetimeHour_leq":now.strftime("%Y-%m-%dT%H:00:00Z"),"databaseId":db}]}}})
+              if q2result.get("errors") or not q2result.get("data"):
+                  print("D1_QUERY_ATTRIBUTION_UNAVAILABLE")
+              else:
+                  groups=q2result["data"]["viewer"]["accounts"][0]["d1QueriesAdaptiveGroups"]
+                  for i,row in enumerate(groups):
+                      # Encrypt each query and counters in ordered chunks; no plaintext in public CI logs.
+                      report=json.dumps([row["dimensions"]["query"],row["sum"]["rowsRead"],row["count"],row["sum"]["rowsReturned"]],separators=(",",":")).encode()
+                      for j in range(0,len(report),160):
+                          enc=subprocess.run(["openssl","pkeyutl","-encrypt","-pubin","-inkey",str(p),"-pkeyopt","rsa_padding_mode:oaep","-pkeyopt","rsa_oaep_md:sha256"],input=report[j:j+160],stdout=subprocess.PIPE,check=True).stdout
+                          print("D1_QUERY_ENCRYPTED="+str(i)+":"+str(j//160)+":"+base64.b64encode(enc).decode())
           PY
