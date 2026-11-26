@@ -47968,12 +47968,19 @@
       "trend_id": "trv2-f42e954557117d5b27970df1",
       "name": "Belate",
       "revision": 1,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "first_explanation",
       "episode_token": "c3af178207f4cc44",
       "requested_at": "2026-11-26T11:03:15.789583+00:00",
       "updated_at": "2026-11-26T11:03:15.789583+00:00",
-      "previous_explanation": null
+      "previous_explanation": null,
+      "attempts": 1,
+      "lease": {
+        "token": "e67a919a43d8326ca33e12448657fa300e57bf3d310f8a80",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-26T11:05:58.553314+00:00",
+        "expires_at": "2026-11-26T11:45:58.553314+00:00"
+      }
     }
   },
   "pending_count": 1154,
