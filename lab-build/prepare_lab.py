@@ -264,7 +264,7 @@ def project(s):
  # The user explicitly authorizes replacing build 117. Keep the original
  # bundle identifier; installation also requires the same signing identity.
  assert s.count('PRODUCT_BUNDLE_IDENTIFIER: com.fabricelop.ttactualidad.native\n')==1
- s=s.replace('"0.4.92"','"0.4.95"').replace('"117"','"120"')
+ s=s.replace('"0.4.92"','"0.4.96"').replace('"117"','"121"')
  s=replace(s,'        NSSupportsLiveActivities: true\n','        NSSupportsLiveActivities: false\n')
  s=replace(s,'    dependencies:\n      - target: TTActualidadLive\n','')
  s=replace(s,'        TTActualidadLive: all\n','')
@@ -285,6 +285,60 @@ def mark_policy(s):
  s=replace(s,'guard let snapshot, snapshot.complete, let entered = episode.enteredAt,','guard let snapshot, let entered = episode.enteredAt,\n              (snapshot.knownEntries.map { $0[episode.id] == entered } ?? snapshot.complete),')
  return s
 
+
+def stable_refresh_session(s):
+ # Do not blank counters during ordinary reads. Explicit logout still clears all.
+ s=replace(s,'    func refreshPublicationCount() async {\n        publicationCount = nil\n','    func refreshPublicationCount() async {\n')
+ s=replace(s,'    func refreshNewsPublicationCount() async {\n        newsPublicationCount = nil\n','    func refreshNewsPublicationCount() async {\n')
+ s=replace(s,'        newsPage = nil\n        do {\n            var parts = URLComponents()','        do {\n            var parts = URLComponents()')
+ return s
+
+def stable_refresh_dashboard(s):
+ s=replace(s,'    @State private var showPU = false','    @State private var refreshing = false\n    @State private var showPU = false')
+ s=replace(s,'if feed.isLoading {\n                            ProgressView()','if refreshing || feed.isLoading {\n                            ProgressView()')
+ s=replace(s,'.disabled(feed.isLoading)\n                .accessibilityLabel','.disabled(refreshing || feed.isLoading)\n                .accessibilityLabel')
+ s=replace(s,'        guard !original.actionBusy else { return }\n        await feed.refresh()','''        guard !refreshing, !original.actionBusy else { return }
+        refreshing = true
+        defer { refreshing = false }
+        await feed.refresh()''')
+ return s
+
+def stable_refresh_feed(s):
+ # Display confirmed marks during a read; writes still require the live guard.
+ s=replace(s,'guard !isCached, canReadSharedMarks else { return .unknown }','guard !isCached, (original.map { $0.authenticated && hasOriginalRanking } ?? canReadSharedMarks) else { return .unknown }')
+ s=replace(s,'guard !isCached, canReadSharedMarks else { return nil }','guard !isCached, (original.map { $0.authenticated && hasOriginalRanking } ?? canReadSharedMarks) else { return nil }')
+ s=replace(s,'                sharedMarks = nil\n                markNotice = "Comprobando R compartida…"','                markNotice = "Comprobando R compartida…"')
+ s=replace(s,'            } catch {\n                invalidateOriginal()\n                markNotice = "R privada no disponible."','''            } catch {
+                if original.labMode && original.authenticated {
+                    // A transport/cancellation/validation failure is not a logout.
+                    // Keep the last complete rows, but prohibit all stale writes.
+                    isCached = true
+                    checkedAt = nil
+                    notice = items.isEmpty ? "No se pudo actualizar Supabase. Pulsa actualizar." :
+                        "Actualización no completada · mostrando la última captura."
+                    return
+                }
+                invalidateOriginal()
+                markNotice = "R privada no disponible."''')
+ s=replace(s,'        if original?.labMode == true { notice = "Conecta con Supabase. Sin respaldo de producción."; return }','''        if original?.labMode == true {
+            notice = original?.authenticated == true ? "No se pudo actualizar Supabase. Pulsa actualizar." :
+                "Conecta con Supabase para cargar las tendencias."
+            return
+        }''')
+ s=replace(s,'        feed.hasOriginalRanking && !feed.isLoading && !feed.markPending &&','        feed.hasOriginalRanking && !feed.isCached && !feed.isLoading && !feed.markPending &&')
+ s=replace(s,'        !feed.isCached && item.status == "explicada" && !item.reInProgress &&','        !feed.isCached && !feed.isLoading && item.status == "explicada" && !item.reInProgress &&')
+ s=replace(s,'                Text(feed.isLoading ? "Cargando tendencias…" : "No hay tendencias en este filtro.")','''                Text(feed.isLoading ? "Cargando tendencias…" :
+                     (nativeV2 && feed.items.isEmpty ? feed.notice : "No hay tendencias en este filtro."))''')
+ s=replace(s,'            } else if feed.isCached {\n                Text(feed.notice)','            } else if feed.isCached && !feed.items.isEmpty {\n                Text(feed.notice)')
+ s=replace(s,'        .task {\n            await feed.refreshIfStale(interval: 180)\n            await feed.refreshSharedMarks()\n        }','''        .task {
+            // The dashboard owns initial, periodic, and manual refresh in lab.
+            if feed.original?.labMode != true {
+                await feed.refreshIfStale(interval: 180)
+                await feed.refreshSharedMarks()
+            }
+        }''')
+ return s
+
 def main():
  p=argparse.ArgumentParser();p.add_argument('source',type=Path);p.add_argument('destination',type=Path);a=p.parse_args()
  src=a.source.resolve();dst=a.destination.resolve()
@@ -295,6 +349,8 @@ def main():
  transforms={'TTActualidad/V2OriginalSession.swift':session,'TTActualidad/V2NativeDashboard.swift':dashboard,'TTActualidad/V2TrendsFallback.swift':fallback,'TTActualidad/V2OriginalNews.swift':news,'TTActualidad/TTActualidadApp.swift':app,'Shared/RefreshLiveCountsIntent.swift':live_intent,'project.yml':project,'TTActualidad/V2SharedMarkPolicy.swift':mark_policy}
  # Validate every replacement before creating the destination.
  changed={name:fn((src/name).read_text()) for name,fn in transforms.items()}
+ for name,fn in {'TTActualidad/V2OriginalSession.swift':stable_refresh_session,'TTActualidad/V2NativeDashboard.swift':stable_refresh_dashboard,'TTActualidad/V2TrendsFallback.swift':stable_refresh_feed}.items():
+  changed[name]=fn(changed[name])
  shutil.copytree(src,dst)
  for name,content in changed.items(): (dst/name).write_text(content)
  shutil.copyfile(Path(__file__).with_name('V2SupabaseNativeClient.swift'),dst/'TTActualidad/V2SupabaseNativeClient.swift')
