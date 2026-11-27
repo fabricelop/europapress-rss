@@ -53262,24 +53262,27 @@
     "trv2-a796eb61f6abca2a6f599a77": {
       "trend_id": "trv2-a796eb61f6abca2a6f599a77",
       "name": "Marsella",
-      "revision": 1,
-      "status": "in_progress",
-      "reason": "first_explanation",
+      "revision": 2,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "bbf0437d2069526b",
-      "requested_at": "2026-11-27T15:02:39.092347+00:00",
-      "updated_at": "2026-11-27T15:06:49.022515+00:00",
+      "requested_at": "2026-11-27T15:12:32.797992+00:00",
+      "updated_at": "2026-11-27T15:12:32.797992+00:00",
       "previous_explanation": null,
-      "attempts": 1,
-      "lease": {
-        "token": "2c83ff7029bbe76a1a251f0ef27397c6e044f276563a9663",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-11-27T15:06:22.399926+00:00",
-        "expires_at": "2026-11-27T15:46:22.399926+00:00"
-      },
-      "send_intent": {
-        "token": "2c83ff7029bbe76a1a251f0ef27397c6e044f276563a9663",
-        "at": "2026-11-27T15:06:49.022483+00:00"
-      }
+      "attempts": 0,
+      "previous_attempts": [
+        {
+          "revision": 1,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-11-27T15:06:22.399926+00:00",
+          "send_intent_at": "2026-11-27T15:06:49.022483+00:00",
+          "incident_reason": "session_5min_inactivity",
+          "archived_at": "2026-11-27T15:12:32.797992+00:00"
+        }
+      ],
+      "incident_retries": 1
     }
   },
   "pending_count": 1268,
@@ -54549,9 +54552,9 @@
     "trv2-a1cce3d9fc701204a767b796",
     "trv2-b4a45fe403bedada3fa0d877",
     "trv2-d94e757fe631c9897b5ae229",
-    "trv2-a796eb61f6abca2a6f599a77",
     "trv2-a7d4a4ccb425895781cbbe6e",
-    "trv2-896b40988967424a943ed95a"
+    "trv2-896b40988967424a943ed95a",
+    "trv2-a796eb61f6abca2a6f599a77"
   ],
   "effects_enabled": false
 }
