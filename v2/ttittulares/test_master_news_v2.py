@@ -3,7 +3,7 @@ import copy
 import unittest
 from datetime import datetime, timedelta, timezone
 
-from .master_news_v2 import project_master_news
+from .master_news_v2 import project_master_news, stamp_master_arrivals
 from .source_catalog_v2 import load_catalog
 
 
@@ -55,6 +55,21 @@ class MasterNewsTests(unittest.TestCase):
         self.assertEqual(project_master_news(self.scan([original, duplicate]),
                                              now=self.now + timedelta(minutes=5))["items"][0]["id"],
                          original["event_id"])
+
+    def test_late_arrival_sorted_above_existing_and_does_not_move_each_scan(self):
+        old = {"id": "ttn2-"+"a"*24, "verified_at": self.stamp}
+        late = {"id": "ttn2-"+"b"*24,
+                "verified_at": (self.now-timedelta(hours=3)).isoformat()}
+        before = {"items": [old]}
+        at = self.now + timedelta(minutes=10)
+        out = stamp_master_arrivals({"items": [old,late]}, before, committed_at=at)
+        self.assertEqual(out["items"][0]["id"], late["id"])
+        self.assertEqual(out["items"][0]["verified_at"], late["verified_at"])
+        self.assertEqual(out["items"][0]["arrived_at"], at.isoformat().replace("+00:00","Z"))
+        self.assertEqual(out["items"][1]["arrived_at"], old["verified_at"])
+        self.assertEqual(out["items"][1]["arrival_source"], "legacy_verification")
+        self.assertEqual(stamp_master_arrivals({"items":[old,late]}, out,
+                         committed_at=at+timedelta(minutes=30)), out)
 
     def test_expired_and_unverified_excluded(self):
         old = self.event()

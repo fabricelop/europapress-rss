@@ -32,7 +32,8 @@ class RadarMasterTests(unittest.TestCase):
         self.assertFalse(allowed_write("v2/ttittulares/jobs/editorial/any.json"))
         now = datetime(2026, 11, 19, 17, tzinfo=timezone.utc)
         radar = _Store(RADAR_LIVE_BRANCH,
-                       {RADAR_PATH: {"project": "ttittulares-v2", "items": {}}})
+                       {RADAR_PATH: {"project": "ttittulares-v2", "items": {}},
+                        MASTER_PATH: {"project": "ttittulares-v2", "kind": "master_news", "items": []}})
         editorial = _Store(BRANCH,
                            {INDEX_PATH: {"project": "ttittulares-v2", "items": {}}})
         plan = {"radar_state": {"project": "ttittulares-v2", "items": {},

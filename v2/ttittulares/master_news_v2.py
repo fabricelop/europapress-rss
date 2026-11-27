@@ -108,3 +108,25 @@ def project_master_news(radar_state, *, now=None):
         "count": len(selected),
         "items": selected,
     }
+
+
+def stamp_master_arrivals(master, previous, *, committed_at):
+    """Stamp newly visible news at durable feed publication, not source date."""
+    if committed_at.tzinfo is None or committed_at.utcoffset() is None:
+        raise ValueError("NEWS_ARRIVAL_CLOCK_INVALID")
+    at = committed_at.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+    old_by_id = {row["id"]: row for row in previous["items"]}
+    rows = []
+    for row in master["items"]:
+        old = old_by_id.get(row["id"])
+        if old is not None:
+            value = old.get("arrived_at")
+            arrival = value if _when(value) else old["verified_at"]
+            origin = old.get("arrival_source") if _when(value) else "legacy_verification"
+            if origin not in ("feed_commit", "legacy_verification"):
+                origin = "legacy_verification"
+        else:
+            arrival, origin = at, "feed_commit"
+        rows.append({**row, "arrived_at": arrival, "arrival_source": origin})
+    rows.sort(key=lambda row: (_when(row["arrived_at"]), row["id"]), reverse=True)
+    return {**master, "items": rows}

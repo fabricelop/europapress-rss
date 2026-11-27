@@ -886,3 +886,25 @@ class BolAutoCoordinatorTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NewsArrivalTests(unittest.TestCase):
+    def test_bol_new_and_updated_rows_get_commit_clock_not_editorial_clock(self):
+        from .trend_hourly_runner_v2 import stamp_bol_arrivals
+        from datetime import datetime, timezone, timedelta
+        at = datetime(2026, 11, 27, 20, 15, tzinfo=timezone.utc)
+        first = "2026-11-26T15:00:00Z"
+        old = {"id":"old", "verified_at":first, "arrived_at":first, "first_arrived_at":first}
+        unchanged = {"id":"same","verified_at":first}
+        updated = {**old, "title":"Updated", "verified_at":"2026-11-27T18:00:00Z"}
+        new = {"id":"new", "verified_at":"2026-11-27T16:00:00Z"}
+        result = stamp_bol_arrivals({"items":[old,unchanged]}, {"items":[updated,unchanged,new]}, committed_at=at)
+        a,b,c = result["items"]
+        self.assertEqual(a["id"],"old")
+        self.assertEqual(a["first_arrived_at"],first)
+        self.assertEqual(a["verified_at"],updated["verified_at"])
+        self.assertEqual(a["arrived_at"],"2026-11-27T20:15:00Z")
+        self.assertEqual(c["arrived_at"],a["arrived_at"])
+        self.assertEqual(c["first_arrived_at"],c["arrived_at"])
+        self.assertEqual(b,unchanged)
+        self.assertEqual(stamp_bol_arrivals(result,result,committed_at=at+timedelta(hours=1)),result)

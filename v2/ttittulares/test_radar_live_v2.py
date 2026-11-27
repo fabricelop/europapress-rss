@@ -6,6 +6,7 @@ from datetime import timedelta
 
 from .radar_live_v2 import HEALTH_PATH, INDEX_PATH, MASTER_PATH, RADAR_PATH, SUMMARY_PATH, persist_live
 from .radar_snapshot_v2 import BRANCH, plan_snapshot
+from .master_news_v2 import project_master_news
 from .radar_store_v2 import RADAR_LIVE_BRANCH, GitHubStore, StoreError
 from .test_radar_snapshot_v2 import fixture
 from .test_radar_ingest_v2 import BASE
@@ -29,6 +30,7 @@ class LiveRadarTests(unittest.TestCase):
         self.radar = BranchStore(RADAR_LIVE_BRANCH, {
             RADAR_PATH: copy.deepcopy(initial["writes"][RADAR_PATH]),
             HEALTH_PATH: copy.deepcopy(initial["writes"][HEALTH_PATH]),
+            MASTER_PATH: project_master_news(initial["writes"][RADAR_PATH], now=BASE),
         })
 
     def test_new_scan_persists_only_live_state(self):
