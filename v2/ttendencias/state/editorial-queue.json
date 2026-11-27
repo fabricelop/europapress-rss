@@ -53272,13 +53272,13 @@
       "trend_id": "trv2-a796eb61f6abca2a6f599a77",
       "name": "Marsella",
       "revision": 2,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "bbf0437d2069526b",
       "requested_at": "2026-11-27T15:12:32.797992+00:00",
       "updated_at": "2026-11-27T15:12:32.797992+00:00",
       "previous_explanation": null,
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -53291,7 +53291,13 @@
           "archived_at": "2026-11-27T15:12:32.797992+00:00"
         }
       ],
-      "incident_retries": 1
+      "incident_retries": 1,
+      "lease": {
+        "token": "f5f0fc04b70124c8544eefe9dc633a329f8c05799a8b2796",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-27T15:15:00.798995+00:00",
+        "expires_at": "2026-11-27T15:55:00.798995+00:00"
+      }
     }
   },
   "pending_count": 1268,
