@@ -108,8 +108,26 @@ def latest_identity_matches(original, latest, proposals):
     return True
 
 
+def stamp_bol_arrivals(before, after, *, committed_at):
+    """Only accepted new articles or actual accepted updates move to the top."""
+    if committed_at.tzinfo is None or committed_at.utcoffset() is None:
+        raise HourlyRuntimeError("BOL_ARRIVAL_CLOCK_INVALID")
+    at = committed_at.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+    old = {row["id"]: row for row in before["items"]}
+    rows = []
+    for row in after["items"]:
+        previous = old.get(row["id"])
+        if previous == row:
+            rows.append(row)
+            continue
+        first = (previous.get("first_arrived_at") or previous.get("arrived_at") or
+                 previous.get("first_verified_at") or previous["verified_at"]) if previous else at
+        rows.append({**row, "arrived_at": at, "first_arrived_at": first, "arrival_source": "feed_commit"})
+    return {**after, "items": rows}
+
+
 def commit_articles(token, proposals, original, *, retries=5, selected_snapshot=False,
-                    evolution=False):
+                    evolution=False, arrival_clock=lambda: datetime.now(timezone.utc)):
     """GitHub Contents SHA CAS; never resends a model prompt on conflict.
 
     A BOL snapshot authorized by the owner's click can outlive its Top30 rank
@@ -140,6 +158,7 @@ def commit_articles(token, proposals, original, *, retries=5, selected_snapshot=
                      "updated": 0, "incidents": []}
         if updated == feed:
             return {"new": 0, "updated": 0, "updated_ids": [], "incidents": stats["incidents"], "replayed": True}
+        updated = stamp_bol_arrivals(feed, updated, committed_at=arrival_clock())
         # Do not block BOL because the radar also covered this fact.
         # merge_feed() only dedupes against already-written BOL articles.
         body = {"message": "TTNoticias: boletín horario de tendencias verificado",
@@ -164,7 +183,8 @@ def commit_articles(token, proposals, original, *, retries=5, selected_snapshot=
             if any(after.get(x["id"]) != x for x in changed):
                 raise HourlyRuntimeError("BOL_EVOLUTION_READBACK_FAILED")
             updated_ids = [x["id"] for x in changed if x["id"] in before]
-        elif not added_ids.issubset({x["id"] for x in stored["items"]}):
+        elif any(next((x for x in stored["items"] if x["id"] == row["id"]), None) != row
+                 for row in updated["items"] if row["id"] in added_ids):
             raise HourlyRuntimeError("HOURLY_GITHUB_READBACK_FAILED")
         return {"new": len(added_ids), "updated": stats["updated"], "updated_ids": updated_ids,
                 "incidents": stats["incidents"], "replayed": False,
