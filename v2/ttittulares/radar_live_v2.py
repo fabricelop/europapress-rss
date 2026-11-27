@@ -8,7 +8,7 @@ import os
 from datetime import datetime, timezone
 
 from .radar_archive_v2 import archive_expired_events
-from .master_news_v2 import project_master_news
+from .master_news_v2 import project_master_news, stamp_master_arrivals
 from .radar_ingest_v2 import ingest_scan
 from .radar_snapshot_v2 import BRANCH, PREFIX, encode, sha256
 from .radar_store_v2 import (Conflict, GitHubStore, RADAR_LIVE_BRANCH,
@@ -22,7 +22,8 @@ MASTER_PATH = PREFIX + "state/radar/master-news.json"
 INDEX_PATH = PREFIX + "state/news-index.json"
 
 
-def persist_live(fetch_result, radar_store, editorial_store, *, now, max_attempts=4):
+def persist_live(fetch_result, radar_store, editorial_store, *, now, max_attempts=4,
+                 arrival_clock=lambda: datetime.now(timezone.utc)):
     """Persist one radar scan plus the compact, verified news master feed."""
     if now.tzinfo is None or now.utcoffset() is None:
         raise StoreError("NOW_MUST_BE_TIMEZONE_AWARE")
@@ -64,6 +65,20 @@ def persist_live(fetch_result, radar_store, editorial_store, *, now, max_attempt
             # A lossless rotation must not alter the currently verified feed.
             if sha256(project_master_news(radar, now=now)) != sha256(master):
                 raise StoreError("RADAR_ARCHIVE_MASTER_FEED_CHANGED")
+        # Previous public master is the arrival authority, not first monitoring.
+        try:
+            previous_master = radar_store.read_documents(head, [MASTER_PATH])[MASTER_PATH]
+        except StoreError as exc:
+            if str(exc) != "PINNED_DOCUMENT_MISSING":
+                raise
+            # Initial bootstrap: retain historical dates rather than mark all new.
+            previous_clock = datetime.fromisoformat(earlier.replace("Z", "+00:00")) if earlier else now
+            previous_master = project_master_news(previous, now=previous_clock)
+        if (previous_master.get("project") != "ttittulares-v2" or
+                previous_master.get("kind") != "master_news" or
+                not isinstance(previous_master.get("items"), list)):
+            raise StoreError("PREVIOUS_MASTER_INVALID")
+        master = stamp_master_arrivals(master, previous_master, committed_at=arrival_clock())
         summary = {"schema_version": 1, "project": "ttittulares-v2",
                    "kind": "independent_radar_summary", "observed_at": radar["observed_at"],
                    "radar_sha256": sha256(radar), "source_health_sha256": sha256(radar["source_health"]),
