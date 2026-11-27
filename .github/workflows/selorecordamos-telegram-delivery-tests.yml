@@ -8,6 +8,13 @@ on:
       - 'selorecordamos/assistant_delivery.js'
       - 'selorecordamos/test_assistant_delivery.js'
       - '.github/workflows/selorecordamos-telegram-delivery-tests.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'selorecordamos/telegram_local.js'
+      - 'selorecordamos/assistant_delivery.js'
+      - 'selorecordamos/test_assistant_delivery.js'
+      - '.github/workflows/selorecordamos-telegram-delivery-tests.yml'
   workflow_dispatch:
 
 permissions:

@@ -1,7 +1,8 @@
 const fs = require('fs');
 const path = require('path');
 const cp = require('child_process');
-const { acquireLock, deliverAssistantItem, recordAssistantDeliveryError } = require('./assistant_delivery');
+const { acquireLock, deliverAssistantItem, recordAssistantDeliveryError, loadState, writeJsonAtomic, deleteTelegramMessage, evaluationMessageIds, deleteEvaluationGroup } = require('./assistant_delivery');
+const withGitPublishLock = require('./git_publish_lock');
 
 const baseDir = __dirname;
 const repoDir = path.join(baseDir, '..');
@@ -53,7 +54,12 @@ function recordDiscardedCandidate(id) {
   }
   doc.updated_at = new Date().toISOString();
   writeJson(discardedFile, doc);
-  gitPushFiles(['selorecordamos/discarded.json'], 'SeLoRecordamos: registrar candidato descartado');
+  if (!gitPushFiles(['selorecordamos/discarded.json'], 'SeLoRecordamos: registrar candidato descartado')) return false;
+  try {
+    runGit(['fetch', 'origin', 'main', '--quiet']);
+    const confirmed = JSON.parse(runGit(['show', 'origin/main:selorecordamos/discarded.json']));
+    return Array.isArray(confirmed.items) && confirmed.items.some(x => String(x && x.id || '') === String(id));
+  } catch (_) { return false; }
 }
 function runGit(args) {
   return cp.execFileSync('git', args, { cwd: repoDir, encoding: 'utf8', stdio: 'pipe' });
@@ -127,12 +133,71 @@ async function telegram(method, payload = {}) {
   return data.result;
 }
 async function safeAnswerCallbackQuery(id, text) {
-  try { await telegram('answerCallbackQuery', { callback_query_id: id, text }); }
-  catch (e) { if (!/query is too old|query ID is invalid|response timeout expired/i.test(String(e.message || e))) throw e; }
+  try { await telegram('answerCallbackQuery', { callback_query_id: id, text }); return true; }
+  catch (e) { if (!/query is too old|query ID is invalid|response timeout expired/i.test(String(e.message || e))) throw e; return false; }
 }
 async function safeDeleteMessage(messageId) {
   try { await telegram('deleteMessage', { chat_id: chatId, message_id: messageId }); }
   catch (e) { if (!/message to delete not found|message can't be deleted|message identifier is not specified/i.test(String(e.message || e))) throw e; }
+}
+
+async function notifyDelete(cq, ok, text, code) {
+  console.log('SR_DELETE_RESULT action=' + String(cq.data || '').split(':')[1] + ' ok=' + (ok ? 'YES' : 'NO') + ' code=' + code);
+  let acknowledged = false;
+  try { acknowledged = await safeAnswerCallbackQuery(cq.id, text); }
+  catch (_) { console.warn('SR_DELETE_CALLBACK_ACK_FAILED'); }
+  if (!ok && !acknowledged) {
+    try { await telegram('sendMessage', { chat_id: chatId, text }); }
+    catch (_) { console.warn('SR_DELETE_NOTICE_FAILED'); }
+  }
+}
+
+async function handleDelete(cq, msg, action, id) {
+  try {
+    if (action === 'outdelete') {
+      const groups = readJson(outputGroupsFile, {});
+      const ids = evaluationMessageIds({
+        groupId: id, footerId: msg.message_id, groups,
+        deliveries: loadState(assistantDeliveryStateFile).deliveries, shortKey
+      });
+      if (!ids) {
+        await notifyDelete(cq, false, 'No encuentro el grupo completo. No he borrado mensajes; conserva este botón.', 'group_unknown');
+        return;
+      }
+      const result = await deleteEvaluationGroup({ telegram, chatId, messageIds: ids, footerId: msg.message_id });
+      if (result.ok) {
+        // Keep delivery receipts intact: a deleted evaluation must not be sent again.
+        if (groups[id] && Array.isArray(groups[id].message_ids) &&
+            Number(groups[id].message_ids.at(-1)) === Number(msg.message_id)) {
+          delete groups[id]; writeJsonAtomic(outputGroupsFile, groups);
+        }
+        await notifyDelete(cq, true, 'Evaluación completa borrada.', result.code);
+      } else {
+        const old = result.remaining.some(x => x.code === 'not_deletable');
+        await notifyDelete(cq, false, old ? 'Borrado incompleto: Telegram impide borrar algún mensaje (límite de 48 h). Puedes borrarlo manualmente.' :
+          'Borrado incompleto. Conservamos el botón para que puedas reintentar.', result.code);
+      }
+      return;
+    }
+    if (action === 'delete') {
+      if (!/^\d{1,30}$/.test(id)) {
+        await notifyDelete(cq, false, 'Identificador de candidato inválido. No se ha borrado.', 'invalid_candidate');
+        return;
+      }
+      const persisted = withGitPublishLock(() => recordDiscardedCandidate(id));
+      if (!persisted) {
+        await notifyDelete(cq, false, 'No se pudo confirmar el descarte en GitHub. No he borrado el mensaje; reintenta.', 'discard_unconfirmed');
+        return;
+      }
+    }
+    const result = await deleteTelegramMessage({ telegram, chatId, messageId: msg.message_id });
+    const text = result.ok ? (action === 'delete' ? 'Candidato descartado y mensaje borrado.' : 'Mensaje borrado.') :
+      (action === 'delete' ? 'Descarte registrado, pero Telegram no ha borrado el mensaje.' : 'Telegram no ha borrado el mensaje.') +
+      (result.code === 'not_deletable' ? ' Puede superar 48 horas; bórralo manualmente.' : ' Puedes reintentar.');
+    await notifyDelete(cq, result.ok, text, result.code);
+  } catch (_) {
+    await notifyDelete(cq, false, 'No se pudo completar el borrado. Conserva el botón para reintentar.', 'handler_error');
+  }
 }
 
 async function sendOutbox() {
@@ -144,11 +209,12 @@ async function sendOutbox() {
     if (id) merged.set(id, c);
   }
   const sent = readJson(telegramSentFile, {});
+  const discarded = new Set((readJson(discardedFile, {items:[]}).items || []).map(x => String(x && x.id || '')));
   const pending = [];
   let index = 1;
   for (const c of merged.values()) {
     const id = String(c.id || '');
-    if (!id || sent[id]) continue;
+    if (!id || sent[id] || discarded.has(id)) continue;
     const visible = `🧠 SELORECORDAMOS · SR${index}\n${c.user || ''} · ${localTime(c.datetime)}\n\n${String(c.text || '').trim()}`;
     try {
       await telegram('sendMessage', {
@@ -317,8 +383,10 @@ function gitPushFiles(files, message) {
     try { runGit(['push', 'origin', 'main']); }
     catch (_) { runGit(['pull', '--rebase', '--autostash', 'origin', 'main']); runGit(['push', 'origin', 'main']); }
     console.log('Cambios SLR subidos a GitHub.');
+    return true;
   } catch (e) {
     console.error('No se pudieron subir cambios SLR a GitHub:', String(e.stderr || e.message || e).trim());
+    return false;
   }
 }
 function gitPushRequest() { gitPushFiles(['selorecordamos/requests.json'], 'Queue SeLoRecordamos request'); }
@@ -377,15 +445,7 @@ async function pollOnce(timeoutSeconds = 25) {
       const parts = String(cq.data || '').split(':');
       if (parts[0] !== 'sr' || parts.length < 3) continue;
       const action = parts[1], id = parts[2];
-      if (action === 'delete') { recordDiscardedCandidate(id); await safeAnswerCallbackQuery(cq.id, '🗑️ Candidato quitado y registrado.'); await safeDeleteMessage(msg.message_id); continue; }
-      if (action === 'msgdelete') { await safeAnswerCallbackQuery(cq.id, '🗑️ Mensaje borrado.'); await safeDeleteMessage(msg.message_id); continue; }
-      if (action === 'outdelete') {
-        await safeAnswerCallbackQuery(cq.id, '🗑️ Evaluación borrada.');
-        const groups = readJson(outputGroupsFile, {}), g = groups[id];
-        if (g && Array.isArray(g.message_ids)) { for (const mid of g.message_ids) await safeDeleteMessage(mid); delete groups[id]; writeJson(outputGroupsFile, groups); }
-        else await safeDeleteMessage(msg.message_id);
-        continue;
-      }
+      if (['delete', 'msgdelete', 'outdelete'].includes(action)) { await handleDelete(cq, msg, action, id); continue; }
       if (action === 'evaluate') {
         const c = readJson(path.join(candidatesDir, `${id}.json`), null);
         if (!c) { await safeAnswerCallbackQuery(cq.id, 'No encuentro este candidato.'); continue; }
