@@ -202,7 +202,65 @@ async function deliverAssistantItem({
   return { status: 'delivered', message_ids: record.message_ids || [] };
 }
 
+
+function validMessageId(id) { return Number.isSafeInteger(Number(id)) && Number(id) > 0; }
+
+// Telegram's "not found" means the message is already absent. Other errors
+// (including the 48-hour limit) never count as a successful deletion.
+async function deleteTelegramMessage({ telegram, chatId, messageId }) {
+  if (!validMessageId(messageId)) return { ok: false, code: 'invalid_message_id' };
+  try {
+    const result = await telegram('deleteMessage', { chat_id: chatId, message_id: Number(messageId) });
+    return result === true ? { ok: true, code: 'deleted' } : { ok: false, code: 'unconfirmed' };
+  } catch (error) {
+    const detail = String(error && (error.message || error) || '');
+    if (/message to delete not found/i.test(detail)) return { ok: true, code: 'already_absent' };
+    if (/message can.t be deleted|message can't be deleted|message can not be deleted/i.test(detail))
+      return { ok: false, code: 'not_deletable' };
+    return { ok: false, code: 'telegram_error' };
+  }
+}
+
+function evaluationMessageIds({ groupId, footerId, groups, deliveries, shortKey }) {
+  if (!validMessageId(footerId)) return null;
+  const footer = Number(footerId);
+  const candidates = [];
+  const group = groups && groups[groupId];
+  if (group && shortKey(group.key) === groupId) candidates.push(group.message_ids);
+  for (const [key, record] of Object.entries(deliveries || {})) {
+    if (record && ['delivered','blocked'].includes(record.status) &&
+        shortKey(key) === groupId && Array.isArray(record.message_ids))
+      candidates.push(record.message_ids);
+  }
+  const matches = candidates.filter(ids => Array.isArray(ids) && ids.length >= 2 && ids.length <= 6 &&
+    ids.every(validMessageId) && Number(ids[ids.length - 1]) === footer &&
+    new Set(ids.map(Number)).size === ids.length).map(ids => ids.map(Number));
+  if (!matches.length || matches.some(ids => JSON.stringify(ids) !== JSON.stringify(matches[0]))) return null;
+  return matches[0];
+}
+
+async function deleteEvaluationGroup({ telegram, chatId, messageIds, footerId }) {
+  if (!Array.isArray(messageIds) || messageIds.length < 2 || messageIds.length > 6 ||
+      !messageIds.every(validMessageId) || new Set(messageIds.map(Number)).size !== messageIds.length ||
+      Number(messageIds[messageIds.length - 1]) !== Number(footerId))
+    return { ok: false, code: 'group_unknown', remaining: [] };
+  const failed = [];
+  // The footer is the only retry control. Delete it LAST, only if every
+  // other message was deleted or was already absent.
+  for (const id of messageIds.slice(0, -1)) {
+    const result = await deleteTelegramMessage({ telegram, chatId, messageId: id });
+    if (!result.ok) failed.push({ id, code: result.code });
+  }
+  if (failed.length) return { ok: false, code: 'partial', remaining: failed };
+  const footer = await deleteTelegramMessage({ telegram, chatId, messageId: footerId });
+  if (!footer.ok) return { ok: false, code: 'partial', remaining: [{ id: Number(footerId), code: footer.code }] };
+  return { ok: true, code: 'deleted', remaining: [] };
+}
+
 module.exports = {
+  deleteTelegramMessage,
+  evaluationMessageIds,
+  deleteEvaluationGroup,
   acquireLock,
   assistantFingerprint,
   deliverAssistantItem,
