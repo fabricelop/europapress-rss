@@ -51377,14 +51377,14 @@
     "trv2-104fad138a46638ef1905a44": {
       "trend_id": "trv2-104fad138a46638ef1905a44",
       "name": "Ana Pontón",
-      "revision": 2,
-      "status": "in_progress",
+      "revision": 3,
+      "status": "pending",
       "reason": "retry_after_incident",
       "episode_token": "a69718311535ec9f",
-      "requested_at": "2026-11-27T01:11:48.530179+00:00",
-      "updated_at": "2026-11-27T01:11:48.530179+00:00",
+      "requested_at": "2026-11-27T01:13:31.277588+00:00",
+      "updated_at": "2026-11-27T01:13:31.277588+00:00",
       "previous_explanation": null,
-      "attempts": 1,
+      "attempts": 0,
       "previous_attempts": [
         {
           "revision": 1,
@@ -51395,15 +51395,19 @@
           "send_intent_at": null,
           "incident_reason": "worker_or_capture_failed",
           "archived_at": "2026-11-27T01:11:48.530179+00:00"
+        },
+        {
+          "revision": 2,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-11-27T01:12:48.673669+00:00",
+          "send_intent_at": null,
+          "incident_reason": "worker_or_capture_failed",
+          "archived_at": "2026-11-27T01:13:31.277588+00:00"
         }
       ],
-      "incident_retries": 1,
-      "lease": {
-        "token": "5a1bf9d1f06331c408808e3893580f6d1bad80d3d8becc86",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-11-27T01:12:48.673669+00:00",
-        "expires_at": "2026-11-27T01:52:48.673669+00:00"
-      }
+      "incident_retries": 2
     }
   },
   "pending_count": 1226,
