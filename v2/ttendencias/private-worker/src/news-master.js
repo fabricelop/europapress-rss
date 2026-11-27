@@ -12,6 +12,13 @@ const KEY=/^[a-z0-9][a-z0-9-]{9,119}$/;
 const DAY=86400000;
 const PUBLICATION_LIMIT=51;
 let masterTableReady=false;
+const validArrival=v=>typeof v==="string"&&Number.isFinite(Date.parse(v));
+function arrivalFields(row){
+ const explicit=validArrival(row.arrived_at)&&Date.parse(row.arrived_at)>=Date.parse(row.verified_at);
+ return {arrived_at:explicit?row.arrived_at:row.verified_at,
+  arrival_source:explicit&&row.arrival_source==="feed_commit"?"feed_commit":"legacy_verification"};
+}
+const newestArrivalFirst=(a,b)=>Date.parse(b.arrived_at||b.verified_at)-Date.parse(a.arrived_at||a.verified_at)||Date.parse(b.verified_at)-Date.parse(a.verified_at)||a.id.localeCompare(b.id);
 
 export function validateMaster(raw){
  if(raw?.project!=="ttittulares-v2"||raw.schema_version!==1||raw.kind!=="master_news"||!Array.isArray(raw.items))
@@ -31,7 +38,7 @@ export function validateMaster(raw){
   }
   if(families.size<4)throw Error("MASTER_NEWS_QUORUM_INVALID");
   seen.add(row.id);
-  items.push({id:row.id,title:row.title,url:row.url,verified_at:row.verified_at,
+  items.push({id:row.id,title:row.title,url:row.url,verified_at:row.verified_at,...arrivalFields(row),
    first_seen_at:row.first_seen_at||row.verified_at,last_seen_at:row.last_seen_at||row.verified_at,
    source_count:families.size,sources:row.sources});
  }
@@ -79,7 +86,7 @@ export function validateHourly(raw){
   ids.add(x.id);keys.add(x.story_key);
   items.push({id:x.id,origin:"trend_hourly",story_key:x.story_key,title:x.title,
    summary:x.summary,body:x.body,x_text:x.x_text,new_fact:x.new_fact,
-   trend_ids:x.trend_ids,verified_at:x.verified_at,first_seen_at:Number.isFinite(Date.parse(x.first_verified_at))&&Date.parse(x.first_verified_at)<=Date.parse(x.verified_at)?x.first_verified_at:x.verified_at,
+   trend_ids:x.trend_ids,verified_at:x.verified_at,...arrivalFields(x),first_seen_at:Number.isFinite(Date.parse(x.first_verified_at))&&Date.parse(x.first_verified_at)<=Date.parse(x.verified_at)?x.first_verified_at:x.verified_at,
    last_seen_at:x.verified_at,url:sources[0].url,
    permalink:BOL_NEWS_PERMALINK_BASE+x.id,source_count:families.size,
    sources,image_url:x.image_url||null});
@@ -154,7 +161,7 @@ export function mergeHourly(master,hourly){
   if(ids.has(row.id)||bolTitles.has(titleKey(row.title)))continue;
   ids.add(row.id);bolTitles.add(titleKey(row.title));additions.push(row);
  }
- return {...master,items:[...master.items,...additions].sort((a,b)=>Date.parse(b.verified_at)-Date.parse(a.verified_at)||a.id.localeCompare(b.id))};
+ return {...master,items:[...master.items,...additions].sort(newestArrivalFirst)};
 }
 
 export async function fetchCombined(fetcher=fetch){
@@ -200,11 +207,11 @@ export function projectMaster(master,flags,params=new URLSearchParams(),{orders=
   marked_red:states.get(row.id)?.marked_red===1
  })).map(row=>{if(privateView)return row;const {bol_order,...publicRow}=row;return publicRow;});
  // The badge spans the entire current master, never just the visible page or
- // a search result. Count stories newer than the most recently verified red R.
- const newestFirst=allItems.slice().sort((a,b)=>Date.parse(b.verified_at)-Date.parse(a.verified_at)||a.id.localeCompare(b.id));
+ // a search result. Both the badge and pagination use the arrival order.
+ const newestFirst=allItems.slice().sort(newestArrivalFirst);
  const latestRed=newestFirst.findIndex(item=>item.marked_red);
  const unmarked_since_last_red=latestRed<0?newestFirst.length:latestRed;
- const items=allItems.filter(row=>!q||`${row.title} ${row.sources.map(s=>s.source).join(" ")}`.toLocaleLowerCase("es").includes(q));
+ const items=newestFirst.filter(row=>!q||`${row.title} ${row.sources.map(s=>s.source).join(" ")}`.toLocaleLowerCase("es").includes(q));
  const pageRaw=Number(params.get("page")||"1");
  const pages=Math.max(1,Math.ceil(items.length/40));
  const page=Math.min(pages,Number.isSafeInteger(pageRaw)&&pageRaw>0?pageRaw:1);

@@ -57,8 +57,10 @@
    const card=node("article","news-card");const summary=node("div","news-card-head");
    if(item.marked_red)card.classList.add("marked-red");
    const heading=node("span","news-title-wrap");heading.append(node("strong","news-title",item.title));
-   heading.append(node("span","news-meta","Verificada · "+date(item.verified_at)));
-   if(item.origin==="trend_hourly")heading.append(node("span","news-derived-label","Boletín de tendencias · "+date(item.verified_at)));
+   const arrival=node("span","news-meta",(item.arrival_source==="feed_commit"?"Llegada a V2 · ":"Fecha registrada · ")+date(item.arrived_at||item.verified_at));
+   arrival.title="Verificada · "+date(item.verified_at)+(item.arrival_source==="feed_commit"?"":" (fecha de llegada histórica no registrada)");
+   heading.append(arrival);
+   if(item.origin==="trend_hourly")heading.append(node("span","news-derived-label","Boletín de tendencias"));
    if(item.marked_red)heading.append(node("span","news-marked-label","🔴 Marcada"));
    summary.append(heading);
    card.append(summary);

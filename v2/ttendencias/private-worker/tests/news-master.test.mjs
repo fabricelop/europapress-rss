@@ -159,3 +159,26 @@ test("PU cannot falsely label a BOL item deleted when GitHub freshness check fai
   assert.equal(writes,0);
  }finally{globalThis.fetch=previousFetch;}
 });
+
+
+test("news list and badge use durable arrivals, not verification or source dates",()=>{
+ const raw=sample(), a=raw.items[0], late={...a,id:"ttn2-"+"b".repeat(24),title:"Noticia incorporada más tarde",
+  verified_at:"2026-11-18T12:00:00Z",arrived_at:"2026-11-19T18:00:00Z",arrival_source:"feed_commit"};
+ raw.items=[a,late];
+ const validated=validateMaster(raw);
+ const view=projectMaster(validated,[{event_id:a.id,marked_red:1}]);
+ assert.deepEqual(view.items.map(x=>x.id),[late.id,a.id]);
+ assert.equal(view.unmarked_since_last_red,1);
+ assert.equal(view.items[0].verified_at,late.verified_at);
+ assert.equal(view.items[0].arrived_at,late.arrived_at);
+ assert.equal(view.items[1].arrival_source,"legacy_verification");
+ assert.equal(view.items[1].arrived_at,a.verified_at);
+ assert.equal(projectMaster(validated,[{event_id:late.id,suppressed_at:t}]).items[0].id,a.id);
+ assert.equal(projectMaster(validated,[{event_id:late.id,marked_red:1,published_at:t}]).items[0].published_at,t);
+});
+test("invalid or earlier arrival does not replace the verification timestamp",()=>{
+ const raw=sample();
+ raw.items[0].arrived_at="2026-11-17T17:00:00Z";
+ raw.items[0].arrival_source="feed_commit";
+ assert.equal(validateMaster(raw).items[0].arrived_at,t);
+});
