@@ -51375,13 +51375,13 @@
       "trend_id": "trv2-104fad138a46638ef1905a44",
       "name": "Ana Pontón",
       "revision": 2,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "a69718311535ec9f",
       "requested_at": "2026-11-27T01:11:48.530179+00:00",
       "updated_at": "2026-11-27T01:11:48.530179+00:00",
       "previous_explanation": null,
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -51394,7 +51394,13 @@
           "archived_at": "2026-11-27T01:11:48.530179+00:00"
         }
       ],
-      "incident_retries": 1
+      "incident_retries": 1,
+      "lease": {
+        "token": "5a1bf9d1f06331c408808e3893580f6d1bad80d3d8becc86",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-27T01:12:48.673669+00:00",
+        "expires_at": "2026-11-27T01:52:48.673669+00:00"
+      }
     }
   },
   "pending_count": 1226,
