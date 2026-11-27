@@ -41,6 +41,9 @@ class MemoryStore:
 
     def read_documents(self, commit, paths):
         self.read_commits.append(commit)
+        # Match the real pinned store contract on a missing document.
+        if any(p not in self.commits[commit] for p in paths):
+            raise StoreError("PINNED_DOCUMENT_MISSING")
         docs = {p: copy.deepcopy(self.commits[commit][p]) for p in paths}
         if self.break_readback:
             docs.pop(next(iter(docs)))
