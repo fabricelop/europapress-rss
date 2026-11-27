@@ -52059,13 +52059,13 @@
       "trend_id": "trv2-af31b88264f1ba0793026c9a",
       "name": "Teruel",
       "revision": 2,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "1a484f5c0d6adfc7",
       "requested_at": "2026-11-27T08:08:43.560639+00:00",
       "updated_at": "2026-11-27T08:08:43.560639+00:00",
       "previous_explanation": null,
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -52078,7 +52078,13 @@
           "archived_at": "2026-11-27T08:08:43.560639+00:00"
         }
       ],
-      "incident_retries": 1
+      "incident_retries": 1,
+      "lease": {
+        "token": "83c93c811bbf165a75fac7a37c67571b98227d79fa2fd314",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-27T08:11:18.787244+00:00",
+        "expires_at": "2026-11-27T08:51:18.787244+00:00"
+      }
     },
     "trv2-d1604c7ec17ab2a5fe56f514": {
       "trend_id": "trv2-d1604c7ec17ab2a5fe56f514",
