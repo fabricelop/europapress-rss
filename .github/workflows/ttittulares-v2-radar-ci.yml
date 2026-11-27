@@ -34,6 +34,19 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /v2/*.py
+            /v2/ttittulares/*.py
+            /v2/ttittulares/*.ps1
+            /v2/ttittulares/*.json
+            /v2/ttittulares/*.md
+            /v2/ttittulares/*.vbs
+            /v2/ttittulares/schemas/**
+            /v2/ttittulares/examples/**
+            /v2/ttendencias/*.py
+            /v2/ttendencias/private-worker/**
+            /.github/workflows/**
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
