@@ -222,14 +222,14 @@ export function projectMaster(master,flags,params=new URLSearchParams(),{orders=
 
 
  // The authoritative flags table is unchanged. The v2 snapshot is keyed
- // by hex(event_id) so SQLite JSON paths cannot be affected by punctuation.
+ // by 'k'||hex(event_id) so SQLite JSON paths cannot be affected by punctuation.
  // Keep v1 tables/triggers intact: an older Worker can still roll back safely.
  // New triggers patch only the cached row atomically with the source write.
  const newsFlagsReady=new WeakMap();
  const FLAGS_SNAPSHOT="news_master_flags_snapshot_v2";
  const FLAGS_TABLE_SQL="CREATE TABLE IF NOT EXISTS "+FLAGS_SNAPSHOT+" (id INTEGER PRIMARY KEY CHECK(id=1),payload TEXT NOT NULL,cached_at_ms INTEGER NOT NULL)";
  const flagJson=(prefix="")=>"json_object('event_id',"+prefix+"event_id,'suppressed_at',"+prefix+"suppressed_at,'published_at',"+prefix+"published_at,'marked_red',"+prefix+"marked_red)";
- const flagPath=prefix=>"'$.'||hex("+prefix+"event_id)";
+ const flagPath=prefix=>"'$.k'||hex("+prefix+"event_id)";
  // Reject a damaged/oversized cache rather than risking a failed authoritative
  // write. No timestamp extension: the normal periodic full reconciliation stays.
  // Bound the old payload plus the whole incoming row below D1's row-size limit.
@@ -242,7 +242,7 @@ export function projectMaster(master,flags,params=new URLSearchParams(),{orders=
   "CREATE TRIGGER IF NOT EXISTS "+FLAGS_SNAPSHOT+"_delete AFTER DELETE ON news_master_flags BEGIN "+cacheGuard("0")+"UPDATE "+FLAGS_SNAPSHOT+" SET payload=json_remove(payload,"+flagPath("OLD.")+") WHERE id=1; END"
  ];
  const FLAGS_READ="SELECT payload FROM "+FLAGS_SNAPSHOT+" WHERE id=1 AND cached_at_ms>? AND cached_at_ms<=?";
- const FLAGS_FILL="INSERT INTO "+FLAGS_SNAPSHOT+"(id,payload,cached_at_ms) SELECT 1,(SELECT COALESCE(json_group_object(hex(event_id),"+flagJson()+"),'{}') FROM news_master_flags),? WHERE NOT EXISTS (SELECT 1 FROM "+FLAGS_SNAPSHOT+" WHERE id=1 AND cached_at_ms>? AND cached_at_ms<=?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,cached_at_ms=excluded.cached_at_ms";
+ const FLAGS_FILL="INSERT INTO "+FLAGS_SNAPSHOT+"(id,payload,cached_at_ms) SELECT 1,(SELECT COALESCE(json_group_object('k'||hex(event_id),"+flagJson()+"),'{}') FROM news_master_flags),? WHERE NOT EXISTS (SELECT 1 FROM "+FLAGS_SNAPSHOT+" WHERE id=1 AND cached_at_ms>? AND cached_at_ms<=?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,cached_at_ms=excluded.cached_at_ms";
  const FLAGS_DIRECT="SELECT event_id,suppressed_at,published_at,marked_red FROM news_master_flags";
  async function ensureNewsFlagsSnapshot(db){
   let pending=newsFlagsReady.get(db);
