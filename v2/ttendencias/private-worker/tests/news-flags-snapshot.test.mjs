@@ -76,9 +76,13 @@ test("154 red changes update one snapshot without full history rebuilds",async()
 test("incremental snapshot handles arbitrary keys, identity changes, rollback, and unchanged writes",async()=>{
  const {sql,db,trace}=fixture(),t=1000000000;
  const a='key."odd"[0]', b="otra ñ", c="renamed";
+ const empty="";
  sql.prepare("INSERT INTO news_master_flags(event_id,marked_red) VALUES(?,1)").run(a);
  await readNewsFlags(db,()=>t);
  sql.prepare("INSERT INTO news_master_flags(event_id,published_at,marked_red) VALUES(?,?,1)").run(b,"2026-11-28T07:00:00Z");
+ sql.prepare("INSERT INTO news_master_flags(event_id,marked_red) VALUES(?,1)").run(empty);
+ assert.ok((await readNewsFlags(db,()=>t+1)).some(x=>x.event_id===empty));
+ sql.prepare("DELETE FROM news_master_flags WHERE event_id=?").run(empty);
  sql.prepare("UPDATE news_master_flags SET event_id=?,marked_red=0 WHERE event_id=?").run(c,a);
  let rows=await readNewsFlags(db,()=>t+1);
  assert.deepEqual(rows.map(x=>x.event_id).sort(),[b,c].sort());
