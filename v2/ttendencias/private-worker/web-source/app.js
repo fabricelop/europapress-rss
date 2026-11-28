@@ -1226,11 +1226,12 @@ async function refresh(){
   state.rankingUnchanged=data.ranking_unchanged===true;
   state.rankingChangeAt=typeof data.ranking_change_at==="string"?data.ranking_change_at:null;
   await loadSharedMarks();
-  try{await loadReRequests()}catch{state.reRequests=[]}
-  try{await loadIncidentRequests()}catch{state.incidentRequests=[]}
-  try{await loadIncidentRetryRequests()}catch{state.incidentRetryRequests=[]}
-  try{await loadImageRetryRequests()}catch{state.imageRetryRequests=[]}
-  state.items=stabilizeTrendRows(previousItems,incomingItems,{re:state.reRequests,incident:state.incidentRequests,incidentRetry:state.incidentRetryRequests,imageRetry:state.imageRetryRequests});
+  let controlsVerified=true;
+  try{await loadReRequests()}catch{state.reRequests=[];controlsVerified=false}
+  try{await loadIncidentRequests()}catch{state.incidentRequests=[];controlsVerified=false}
+  try{await loadIncidentRetryRequests()}catch{state.incidentRetryRequests=[];controlsVerified=false}
+  try{await loadImageRetryRequests()}catch{state.imageRetryRequests=[];controlsVerified=false}
+  state.items=controlsVerified?stabilizeTrendRows(previousItems,incomingItems,{re:state.reRequests,incident:state.incidentRequests,incidentRetry:state.incidentRetryRequests,imageRetry:state.imageRetryRequests}):incomingItems;
   if(state.open&&!state.items.some(item=>item.trend_id===state.open))state.open=null;
   try{await loadPublications()}catch{$("publication-summary").textContent="PU · — / 24 h"}
   if(!newsViewMode)try{await loadNewsAfterRedCounter()}catch{}
