@@ -242,6 +242,22 @@ function explanationText(raw,item){
 }
 // Server-side marks: same state on every authenticated browser and device.
 let redMarks={};
+let trendsWithoutR=false;
+function applyTrendRedFilter(){
+ const root=$("results");if(!root)return;
+ const cards=[...root.querySelectorAll("details.trend")];
+ for(const card of cards)card.hidden=trendsWithoutR&&card.classList.contains("marked-red");
+ let empty=$("trends-filter-empty");
+ if(!empty&&cards.length){empty=el("p","loading","No hay tendencias sin marca roja.");empty.id="trends-filter-empty";empty.hidden=true;root.append(empty);}
+ if(empty)empty.hidden=!trendsWithoutR||!cards.length||cards.some(card=>!card.hidden);
+}
+if(!newsViewMode){const filterButton=$("red-filter");if(filterButton)filterButton.addEventListener("click",()=>{
+ trendsWithoutR=!trendsWithoutR;
+ filterButton.setAttribute("aria-pressed",String(trendsWithoutR));
+ filterButton.textContent=trendsWithoutR?"Mostrar todo":"Solo sin R";
+ filterButton.title=trendsWithoutR?"Mostrar todas las tendencias":"Mostrar únicamente tendencias sin marca roja";
+ applyTrendRedFilter();
+});}
 let refreshing=false;
 function markStamp(item){return typeof item.entered_top30_at==="string"?item.entered_top30_at:""}
 function isMarked(item){return markedDuringCurrentStay(item,redMarks)}
@@ -431,6 +447,7 @@ async function toggleRedMark(item,card,button){
   button.setAttribute("aria-label",next?"Quitar marca roja de "+item.name:"Marcar en rojo "+item.name);
   button.title=next?"Quitar marca roja":"Marcar en rojo";
   updateTop30WithoutRCounter();
+  applyTrendRedFilter();
  }catch(error){
   $("notice").textContent=error.message==="HTTP 409"?
    "El Top 30 ha cambiado desde que abriste esta lista. Actualiza para marcar las tendencias vigentes.":
@@ -985,6 +1002,7 @@ function makePublishButtons(card,item){
     redButton.title="Quitar marca roja";
    }
    updateTop30WithoutRCounter();
+   applyTrendRedFilter();
    publishNotice("PU registrada y marcada en rojo para «"+item.name+"». Últimas 24 h: "+data.count+".");
   }catch(error){publishNotice("No se pudo registrar PU para «"+item.name+"»: "+error.message)}
   finally{pu.disabled=false;}
@@ -1142,6 +1160,7 @@ function render(){
  }
  updateTopicIcons();
  updateTop30WithoutRCounter();
+ applyTrendRedFilter();
 }
 async function refreshTrendsBadgeOnly(){
  // The Noticias page intentionally skips the trend renderer. Fetch just the
