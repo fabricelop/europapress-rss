@@ -51303,12 +51303,12 @@
       "trend_id": "trv2-68c0287264824dbae1634fe5",
       "name": "PISA",
       "revision": 5,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "7d4825d6a61bad49",
       "requested_at": "2026-11-28T07:31:41.490706+00:00",
       "updated_at": "2026-11-28T07:31:41.490706+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -51350,7 +51350,13 @@
         }
       ],
       "review_mode": "standard",
-      "incident_retries": 1
+      "incident_retries": 1,
+      "lease": {
+        "token": "6bc3cc29538fca14b5ddfe40b68a68b2e791e1fbfc549e3c",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-28T07:32:51.260574+00:00",
+        "expires_at": "2026-11-28T08:12:51.260574+00:00"
+      }
     },
     "trv2-37106877a4ab7c324ddd0159": {
       "trend_id": "trv2-37106877a4ab7c324ddd0159",
