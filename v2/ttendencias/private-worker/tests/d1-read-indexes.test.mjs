@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {DatabaseSync} from "node:sqlite";
-import {READ_BUDGET_INDEXES,ensureReadBudgetIndexes} from "../src/d1-read-indexes.js";
+import {READ_BUDGET_INDEXES,ensureReadBudgetIndexes,readRecentReRequests} from "../src/d1-read-indexes.js";
 
 const schemas=[
  "CREATE TABLE re_requests(trend_id TEXT,base_revision INTEGER,status TEXT,requested_at TEXT)",
@@ -52,4 +52,56 @@ test("optional tables absent: create only the known table indexes and revisit la
  assert.deepEqual(await ensureReadBudgetIndexes(db),["idx_v2_re_active_recent"]);
  assert.equal(calls.length,1);
  assert.match(calls[0],/^CREATE INDEX IF NOT EXISTS/);
+});
+
+test("REI-T covering index preserves both recent projections and ordering",async()=>{
+ const sql=new DatabaseSync(":memory:");
+ try{
+  sql.exec(schemas[0]);
+  sql.exec("CREATE INDEX ix_v2_re_requests_status ON re_requests(status)");
+  for(let i=0;i<600;i++){
+   sql.prepare("INSERT INTO re_requests VALUES (?,?,?,?)").run(
+    "trend"+i,i,i%3===0?"requested":i%3===1?"applied":"archived",String(i).padStart(6,"0"));
+  }
+  const ordinary100="SELECT trend_id, base_revision, status FROM re_requests WHERE status IN ('requested','applied') ORDER BY requested_at DESC LIMIT 100";
+  const ordinary200="SELECT trend_id,base_revision FROM re_requests WHERE status IN ('requested','applied') ORDER BY requested_at DESC LIMIT 200";
+  const expected=[ordinary100,ordinary200].map(query=>sql.prepare(query).all());
+  const trace=[];
+  const db={prepare(query){return {query,all:async()=>{trace.push(query);return {results:sql.prepare(query).all()}}};},
+   async batch(stmts){for(const stmt of stmts)sql.exec(stmt.query);}};
+  // Without the covering index, the known legacy query is still supported.
+  assert.deepEqual((await readRecentReRequests(db,100)).results,expected[0]);
+  assert.equal(trace.length,2);
+  assert.match(trace[0],/INDEXED BY idx_v2_re_active_recent/);
+  assert.equal(trace[1],ordinary100);
+  await ensureReadBudgetIndexes(db);
+  trace.length=0;
+  assert.deepEqual((await readRecentReRequests(db,100)).results,expected[0]);
+  assert.deepEqual((await readRecentReRequests(db,200)).results,expected[1]);
+  assert.equal(trace.length,2);
+  for(const query of trace){
+   assert.match(query,/INDEXED BY idx_v2_re_active_recent/);
+   const plan=sql.prepare("EXPLAIN QUERY PLAN "+query).all().map(row=>row.detail).join(" ");
+   assert.match(plan,/COVERING INDEX idx_v2_re_active_recent/);
+   assert.doesNotMatch(plan,/TEMP B-TREE/);
+  }
+  assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM re_requests").get().n,600);
+ }finally{sql.close();}
+});
+
+test("REI-T covering read falls back only for an unavailable index or plan",async()=>{
+ for(const failure of ["D1_ERROR: no such index: idx_v2_re_active_recent: SQLITE_ERROR","no query solution"]){
+  const trace=[];
+  const db={prepare(query){return {async all(){trace.push(query);if(trace.length===1)throw Error(failure);return {results:[]};}};}};
+  assert.deepEqual(await readRecentReRequests(db,100),{results:[]});
+  assert.equal(trace.length,2);
+  assert.doesNotMatch(trace[1],/INDEXED BY/);
+ }
+ for(const failure of ["D1 daily read limit exceeded","database unavailable","no such table: re_requests"]){
+  let reads=0;
+  const db={prepare(){return {async all(){reads++;throw Error(failure);}};}};
+  await assert.rejects(readRecentReRequests(db,200),err=>err.message===failure);
+  assert.equal(reads,1);
+ }
+ await assert.rejects(readRecentReRequests(null,500),/INVALID_RE_REQUEST_READ_LIMIT/);
 });
