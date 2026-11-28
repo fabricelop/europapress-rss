@@ -216,3 +216,29 @@ test('missing or malformed long section keeps the legacy X-ready preview',()=>{
  const item={rank:30,name:'PISA'};
  assert.equal(explanationText(raw,item),tweetText(raw,item));
 });
+
+test('expanded web copy removes standalone search diagnostics but retains factual reports about X',()=>{
+ const lead='El festival anuncia una nueva edición y sus organizadores presentan el programa.';
+ const p1='El festival anuncia una nueva edición en Madrid. Los organizadores publicaron el calendario en X y confirmaron los artistas invitados.';
+ const p2='La organización todavía no ha confirmado el precio de las entradas. El anuncio podría explicar la conversación sobre el festival.';
+ const raw=['ESTADO_CAUSA: NO_CONFIRMADA','Explicación principal para X',lead,'','Explicación ampliada',p1,'','La búsqueda directa en X devolvió un error HTTP 403.','No se han podido consultar publicaciones en X.','',p2,'','Fuentes consultadas','https://example.org'].join('\n');
+ const item={rank:8,name:'Festival',cause_status:'no_confirmada'};
+ assert.equal(explanationText(raw,item),p1+'\n\n'+p2);
+ assert.doesNotMatch(tweetText(raw,item),/403|búsqueda directa/);
+});
+test('mixed trailing research clause is removed only if uncertainty remains',()=>{
+ const lead='El debate podría estar relacionado con los comentarios posteriores al encuentro.';
+ const p1='El encuentro reunió a representantes de distintas organizaciones y fue emitido en directo por televisión.';
+ const p2='La etiqueta podría seguir circulando por los análisis posteriores, aunque no se ha podido determinar qué publicaciones concretas mantienen activa la conversación este sábado.';
+ const raw=['ESTADO_CAUSA: NO_CONFIRMADA','Explicación principal para X',lead,'','Explicación ampliada',p1,'',p2,'','Fuentes consultadas'].join('\n');
+ const item={rank:6,name:'Debate',cause_status:'no_confirmada'};
+ assert.equal(explanationText(raw,item),p1+'\n\nLa etiqueta podría seguir circulando por los análisis posteriores.');
+ const mixed=raw.replace('La etiqueta podría seguir circulando','La etiqueta sigue circulando');
+ assert.equal(explanationText(mixed,item),tweetText(mixed,item));
+});
+test('news about X and police investigations remains visible',()=>{
+ const lead='La policía investiga una campaña de estafas.';
+ const p='La policía investiga una campaña de estafas. Los agentes realizaron búsquedas en X y el tribunal todavía no ha confirmado la identidad de los responsables.';
+ const raw=['Explicación principal para X',lead,'','Explicación ampliada',p,'','Fuentes consultadas'].join('\n');
+ assert.equal(explanationText(raw,{rank:7,name:'Estafas'}),p);
+});
