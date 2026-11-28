@@ -55,6 +55,30 @@ class EditorialCompletionTests(unittest.TestCase):
         self.assertRegex(prompt[:110], r"Revisión: 5")
         self.assertNotIn("INTENTO NUEVO", prompt[:110])
 
+    def test_top30_context_is_complete_fresh_and_optional(self):
+        from datetime import datetime, timezone, timedelta
+        now = datetime.now(timezone.utc)
+        snapshot = {"country": "ES", "captured_at": now.isoformat(),
+                    "items": [{"rank": i, "name": "Tema %02d" % i}
+                              for i in range(1, 31)]}
+        item = {"trend_id": "trv2-test", "revision": 1, "name": "PISA"}
+        full = daemon.core.prompt_for(item, snapshot, enrich=True)
+        self.assertIn("Tema 01", full)
+        self.assertIn("Tema 30", full)
+        self.assertIn("no demuestra causalidad", full)
+        self.assertIn("Explicación ampliada", full)
+        self.assertIn("155 caracteres", full)
+        self.assertTrue(full.startswith("Identificador: trv2-test. Revisión: 1."))
+        original = daemon.core.prompt_for(item, snapshot, enrich=False)
+        self.assertNotIn("Tema 01", original)
+        self.assertNotIn("Explicación ampliada", original)
+        self.assertEqual(original, daemon.core.prompt_for(item, None, enrich=False))
+        for bad in (None, {**snapshot, "items": snapshot["items"][:-1]},
+                    {**snapshot, "captured_at": (now - timedelta(hours=1)).isoformat()},
+                    {**snapshot, "items": snapshot["items"][:-1] + [snapshot["items"][0]]}):
+            self.assertEqual(daemon.core.top30_prompt_context(bad, now=now), "")
+            self.assertNotIn("Tema 01", daemon.core.prompt_for(item, bad, enrich=True))
+
     def test_orphan_rex_prompt_falls_back_to_normal_research(self):
         item = {"trend_id": "trv2-132e8775a2672452bf68cb64",
                 "revision": 18, "name": "Vinicius", "review_mode": "x"}
