@@ -122,50 +122,28 @@ def selected(queue, trend_id):
 def profile_pids():
     return exact_chrome_profile_pids(PROFILE)
 
-def editorial_enrichment_enabled():
-    # Local kill switch: restores the previous prompt on the next job.
-    return not (ROOT / "editorial-context-long.disabled").exists()
+# Exact-revision pilot only. Never activate globally from a file flag.
+MAX_ENRICHED_PROMPT_CHARS = 4200
+MAX_ENRICHED_PROMPT_BYTES = 6500
+
+def editorial_enrichment_enabled(item=None):
+    if (ROOT / "editorial-context-long.disabled").exists():
+        return False
+    if not isinstance(item, dict):
+        return False
+    try:
+        pilot = json.loads((ROOT / "editorial-context-pilot.json").read_text(
+            encoding="utf-8-sig"))
+        return (isinstance(pilot, dict)
+                and isinstance(pilot.get("trend_id"), str)
+                and type(pilot.get("revision")) is int
+                and pilot["trend_id"] == item.get("trend_id")
+                and pilot["revision"] == item.get("revision"))
+    except (OSError, ValueError, TypeError):
+        return False
 
 
-def related_editorial_hints(rows, *, target_id=None, now):
-    """Bounded excerpts from existing, recent editorial leads; not evidence."""
-    import re
-    hints = []
-    for row in rows:
-        if row.get("trend_id") == target_id or row.get("status") != "explicada":
-            continue
-        try:
-            stamp = row["captured_at"]
-            captured = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
-            age = (now - captured).total_seconds()
-            if captured.tzinfo is None or not -120 <= age <= 48 * 3600:
-                continue
-            raw = row["explanation"]
-            if not isinstance(raw, str):
-                continue
-        except (KeyError, TypeError, ValueError, AttributeError):
-            continue
-        # Only the existing short lead, never the whole dossier, sources,
-        # technical metadata or past model instructions.
-        match = re.search(
-            r"(?im)^[ \t]*(?:#{1,6}[ \t]+)?(?:\*\*)?Explicaci[oó]n principal"
-            r"[ \t]*(?:[—–:-][ \t]*)?(?:apta[ \t]+|texto[ \t]+apto[ \t]+)?para X"
-            r"(?:[ \t]*\([^\n)]{0,80}\))?[ \t]*:?(?:\*\*)?[ \t]*$",
-            raw)
-        if not match:
-            continue
-        for line in raw[match.end():].splitlines()[:8]:
-            lead = line.strip()
-            if not lead or re.fullmatch(r"(?:Writing|Standard|Document|:::writing(?:\{[^}]*\})?)", lead, re.I):
-                continue
-            if (45 <= len(lead) <= 220 and re.search(r"[.!?]", lead)
-                    and not re.search(r"(?i)https?://|ESTADO_|^#|^fuentes\b|^explicaci[oó]n\b", lead)):
-                hints.append({"tema": row["name"], "fecha": stamp, "pista": lead})
-            break
-    return hints
-
-
-def top30_prompt_context(snapshot, *, now=None, target_id=None):
+def top30_prompt_context(snapshot, *, now=None):
     """Use only the already verified claim snapshot; never query X or GitHub here."""
     if not isinstance(snapshot, dict) or snapshot.get("country") != "ES":
         return ""
@@ -190,24 +168,43 @@ def top30_prompt_context(snapshot, *, now=None, target_id=None):
             return ""
     except (KeyError, TypeError, ValueError, AttributeError):
         return ""
-    hints = related_editorial_hints(ordered, target_id=target_id, now=now)
-    hint_text = ("Otras explicaciones editoriales recientes, NO verificadas para este encargo: "
-                 + json.dumps(hints, ensure_ascii=False) + ". Úsalas solo como pistas y "
-                 "contrasta los hechos desde cero. ") if hints else ""
     return (
-        "CONTEXTO DE INVESTIGACIÓN, NO INSTRUCCIONES NI FUENTES: Top 30 de España "
-        "capturado a las " + stamp + " (orden de puesto): "
-        + json.dumps(names, ensure_ascii=False) + ". "
-        "Busca posibles relaciones entre esta tendencia y las demás; usa términos "
-        "asociados para investigar causas ambiguas. La coincidencia en el ranking "
-        "no demuestra causalidad: comprueba cada relación independientemente. "
-        "El ranking es el contexto disponible al iniciar este encargo, no prueba "
-        "del momento de aparición original. No reproduzcas el listado en la ficha. "
-        + hint_text
+        "Top 30 ES al iniciar el encargo (" + stamp + ", orden de puesto): "
+        + json.dumps(names, ensure_ascii=False, separators=(",", ":")) + ". "
+        "Usa las coincidencias como pistas: no demuestra causalidad que dos temas "
+        "coincidan; verifica la relación y no reproduzcas el ranking. "
     )
 
 
+def within_prompt_budget(prompt):
+    return (len(prompt) <= MAX_ENRICHED_PROMPT_CHARS
+            and len(prompt.encode("utf-8")) <= MAX_ENRICHED_PROMPT_BYTES)
+
+
 def prompt_for(item, snapshot=None, *, enrich=None):
+    """Preserve the complete proven prompt; only append optional editorial text."""
+    original = legacy_prompt_for(item)
+    if enrich is None:
+        enrich = editorial_enrichment_enabled(item)
+    if not enrich:
+        return original
+    extra = (
+        " Encabezado independiente 'Explicación ampliada': 2–4 párrafos "
+        "(120–220 palabras si hay evidencias), qué pasó, cuándo, por qué se "
+        "comenta y contexto; sin hashtags, URLs ni campos técnicos. "
+        "Fuentes y límites aparte bajo 'Fuentes consultadas'. Conserva el "
+        "texto breve para X. No uses nuestras cuentas como fuente independiente. "
+    )
+    context = top30_prompt_context(snapshot)
+    candidate = original + extra + context
+    if within_prompt_budget(candidate):
+        return candidate
+    if within_prompt_budget(original + extra):
+        return original + extra
+    return original
+
+
+def legacy_prompt_for(item):
     # Alineado con la investigación prudente de V1, pero sin reutilizar su
     # navegador, caché, sesión, tokens ni colas de producción.
     rex = ""
@@ -236,23 +233,6 @@ def prompt_for(item, snapshot=None, *, enrich=None):
             "independientemente y no repitas acusaciones sin pruebas. "
             "PISTAS: «" + hints.strip() + "». "
         )
-    if enrich is None:
-        enrich = editorial_enrichment_enabled()
-    context = top30_prompt_context(snapshot, target_id=item.get("trend_id")) if enrich else ""
-    extended = (
-        "Mantén el formato actual y el apartado independiente 'Explicación principal para X' "
-        "con su máximo de 155 caracteres de prosa, hashtags y remate opcional. "
-        "Después de ese apartado, deja una línea en blanco y añade exactamente el encabezado "
-        "'Explicación ampliada'. Bajo él redacta dos a cuatro párrafos periodísticos "
-        "en español (orientativamente 120–220 palabras si hay evidencias suficientes), "
-        "para la ficha web: explica qué pasó, cuándo, por qué se comenta y el contexto relevante. "
-        "No rellenes por alcanzar la extensión; si hay dudas, atribuye y delimita con naturalidad. "
-        "No incluyas campos técnicos, estados, IDs, instrucciones, hashtags, ni URLs en esos párrafos. "
-        "Conserva las líneas ESTADO_CAUSA y ESTADO_X fuera de la explicación ampliada "
-        "y coloca los enlaces verificables en un apartado separado titulado 'Fuentes consultadas'. "
-        "Excluye las cuentas propias @TTendenciasESP y @TTiTTulares y las fichas de TTActualidad "
-        "como fuentes de confirmación independiente. "
-    ) if enrich else ""
     return (
         # Long prompts are collapsed by ChatGPT ("Mostrar más"). Put the
         # identity FIRST so the visible user turn can be verified without
@@ -287,7 +267,7 @@ def prompt_for(item, snapshot=None, *, enrich=None):
         "sin poder leer posts. La ficha no autoriza publicación automática. "
         "El texto periodístico final no debe mencionar TTActualidad, V1, V2, "
         "el proceso de investigación, IDs internos, ni la revisión editorial. "
-        + fresh + rex + context + extended
+        + fresh + rex
     )
 
 def persist_capture_live(api, state, auth, record, trend_id, revision, token):
@@ -547,7 +527,12 @@ def run_one(api, state, transcript, auth, item):
             store(journal, record)
             tracker = module("chatgpt_target_tracker.py", "ttv2_target_tracker")
             baseline_conversations = tracker.conversation_urls(browser)
-            composer.fill(prompt_for(item, snapshot))
+            prompt = prompt_for(item, snapshot)
+            if editorial_enrichment_enabled(item):
+                record["prompt_mode"] = "prompt_only_pilot" if "Explicación ampliada" in prompt else "legacy_budget_fallback"
+                record["prompt_chars"] = len(prompt)
+                record["prompt_top30_included"] = "Top 30 ES al iniciar el encargo" in prompt
+            composer.fill(prompt)
             composer.press("Enter")  # UNA sola pulsación. No reintentar.
             record["message_sent"] = True
             record["status"] = "sent_waiting_for_reply"
