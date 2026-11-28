@@ -155,27 +155,36 @@ class EditorialCompletionTests(unittest.TestCase):
         self.assertIn("Explicación ampliada",prompt)
         self.assertNotIn("Top 30 ES al iniciar",prompt)
 
-    def test_pilot_send_control_requires_exact_composer_and_single_button(self):
+    def test_compact_and_legacy_submit_use_the_same_single_enter(self):
+        from unittest.mock import call
         core = daemon.core
-        page, composer, button = Mock(), Mock(), Mock()
-        page.locator.return_value = button
-        composer.evaluate.return_value = "texto exacto"
-        button.count.return_value = 1
-        button.is_visible.return_value = True
-        button.is_enabled.return_value = True
-        self.assertIs(core.pilot_send_control(page, composer, "texto exacto"), button)
-        button.click.assert_not_called()
-        composer.evaluate.return_value = "texto distinto"
-        with patch.object(core.time,"monotonic",side_effect=[0,0,21]), patch.object(core.time,"sleep"):
-            with self.assertRaisesRegex(RuntimeError,"V2_PILOT_COMPOSER_OR_SEND_NOT_READY"):
-                core.pilot_send_control(page, composer, "texto exacto")
-        button.click.assert_not_called()
-        composer.evaluate.return_value = "texto exacto"
-        button.count.return_value = 2
-        with patch.object(core.time,"monotonic",side_effect=[0,0,21]), patch.object(core.time,"sleep"):
-            with self.assertRaisesRegex(RuntimeError,"V2_PILOT_COMPOSER_OR_SEND_NOT_READY"):
-                core.pilot_send_control(page, composer, "texto exacto")
-        button.click.assert_not_called()
+        item = {"trend_id":"trv2-pilot","revision":4,"name":"PISA"}
+        for enrich in (False, True):
+            with self.subTest(enrich=enrich):
+                composer = Mock()
+                prompt = core.prompt_for(item, enrich=enrich)
+                core.submit_editorial_prompt(composer, prompt)
+                self.assertEqual(composer.mock_calls, [call.fill(prompt), call.press("Enter")])
+
+    def test_submit_error_never_retries_or_clicks(self):
+        from unittest.mock import call
+        composer = Mock()
+        composer.press.side_effect = RuntimeError("ambiguous send")
+        with self.assertRaisesRegex(RuntimeError, "ambiguous send"):
+            daemon.core.submit_editorial_prompt(composer, "prompt")
+        self.assertEqual(composer.mock_calls, [call.fill("prompt"), call.press("Enter")])
+
+    def test_failed_composer_fill_never_presses_enter(self):
+        composer = Mock()
+        composer.fill.side_effect = RuntimeError("composer unavailable")
+        with self.assertRaisesRegex(RuntimeError, "composer unavailable"):
+            daemon.core.submit_editorial_prompt(composer, "prompt")
+        composer.press.assert_not_called()
+
+    def test_advisory_composer_diagnostic_does_not_raise(self):
+        composer = Mock()
+        composer.evaluate.side_effect = RuntimeError("detached")
+        self.assertIsNone(daemon.core.composer_matches(composer, "prompt"))
 
     def test_orphan_rex_prompt_falls_back_to_normal_research(self):
         item = {"trend_id": "trv2-132e8775a2672452bf68cb64",
