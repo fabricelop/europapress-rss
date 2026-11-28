@@ -107,11 +107,13 @@ test("R remains clickable in collapsed card without toggling its disclosure",()=
  const block=app.slice(r,end);
  assert.match(block,/event\.preventDefault\(\)/);
  assert.match(block,/event\.stopPropagation\(\)/);
- assert.match(block,/head\.append\(flag\)/);
+ assert.match(block,/actionRow\.append\(flag\)/);
  assert.doesNotMatch(block,/card\.append\(flag\)/);
  assert.match(css,/\.trend\.marked-red\{background:/);
  assert.match(css,/\.red-toggle\{position:static;flex:none/);
- assert.match(built,/head\.append\(flag\)/);
+ assert.match(built,/actionRow\.append\(flag\)/);
+ assert.match(built,/controls\.append\(statusRow,actionRow,imageRow\)/);
+ assert.match(built,/head\.append\(el\("span","rank","T"\+item\.rank\),title,controls\)/);
 });
 
 test("REI-T requested has visible pending state and hides previous explanation and image",()=>{
@@ -289,7 +291,7 @@ test("BUS-X is visible in the summary for all statuses and searches the literal 
  assert.match(app,/encodeURIComponent\(item.name\)/);
  assert.match(app,/busX\.target="_blank"/);
  assert.match(app,/busX\.rel="noopener noreferrer"/);
- assert.match(app,/head\.append\(busX\)/);
+ assert.match(app,/actionRow\.append\(busX\)/);
  assert.match(css,/\.bus-x-link\{/);
 });
 test("pending and active trends offer REI and RE-X without exposing publishing controls",()=>{

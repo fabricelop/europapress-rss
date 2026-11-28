@@ -400,7 +400,7 @@ function updateTopicIcons(){
     source.re_in_progress!==true&&!reResetPending(source)&&!incidentRequested(source)&&!incidentRetryRequested(source)&&!imageRetryRequested(source);
   }).map(link=>link.origin_name).filter(Boolean))];
   if(!names.length)continue;
-  const head=card.querySelector(".trend-head");
+  const head=card.querySelector(".trend-status-row");
   if(!head)continue;
   const icon=el("button","topic-link-icon","🔗");
   icon.type="button";
@@ -410,7 +410,7 @@ function updateTopicIcons(){
    event.preventDefault();event.stopPropagation();
    window.alert("Relacionada con "+(names.length===1?"la tendencia publicada":"las tendencias publicadas")+":\n"+names.map(name=>"• "+name).join("\n"));
   });
-  head.insertBefore(icon,head.querySelector(".red-toggle"));
+  head.append(icon);
  }
 }
 async function loadManualImages(){
@@ -1092,7 +1092,13 @@ function render(){
   if(time)title.append(time);
   const age=reset?null:explanationAgeIndicator(item);
   if(age)title.append(age);
-  head.append(el("span","rank","T"+item.rank),title,movementIndicator({...item,_rankingMeta:state}),icon);
+  const controls=el("span","trend-head-controls");
+  const statusRow=el("span","trend-status-row");
+  const actionRow=el("span","trend-action-row");
+  const imageRow=el("span","trend-image-row");
+  statusRow.append(movementIndicator({...item,_rankingMeta:state}),icon);
+  controls.append(statusRow,actionRow,imageRow);
+  head.append(el("span","rank","T"+item.rank),title,controls);
   card.append(head);
   const flag=el("button","red-toggle","R");
   flag.type="button";
@@ -1106,7 +1112,7 @@ function render(){
    event.stopPropagation();
    void toggleRedMark(item,card,flag);
   });
-  head.append(flag);
+  actionRow.append(flag);
   // Acción independiente del estado editorial: no envía ni publica nada.
   const busX=el("a","bus-x-link","BUS-X");
   busX.href="https://x.com/search?q="+encodeURIComponent(item.name)+"&f=live";
@@ -1115,33 +1121,33 @@ function render(){
   busX.title="Buscar «"+item.name+"» en X (publicaciones recientes)";
   busX.setAttribute("aria-label",busX.title);
   busX.addEventListener("click",event=>event.stopPropagation());
-  head.append(busX);
+  actionRow.append(busX);
   if(!reset&&item.status==="explicada"&&item.image_in_progress===true
      &&!imageReady(item)&&item.image_suppressed!==true){
    const generating=el("span","image-working-icon","▧");
    generating.title="Imagen IA en elaboración";
    generating.setAttribute("aria-label",generating.title);
    generating.setAttribute("role","img");
-   head.append(generating);
+   imageRow.append(generating);
   }
   if(imagePending&&item.image_in_progress!==true){
    const queued=el("span","image-working-icon image-queued-icon","◷");
    queued.title="REI-IA solicitado · imagen en espera";
    queued.setAttribute("aria-label",queued.title);
    queued.setAttribute("role","status");
-   head.append(queued);
+   imageRow.append(queued);
   }
   if(!reset&&(imageReady(item)||item.image_suppressed===true)){
    const photo=el("span","image-ready-icon","▣");
    photo.title=item.image_suppressed===true?"Imagen IA conservada pero retirada de las dos webs":"Imagen IA asociada a esta revisión";
    photo.setAttribute("aria-label",photo.title);
-   head.append(photo);
+   imageRow.append(photo);
    if(item.image_suppressed===true||item.public_image_visible!==true){
     const hidden=el("span","image-ready-icon image-public-hidden-icon","▣");
     hidden.append(el("span","image-hidden-x","×"));
     hidden.title=item.image_suppressed===true?"Imagen IA retirada de V1 y V2":"Imagen IA oculta en V1; sigue disponible en V2";
     hidden.setAttribute("aria-label",hidden.title);
-    head.append(hidden);
+    imageRow.append(hidden);
    }
   }
   const body=el("div","explanation",reset?(item.status==="explicada"?"Revisión editorial solicitada. Se preparará una nueva explicación e imagen.":item.status==="en_elaboracion"?"REI-T solicitada. El chat actual continúa; el próximo usará la nueva solicitud.":"REI-T solicitada. La nueva investigación está pendiente."):item.status==="explicada"?explanationText(item.explanation,item):({en_elaboracion:"En elaboración.",incidencia:"Incidencia en la elaboración.",desestimada:"Desestimada."})[item.status]||"Explicación pendiente.");
@@ -1153,7 +1159,7 @@ function render(){
   }
   if(!reset){const hint=imageRetryHint(item);if(hint)card.append(hint);}
   if(!reset&&!imagePending&&!imageReady(item)&&item.image_suppressed!==true&&item.image_in_progress!==true)
-   TTImageIncidents.attach({card,head,project:"ttendencias-v2",id:item.trend_id,revision:item.revision,available:item.image_incident_available===true});
+   TTImageIncidents.attach({card,head:imageRow,project:"ttendencias-v2",id:item.trend_id,revision:item.revision,available:item.image_incident_available===true});
   if(!reset||item.status!=="explicada")makePublishButtons(card,item);
   if(!reset)attachGeneratedImage(card,item);
   root.append(card);
