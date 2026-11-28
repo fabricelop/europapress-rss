@@ -8,6 +8,7 @@ on:
       - 'v2/ttendencias/private-worker/web-source/**'
       - 'v2/ttendencias/private-worker/tests/**'
       - 'v2/ttendencias/private-worker/scripts/news-browser-check.mjs'
+      - 'v2/ttendencias/private-worker/scripts/red-filter-browser-check.mjs'
       - 'v2/ttendencias/image_worker_v2.py'
       - 'v2/ttendencias/image_github_v2.py'
       - 'v2/ttendencias/editorial_run_v2.py'
@@ -116,6 +117,7 @@ jobs:
           npx playwright install --with-deps chromium
           node scripts/trend-dates-browser-check.mjs
           node scripts/nav-counters-browser-check.mjs
+          node scripts/red-filter-browser-check.mjs
       - name: Conservar capturas de comprobacion de fechas de Tendencias
         uses: actions/upload-artifact@v4
         with:

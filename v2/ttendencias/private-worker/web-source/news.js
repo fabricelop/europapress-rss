@@ -14,7 +14,7 @@
  $("radar-time").textContent="Noticias · cargando…";
  $("refresh").title="Actualizar noticias";
  const initial=new URLSearchParams(location.search);
- const state={query:(initial.get("q")||"").slice(0,100),page:1,loading:false,controller:null};
+ const state={query:(initial.get("q")||"").slice(0,100),page:1,withoutR:false,loading:false,controller:null};
  $("news-search").value=state.query;
  const node=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=String(text);return n;};
  const date=value=>{const d=new Date(value);return Number.isFinite(d.getTime())?new Intl.DateTimeFormat("es-ES",{timeZone:"Europe/Madrid",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}).format(d):"Sin fecha";};
@@ -51,8 +51,8 @@
   $("radar-time").textContent="Último barrido · "+date(data.observed_at);
   if(Number.isSafeInteger(data.unmarked_since_last_red))dispatchEvent(new CustomEvent("ttv2:news-master-refreshed",{detail:{count:data.unmarked_since_last_red}}));
   const list=$("news-list");list.replaceChildren();
-  $("news-count").textContent=data.total+" "+(data.total===1?"noticia":"noticias")+(state.query?" · coincidencias":"");
-  if(!data.items.length)list.append(node("p","news-empty",state.query?"No hay coincidencias.":"Todavía no hay noticias que cumplan el filtro de fuentes."));
+  $("news-count").textContent=data.total+" "+(data.total===1?"noticia":"noticias")+(state.query?" · coincidencias":"")+(state.withoutR?" · sin R":"");
+  if(!data.items.length)list.append(node("p","news-empty",state.withoutR?(state.query?"No hay coincidencias sin marca roja.":"No hay noticias sin marca roja."):(state.query?"No hay coincidencias.":"Todavía no hay noticias que cumplan el filtro de fuentes.")));
   for(const item of data.items){
    const card=node("article","news-card");const summary=node("div","news-card-head");
    if(item.marked_red)card.classList.add("marked-red");
@@ -175,6 +175,7 @@
   const timeout=setTimeout(()=>controller.abort(),20000);
   try{
    const qs=new URLSearchParams({q:state.query,page:String(state.page)});
+   if(state.withoutR)qs.set("without_r","1");
    const response=await fetch("/api/news-master?"+qs,{credentials:"same-origin",cache:"no-store",signal:controller.signal});
    if(!response.ok)throw Error("No se pudo cargar la lista de noticias. Inténtalo de nuevo.");
    const data=await response.json();
@@ -191,6 +192,15 @@
    if(state.controller===controller){state.controller=null;state.loading=false;button.disabled=false;button.classList.remove("loading-refresh");$("news-list").setAttribute("aria-busy","false");}
   }
  }
+ const redFilter=$("red-filter");
+ if(redFilter)redFilter.addEventListener("click",()=>{
+  state.withoutR=!state.withoutR;state.page=1;
+  redFilter.setAttribute("aria-pressed",String(state.withoutR));
+  redFilter.textContent=state.withoutR?"Mostrar todo":"Solo sin R";
+  redFilter.title=state.withoutR?"Mostrar todas las noticias":"Mostrar únicamente noticias sin marca roja";
+  $("news-list").classList.toggle("without-r",state.withoutR);
+  void refreshNews();
+ });
  let timer;
  $("news-search").addEventListener("input",()=>{clearTimeout(timer);timer=setTimeout(()=>{state.query=$("news-search").value.trim();state.page=1;void refreshNews();},350);});
  $("news-prev").addEventListener("click",()=>{state.page--;void refreshNews();});

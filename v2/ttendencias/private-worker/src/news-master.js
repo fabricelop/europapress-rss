@@ -211,7 +211,9 @@ export function projectMaster(master,flags,params=new URLSearchParams(),{orders=
  const newestFirst=allItems.slice().sort(newestArrivalFirst);
  const latestRed=newestFirst.findIndex(item=>item.marked_red);
  const unmarked_since_last_red=latestRed<0?newestFirst.length:latestRed;
- const items=newestFirst.filter(row=>!q||`${row.title} ${row.sources.map(s=>s.source).join(" ")}`.toLocaleLowerCase("es").includes(q));
+ // Apply R filter before pagination, only on the authenticated list.
+ const withoutR=privateView&&params.get("without_r")==="1";
+ const items=newestFirst.filter(row=>(!withoutR||!row.marked_red)&&(!q||`${row.title} ${row.sources.map(s=>s.source).join(" ")}`.toLocaleLowerCase("es").includes(q)));
  const pageRaw=Number(params.get("page")||"1");
  const pages=Math.max(1,Math.ceil(items.length/40));
  const page=Math.min(pages,Number.isSafeInteger(pageRaw)&&pageRaw>0?pageRaw:1);
