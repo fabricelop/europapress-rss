@@ -36004,12 +36004,12 @@
       "trend_id": "trv2-00a831ccfbb75998e2f015d1",
       "name": "Barcelona",
       "revision": 3,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "43edbe9fab73892a",
       "requested_at": "2026-11-28T09:02:29.208659+00:00",
       "updated_at": "2026-11-28T09:02:29.208659+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "incident_retries": 0,
       "previous_attempts": [
         {
@@ -36022,7 +36022,13 @@
           "reason": "explicit_RE_reset"
         }
       ],
-      "review_mode": "standard"
+      "review_mode": "standard",
+      "lease": {
+        "token": "88765e0b04067166d6cef8934a6104230ec2b02b437a0347",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-28T09:03:36.349161+00:00",
+        "expires_at": "2026-11-28T09:43:36.349161+00:00"
+      }
     },
     "trv2-95556c7622898ade62ca18f5": {
       "trend_id": "trv2-95556c7622898ade62ca18f5",
