@@ -283,3 +283,30 @@
 .section-nav .red-filter-control[aria-pressed="true"]{background:#c0d9ff;color:#14253f;border-color:#c0d9ff}
 .red-filter-control:focus-visible{outline:2px solid #91baff;outline-offset:2px}
 #news-list.without-r .news-card.marked-red{display:none!important}
+
+
+/* Compact trend headers: status, editorial actions and image state are
+   independent groups. On phones they stack without squeezing the dates. */
+.trend-head-controls{display:flex;align-items:center;gap:8px;flex:none}
+.trend-status-row,.trend-action-row,.trend-image-row{display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:0}
+.trend-image-row:empty{display:none}
+.trend-head-controls .image-incident-button{margin-left:0}
+.title-details .name{font-size:17px;line-height:1.3}
+.title-details .entered-top30,.title-details .previous-explained-at,.title-details .explained-at{display:block;color:#aab5c5;font-size:12px;font-weight:500;line-height:1.35;white-space:normal;font-variant-numeric:tabular-nums}
+.trend.marked-red .title-details .entered-top30,.trend.marked-red .title-details .previous-explained-at,.trend.marked-red .title-details .explained-at{color:#ffccd1}
+@media(max-width:600px){
+ .trend-head{display:grid;grid-template-columns:30px minmax(0,1fr) 100px;align-items:center;column-gap:8px;padding:12px 12px}
+ .trend-head .rank{min-width:0}
+ .trend-head-controls{display:grid;grid-template-columns:minmax(0,1fr);align-content:center;gap:5px;width:100px}
+ .trend-status-row,.trend-action-row,.trend-image-row{justify-content:flex-end;gap:5px;flex-wrap:wrap}
+ .trend-head-controls .red-toggle,.trend-head-controls .topic-link-icon{width:28px;height:28px}
+ .trend-head-controls .bus-x-link{min-height:28px;padding:5px 6px;font-size:10px}
+ .trend-head-controls .movement-indicator{font-size:11px;padding:4px 5px}
+ .trend-head-controls .status-icon{font-size:12px}
+}
+@media(max-width:360px){
+ .trend-head{grid-template-columns:26px minmax(0,1fr) 90px;column-gap:6px;padding:11px 9px}
+ .trend-head-controls{width:90px;gap:4px}
+ .trend-status-row,.trend-action-row,.trend-image-row{gap:4px}
+ .title-details .name{font-size:16px}
+}
