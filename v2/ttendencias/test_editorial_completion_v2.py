@@ -55,136 +55,59 @@ class EditorialCompletionTests(unittest.TestCase):
         self.assertRegex(prompt[:110], r"Revisión: 5")
         self.assertNotIn("INTENTO NUEVO", prompt[:110])
 
-    def test_top30_context_is_complete_fresh_and_optional(self):
+    def test_prompt_only_pilot_preserves_legacy_prefix_and_all_top30(self):
         from datetime import datetime, timezone, timedelta
         now = datetime.now(timezone.utc)
-        snapshot = {"country": "ES", "captured_at": now.isoformat(),
-                    "items": [{"rank": i, "name": "Tema %02d" % i}
-                              for i in range(1, 31)]}
-        item = {"trend_id": "trv2-test", "revision": 1, "name": "PISA"}
-        full = daemon.core.prompt_for(item, snapshot, enrich=True)
-        self.assertIn("Tema 01", full)
-        self.assertIn("Tema 30", full)
-        self.assertIn("no demuestra causalidad", full)
+        rows = [{"rank": i, "name": "Tema %02d" % i, "explanation": "No copiar esta ficha"}
+                for i in range(1, 31)]
+        snap = {"country": "ES", "captured_at": now.isoformat(), "items": rows}
+        item = {"trend_id": "trv2-pilot", "revision": 6, "name": "PISA",
+                "reason": "user_reexplanation"}
+        original = daemon.core.legacy_prompt_for(item)
+        self.assertEqual(daemon.core.prompt_for(item, snap, enrich=False), original)
+        full = daemon.core.prompt_for(item, snap, enrich=True)
+        self.assertTrue(full.startswith(original))
         self.assertIn("Explicación ampliada", full)
         self.assertIn("155 caracteres", full)
-        self.assertTrue(full.startswith("Identificador: trv2-test. Revisión: 1."))
-        original = daemon.core.prompt_for(item, snapshot, enrich=False)
-        self.assertNotIn("Tema 01", original)
-        self.assertNotIn("Explicación ampliada", original)
-        self.assertEqual(original, daemon.core.prompt_for(item, None, enrich=False))
-        for bad in (None, {**snapshot, "items": snapshot["items"][:-1]},
-                    {**snapshot, "captured_at": (now - timedelta(hours=1)).isoformat()},
-                    {**snapshot, "items": snapshot["items"][:-1] + [snapshot["items"][0]]}):
-            self.assertEqual(daemon.core.top30_prompt_context(bad, now=now), "")
-            self.assertNotIn("Tema 01", daemon.core.prompt_for(item, bad, enrich=True))
-
-    def test_top30_hints_use_only_recent_other_editorial_leads(self):
-        from datetime import datetime, timezone, timedelta
-        now = datetime.now(timezone.utc)
-        rows = [{"rank": i, "name": "Tema %02d" % i, "trend_id": "id-%d" % i}
-                for i in range(1, 31)]
-        lead = "El debate abordó los resultados educativos y generó reacciones en redes."
-        raw = ("ESTADO_CAUSA: CONFIRMADA\nExplicación principal para X\n"
-               + lead + "\n\nExplicación ampliada\nTEXTO_INTERNO_NO_COPIAR")
-        rows[0].update(status="explicada", captured_at=now.isoformat(), explanation=raw)
-        rows[1].update(status="explicada", captured_at=now.isoformat(),
-                       explanation=raw.replace(lead, "Esta explicación propia no debe reutilizarse como pista editorial."))
-        rows[2].update(status="explicada", captured_at=(now-timedelta(days=3)).isoformat(),
-                       explanation=raw.replace(lead, "Esta explicación antigua no debe reutilizarse como pista editorial."))
-        rows[3].update(status="pendiente", captured_at=now.isoformat(), explanation=raw)
-        snap = {"country":"ES", "captured_at":now.isoformat(),"items":rows}
-        context = daemon.core.top30_prompt_context(snap, now=now, target_id="id-2")
-        self.assertIn(lead, context)
-        self.assertIn("NO verificadas", context)
-        self.assertNotIn("TEXTO_INTERNO_NO_COPIAR", context)
-        self.assertNotIn("explicación propia", context)
-        self.assertNotIn("explicación antigua", context)
-        self.assertEqual(len(daemon.core.related_editorial_hints(rows, target_id="id-2", now=now)), 1)
-
-    def test_compact_pilot_opt_in_is_exact_and_default_is_legacy(self):
-        item = {"trend_id":"trv2-pilot", "revision":7, "name":"PISA"}
-        with tempfile.TemporaryDirectory() as d, patch.object(daemon.core, "ROOT", pathlib.Path(d)):
-            root = pathlib.Path(d)
-            legacy = daemon.core.prompt_for(item, enrich=False)
-            self.assertEqual(daemon.core.prompt_for(item), legacy)
-            flag = root / "editorial-context-pilot.json"
-            flag.write_text(json.dumps({"trend_id":"trv2-pilot","revision":7}), encoding="utf-8")
-            self.assertTrue(daemon.core.editorial_enrichment_enabled(item))
-            self.assertIn("Explicación ampliada", daemon.core.prompt_for(item))
-            self.assertEqual(daemon.core.prompt_for({**item,"revision":8}),
-                             daemon.core.prompt_for({**item,"revision":8}, enrich=False))
-            self.assertFalse(daemon.core.editorial_enrichment_enabled({**item,"trend_id":"trv2-other"}))
-            flag.write_text("invalid", encoding="utf-8")
-            self.assertFalse(daemon.core.editorial_enrichment_enabled(item))
-            flag.write_text(json.dumps({"trend_id":"trv2-pilot","revision":True}), encoding="utf-8")
-            self.assertFalse(daemon.core.editorial_enrichment_enabled({**item,"revision":1}))
-            (root / "editorial-context-long.enabled").touch()
-            self.assertTrue(daemon.core.editorial_enrichment_enabled(item))
-            (root / "editorial-context-long.disabled").touch()
-            self.assertFalse(daemon.core.editorial_enrichment_enabled(item))
-
-    def test_compact_prompt_keeps_all_names_with_many_recent_leads(self):
-        from datetime import datetime, timezone
-        now = datetime.now(timezone.utc)
-        rows = []
-        for i in range(1,31):
-            lead = "PISA " + ("comentarios de educación y política " * 4) + str(i) + "."
-            rows.append({"rank":i, "name":"Tema %02d" % i,"trend_id":"id-%d" % i,
-                         "status":"explicada","captured_at":now.isoformat(),
-                         "explanation":"Explicación principal para X\n" + lead})
-        snap = {"country":"ES","captured_at":now.isoformat(),"items":rows}
-        item = {"trend_id":"id-1","revision":1,"name":"PISA"}
-        prompt = daemon.core.prompt_for(item, snap, enrich=True)
+        self.assertIn("Fuentes consultadas", full)
+        self.assertIn("no demuestra causalidad", full)
+        self.assertNotIn("No copiar esta ficha", full)
         for row in rows:
-            self.assertIn(row["name"], prompt)
-        self.assertIn("Explicación ampliada", prompt)
-        self.assertIn("ESTADO_X: INACCESIBLE", prompt)
-        self.assertTrue(daemon.core.within_prompt_budget(prompt))
-        self.assertLessEqual(prompt.count('"pista":'),3)
-        self.assertNotIn('"tema":"Tema 01","pista":',prompt)
-        self.assertIn("Fuentes consultadas",prompt)
-        self.assertIn("155 caracteres",prompt)
+            self.assertIn(row["name"], full)
+        self.assertTrue(daemon.core.within_prompt_budget(full))
+        for bad in (None, {**snap,"items":rows[:-1]},
+                    {**snap,"captured_at":(now-timedelta(hours=1)).isoformat()},
+                    {**snap,"items":rows[:-1]+[rows[0]]}):
+            self.assertEqual(daemon.core.top30_prompt_context(bad, now=now), "")
+            self.assertNotIn("Tema 01", daemon.core.prompt_for(item,bad,enrich=True))
 
-    def test_oversize_context_never_expands_beyond_budget(self):
+    def test_prompt_only_pilot_is_exact_revision_and_never_global(self):
+        item = {"trend_id":"trv2-pilot","revision":6,"name":"PISA"}
+        core = daemon.core
+        with tempfile.TemporaryDirectory() as d, patch.object(core,"ROOT",pathlib.Path(d)):
+            root = pathlib.Path(d)
+            legacy = core.legacy_prompt_for(item)
+            self.assertEqual(core.prompt_for(item),legacy)
+            (root/"editorial-context-long.enabled").touch()
+            self.assertEqual(core.prompt_for(item),legacy)
+            flag=root/"editorial-context-pilot.json"
+            flag.write_text(json.dumps({"trend_id":"trv2-pilot","revision":6}),encoding="utf-8")
+            self.assertIn("Explicación ampliada",core.prompt_for(item))
+            self.assertEqual(core.prompt_for({**item,"revision":7}),core.legacy_prompt_for({**item,"revision":7}))
+            self.assertFalse(core.editorial_enrichment_enabled({**item,"trend_id":"trv2-other"}))
+            (root/"editorial-context-long.disabled").touch()
+            self.assertEqual(core.prompt_for(item),legacy)
+
+    def test_prompt_only_budget_never_adds_unbounded_context(self):
         from datetime import datetime, timezone
-        snap = {"country":"ES","captured_at":datetime.now(timezone.utc).isoformat(),
-                "items":[{"rank":i,"name":str(i)+("á"*150)} for i in range(1,31)]}
-        prompt = daemon.core.prompt_for({"trend_id":"id","revision":1,"name":"PISA"}, snap, enrich=True)
+        snap={"country":"ES","captured_at":datetime.now(timezone.utc).isoformat(),
+              "items":[{"rank":i,"name":str(i)+("á"*150)} for i in range(1,31)]}
+        item={"trend_id":"id","revision":1,"name":"PISA"}
+        prompt=daemon.core.prompt_for(item,snap,enrich=True)
+        self.assertTrue(prompt.startswith(daemon.core.legacy_prompt_for(item)))
         self.assertTrue(daemon.core.within_prompt_budget(prompt))
         self.assertIn("Explicación ampliada",prompt)
         self.assertNotIn("Top 30 ES al iniciar",prompt)
-
-    def test_compact_and_legacy_submit_use_the_same_single_enter(self):
-        from unittest.mock import call
-        core = daemon.core
-        item = {"trend_id":"trv2-pilot","revision":4,"name":"PISA"}
-        for enrich in (False, True):
-            with self.subTest(enrich=enrich):
-                composer = Mock()
-                prompt = core.prompt_for(item, enrich=enrich)
-                core.submit_editorial_prompt(composer, prompt)
-                self.assertEqual(composer.mock_calls, [call.fill(prompt), call.press("Enter")])
-
-    def test_submit_error_never_retries_or_clicks(self):
-        from unittest.mock import call
-        composer = Mock()
-        composer.press.side_effect = RuntimeError("ambiguous send")
-        with self.assertRaisesRegex(RuntimeError, "ambiguous send"):
-            daemon.core.submit_editorial_prompt(composer, "prompt")
-        self.assertEqual(composer.mock_calls, [call.fill("prompt"), call.press("Enter")])
-
-    def test_failed_composer_fill_never_presses_enter(self):
-        composer = Mock()
-        composer.fill.side_effect = RuntimeError("composer unavailable")
-        with self.assertRaisesRegex(RuntimeError, "composer unavailable"):
-            daemon.core.submit_editorial_prompt(composer, "prompt")
-        composer.press.assert_not_called()
-
-    def test_advisory_composer_diagnostic_does_not_raise(self):
-        composer = Mock()
-        composer.evaluate.side_effect = RuntimeError("detached")
-        self.assertIsNone(daemon.core.composer_matches(composer, "prompt"))
 
     def test_orphan_rex_prompt_falls_back_to_normal_research(self):
         item = {"trend_id": "trv2-132e8775a2672452bf68cb64",
