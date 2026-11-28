@@ -64,5 +64,9 @@ jobs:
               sql="SELECT trend_id,base_revision,status FROM re_requests WHERE status IN ('requested','applied') ORDER BY requested_at DESC LIMIT "+str(cap)
               query("re_request_plan_"+str(cap),"EXPLAIN QUERY PLAN "+sql,show=lambda rows:[r.get("detail") for r in rows])
               query("re_request_rows_"+str(cap),sql)
+              if "idx_v2_re_active_recent" in names:
+                  forced=sql.replace("FROM re_requests WHERE","FROM re_requests INDEXED BY idx_v2_re_active_recent WHERE")
+                  query("re_request_covering_plan_"+str(cap),"EXPLAIN QUERY PLAN "+forced,show=lambda rows:[r.get("detail") for r in rows])
+                  query("re_request_covering_rows_"+str(cap),forced)
           print("TT_D1_READONLY_AUDIT_COMPLETE=YES")
           PY
