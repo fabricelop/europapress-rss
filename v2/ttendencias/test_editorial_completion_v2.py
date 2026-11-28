@@ -79,6 +79,29 @@ class EditorialCompletionTests(unittest.TestCase):
             self.assertEqual(daemon.core.top30_prompt_context(bad, now=now), "")
             self.assertNotIn("Tema 01", daemon.core.prompt_for(item, bad, enrich=True))
 
+    def test_top30_hints_use_only_recent_other_editorial_leads(self):
+        from datetime import datetime, timezone, timedelta
+        now = datetime.now(timezone.utc)
+        rows = [{"rank": i, "name": "Tema %02d" % i, "trend_id": "id-%d" % i}
+                for i in range(1, 31)]
+        lead = "El debate abordó los resultados educativos y generó reacciones en redes."
+        raw = ("ESTADO_CAUSA: CONFIRMADA\nExplicación principal para X\n"
+               + lead + "\n\nExplicación ampliada\nTEXTO_INTERNO_NO_COPIAR")
+        rows[0].update(status="explicada", captured_at=now.isoformat(), explanation=raw)
+        rows[1].update(status="explicada", captured_at=now.isoformat(),
+                       explanation=raw.replace(lead, "Esta explicación propia no debe reutilizarse como pista editorial."))
+        rows[2].update(status="explicada", captured_at=(now-timedelta(days=3)).isoformat(),
+                       explanation=raw.replace(lead, "Esta explicación antigua no debe reutilizarse como pista editorial."))
+        rows[3].update(status="pendiente", captured_at=now.isoformat(), explanation=raw)
+        snap = {"country":"ES", "captured_at":now.isoformat(),"items":rows}
+        context = daemon.core.top30_prompt_context(snap, now=now, target_id="id-2")
+        self.assertIn(lead, context)
+        self.assertIn("NO verificadas", context)
+        self.assertNotIn("TEXTO_INTERNO_NO_COPIAR", context)
+        self.assertNotIn("explicación propia", context)
+        self.assertNotIn("explicación antigua", context)
+        self.assertEqual(len(daemon.core.related_editorial_hints(rows, target_id="id-2", now=now)), 1)
+
     def test_orphan_rex_prompt_falls_back_to_normal_research(self):
         item = {"trend_id": "trv2-132e8775a2672452bf68cb64",
                 "revision": 18, "name": "Vinicius", "review_mode": "x"}
