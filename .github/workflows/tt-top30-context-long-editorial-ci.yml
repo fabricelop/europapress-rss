@@ -27,6 +27,7 @@ jobs:
         working-directory: v2/ttendencias
         env:
           LOCALAPPDATA: ${{ runner.temp }}
+          PYTHONPATH: ${{ github.workspace }}:${{ github.workspace }}/v2/ttendencias
         run: python -m unittest -v test_editorial_completion_v2 test_editorial_capture_state test_select_current_top30_v2 test_web_top30_v2
       - name: Test web formatting and X isolation
         run: |
