@@ -182,3 +182,43 @@ test("invalid or earlier arrival does not replace the verification timestamp",()
  raw.items[0].arrival_source="feed_commit";
  assert.equal(validateMaster(raw).items[0].arrived_at,t);
 });
+
+test("private sin R filter spans all pages and preserves both the badge and flags",()=>{
+ const raw=sample(),seed=raw.items[0];
+ raw.items=Array.from({length:85},(_,i)=>({...seed,id:"ttn2-"+String(i).padStart(24,"0"),
+  title:"Noticia número "+i,verified_at:new Date(Date.parse(t)-i*60000).toISOString()}));
+ const master=validateMaster(raw);
+ const flags=raw.items.filter((_,i)=>i%3===0).map(x=>({event_id:x.id,marked_red:1}));
+ flags.push({event_id:raw.items[2].id,suppressed_at:t});
+ const before=JSON.stringify(flags),privateView={privateView:true};
+ const all=projectMaster(master,flags,new URLSearchParams(),privateView);
+ const q=new URLSearchParams({without_r:"1"});
+ const first=projectMaster(master,flags,q,privateView);
+ const second=projectMaster(master,flags,new URLSearchParams({without_r:"1",page:"2"}),privateView);
+ assert.equal(all.total,84);
+ assert.equal(all.pages,3);
+ assert.equal(first.total,55);
+ assert.equal(first.pages,2);
+ assert.equal(first.items.length,40);
+ assert.equal(second.items.length,15);
+ assert.ok([...first.items,...second.items].every(x=>!x.marked_red));
+ assert.equal(new Set([...first.items,...second.items].map(x=>x.id)).size,55);
+ assert.ok(second.items.some(x=>x.id===raw.items[83].id));
+ assert.equal(first.unmarked_since_last_red,all.unmarked_since_last_red);
+ assert.equal(second.unmarked_since_last_red,all.unmarked_since_last_red);
+ assert.equal(projectMaster(master,flags,new URLSearchParams({without_r:"1",q:"número 3"}),privateView).items.some(x=>x.marked_red),false);
+ assert.equal(projectMaster(master,flags,new URLSearchParams({without_r:"1",q:"número 0"}),privateView).total,0);
+ assert.equal(projectMaster(master,flags,q).total,all.total,"public projection must ignore private filter");
+ assert.deepEqual(projectMaster(master,flags,new URLSearchParams(),privateView),all);
+ assert.equal(JSON.stringify(flags),before);
+});
+
+test("sin R filter includes BOL rows and respects existing suppression",()=>{
+ const radar=validateMaster(sample()), item=radar.items[0];
+ const bol={...item,id:"ttn2-"+"b".repeat(24),origin:"trend_hourly",title:"Noticia de BOL"};
+ const master={...radar,items:[item,bol]};
+ const params=new URLSearchParams({without_r:"1"}), options={privateView:true};
+ assert.deepEqual(projectMaster(master,[{event_id:id,marked_red:1}],params,options).items.map(x=>x.id),[bol.id]);
+ assert.equal(projectMaster(master,[{event_id:id,marked_red:1},{event_id:bol.id,marked_red:1}],params,options).total,0);
+ assert.deepEqual(projectMaster(master,[{event_id:bol.id,marked_red:1}],params,options).items.map(x=>x.id),[id]);
+});
