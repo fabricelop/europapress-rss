@@ -444,30 +444,22 @@ def update_image_receipt(api, auth, trend_id, revision, expected_hash, image):
         raise RuntimeError("V2_IMAGE_RECEIPT_READBACK_NOT_VERIFIED")
 
 
+def submit_editorial_prompt(composer, prompt):
+    """Use the proven legacy path for every prompt, without a second send."""
+    composer.fill(prompt)
+    composer.press("Enter")
+
+
 def composer_matches(composer, prompt):
-    """Check literal input, not a title, clipboard or generated attachment."""
+    """Bounded, advisory diagnostic only; never a prerequisite for sending."""
     try:
         content = composer.evaluate(
-            "(el) => typeof el.value === 'string' ? el.value : el.innerText")
+            "(el) => typeof el.value === 'string' ? el.value : el.innerText",
+            timeout=1500)
         return (isinstance(content, str)
-                and content.replace("\\r\\n", "\\n").strip() == prompt.strip())
+                and content.replace("\r\n", "\n").strip() == prompt.strip())
     except Exception:
-        return False
-
-
-def pilot_send_control(page, composer, prompt, *, seconds=20):
-    """Find exactly one ready, visible send control without clicking it."""
-    deadline = time.monotonic() + seconds
-    while time.monotonic() < deadline:
-        try:
-            button = page.locator(SEND_BUTTON)
-            if (button.count() == 1 and button.is_visible()
-                    and button.is_enabled() and composer_matches(composer, prompt)):
-                return button
-        except Exception:
-            pass
-        time.sleep(0.25)
-    raise RuntimeError("V2_PILOT_COMPOSER_OR_SEND_NOT_READY")
+        return None
 
 
 def pilot_send_observation(page, composer, prompt):
@@ -638,13 +630,6 @@ def run_one(api, state, transcript, auth, item):
             record["prompt_bytes"] = len(prompt.encode("utf-8"))
             record["prompt_top30_included"] = "Top 30 ES al iniciar el encargo" in prompt
             store(journal, record)
-            if enriched:
-                # Prepare and verify the composer BEFORE recording send intent.
-                # If preparation fails, there has been no submission.
-                composer.fill(prompt)
-                pilot_send_control(page, composer, prompt)
-                record["pilot_preflight"] = "literal_prompt_and_send_ready"
-                note_activity("pilot_composer_ready")
             # CRÍTICO: registrar intención en GitHub ANTES de pulsar Enter.
             # Si el proceso muere a continuación, NO puede reenviarse.
             # GitHub puede refrescar el Top30 entre la reserva y el envío.
@@ -671,15 +656,11 @@ def run_one(api, state, transcript, auth, item):
             tracker = module("chatgpt_target_tracker.py", "ttv2_target_tracker")
             baseline_conversations = tracker.conversation_urls(browser)
             if enriched:
-                # The CAS may have taken time. Revalidate but never refill or
-                # submit twice. A failed/ambiguous click stays quarantined.
-                button = pilot_send_control(page, composer, prompt)
-                record["pilot_submit_method"] = "single_verified_send_button"
+                record["pilot_submit_method"] = "legacy_fill_enter_once"
                 store(journal, record)
-                button.click(timeout=10000)
-            else:
-                composer.fill(prompt)
-                composer.press("Enter")  # Existing known-good legacy path.
+            # Same exact input and one Enter for both modes. Keep the existing
+            # CAS send-intent fence and verified-turn capture unchanged.
+            submit_editorial_prompt(composer, prompt)
 
             record["message_sent"] = True
             record["status"] = "sent_waiting_for_reply"
@@ -690,7 +671,7 @@ def run_one(api, state, transcript, auth, item):
                 browser, page, trend_id, revision, seconds=90,
                 baseline_urls=baseline_conversations)
             record["chat_discovery"] = evidence
-            if enriched:
+            if enriched and matched is None:
                 record["pilot_post_submit"] = pilot_send_observation(page, composer, prompt)
             if matched is not None:
                 page = matched
