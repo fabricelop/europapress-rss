@@ -1178,6 +1178,36 @@ async function refreshTrendsBadgeOnly(){
  state.items=data.items.slice().sort((a,b)=>a.rank-b.rank);
  updateTop30WithoutRCounter();
 }
+// Keep a completed result for the same stay and revision when an upstream
+// cache briefly returns a pre-completion projection. Never override owner
+// reset, incident, image-retry or visibility controls, or a new revision.
+function stabilizeTrendRows(previous,incoming,{re=[],incident=[],incidentRetry=[],imageRetry=[]}={}){
+ const byId=new Map(previous.map(row=>[row.trend_id,row]));
+ const matching=(requests,row,field)=>requests.some(x=>x.trend_id===row.trend_id&&x[field]===row.revision);
+ return incoming.map(row=>{
+  const old=byId.get(row.trend_id);
+  if(!old||old.revision!==row.revision||!row.entered_top30_at||old.entered_top30_at!==row.entered_top30_at)return row;
+  if(row.re_in_progress===true||old.re_in_progress===true||matching(re,row,"base_revision")||
+     matching(incident,row,"base_revision")||matching(incidentRetry,row,"base_revision"))return row;
+  const oldComplete=old.status==="explicada"&&typeof old.explanation==="string"&&old.explanation.trim()&&Number.isFinite(Date.parse(old.captured_at));
+  if(!oldComplete)return row;
+  let next=row;
+  if(["pendiente","en_elaboracion"].includes(row.status)&&!row.explanation&&
+     (!row.captured_at||Date.parse(row.captured_at)<Date.parse(old.captured_at))){
+   next={...row,status:old.status,status_label:old.status_label,editorial_status:old.editorial_status,
+    explanation:old.explanation,captured_at:old.captured_at,cause_status:old.cause_status,
+    pending_editorial_review:old.pending_editorial_review,editorial_failure:old.editorial_failure,
+    previous_explained_at:old.previous_explained_at,chat_url:old.chat_url};
+  }
+  if(next.status==="explicada"&&next.captured_at===old.captured_at&&old.image_available===true&&
+     next.image_available!==true&&old.image_suppressed!==true&&next.image_suppressed!==true&&
+     next.image_incident_available!==true&&!matching(imageRetry,next,"revision")&&
+     (next.image_in_progress===true||["unknown","pending","generating"].includes(next.image_retry?.state))){
+   next={...next,image_available:true,image_in_progress:false,image_retry:old.image_retry};
+  }
+  return next;
+ });
+}
 async function refresh(){
  if(new URLSearchParams(location.search).get("view")==="noticias")return;
  if(refreshing)return;
@@ -1190,16 +1220,19 @@ async function refresh(){
   finally{clearTimeout(timer)}
   if(!response.ok)throw Error("HTTP "+response.status);
   const data=valid(await response.json());
-  state.items=data.items.slice().sort((a,b)=>a.rank-b.rank);
+  const previousItems=state.items;
+  const incomingItems=data.items.slice().sort((a,b)=>a.rank-b.rank);
   state.captured=data.captured_at;
   state.rankingUnchanged=data.ranking_unchanged===true;
   state.rankingChangeAt=typeof data.ranking_change_at==="string"?data.ranking_change_at:null;
-  if(state.open&&!state.items.some(item=>item.trend_id===state.open))state.open=null;
   await loadSharedMarks();
-  try{await loadReRequests()}catch{state.reRequests=[]}
-  try{await loadIncidentRequests()}catch{state.incidentRequests=[]}
-  try{await loadIncidentRetryRequests()}catch{state.incidentRetryRequests=[]}
-  try{await loadImageRetryRequests()}catch{state.imageRetryRequests=[]}
+  let controlsVerified=true;
+  try{await loadReRequests()}catch{state.reRequests=[];controlsVerified=false}
+  try{await loadIncidentRequests()}catch{state.incidentRequests=[];controlsVerified=false}
+  try{await loadIncidentRetryRequests()}catch{state.incidentRetryRequests=[];controlsVerified=false}
+  try{await loadImageRetryRequests()}catch{state.imageRetryRequests=[];controlsVerified=false}
+  state.items=controlsVerified?stabilizeTrendRows(previousItems,incomingItems,{re:state.reRequests,incident:state.incidentRequests,incidentRetry:state.incidentRetryRequests,imageRetry:state.imageRetryRequests}):incomingItems;
+  if(state.open&&!state.items.some(item=>item.trend_id===state.open))state.open=null;
   try{await loadPublications()}catch{$("publication-summary").textContent="PU · — / 24 h"}
   if(!newsViewMode)try{await loadNewsAfterRedCounter()}catch{}
   try{await loadManualImages()}catch{}
