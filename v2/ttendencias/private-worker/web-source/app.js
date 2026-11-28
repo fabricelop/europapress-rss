@@ -35,7 +35,7 @@ function isolateInlineEditorialSections(text){
  return text.replace(/(?:Explicaci[oó]n principal|Hip[oó]tesis informativa principal)\s*(?:[—–:-]\s*)?(?:(?:texto\s+)?apt[ao]\s+para\s+X|para\s+X)(?:\s*\([^\n)]{0,100}\))?\s*:?\s*/giu,
   "\nExplicación principal — apta para X\n")
   // Long-form sections may also be flattened immediately after the X lead.
-  .replace(/([^\n])\s+(?=(?:Qu[eé] ha ocurrido|Qu[eé] sabemos|Fuentes consultadas|Fuentes verificadas|Fuentes HTTPS|Lo que se sabe|Contexto y fuentes)\s+(?:[A-ZÁÉÍÓÚÑ#]|https?:\/\/))/gu,"$1\n\n");
+  .replace(/([^\n])\s+(?=(?:Explicaci[oó]n ampliada|Qu[eé] ha ocurrido|Qu[eé] sabemos|Fuentes consultadas|Fuentes verificadas|Fuentes HTTPS|Lo que se sabe|Contexto y fuentes)\s+(?:[A-ZÁÉÍÓÚÑ#]|https?:\/\/))/gu,"$1\n\n");
 }
 function hasEditorialMetadata(text){
  // This is a final fail-closed guard, shared by the visible text and P-X.
@@ -70,7 +70,7 @@ function editorial(raw){
     continue;
    }
    if(/^(?:Writing|Standard|Document|Texto editorial|Causa confirmada|Causa predominante acreditada)$/i.test(line))continue;
-   if(/^(?:\s*¿?Por qu[eé] es tendencia\??|(?:¿?Qu[eé] ha ocurrido\??)|Qu[eé] sabemos|Lo que se sabe|Lo que no sabemos|Causa de la tendencia|Explicaci[oó]n principal|Explicaci[oó]n period[ií]stica|Contraste cronol[oó]gico|Fuentes verificadas|Fuentes consultadas|Fuentes HTTPS|Fuentes verificables|Fuentes y contraste|Control editorial|Conclusi[oó]n|Resultado(?: editorial| de la prueba)?|Presencia de la tendencia|L[ií]mite:|La causa est[aá]|La coincidencia temporal|Verificaci[oó]n|Referencias|Notas de cautela|Contexto y fuentes|Cronolog[ií]a|Justificaci[oó]n|Contexto adicional)/i.test(line))break;
+   if(/^(?:\s*¿?Por qu[eé] es tendencia\??|(?:¿?Qu[eé] ha ocurrido\??)|Qu[eé] sabemos|Lo que se sabe|Lo que no sabemos|Causa de la tendencia|Explicaci[oó]n principal|Explicaci[oó]n ampliada|Explicaci[oó]n period[ií]stica|Contraste cronol[oó]gico|Fuentes verificadas|Fuentes consultadas|Fuentes HTTPS|Fuentes verificables|Fuentes y contraste|Control editorial|Conclusi[oó]n|Resultado(?: editorial| de la prueba)?|Presencia de la tendencia|L[ií]mite:|La causa est[aá]|La coincidencia temporal|Verificaci[oó]n|Referencias|Notas de cautela|Contexto y fuentes|Cronolog[ií]a|Justificaci[oó]n|Contexto adicional)/i.test(line))break;
    if(/^https?:\/\//i.test(line)||/^www\./i.test(line))break;
    if(/^(?:Tendencia:|Identificador:|Revisi[oó]n:|ESTADO_|ID:|Fecha:|Ficha editorial|Solo LISTAS|Sin publicaci[oó]n autom[aá]tica|Causa (?:identificada|probable|confirmada|no confirmada)|\d{1,2} de \p{L}+ de 20\d{2}\b)/iu.test(line))continue;
    if(/^[^\n]{1,100}\s+[—–]\s+Ficha editorial\s*$/iu.test(line))continue;
@@ -219,10 +219,26 @@ function dossierSummary(raw,item){
  }
  return null;
 }
+function longEditorialText(raw){
+ // Only the explicit new section can override the existing web preview.
+ // Old captures keep their exact previous display and X never uses this section.
+ const lines=isolateInlineEditorialSections(capturedEditorial(raw)).split("\n");
+ const start=lines.findIndex(line=>/^Explicaci[oó]n ampliada\s*:?$/iu.test(line));
+ if(start<0)return "";
+ const out=[];
+ for(const rawLine of lines.slice(start+1)){
+  const line=rawLine.trim();
+  if(/^(?:Fuentes(?:\b|\s)|Referencias\b|Enlaces\b|Control editorial\b|Investigaci[oó]n y contraste\b|Verificaci[oó]n\b|https?:\/\/|Hashtags\s*:|Remate\s*:)/iu.test(line))break;
+  if(/^(?:Identificador|Revisi[oó]n|Estado|Certeza|ESTADO_[A-Z_]+|ID|Fecha)\s*:/iu.test(line)||/^#[\p{L}\p{N}_]+/u.test(line))continue;
+  const clean=line.replace(/https?:\/\/\S+/giu,"").trim();
+  if(hasEditorialMetadata(clean))return "";
+  out.push(clean);
+ }
+ const value=withoutInternalProvenance(out.join("\n").replace(/\n{3,}/g,"\n\n").trim());
+ return value.length>=80&&/[.!?]/u.test(value)?value:"";
+}
 function explanationText(raw,item){
- // V2 is the X composer: the displayed copy is exactly what both X actions use.
- // The full original dossier remains in the source for the long-form V1 flow.
- return tweetText(raw,item);
+ return longEditorialText(raw)||tweetText(raw,item);
 }
 // Server-side marks: same state on every authenticated browser and device.
 let redMarks={};

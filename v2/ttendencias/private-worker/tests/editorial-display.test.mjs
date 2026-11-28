@@ -194,3 +194,25 @@ test('unsafe or unrecognised dossier metadata never becomes display or P-X copy'
  const ordinary='El festival reúne a miles de aficionados durante una semana de conciertos. #Festival #Música';
  assert.match(explanationText(ordinary,{rank:7,name:'Festival'}),/#Festival #Música/);
 });
+
+
+test('new long section is shown only on the web; X keeps short copy and permanent link',()=>{
+ const lead='PISA genera comentarios tras las referencias a los resultados educativos españoles durante el debate electoral.';
+ const p1='Durante el debate se mencionaron los resultados educativos y las diferencias entre comunidades. Las declaraciones suscitaron nuevas conversaciones sobre la comprensión lectora.';
+ const p2='La discusión combina referencias a los informes internacionales con las propuestas de los participantes. Los datos concretos deben contrastarse con el informe correspondiente.';
+ const raw=['ESTADO_CAUSA: CONFIRMADA','ESTADO_X: CONSULTADO','Explicación principal para X',lead,'Hashtags: #PISA','','Explicación ampliada',p1,'',p2,'','Fuentes consultadas','https://example.org/fuente'].join('\n');
+ const item={rank:30,name:'PISA'};
+ assert.equal(explanationText(raw,item),p1+'\n\n'+p2);
+ const tweet=tweetText(raw,item);
+ assert.match(tweet,/PISA/);
+ assert.doesNotMatch(tweet,/diferencias entre comunidades|propuestas de los participantes|ESTADO_|Explicación ampliada|example\.org/);
+ assert.ok(xLength(tweet)<=280);
+ assert.match(tweet,/\/tendencias\/trv2-[a-f0-9]{24}$/);
+ assert.equal(tweet,tweetText(raw.split('\n\nExplicación ampliada')[0],item));
+});
+
+test('missing or malformed long section keeps the legacy X-ready preview',()=>{
+ const raw='ESTADO_CAUSA: CONFIRMADA\nExplicación principal para X\nPISA genera comentarios tras las referencias a los resultados educativos españoles durante el debate electoral.\n\nExplicación ampliada\nInsuficiente.\nFuentes consultadas\nhttps://example.org';
+ const item={rank:30,name:'PISA'};
+ assert.equal(explanationText(raw,item),tweetText(raw,item));
+});
