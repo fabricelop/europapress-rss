@@ -259,3 +259,10 @@
 .bol-receipt{position:fixed;z-index:1300;top:calc(env(safe-area-inset-top) + 72px);left:12px;right:12px;width:max-content;max-width:calc(100vw - 24px);margin:0 auto;padding:14px 18px;border:2px solid #69d9c1;border-radius:12px;background:#123b3b;color:#f3fff9;font-size:15px;font-weight:700;line-height:1.45;box-shadow:0 12px 45px #000c;pointer-events:none}
 .bol-receipt.is-error{border-color:#f4a38b;background:#532b32;color:#fff0e9}
 @media(max-width:450px){.bol-header-button{font-size:12px;padding:7px 9px}.bol-dialog{padding:14px}.bol-heading h2{font-size:18px}.bol-option{padding:9px}.bol-dialog button{padding:8px 10px}}
+
+/* Read-only list filter, independent of shared R marks. */
+.red-filter-bar{display:flex;justify-content:flex-end;align-items:center;padding:5px clamp(15px,4vw,36px);background:#10141b;border-bottom:1px solid #272b33}
+.red-filter-control{min-height:32px;padding:5px 12px;border:1px solid #46566b;border-radius:8px;background:#1a2534;color:#d7e5f7;font:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.red-filter-control[aria-pressed="true"]{background:#c0d9ff;color:#14253f;border-color:#c0d9ff}
+.red-filter-control:focus-visible{outline:2px solid #91baff;outline-offset:2px}
+#news-list.without-r .news-card.marked-red{display:none!important}
