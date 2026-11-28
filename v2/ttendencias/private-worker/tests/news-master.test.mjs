@@ -222,3 +222,23 @@ test("sin R filter includes BOL rows and respects existing suppression",()=>{
  assert.equal(projectMaster(master,[{event_id:id,marked_red:1},{event_id:bol.id,marked_red:1}],params,options).total,0);
  assert.deepEqual(projectMaster(master,[{event_id:bol.id,marked_red:1}],params,options).items.map(x=>x.id),[id]);
 });
+
+test("an identical red action is confirmed without rewriting authoritative flags",async()=>{
+ const previousFetch=globalThis.fetch;
+ globalThis.fetch=async()=>({ok:true,text:async()=>JSON.stringify(sample())});
+ let writes=0,lookups=0;
+ const db={prepare(sql){return {
+  bind(){return {async first(){
+   if(sql.startsWith("SELECT suppressed_at")){lookups++;return {suppressed_at:null,published_at:null,marked_red:1};}
+   writes++;throw Error("unexpected write");
+  }};},async run(){return {success:true}}
+ };}};
+ const request={method:"POST",headers:new Headers(),json:async()=>({id,action:"red",value:true})};
+ try{
+  const result=await actOnMaster(request,{MARKS_DB:db},{json:(body,status=200)=>({body,status}),sameOrigin:()=>true});
+  assert.equal(result.status,200);
+  assert.equal(result.body.marked_red,true);
+  assert.equal(lookups,1);
+  assert.equal(writes,0);
+ }finally{globalThis.fetch=previousFetch;}
+});

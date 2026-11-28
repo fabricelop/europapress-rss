@@ -1,0 +1,25 @@
+name: TTActualidad V2 - incremental D1 news flags tests
+on:
+  push:
+    branches: [feature/tt-v2-d1-incremental-news-flags]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: v2/ttendencias/private-worker
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test real SQLite triggers and full Worker regressions
+        run: |
+          npm run build
+          npm test

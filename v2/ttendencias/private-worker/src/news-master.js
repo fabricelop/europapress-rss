@@ -221,15 +221,28 @@ export function projectMaster(master,flags,params=new URLSearchParams(),{orders=
 }
 
 
- // Keep the historical flags authoritative. A persistent one-row snapshot
- // replaces repeated full scans on both the public and private list routes.
- // SQL triggers invalidate it in the same transaction as EVERY flag change,
- // including changes made through a different Worker isolate or D1 API.
+ // The authoritative flags table is unchanged. The v2 snapshot is keyed
+ // by 'k'||hex(event_id) so SQLite JSON paths cannot be affected by punctuation.
+ // Keep v1 tables/triggers intact: an older Worker can still roll back safely.
+ // New triggers patch only the cached row atomically with the source write.
  const newsFlagsReady=new WeakMap();
- const FLAGS_TABLE_SQL="CREATE TABLE IF NOT EXISTS news_master_flags_snapshot_v1 (id INTEGER PRIMARY KEY CHECK(id=1),payload TEXT NOT NULL,cached_at_ms INTEGER NOT NULL)";
- const FLAGS_TRIGGERS=["INSERT","UPDATE","DELETE"].map(op=>"CREATE TRIGGER IF NOT EXISTS news_master_flags_snapshot_v1_"+op.toLowerCase()+" AFTER "+op+" ON news_master_flags BEGIN DELETE FROM news_master_flags_snapshot_v1 WHERE id=1; END");
- const FLAGS_READ="SELECT payload FROM news_master_flags_snapshot_v1 WHERE id=1 AND cached_at_ms>? AND cached_at_ms<=?";
- const FLAGS_FILL="INSERT INTO news_master_flags_snapshot_v1(id,payload,cached_at_ms) SELECT 1,(SELECT COALESCE(json_group_array(json_object('event_id',event_id,'suppressed_at',suppressed_at,'published_at',published_at,'marked_red',marked_red)),'[]') FROM news_master_flags),? WHERE NOT EXISTS (SELECT 1 FROM news_master_flags_snapshot_v1 WHERE id=1 AND cached_at_ms>? AND cached_at_ms<=?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,cached_at_ms=excluded.cached_at_ms";
+ const FLAGS_SNAPSHOT="news_master_flags_snapshot_v2";
+ const FLAGS_TABLE_SQL="CREATE TABLE IF NOT EXISTS "+FLAGS_SNAPSHOT+" (id INTEGER PRIMARY KEY CHECK(id=1),payload TEXT NOT NULL,cached_at_ms INTEGER NOT NULL)";
+ const flagJson=(prefix="")=>"json_object('event_id',"+prefix+"event_id,'suppressed_at',"+prefix+"suppressed_at,'published_at',"+prefix+"published_at,'marked_red',"+prefix+"marked_red)";
+ const flagPath=prefix=>"'$.k'||hex("+prefix+"event_id)";
+ // Reject a damaged/oversized cache rather than risking a failed authoritative
+ // write. No timestamp extension: the normal periodic full reconciliation stays.
+ // Bound the old payload plus the whole incoming row below D1's row-size limit.
+ const cacheGuard=extra=>"DELETE FROM "+FLAGS_SNAPSHOT+" WHERE id=1 AND NOT (CASE WHEN json_valid(payload) THEN json_type(payload)='object' AND length(CAST(payload AS BLOB))+"+extra+"<=1500000 ELSE 0 END); ";
+ const newSize="length(CAST("+flagJson("NEW.")+" AS BLOB))+2*length(CAST(NEW.event_id AS BLOB))+16";
+ const patchNew=base=>"UPDATE "+FLAGS_SNAPSHOT+" SET payload=json_set("+base+","+flagPath("NEW.")+","+flagJson("NEW.")+") WHERE id=1;";
+ const FLAGS_TRIGGERS=[
+  "CREATE TRIGGER IF NOT EXISTS "+FLAGS_SNAPSHOT+"_insert AFTER INSERT ON news_master_flags BEGIN "+cacheGuard(newSize)+patchNew("payload")+" END",
+  "CREATE TRIGGER IF NOT EXISTS "+FLAGS_SNAPSHOT+"_update AFTER UPDATE ON news_master_flags WHEN OLD.event_id IS NOT NEW.event_id OR OLD.suppressed_at IS NOT NEW.suppressed_at OR OLD.published_at IS NOT NEW.published_at OR OLD.marked_red IS NOT NEW.marked_red BEGIN "+cacheGuard(newSize)+patchNew("json_remove(payload,"+flagPath("OLD.")+")")+" END",
+  "CREATE TRIGGER IF NOT EXISTS "+FLAGS_SNAPSHOT+"_delete AFTER DELETE ON news_master_flags BEGIN "+cacheGuard("0")+"UPDATE "+FLAGS_SNAPSHOT+" SET payload=json_remove(payload,"+flagPath("OLD.")+") WHERE id=1; END"
+ ];
+ const FLAGS_READ="SELECT payload FROM "+FLAGS_SNAPSHOT+" WHERE id=1 AND cached_at_ms>? AND cached_at_ms<=?";
+ const FLAGS_FILL="INSERT INTO "+FLAGS_SNAPSHOT+"(id,payload,cached_at_ms) SELECT 1,(SELECT COALESCE(json_group_object('k'||hex(event_id),"+flagJson()+"),'{}') FROM news_master_flags),? WHERE NOT EXISTS (SELECT 1 FROM "+FLAGS_SNAPSHOT+" WHERE id=1 AND cached_at_ms>? AND cached_at_ms<=?) ON CONFLICT(id) DO UPDATE SET payload=excluded.payload,cached_at_ms=excluded.cached_at_ms";
  const FLAGS_DIRECT="SELECT event_id,suppressed_at,published_at,marked_red FROM news_master_flags";
  async function ensureNewsFlagsSnapshot(db){
   let pending=newsFlagsReady.get(db);
@@ -245,8 +258,10 @@ export function projectMaster(master,flags,params=new URLSearchParams(),{orders=
  }
  function decodeNewsFlags(row){
   if(typeof row?.payload!=="string")throw Error("NEWS_FLAGS_SNAPSHOT_INVALID");
-  const values=JSON.parse(row.payload);
-  if(!Array.isArray(values)||values.some(x=>!x||typeof x.event_id!=="string"||![0,1].includes(x.marked_red)||!(x.suppressed_at===null||typeof x.suppressed_at==="string")||!(x.published_at===null||typeof x.published_at==="string")))throw Error("NEWS_FLAGS_SNAPSHOT_INVALID");
+  const decoded=JSON.parse(row.payload);
+  if(!decoded||typeof decoded!=="object"||Array.isArray(decoded))throw Error("NEWS_FLAGS_SNAPSHOT_INVALID");
+  const values=Object.values(decoded);
+  if(values.some(x=>!x||typeof x.event_id!=="string"||![0,1].includes(x.marked_red)||!(x.suppressed_at===null||typeof x.suppressed_at==="string")||!(x.published_at===null||typeof x.published_at==="string")))throw Error("NEWS_FLAGS_SNAPSHOT_INVALID");
   return values;
  }
  export async function readNewsFlags(db,clock=Date.now){
@@ -310,6 +325,9 @@ export async function actOnMaster(request,env,{json,sameOrigin}){
   if(previous?.suppressed_at)return json({error:"news_suppressed"},409);
   if(action==="red"){
    const chosen=body.value?1:0;
+   // An identical R request is already satisfied. The authoritative read is
+   // its linearization point; no write, no trigger, no cache invalidation.
+   if(previous?.marked_red===chosen)return json({ok:true,id,action,marked_red:chosen===1});
    const changed=await env.MARKS_DB.prepare(
     "INSERT INTO news_master_flags(event_id,marked_red) VALUES(?,?) ON CONFLICT(event_id) DO UPDATE SET marked_red=excluded.marked_red WHERE news_master_flags.suppressed_at IS NULL RETURNING marked_red"
    ).bind(id,chosen).first();
@@ -318,7 +336,7 @@ export async function actOnMaster(request,env,{json,sameOrigin}){
   }
   if(action==="published"&&previous?.published_at){
    // A previously registered publication must also be visibly red.
-   await env.MARKS_DB.prepare("UPDATE news_master_flags SET marked_red=1 WHERE event_id=? AND suppressed_at IS NULL").bind(id).run();
+   await env.MARKS_DB.prepare("UPDATE news_master_flags SET marked_red=1 WHERE event_id=? AND suppressed_at IS NULL AND marked_red<>1").bind(id).run();
    return json({ok:true,replay:true,id,published_at:previous.published_at,marked_red:true});
   }
   if(action==="suppress"&&previous?.published_at)return json({error:"news_already_published"},409);
