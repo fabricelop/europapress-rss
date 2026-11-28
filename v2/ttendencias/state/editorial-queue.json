@@ -50479,12 +50479,12 @@
       "trend_id": "trv2-d9003ac41df5b60fa272510c",
       "name": "Wanda",
       "revision": 4,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "d857a09178bc9d06",
       "requested_at": "2026-11-28T00:59:37.646544+00:00",
       "updated_at": "2026-11-28T00:59:37.646544+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "review_mode": "standard",
       "incident_retries": 1,
       "previous_attempts": [
@@ -50507,7 +50507,13 @@
           "incident_reason": "chat_target_identity_not_verified",
           "archived_at": "2026-11-28T00:59:37.646544+00:00"
         }
-      ]
+      ],
+      "lease": {
+        "token": "69a919a1c672357aaf739451ad00e20c59fde2ef16dbdbc8",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-28T01:00:40.398883+00:00",
+        "expires_at": "2026-11-28T01:40:40.398883+00:00"
+      }
     },
     "trv2-a8cd4962ad4cef22ac3400bf": {
       "trend_id": "trv2-a8cd4962ad4cef22ac3400bf",
