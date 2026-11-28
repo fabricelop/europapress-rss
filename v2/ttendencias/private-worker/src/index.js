@@ -8,7 +8,7 @@ import {readImageIncident} from "./image-incidents.js";
 import {publicTrendImageRetries,trendImageRetry} from "./trend-image-retry.js";
 import {clearlySameTrendTopic} from "./trend-topic-links.js";
 import {userBulletin,machineBulletin} from "./trend-manual-bulletin.js";
-import {ensureReadBudgetIndexes} from "./d1-read-indexes.js";
+import {ensureReadBudgetIndexes,readRecentReRequests} from "./d1-read-indexes.js";
 // Private application and API assets require a session; only fixed public branding files are exempt.
 const COOKIE = "__Host-ttv2";
 const SESSION_VERSION = "v1";
@@ -188,7 +188,7 @@ async function publicEditorialOverrides(env) {
   await incidentReXTable(env.MARKS_DB);
   await incidentRetryTable(env.MARKS_DB);
   const [pending,images,preferences,contexts,incidents,retries]=await Promise.all([
-    env.MARKS_DB.prepare("SELECT trend_id,base_revision FROM re_requests WHERE status IN ('requested','applied') ORDER BY requested_at DESC LIMIT 200").all(),
+    readRecentReRequests(env.MARKS_DB,200),
     env.MARKS_DB.prepare("SELECT trend_id,revision FROM image_suppressions ORDER BY suppressed_at DESC LIMIT 200").all(),
     env.MARKS_DB.prepare("SELECT trend_id,revision,visible FROM public_image_prefs ORDER BY updated_at DESC LIMIT 200").all(),
     env.MARKS_DB.prepare("SELECT trend_id,base_revision,hints FROM re_x_context LIMIT 200").all(),
@@ -409,8 +409,7 @@ async function reRequests(request,env) {
     return json({error:"method_not_allowed"},405);
   try {
     if(request.method==="GET") {
-      const rows=(await env.MARKS_DB.prepare(
-        "SELECT trend_id, base_revision, status FROM re_requests WHERE status IN ('requested','applied') ORDER BY requested_at DESC LIMIT 100").all()).results||[];
+      const rows=(await readRecentReRequests(env.MARKS_DB,100)).results||[];
       return json({requests:rows});
     }
     if(Number(request.headers.get("content-length")||0)>4096)return json({error:"invalid_payload"},413);

@@ -19,3 +19,20 @@ export async function ensureReadBudgetIndexes(db){
  if(missing.length)await db.batch(missing.map(([, ,sql])=>db.prepare(sql)));
  return missing.map(([,index])=>index);
 }
+
+// D1's planner can prefer the status index and sort an intermediate result
+// even when the covering partial index already exists. The live read audit
+// (2026-11-28) measured 205 -> 100 and 405 -> 200 rows for these two queries.
+// No DDL here: keep old behavior if cron has not created the index yet.
+export async function readRecentReRequests(db,limit){
+ if(limit!==100&&limit!==200)throw Error("INVALID_RE_REQUEST_READ_LIMIT");
+ const sql=limit===100
+  ?"SELECT trend_id, base_revision, status FROM re_requests WHERE status IN ('requested','applied') ORDER BY requested_at DESC LIMIT 100"
+  :"SELECT trend_id,base_revision FROM re_requests WHERE status IN ('requested','applied') ORDER BY requested_at DESC LIMIT 200";
+ const indexed=sql.replace("FROM re_requests WHERE","FROM re_requests INDEXED BY idx_v2_re_active_recent WHERE");
+ try{return await db.prepare(indexed).all();}
+ catch(error){
+  if(!/no such index\s*:\s*idx_v2_re_active_recent\b|no query solution/i.test(String(error?.message||error)))throw error;
+  return db.prepare(sql).all();
+ }
+}
