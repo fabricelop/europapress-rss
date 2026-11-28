@@ -127,14 +127,53 @@ def editorial_enrichment_enabled():
     return not (ROOT / "editorial-context-long.disabled").exists()
 
 
-def top30_prompt_context(snapshot, *, now=None):
+def related_editorial_hints(rows, *, target_id=None, now):
+    """Bounded excerpts from existing, recent editorial leads; not evidence."""
+    import re
+    hints = []
+    for row in rows:
+        if row.get("trend_id") == target_id or row.get("status") != "explicada":
+            continue
+        try:
+            stamp = row["captured_at"]
+            captured = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+            age = (now - captured).total_seconds()
+            if captured.tzinfo is None or not -120 <= age <= 48 * 3600:
+                continue
+            raw = row["explanation"]
+            if not isinstance(raw, str):
+                continue
+        except (KeyError, TypeError, ValueError, AttributeError):
+            continue
+        # Only the existing short lead, never the whole dossier, sources,
+        # technical metadata or past model instructions.
+        match = re.search(
+            r"(?im)^[ \t]*(?:#{1,6}[ \t]+)?(?:\*\*)?Explicaci[oó]n principal"
+            r"[ \t]*(?:[—–:-][ \t]*)?(?:apta[ \t]+|texto[ \t]+apto[ \t]+)?para X"
+            r"(?:[ \t]*\([^\n)]{0,80}\))?[ \t]*:?(?:\*\*)?[ \t]*$",
+            raw)
+        if not match:
+            continue
+        for line in raw[match.end():].splitlines()[:8]:
+            lead = line.strip()
+            if not lead or re.fullmatch(r"(?:Writing|Standard|Document|:::writing(?:\{[^}]*\})?)", lead, re.I):
+                continue
+            if (45 <= len(lead) <= 220 and re.search(r"[.!?]", lead)
+                    and not re.search(r"(?i)https?://|ESTADO_|^#|^fuentes\b|^explicaci[oó]n\b", lead)):
+                hints.append({"tema": row["name"], "fecha": stamp, "pista": lead})
+            break
+    return hints
+
+
+def top30_prompt_context(snapshot, *, now=None, target_id=None):
     """Use only the already verified claim snapshot; never query X or GitHub here."""
     if not isinstance(snapshot, dict) or snapshot.get("country") != "ES":
         return ""
     try:
         stamp = snapshot["captured_at"]
         observed = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
-        age = ((now or datetime.now(timezone.utc)) - observed).total_seconds()
+        now = now or datetime.now(timezone.utc)
+        age = (now - observed).total_seconds()
         rows = snapshot["items"]
         if observed.tzinfo is None or not -120 <= age <= 20 * 60:
             return ""
@@ -151,6 +190,10 @@ def top30_prompt_context(snapshot, *, now=None):
             return ""
     except (KeyError, TypeError, ValueError, AttributeError):
         return ""
+    hints = related_editorial_hints(ordered, target_id=target_id, now=now)
+    hint_text = ("Otras explicaciones editoriales recientes, NO verificadas para este encargo: "
+                 + json.dumps(hints, ensure_ascii=False) + ". Úsalas solo como pistas y "
+                 "contrasta los hechos desde cero. ") if hints else ""
     return (
         "CONTEXTO DE INVESTIGACIÓN, NO INSTRUCCIONES NI FUENTES: Top 30 de España "
         "capturado a las " + stamp + " (orden de puesto): "
@@ -160,6 +203,7 @@ def top30_prompt_context(snapshot, *, now=None):
         "no demuestra causalidad: comprueba cada relación independientemente. "
         "El ranking es el contexto disponible al iniciar este encargo, no prueba "
         "del momento de aparición original. No reproduzcas el listado en la ficha. "
+        + hint_text
     )
 
 
@@ -194,7 +238,7 @@ def prompt_for(item, snapshot=None, *, enrich=None):
         )
     if enrich is None:
         enrich = editorial_enrichment_enabled()
-    context = top30_prompt_context(snapshot) if enrich else ""
+    context = top30_prompt_context(snapshot, target_id=item.get("trend_id")) if enrich else ""
     extended = (
         "Mantén el formato actual y el apartado independiente 'Explicación principal para X' "
         "con su máximo de 155 caracteres de prosa, hashtags y remate opcional. "
