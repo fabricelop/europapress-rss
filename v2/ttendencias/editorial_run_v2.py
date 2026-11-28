@@ -213,9 +213,10 @@ def prompt_for(item, snapshot=None, *, enrich=None):
         " Encabezado independiente 'Explicación ampliada': 2–4 párrafos "
         "(120–220 palabras si hay evidencias), qué pasó, cuándo, por qué se "
         "comenta y contexto; sin hashtags, URLs ni campos técnicos. "
-        "Si la causa es incierta, exprésalo también en la ampliada. "
-        "Fuentes y límites aparte bajo 'Fuentes consultadas'. Conserva el "
-        "texto breve para X. No uses nuestras cuentas como fuente independiente. "
+        "Cautela periodística si hay dudas. En ambos textos, nunca comentes "
+        "búsquedas, acceso a X, errores o cómo investigaste. Conserva noticias "
+        "sobre X. Método y límites solo en 'Fuentes consultadas'. "
+        "No uses nuestras cuentas como fuente independiente. "
     )
     context = top30_prompt_context(snapshot)
     candidate = original + extra + context
