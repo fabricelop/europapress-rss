@@ -10,7 +10,8 @@ test("related trend icon names the published origin and does not open the trend 
  assert.match(app,/link\.origin_name/);
  assert.match(app,/window\.alert\("Relacionada con "/);
  assert.match(app,/event\.preventDefault\(\);event\.stopPropagation\(\)/);
- assert.match(app,/head\.insertBefore\(icon,head\.querySelector\("\.red-toggle"\)\)/);
+ assert.match(app,/const head=card\.querySelector\("\.trend-status-row"\)/);
+ assert.match(app,/head\.append\(icon\)/);
  assert.match(css,/\.topic-link-icon\{/);
 });
 
