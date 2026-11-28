@@ -70,7 +70,9 @@ class EditorialCompletionTests(unittest.TestCase):
         self.assertIn("Explicación ampliada", full)
         self.assertIn("155 caracteres", full)
         self.assertIn("Fuentes consultadas", full)
-        self.assertIn("Si la causa es incierta", full)
+        self.assertIn("Cautela periodística si hay dudas", full)
+        self.assertIn("nunca comentes búsquedas, acceso a X", full)
+        self.assertIn("Método y límites solo en", full)
         self.assertIn("no demuestra causalidad", full)
         self.assertNotIn("No copiar esta ficha", full)
         for row in rows:
