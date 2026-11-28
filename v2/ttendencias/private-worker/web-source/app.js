@@ -219,6 +219,31 @@ function dossierSummary(raw,item){
  }
  return null;
 }
+// Public narrative must not expose the investigator's search/HTTP diagnostics.
+function hasResearchProcessComment(text){
+ return /\b(?:X\s+(?:result[oó]|est[aá]|fue)\s+inaccesible|b[uú]squedas?\s+(?:directas?\s+|externas?\s+|realizadas?\s+)*(?:en\s+X\s+)?(?:no\s+(?:permitieron|arrojaron)|devolvi[oó]|devolvieron)\s+(?:un\s+error|error|resultados?\s+verificables?|recuperar|localizar|consultar)|(?:no\s+se\s+ha(?:n)?\s+podido|no\s+hemos\s+podido|no\s+he\s+podido|no\s+fue\s+posible)\s+(?:consultar|acceder|localizar|recuperar|leer|verificar|comprobar|determinar)\b[^.!?\n]{0,180}\b(?:X\b|publicaciones\b|posts\b|b[uú]squedas\b|volumen de menciones\b)|(?:tras|despu[eé]s de)\s+(?:realizar|hacer|efectuar)\s+(?:varias\s+)?b[uú]squedas)\b/iu.test(text);
+}
+function cleanLongResearchProcess(text){
+ // A narrow trailing diagnostic may be removed when the remaining sentence
+ // already expresses the uncertainty. Otherwise fall back to the short lead.
+ const paragraphs=text.split(/\n{2,}/u), cleaned=[];
+ for(const p of paragraphs){
+  const sentences=p.split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡])/u), kept=[];
+  for(let sentence of sentences){
+   if(!hasResearchProcessComment(sentence)){kept.push(sentence);continue;}
+   const suffix=sentence.match(/,\s*aunque\s+(?:no se ha podido|no hemos podido|no fue posible)\s+(?:determinar|consultar|verificar|comprobar|localizar|recuperar)\b[^.!?]*[.!?]?$/iu);
+   if(suffix&&/\b(?:podr[íi]a[n]?|quiz[aá]s?|posiblemente|probablemente)\b/iu.test(sentence.slice(0,suffix.index))){
+    sentence=sentence.slice(0,suffix.index).trim()+".";
+    if(!hasResearchProcessComment(sentence)){kept.push(sentence);continue;}
+   }
+   // Only standalone, unmistakable first-person/impersonal process notes.
+   if(/^(?:La[s]?\s+b[uú]squedas?|No se ha[n]? podido|No hemos podido|No he podido|No fue posible|X (?:result[oó]|fue|est[aá]) inaccesible)\b/iu.test(sentence))continue;
+   return "";
+  }
+  if(kept.length)cleaned.push(kept.join(" "));
+ }
+ return cleaned.join("\n\n").trim();
+}
 function longEditorialText(raw){
  // Only the explicit new section can override the existing web preview.
  // Old captures keep their exact previous display and X never uses this section.
@@ -234,11 +259,14 @@ function longEditorialText(raw){
   if(hasEditorialMetadata(clean))return "";
   out.push(clean);
  }
- const value=withoutInternalProvenance(out.join("\n").replace(/\n{3,}/g,"\n\n").trim());
+ const value=cleanLongResearchProcess(withoutInternalProvenance(out.join("\n").replace(/\n{3,}/g,"\n\n").trim()));
  return value.length>=80&&/[.!?]/u.test(value)?value:"";
 }
 function explanationText(raw,item){
- return longEditorialText(raw)||tweetText(raw,item);
+ const extended=longEditorialText(raw);
+ if(extended)return extended;
+ const short=tweetText(raw,item);
+ return hasResearchProcessComment(short)?"Explicación pendiente de adaptar.":short;
 }
 // Server-side marks: same state on every authenticated browser and device.
 let redMarks={};
