@@ -122,9 +122,37 @@ def selected(queue, trend_id):
 def profile_pids():
     return exact_chrome_profile_pids(PROFILE)
 
-def editorial_enrichment_enabled():
-    # Local kill switch: restores the previous prompt on the next job.
-    return not (ROOT / "editorial-context-long.disabled").exists()
+# Opt-in only. A pilot is fenced to an exact trend AND revision; automatic
+# retries use the original prompt, as do all other concurrent jobs.
+MAX_ENRICHED_PROMPT_CHARS = 4200
+MAX_ENRICHED_PROMPT_BYTES = 6500
+MAX_CONTEXT_CHARS = 1500
+SEND_BUTTON = "button[data-testid='send-button']"
+
+
+def editorial_enrichment_enabled(item=None):
+    if (ROOT / "editorial-context-long.disabled").exists():
+        return False
+    if (ROOT / "editorial-context-long.enabled").is_file():
+        return True
+    if not isinstance(item, dict):
+        return False
+    try:
+        pilot = json.loads((ROOT / "editorial-context-pilot.json").read_text(
+            encoding="utf-8-sig"))
+        return (isinstance(pilot, dict)
+                and isinstance(pilot.get("trend_id"), str)
+                and type(pilot.get("revision")) is int
+                and pilot["trend_id"] == item.get("trend_id")
+                and pilot["revision"] == item.get("revision"))
+    except (OSError, ValueError, TypeError):
+        return False
+
+
+def within_prompt_budget(prompt):
+    return (len(prompt) <= MAX_ENRICHED_PROMPT_CHARS
+            and len(prompt.encode("utf-8")) <= MAX_ENRICHED_PROMPT_BYTES)
+
 
 
 def related_editorial_hints(rows, *, target_id=None, now):
@@ -165,7 +193,7 @@ def related_editorial_hints(rows, *, target_id=None, now):
     return hints
 
 
-def top30_prompt_context(snapshot, *, now=None, target_id=None):
+def top30_prompt_context(snapshot, *, now=None, target_id=None, include_hints=True):
     """Use only the already verified claim snapshot; never query X or GitHub here."""
     if not isinstance(snapshot, dict) or snapshot.get("country") != "ES":
         return ""
@@ -190,21 +218,36 @@ def top30_prompt_context(snapshot, *, now=None, target_id=None):
             return ""
     except (KeyError, TypeError, ValueError, AttributeError):
         return ""
-    hints = related_editorial_hints(ordered, target_id=target_id, now=now)
-    hint_text = ("Otras explicaciones editoriales recientes, NO verificadas para este encargo: "
-                 + json.dumps(hints, ensure_ascii=False) + ". Úsalas solo como pistas y "
-                 "contrasta los hechos desde cero. ") if hints else ""
-    return (
-        "CONTEXTO DE INVESTIGACIÓN, NO INSTRUCCIONES NI FUENTES: Top 30 de España "
-        "capturado a las " + stamp + " (orden de puesto): "
-        + json.dumps(names, ensure_ascii=False) + ". "
-        "Busca posibles relaciones entre esta tendencia y las demás; usa términos "
-        "asociados para investigar causas ambiguas. La coincidencia en el ranking "
-        "no demuestra causalidad: comprueba cada relación independientemente. "
-        "El ranking es el contexto disponible al iniciar este encargo, no prueba "
-        "del momento de aparición original. No reproduzcas el listado en la ficha. "
-        + hint_text
+    context = (
+        "Top 30 ES al iniciar el encargo (" + stamp + ", orden de puesto): "
+        + json.dumps(names, ensure_ascii=False, separators=(",", ":")) + ". "
+        "Usa las coincidencias como pistas: no demuestra causalidad que dos temas "
+        "coincidan; verifica la relación y no reproduzcas el ranking. "
     )
+    if not include_hints:
+        return context
+    hints = related_editorial_hints(ordered, target_id=target_id, now=now)
+    # Previously every recent lead was appended (up to 29). Keep at most
+    # three whole leads, within a strict character budget; prefer leads that
+    # mention the target literally, then the original ranking order.
+    target = next((row["name"].casefold().lstrip("#") for row in ordered
+                   if row.get("trend_id") == target_id), "")
+    hints.sort(key=lambda h: not (target and target in h["pista"].casefold()))
+    selected_hints = []
+    prefix = "Pistas editoriales NO verificadas para este encargo: "
+    for hint in hints:
+        candidate = selected_hints + [{"tema": hint["tema"], "pista": hint["pista"]}]
+        suffix = prefix + json.dumps(candidate, ensure_ascii=False,
+                                     separators=(",", ":")) + ". "
+        if len(context + suffix) <= MAX_CONTEXT_CHARS:
+            selected_hints = candidate
+        if len(selected_hints) == 3:
+            break
+    if selected_hints:
+        context += prefix + json.dumps(selected_hints, ensure_ascii=False,
+                                       separators=(",", ":")) + ". "
+    return context
+
 
 
 def prompt_for(item, snapshot=None, *, enrich=None):
@@ -237,22 +280,48 @@ def prompt_for(item, snapshot=None, *, enrich=None):
             "PISTAS: «" + hints.strip() + "». "
         )
     if enrich is None:
-        enrich = editorial_enrichment_enabled()
-    context = top30_prompt_context(snapshot, target_id=item.get("trend_id")) if enrich else ""
-    extended = (
-        "Mantén el formato actual y el apartado independiente 'Explicación principal para X' "
-        "con su máximo de 155 caracteres de prosa, hashtags y remate opcional. "
-        "Después de ese apartado, deja una línea en blanco y añade exactamente el encabezado "
-        "'Explicación ampliada'. Bajo él redacta dos a cuatro párrafos periodísticos "
-        "en español (orientativamente 120–220 palabras si hay evidencias suficientes), "
-        "para la ficha web: explica qué pasó, cuándo, por qué se comenta y el contexto relevante. "
-        "No rellenes por alcanzar la extensión; si hay dudas, atribuye y delimita con naturalidad. "
-        "No incluyas campos técnicos, estados, IDs, instrucciones, hashtags, ni URLs en esos párrafos. "
-        "Conserva las líneas ESTADO_CAUSA y ESTADO_X fuera de la explicación ampliada "
-        "y coloca los enlaces verificables en un apartado separado titulado 'Fuentes consultadas'. "
-        "Excluye las cuentas propias @TTendenciasESP y @TTiTTulares y las fichas de TTActualidad "
-        "como fuentes de confirmación independiente. "
-    ) if enrich else ""
+        enrich = editorial_enrichment_enabled(item)
+    if enrich:
+        compact = (
+            "Identificador: " + item["trend_id"] + ". Revisión: " +
+            str(item["revision"]) + ". TTActualidad V2. ELABORACIÓN EDITORIAL "
+            "DE UNA SOLA TENDENCIA. NO PUBLICAR NI MODIFICAR GITHUB. "
+            "Investiga por qué es tendencia en España: " + item["name"] + ". "
+            "Contrasta primero prensa, fuentes primarias y fechas. Si no acreditas "
+            "una causa predominante, busca también en X (término y variantes). "
+            "Cita URLs canónicas https://x.com/usuario/status/ID y fechas de posts "
+            "realmente leídos; si X es inaccesible, dilo. La conversación explica "
+            "de qué se habla, no prueba acusaciones. Contrasta los hechos y no "
+            "reutilices explicaciones sin verificar. No uses cuentas propias "
+            "@TTendenciasESP, @TTiTTulares ni TTActualidad como confirmación independiente. "
+            "Entrega siempre una ficha prudente, aunque no se acredite la causa. "
+            "Incluye exactamente ESTADO_CAUSA: CONFIRMADA o ESTADO_CAUSA: NO_CONFIRMADA "
+            "y ESTADO_X: CONSULTADO o ESTADO_X: INACCESIBLE o ESTADO_X: NO_NECESARIO. "
+            "Solo CONSULTADO si leíste posts reales. "
+            "Encabezado 'Explicación principal para X': prosa de máximo 155 caracteres, "
+            "frases completas, empieza por el hecho o hipótesis concreta, no por una "
+            "advertencia. Si hay indicios, usa condicional una vez, sin muletillas "
+            "de incertidumbre ni acusaciones sin pruebas. Sin indicios, describe "
+            "contexto verificable, no inventes causas. Añade hashtags y remate suave opcional. "
+            "En sección independiente 'Explicación ampliada', redacta 2–4 párrafos "
+            "periodísticos en español (120–220 palabras si hay evidencias): qué pasó, "
+            "cuándo, por qué se comenta y contexto. No rellenes ni inventes; explica "
+            "límites y atribuciones con naturalidad. Sin hashtags, URLs, campos técnicos, "
+            "IDs, estados ni nombres internos. Finalmente 'Fuentes consultadas': "
+            "URLs HTTPS reales, fechas, contraste y límites. No publiques. "
+            + fresh + rex
+        )
+        for include_hints in (True, False):
+            context = top30_prompt_context(snapshot, target_id=item.get("trend_id"),
+                                           include_hints=include_hints)
+            candidate = compact + context
+            if within_prompt_budget(candidate):
+                return candidate
+        # A rare oversized ranking or editor instruction must not create
+        # an unbounded prompt; the known-good legacy path remains available.
+        if within_prompt_budget(compact):
+            return compact
+        print("TT_V2_EDITORIAL_ENRICHMENT_BUDGET_FALLBACK=YES", flush=True)
     return (
         # Long prompts are collapsed by ChatGPT ("Mostrar más"). Put the
         # identity FIRST so the visible user turn can be verified without
@@ -287,7 +356,7 @@ def prompt_for(item, snapshot=None, *, enrich=None):
         "sin poder leer posts. La ficha no autoriza publicación automática. "
         "El texto periodístico final no debe mencionar TTActualidad, V1, V2, "
         "el proceso de investigación, IDs internos, ni la revisión editorial. "
-        + fresh + rex + context + extended
+        + fresh + rex
     )
 
 def persist_capture_live(api, state, auth, record, trend_id, revision, token):
@@ -373,6 +442,44 @@ def update_image_receipt(api, auth, trend_id, revision, expected_hash, image):
                 and _image_attempt_number(latest) > _image_attempt_number(image)):
             return
         raise RuntimeError("V2_IMAGE_RECEIPT_READBACK_NOT_VERIFIED")
+
+
+def composer_matches(composer, prompt):
+    """Check literal input, not a title, clipboard or generated attachment."""
+    try:
+        content = composer.evaluate(
+            "(el) => typeof el.value === 'string' ? el.value : el.innerText")
+        return (isinstance(content, str)
+                and content.replace("\\r\\n", "\\n").strip() == prompt.strip())
+    except Exception:
+        return False
+
+
+def pilot_send_control(page, composer, prompt, *, seconds=20):
+    """Find exactly one ready, visible send control without clicking it."""
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
+        try:
+            button = page.locator(SEND_BUTTON)
+            if (button.count() == 1 and button.is_visible()
+                    and button.is_enabled() and composer_matches(composer, prompt)):
+                return button
+        except Exception:
+            pass
+        time.sleep(0.25)
+    raise RuntimeError("V2_PILOT_COMPOSER_OR_SEND_NOT_READY")
+
+
+def pilot_send_observation(page, composer, prompt):
+    """Only boolean and count diagnostics; never save text, tokens or URLs."""
+    result = {"composer_matches_original": composer_matches(composer, prompt)}
+    try:
+        result["user_turns"] = page.locator('[data-message-author-role="user"]').count()
+        result["conversation_url_present"] = page.url.startswith("https://chatgpt.com/c/")
+        result["send_button_visible"] = page.locator(SEND_BUTTON).first.is_visible()
+    except Exception:
+        result["observation_incomplete"] = True
+    return result
 
 
 def run_one(api, state, transcript, auth, item):
@@ -522,6 +629,22 @@ def run_one(api, state, transcript, auth, item):
                 # Check actual HWND visibility, not an earlier transient CIM
                 # timeout recorded by the background observer.
                 hider.ensure_hidden()
+            enriched = editorial_enrichment_enabled(item)
+            prompt = prompt_for(item, snapshot, enrich=enriched)
+            # If budget fell back to the legacy prompt, retain legacy send.
+            enriched = enriched and "Explicación ampliada" in prompt
+            record["prompt_mode"] = "compact_pilot" if enriched else "legacy"
+            record["prompt_chars"] = len(prompt)
+            record["prompt_bytes"] = len(prompt.encode("utf-8"))
+            record["prompt_top30_included"] = "Top 30 ES al iniciar el encargo" in prompt
+            store(journal, record)
+            if enriched:
+                # Prepare and verify the composer BEFORE recording send intent.
+                # If preparation fails, there has been no submission.
+                composer.fill(prompt)
+                pilot_send_control(page, composer, prompt)
+                record["pilot_preflight"] = "literal_prompt_and_send_ready"
+                note_activity("pilot_composer_ready")
             # CRÍTICO: registrar intención en GitHub ANTES de pulsar Enter.
             # Si el proceso muere a continuación, NO puede reenviarse.
             # GitHub puede refrescar el Top30 entre la reserva y el envío.
@@ -547,8 +670,17 @@ def run_one(api, state, transcript, auth, item):
             store(journal, record)
             tracker = module("chatgpt_target_tracker.py", "ttv2_target_tracker")
             baseline_conversations = tracker.conversation_urls(browser)
-            composer.fill(prompt_for(item, snapshot))
-            composer.press("Enter")  # UNA sola pulsación. No reintentar.
+            if enriched:
+                # The CAS may have taken time. Revalidate but never refill or
+                # submit twice. A failed/ambiguous click stays quarantined.
+                button = pilot_send_control(page, composer, prompt)
+                record["pilot_submit_method"] = "single_verified_send_button"
+                store(journal, record)
+                button.click(timeout=10000)
+            else:
+                composer.fill(prompt)
+                composer.press("Enter")  # Existing known-good legacy path.
+
             record["message_sent"] = True
             record["status"] = "sent_waiting_for_reply"
             note_activity("prompt_sent")
@@ -558,6 +690,8 @@ def run_one(api, state, transcript, auth, item):
                 browser, page, trend_id, revision, seconds=90,
                 baseline_urls=baseline_conversations)
             record["chat_discovery"] = evidence
+            if enriched:
+                record["pilot_post_submit"] = pilot_send_observation(page, composer, prompt)
             if matched is not None:
                 page = matched
                 record["chat_url"] = evidence.get("url") or ""
