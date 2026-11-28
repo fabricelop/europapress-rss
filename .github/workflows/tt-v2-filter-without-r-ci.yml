@@ -1,0 +1,30 @@
+name: TTActualidad V2 - isolated R filter tests
+on:
+  push:
+    branches: [feature/tt-v2-filter-without-r]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: v2/ttendencias/private-worker
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build private web and run all unit tests
+        run: |
+          npm run build
+          npm test
+      - name: Test reversible filter in desktop and mobile browser
+        run: |
+          npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.62.1
+          npx playwright install --with-deps chromium
+          node scripts/red-filter-browser-check.mjs
