@@ -24,5 +24,6 @@ jobs:
           npm test
           npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.62.1
           npx playwright install --with-deps chromium
+          node scripts/trend-dates-browser-check.mjs
           node scripts/nav-counters-browser-check.mjs
           node scripts/red-filter-browser-check.mjs
