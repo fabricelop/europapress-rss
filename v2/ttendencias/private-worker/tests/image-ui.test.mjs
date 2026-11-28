@@ -88,7 +88,7 @@ test("generating image has its own amber icon, independent of editorial blue dot
  assert.match(src,/!imageReady\(item\)/);
  assert.match(src,/"image-working-icon","▧"/);
  assert.match(src,/generating\.setAttribute\("aria-label",generating\.title\)/);
- assert.match(src,/head\.append\(generating\)/);
+ assert.match(src,/imageRow\.append\(generating\)/);
  assert.match(css,/\.image-working-icon\{[^}]*color:#ffe0a1/);
  assert.match(css,/prefers-reduced-motion:reduce\)\{\.image-working-icon\{animation:none/);
 });
