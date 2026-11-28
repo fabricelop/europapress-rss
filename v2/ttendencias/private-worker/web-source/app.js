@@ -221,7 +221,7 @@ function dossierSummary(raw,item){
 }
 // Public narrative must not expose the investigator's search/HTTP diagnostics.
 function hasResearchProcessComment(text){
- return /\b(?:error\s+(?:HTTP\s+)?403|X\s+(?:result[oó]|est[aá]|fue)\s+inaccesible|(?:las?\s+)?b[uú]squedas?\s+(?:directas?\s+|externas?\s+|realizadas?\s+)*(?:en\s+X\b|no\s+(?:permitieron|arrojaron|devolvieron)|devolvi[oó]|devolvieron)|(?:no\s+se\s+ha(?:n)?\s+podido|no\s+hemos\s+podido|no\s+he\s+podido|no\s+fue\s+posible)\s+(?:consultar|acceder|localizar|recuperar|leer|verificar|comprobar|determinar)\b[^.!?\n]{0,180}\b(?:X\b|publicaciones\b|posts\b|b[uú]squedas\b|volumen de menciones\b)|(?:tras|despu[eé]s de)\s+(?:realizar|hacer|efectuar)\s+(?:varias\s+)?b[uú]squedas)\b/iu.test(text);
+ return /\b(?:X\s+(?:result[oó]|est[aá]|fue)\s+inaccesible|b[uú]squedas?\s+(?:directas?\s+|externas?\s+|realizadas?\s+)*(?:en\s+X\s+)?(?:no\s+(?:permitieron|arrojaron)|devolvi[oó]|devolvieron)\s+(?:un\s+error|error|resultados?\s+verificables?|recuperar|localizar|consultar)|(?:no\s+se\s+ha(?:n)?\s+podido|no\s+hemos\s+podido|no\s+he\s+podido|no\s+fue\s+posible)\s+(?:consultar|acceder|localizar|recuperar|leer|verificar|comprobar|determinar)\b[^.!?\n]{0,180}\b(?:X\b|publicaciones\b|posts\b|b[uú]squedas\b|volumen de menciones\b)|(?:tras|despu[eé]s de)\s+(?:realizar|hacer|efectuar)\s+(?:varias\s+)?b[uú]squedas)\b/iu.test(text);
 }
 function cleanLongResearchProcess(text){
  // A narrow trailing diagnostic may be removed when the remaining sentence
