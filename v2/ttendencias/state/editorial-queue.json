@@ -6384,12 +6384,12 @@
       "trend_id": "trv2-4ab1e1d784e3b149e376c363",
       "name": "Lamine",
       "revision": 4,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "stale_reentry_48h",
       "episode_token": "1aa98864cf204f5d",
       "requested_at": "2026-11-29T17:04:49.045653+00:00",
       "updated_at": "2026-11-29T17:04:49.045653+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "incident_retries": 0,
       "previous_explanation": {
         "revision": 3,
@@ -6408,7 +6408,13 @@
           "reset_at": "2026-11-22T14:28:49.401Z",
           "reason": "explicit_RE_reset"
         }
-      ]
+      ],
+      "lease": {
+        "token": "e431e1ddcf44a988758c545ffaab3879ebecbb4cbce054a3",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-29T17:06:26.854899+00:00",
+        "expires_at": "2026-11-29T17:46:26.854899+00:00"
+      }
     },
     "trv2-d546d35ead4bb93d06ce4ab6": {
       "trend_id": "trv2-d546d35ead4bb93d06ce4ab6",
