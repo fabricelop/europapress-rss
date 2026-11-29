@@ -2,7 +2,7 @@
   "schema_version": 1,
   "step": "04_editorial_queue",
   "country": "ES",
-  "source_observed_at": "2026-11-29T01:47:28.285049+00:00",
+  "source_observed_at": "2026-11-29T02:02:52.108824+00:00",
   "items": {
     "trv2-dd5de9a892ab6b7007ef26b6": {
       "trend_id": "trv2-dd5de9a892ab6b7007ef26b6",
@@ -4541,33 +4541,20 @@
     "trv2-9e50f4faf0789101818ef191": {
       "trend_id": "trv2-9e50f4faf0789101818ef191",
       "name": "Alcorcon",
-      "revision": 1,
-      "status": "captured_review",
-      "reason": "first_explanation",
-      "episode_token": "9969944da0d35fd0",
-      "requested_at": "2026-11-15T13:02:39.679089+00:00",
-      "updated_at": "2026-11-15T13:15:06.592457+00:00",
-      "previous_explanation": null,
-      "attempts": 1,
-      "capture": {
+      "revision": 2,
+      "status": "review_pending",
+      "reason": "stale_reentry_48h",
+      "episode_token": "3b228f19d2f67790",
+      "requested_at": "2026-11-29T02:02:52.108824+00:00",
+      "updated_at": "2026-11-29T02:02:52.108824+00:00",
+      "previous_explanation": {
         "revision": 1,
-        "chat_url": "https://chatgpt.com/c/6af9ae64-5e40-83ed-9c0e-eee5a4585e48",
-        "sha256": "38bc6cef3c3fd7accd46120399defc02051654afacd2c186e8e410f3d2366cd0",
-        "answer": "ESTADO_CAUSA: CONFIRMADA\n\nESTADO_X: NO_NECESARIO\n\nTTActualidad V2 — Ficha editorial\n\nTendencia: Alcorcon (Alcorcón)\n\nIdentificador: trv2-9e50f4faf0789101818ef191\n\nRevisión: 1\n\nFecha: 15 de noviembre de 2026\n\nDestino: LISTAS\n\nPublicación automática: NO\n\nExplicación periodística\nWriting\n\nTT# Alcorcón es tendencia por el acto electoral de Pedro Sánchez en el polideportivo Los Cantos, donde el PSOE presenta su programa para las elecciones generales del 29 de noviembre. Participan también Óscar López y la alcaldesa Candelaria Testa. El mitin ha generado polémica local por los cambios en las competiciones deportivas previstos para este fin de semana.\n\n#Alcorcón #PedroSánchez #Elecciones29N\n\n🌶️ Alcorcón pasa hoy de la agenda deportiva a la electoral.\n\nVerificación periodística\n\nLa causa predominante está razonablemente acreditada por la coincidencia de las siguientes fuentes:\n\nPSOE — 15/11/2026. Confirma oficialmente la presentación de su programa electoral a las 12:00 en el polideportivo Los Cantos, con Sánchez, López y Testa. \npsoe.es\n\nAgencia EFE — 14/11/2026. Incluye el acto de Alcorcón entre las principales convocatorias políticas nacionales del domingo. \nInfobae\n\nlaSexta — 15/11/2026. Sigue el acto electoral y recoge la distribución de chapas con una expresión polémica entre los asistentes. \nlasexta.com\n\nAlcorcón Hoy — 10/11/2026. Informa de los cambios y cancelaciones en la programación deportiva vinculados al mitin. \nalcorconhoy.com\n\nPP de Alcorcón — 10/11/2026. Denuncia las alteraciones de las competiciones en instalaciones municipales. Se trata de la posición de una parte política, no de una conclusión independiente. \nPP Alcorcon\n\nFuentes originales (HTTPS)\n\nhttps://www.psoe.es/agenda/previsiones-domingo-15-de-noviembre/\n\nhttps://www.infobae.com/espana/agencias/2026/11/14/temas-del-dia-de-efe-espana-del-domingo-15-de-noviembre-de-2026/\n\nhttps://www.lasexta.com/elecciones/generales/campana-elecciones-29n_202611136af6af504196933d7edb8ebd.html\n\nhttps://alcorconhoy.com/pedro-sanchez-visitara-alcorcon-el-proximo-domingo-en-un-acto-electoral-en-los-cantos\n\nhttps://ppalcorcon.com/el-psoe-ocupa-los-cantos-para-recibir-a-pedro-sanchez-alcorcon/\n\nConclusión editorial\nCausa principal acreditada\n\nEl acto electoral del PSOE es la explicación más sólida de la actualidad nacional de Alcorcón este domingo. La convocatoria está confirmada por fuentes oficiales y distintos medios.\n\nLímite: no se han obtenido métricas de X que permitan demostrar que el mitin explica por sí solo el volumen de publicaciones o la posición exacta del término entre las tendencias españolas. Por tanto, la atribución es periodísticamente razonable, pero no una causalidad algorítmica demostrada.\n\nNo ha sido necesario consultar publicaciones individuales de X para identificar el acontecimiento predominante.\n\nResultado: ficha apta para LISTAS. Sin publicación automática y sin modificaciones en GitHub.\n\nDo you like this personality?",
-        "verified_complete": true,
-        "editorial_validated": false,
-        "captured_at": "2026-11-15T13:06:33.915475+00:00",
-        "image": {
-          "sha256": "4470266c674df3ccab88326295d1c515c6912033f4b2bf5e2b6e43d0fffe3e85",
-          "path": "v2/ttendencias/generated-images/trv2-9e50f4faf0789101818ef191-r1-4470266c674df3ccab883262.png",
-          "mime": "image/png",
-          "revision": 1,
-          "backend": "github_v1_style",
-          "command_id": "v2-img-trv2-9e50f4faf0789101818ef191-r1-a2-61330e66929d776683ca309f",
-          "status": "saved",
-          "image_chat_url": "https://chatgpt.com/c/6af9b00c-a698-83eb-8da1-1f77d988702b"
-        }
-      }
+        "status": "captured_review",
+        "completed_at": "2026-11-15T13:06:33.915475+00:00",
+        "text": "ESTADO_CAUSA: CONFIRMADA\n\nESTADO_X: NO_NECESARIO\n\nTTActualidad V2 — Ficha editorial\n\nTendencia: Alcorcon (Alcorcón)\n\nIdentificador: trv2-9e50f4faf0789101818ef191\n\nRevisión: 1\n\nFecha: 15 de noviembre de 2026\n\nDestino: LISTAS\n\nPublicación automática: NO\n\nExplicación periodística\nWriting\n\nTT# Alcorcón es tendencia por el acto electoral de Pedro Sánchez en el polideportivo Los Cantos, donde el PSOE presenta su programa para las elecciones generales del 29 de noviembre. Participan también Óscar López y la alcaldesa Candelaria Testa. El mitin ha generado polémica local por los cambios en las competiciones deportivas previstos para este fin de semana.\n\n#Alcorcón #PedroSánchez #Elecciones29N\n\n🌶️ Alcorcón pasa hoy de la agenda deportiva a la electoral.\n\nVerificación periodística\n\nLa causa predominante está razonablemente acreditada por la coincidencia de las siguientes fuentes:\n\nPSOE — 15/11/2026. Confirma oficialmente la presentación de su programa electoral a las 12:00 en el polideportivo Los Cantos, con Sánchez, López y Testa. \npsoe.es\n\nAgencia EFE — 14/11/2026. Incluye el acto de Alcorcón entre las principales convocatorias políticas nacionales del domingo. \nInfobae\n\nlaSexta — 15/11/2026. Sigue el acto electoral y recoge la distribución de chapas con una expresión polémica entre los asistentes. \nlasexta.com\n\nAlcorcón Hoy — 10/11/2026. Informa de los cambios y cancelaciones en la programación deportiva vinculados al mitin. \nalcorconhoy.com\n\nPP de Alcorcón — 10/11/2026. Denuncia las alteraciones de las competiciones en instalaciones municipales. Se trata de la posición de una parte política, no de una conclusión independiente. \nPP Alcorcon\n\nFuentes originales (HTTPS)\n\nhttps://www.psoe.es/agenda/previsiones-domingo-15-de-noviembre/\n\nhttps://www.infobae.com/espana/agencias/2026/11/14/temas-del-dia-de-efe-espana-del-domingo-15-de-noviembre-de-2026/\n\nhttps://www.lasexta.com/elecciones/generales/campana-elecciones-29n_202611136af6af504196933d7edb8ebd.html\n\nhttps://alcorconhoy.com/pedro-sanchez-visitara-alcorcon-el-proximo-domingo-en-un-acto-electoral-en-los-cantos\n\nhttps://ppalcorcon.com/el-psoe-ocupa-los-cantos-para-recibir-a-pedro-sanchez-alcorcon/\n\nConclusión editorial\nCausa principal acreditada\n\nEl acto electoral del PSOE es la explicación más sólida de la actualidad nacional de Alcorcón este domingo. La convocatoria está confirmada por fuentes oficiales y distintos medios.\n\nLímite: no se han obtenido métricas de X que permitan demostrar que el mitin explica por sí solo el volumen de publicaciones o la posición exacta del término entre las tendencias españolas. Por tanto, la atribución es periodísticamente razonable, pero no una causalidad algorítmica demostrada.\n\nNo ha sido necesario consultar publicaciones individuales de X para identificar el acontecimiento predominante.\n\nResultado: ficha apta para LISTAS. Sin publicación automática y sin modificaciones en GitHub.\n\nDo you like this personality?"
+      },
+      "attempts": 0,
+      "incident_retries": 0
     },
     "trv2-092b9e35d9b091a717a8fbec": {
       "trend_id": "trv2-092b9e35d9b091a717a8fbec",
@@ -41157,43 +41144,20 @@
     "trv2-e9c1c9c3deefa580139678bf": {
       "trend_id": "trv2-e9c1c9c3deefa580139678bf",
       "name": "elche",
-      "revision": 1,
-      "status": "captured_review",
-      "reason": "first_explanation",
-      "episode_token": "dae221a7aac7f115",
-      "requested_at": "2026-11-23T20:05:46.993335+00:00",
-      "updated_at": "2026-11-23T20:14:51.836950+00:00",
-      "previous_explanation": null,
-      "attempts": 1,
-      "capture": {
+      "revision": 2,
+      "status": "review_pending",
+      "reason": "stale_reentry_48h",
+      "episode_token": "243065e5ae6306d4",
+      "requested_at": "2026-11-29T02:02:52.108824+00:00",
+      "updated_at": "2026-11-29T02:02:52.108824+00:00",
+      "previous_explanation": {
         "revision": 1,
-        "chat_url": "https://chatgpt.com/c/6b049db5-53bc-83eb-975d-bbb6f4c3f870",
-        "sha256": "55e4ec49e012ee5f4d5484f27e612bf2ca2d72d054bedd760581b879c2f0ef27",
-        "answer": "Elche — El Levante-Elche centra la atención en la jornada 13 de LaLiga\n\n23 de noviembre de 2026 · España · Deportes / Fútbol / LaLiga EA Sports\n\nESTADO_CAUSA: CONFIRMADA\n\nESTADO_X: NO_NECESARIO\n\nExplicación principal para X\nWriting\n\nEl Elche CF visita hoy al Levante UD en un derbi valenciano clave por la permanencia, que cierra la jornada 13 de LaLiga EA Sports.\n\nContexto y hechos contrastados\n\nEl Elche CF disputa este lunes 23 de noviembre su encuentro frente al Levante UD, correspondiente a la decimotercera jornada de Primera División. El partido está programado a las 21:00, hora peninsular española, en el estadio Ciutat de València. \nWeb Oficial\n+1\n\nAmbos conjuntos llegan necesitados de puntos en la lucha por mantenerse en Primera División. La relevancia deportiva del enfrentamiento, su coincidencia con la aparición del término «elche» entre las tendencias comunicadas y la cobertura de medios nacionales constituyen una explicación predominante razonablemente acreditada. \nMundo Deportivo\n+1\n\nNo se atribuye la tendencia a un resultado, gol, polémica arbitral o incidente específico porque no se ha verificado ninguno como desencadenante.\n\nFuentes y verificación\n\nElche CF — Confirmación oficial del partido y horario. 13 de noviembre de 2026.\n\nCadena SER — Información del Levante-Elche. 19 de noviembre de 2026.\n\nMundo Deportivo — Partidos del 23 de noviembre. 23 de noviembre de 2026.\n\nDiario AS — Seguimiento en directo. 23 de noviembre de 2026.\n\nEvaluación editorial\n\nLa celebración del Levante-Elche es un hecho confirmado y coincide temporalmente con la tendencia indicada. La explicación deportiva está suficientemente respaldada para utilizarla como motivo predominante, aunque no existe acceso a métricas internas de X que permitan demostrar el origen exacto del incremento de menciones.\n\nNo ha sido necesario consultar publicaciones individuales de X para identificar el acontecimiento principal. La presencia efectiva del término en el ranking de tendencias se toma de la información facilitada, sin verificación independiente de dicho ranking.\n\nHashtags: #ElcheCF #LevanteUD #LaLiga #LevanteElche\n\nRemate: Un derbi valenciano con mucho en juego.\n\nConclusión: Ficha apta para LISTAS, con causa deportiva identificada y contrastada. No autoriza publicación automática.",
-        "verified_complete": true,
-        "editorial_validated": false,
-        "captured_at": "2026-11-23T20:10:02.744186+00:00",
-        "image": {
-          "sha256": "3d3ab23aaee5a3fdda5b1b2697d2a4c2e8a7c245806b369c25e3e912b9ab2015",
-          "path": "v2/ttendencias/generated-images/trv2-e9c1c9c3deefa580139678bf-r1-3d3ab23aaee5a3fdda5b1b26.png",
-          "mime": "image/png",
-          "revision": 1,
-          "backend": "github_v1_style",
-          "command_id": "v2-img-trv2-e9c1c9c3deefa580139678bf-r1-a1-afc484e1d3e9ab5315131b8d",
-          "attempt": 1,
-          "status": "saved",
-          "image_chat_url": "https://chatgpt.com/c/6b049e93-48f4-83eb-99fb-73befb4df715"
-        }
+        "status": "captured_review",
+        "completed_at": "2026-11-23T20:10:02.744186+00:00",
+        "text": "Elche — El Levante-Elche centra la atención en la jornada 13 de LaLiga\n\n23 de noviembre de 2026 · España · Deportes / Fútbol / LaLiga EA Sports\n\nESTADO_CAUSA: CONFIRMADA\n\nESTADO_X: NO_NECESARIO\n\nExplicación principal para X\nWriting\n\nEl Elche CF visita hoy al Levante UD en un derbi valenciano clave por la permanencia, que cierra la jornada 13 de LaLiga EA Sports.\n\nContexto y hechos contrastados\n\nEl Elche CF disputa este lunes 23 de noviembre su encuentro frente al Levante UD, correspondiente a la decimotercera jornada de Primera División. El partido está programado a las 21:00, hora peninsular española, en el estadio Ciutat de València. \nWeb Oficial\n+1\n\nAmbos conjuntos llegan necesitados de puntos en la lucha por mantenerse en Primera División. La relevancia deportiva del enfrentamiento, su coincidencia con la aparición del término «elche» entre las tendencias comunicadas y la cobertura de medios nacionales constituyen una explicación predominante razonablemente acreditada. \nMundo Deportivo\n+1\n\nNo se atribuye la tendencia a un resultado, gol, polémica arbitral o incidente específico porque no se ha verificado ninguno como desencadenante.\n\nFuentes y verificación\n\nElche CF — Confirmación oficial del partido y horario. 13 de noviembre de 2026.\n\nCadena SER — Información del Levante-Elche. 19 de noviembre de 2026.\n\nMundo Deportivo — Partidos del 23 de noviembre. 23 de noviembre de 2026.\n\nDiario AS — Seguimiento en directo. 23 de noviembre de 2026.\n\nEvaluación editorial\n\nLa celebración del Levante-Elche es un hecho confirmado y coincide temporalmente con la tendencia indicada. La explicación deportiva está suficientemente respaldada para utilizarla como motivo predominante, aunque no existe acceso a métricas internas de X que permitan demostrar el origen exacto del incremento de menciones.\n\nNo ha sido necesario consultar publicaciones individuales de X para identificar el acontecimiento principal. La presencia efectiva del término en el ranking de tendencias se toma de la información facilitada, sin verificación independiente de dicho ranking.\n\nHashtags: #ElcheCF #LevanteUD #LaLiga #LevanteElche\n\nRemate: Un derbi valenciano con mucho en juego.\n\nConclusión: Ficha apta para LISTAS, con causa deportiva identificada y contrastada. No autoriza publicación automática."
       },
-      "image_retry_summary": {
-        "revision": 1,
-        "editorial_sha256": "55e4ec49e012ee5f4d5484f27e612bf2ca2d72d054bedd760581b879c2f0ef27",
-        "state": "saved",
-        "send_attempts": 1,
-        "send_limit": 3,
-        "pre_send_failures": 0,
-        "pre_send_limit": 3
-      }
+      "attempts": 0,
+      "incident_retries": 0
     },
     "trv2-b95cf2437cae2548df99a7a3": {
       "trend_id": "trv2-b95cf2437cae2548df99a7a3",
@@ -55808,9 +55772,20 @@
         "pre_send_failures": 0,
         "pre_send_limit": 3
       }
+    },
+    "trv2-b2c4964889af444d87816655": {
+      "trend_id": "trv2-b2c4964889af444d87816655",
+      "name": "Le Monde",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "609d314e0e8b4a3c",
+      "requested_at": "2026-11-29T02:02:52.108824+00:00",
+      "updated_at": "2026-11-29T02:02:52.108824+00:00",
+      "previous_explanation": null
     }
   },
-  "pending_count": 1321,
+  "pending_count": 1322,
   "pending_ids": [
     "trv2-14b77990bcaab7d19d7c0f1b",
     "trv2-22231fb59ca3c01a1a906e7a",
@@ -55955,7 +55930,6 @@
     "trv2-61c0694b4d5ab42ee2c92000",
     "trv2-c4e08c84bcf5c1273c445576",
     "trv2-092b9e35d9b091a717a8fbec",
-    "trv2-9e50f4faf0789101818ef191",
     "trv2-da25d1159d863693de122c68",
     "trv2-54fe15812937b468a3f6ed19",
     "trv2-5cb487e30fa8c214bf72b4e0",
@@ -56688,7 +56662,6 @@
     "trv2-300dd068d2df99afcc41bfd9",
     "trv2-2204370f0a85b2e9310bea27",
     "trv2-1e6281b0a5ed66e1a0920c8c",
-    "trv2-e9c1c9c3deefa580139678bf",
     "trv2-9e991eb05b37e4cb40dffa36",
     "trv2-b95cf2437cae2548df99a7a3",
     "trv2-4d83ddf9606d5c05c5abaaf8",
@@ -57132,7 +57105,10 @@
     "trv2-36665a62df81231f6e487567",
     "trv2-1ba5059701529a7de322ba51",
     "trv2-714fc6df06884b977ed303a3",
-    "trv2-e58217acfed0345e7cbf5e62"
+    "trv2-e58217acfed0345e7cbf5e62",
+    "trv2-9e50f4faf0789101818ef191",
+    "trv2-b2c4964889af444d87816655",
+    "trv2-e9c1c9c3deefa580139678bf"
   ],
   "effects_enabled": false
 }
