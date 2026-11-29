@@ -59157,20 +59157,27 @@
     "trv2-933a3c9da679f6d2aa4bd4e2": {
       "trend_id": "trv2-933a3c9da679f6d2aa4bd4e2",
       "name": "#CopaDavis",
-      "revision": 1,
-      "status": "in_progress",
-      "reason": "first_explanation",
+      "revision": 2,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "58bb68c0497134df",
-      "requested_at": "2026-11-29T20:03:11.037902+00:00",
-      "updated_at": "2026-11-29T20:03:11.037902+00:00",
+      "requested_at": "2026-11-29T20:21:42.009942+00:00",
+      "updated_at": "2026-11-29T20:21:42.009942+00:00",
       "previous_explanation": null,
-      "attempts": 1,
-      "lease": {
-        "token": "874ce9a91715435e15360feb5f61378d0fb20df8fb92a43d",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-11-29T20:18:44.891861+00:00",
-        "expires_at": "2026-11-29T20:58:44.891861+00:00"
-      }
+      "attempts": 0,
+      "previous_attempts": [
+        {
+          "revision": 1,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-11-29T20:18:44.891861+00:00",
+          "send_intent_at": null,
+          "incident_reason": "worker_or_capture_failed",
+          "archived_at": "2026-11-29T20:21:42.009942+00:00"
+        }
+      ],
+      "incident_retries": 1
     },
     "trv2-f4af48885767313a5e65538c": {
       "trend_id": "trv2-f4af48885767313a5e65538c",
@@ -60585,14 +60592,14 @@
     "trv2-5718067468986b5e1e6486d1",
     "trv2-607889a10c65e5018d2c439a",
     "trv2-668d14df9e420bea26a77997",
-    "trv2-933a3c9da679f6d2aa4bd4e2",
     "trv2-b3dd206164acb226be33996d",
     "trv2-bde3ec09bfe090e675ebf8f3",
     "trv2-ddb91a409ac1854c7353d60c",
     "trv2-e842b869378ec7f5c82fb555",
     "trv2-e9c587d7db192d2cf35194f9",
     "trv2-e9f7d4af2b27548132324dc8",
-    "trv2-f4af48885767313a5e65538c"
+    "trv2-f4af48885767313a5e65538c",
+    "trv2-933a3c9da679f6d2aa4bd4e2"
   ],
   "effects_enabled": false
 }
