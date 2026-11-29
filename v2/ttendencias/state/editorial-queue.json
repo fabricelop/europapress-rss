@@ -18184,12 +18184,12 @@
       "trend_id": "trv2-6819bee37da521086bedaba1",
       "name": "Alcaraz",
       "revision": 7,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "83505ac5b29e7e14",
       "requested_at": "2026-11-29T21:47:01.583288+00:00",
       "updated_at": "2026-11-29T21:47:01.583288+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "incident_retries": 0,
       "previous_attempts": [
         {
@@ -18211,7 +18211,13 @@
           "reason": "explicit_RE_reset"
         }
       ],
-      "review_mode": "standard"
+      "review_mode": "standard",
+      "lease": {
+        "token": "2164cd40e7cb0c1076941e7f1b99d932edebf71668405cef",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-29T21:48:53.724212+00:00",
+        "expires_at": "2026-11-29T22:28:53.724212+00:00"
+      }
     },
     "trv2-9e27a49aae3cc93691e16142": {
       "trend_id": "trv2-9e27a49aae3cc93691e16142",
