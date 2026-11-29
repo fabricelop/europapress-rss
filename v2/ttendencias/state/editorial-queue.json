@@ -37305,12 +37305,12 @@
       "trend_id": "trv2-b96bf810341ffde7ea3531b8",
       "name": "Osasuna",
       "revision": 4,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "8e7cac07e94dc9c2",
       "requested_at": "2026-11-29T15:04:34.744294+00:00",
       "updated_at": "2026-11-29T15:04:34.744294+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -37332,7 +37332,13 @@
         }
       ],
       "incident_retries": 0,
-      "review_mode": "standard"
+      "review_mode": "standard",
+      "lease": {
+        "token": "3bc6b836f7241f4e0ff22d49988a4a6a2d8f32d184ecd047",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-29T15:06:17.967001+00:00",
+        "expires_at": "2026-11-29T15:46:17.967001+00:00"
+      }
     },
     "trv2-4bea1f654aeb4b93e2a3e037": {
       "trend_id": "trv2-4bea1f654aeb4b93e2a3e037",
