@@ -56811,20 +56811,27 @@
     "trv2-b67f3e47be3fc31e844a0d6e": {
       "trend_id": "trv2-b67f3e47be3fc31e844a0d6e",
       "name": "Por España",
-      "revision": 1,
-      "status": "in_progress",
-      "reason": "first_explanation",
+      "revision": 2,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "bfc589552a2087b0",
-      "requested_at": "2026-11-29T12:02:57.854558+00:00",
-      "updated_at": "2026-11-29T12:02:57.854558+00:00",
+      "requested_at": "2026-11-29T12:14:07.898765+00:00",
+      "updated_at": "2026-11-29T12:14:07.898765+00:00",
       "previous_explanation": null,
-      "attempts": 1,
-      "lease": {
-        "token": "875d9ba40e787309429bd1be89b45f504bdfcc2b8dcf01c6",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-11-29T12:11:24.027331+00:00",
-        "expires_at": "2026-11-29T12:51:24.027331+00:00"
-      }
+      "attempts": 0,
+      "previous_attempts": [
+        {
+          "revision": 1,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-11-29T12:11:24.027331+00:00",
+          "send_intent_at": null,
+          "incident_reason": "worker_or_capture_failed",
+          "archived_at": "2026-11-29T12:14:07.898765+00:00"
+        }
+      ],
+      "incident_retries": 1
     },
     "trv2-29db6b3b76b735a25352c432": {
       "trend_id": "trv2-29db6b3b76b735a25352c432",
@@ -58207,9 +58214,9 @@
     "trv2-6fd1df7efb1ce0ea753dc2fc",
     "trv2-79a4ea1961ec659a75c8f169",
     "trv2-7db83ffdbe50e929dca9f635",
-    "trv2-b67f3e47be3fc31e844a0d6e",
     "trv2-fc92144fc648a7ea71ff5b59",
-    "trv2-feea477aebf9a6e71f85e461"
+    "trv2-feea477aebf9a6e71f85e461",
+    "trv2-b67f3e47be3fc31e844a0d6e"
   ],
   "effects_enabled": false
 }
