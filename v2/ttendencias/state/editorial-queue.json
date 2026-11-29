@@ -54263,12 +54263,12 @@
       "trend_id": "trv2-7ddc7e6699b63fda7cf892d7",
       "name": "Frente Amplio",
       "revision": 2,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "4eb403a7d6cfd0d2",
       "requested_at": "2026-11-29T19:15:22.987298+00:00",
       "updated_at": "2026-11-29T19:15:22.987298+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -54281,7 +54281,13 @@
         }
       ],
       "review_mode": "standard",
-      "incident_retries": 0
+      "incident_retries": 0,
+      "lease": {
+        "token": "0218019ba1775260f5ccebc65c9b153903b0269c753b0a49",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-29T19:16:58.929185+00:00",
+        "expires_at": "2026-11-29T19:56:58.929185+00:00"
+      }
     },
     "trv2-3bce8bbb2a424ec5a806775a": {
       "trend_id": "trv2-3bce8bbb2a424ec5a806775a",
