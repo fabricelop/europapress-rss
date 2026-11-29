@@ -2,7 +2,7 @@
   "schema_version": 1,
   "step": "04_editorial_queue",
   "country": "ES",
-  "source_observed_at": "2026-11-29T12:48:26.080902+00:00",
+  "source_observed_at": "2026-11-29T13:03:09.812525+00:00",
   "items": {
     "trv2-dd5de9a892ab6b7007ef26b6": {
       "trend_id": "trv2-dd5de9a892ab6b7007ef26b6",
@@ -37351,24 +37351,13 @@
     "trv2-b96bf810341ffde7ea3531b8": {
       "trend_id": "trv2-b96bf810341ffde7ea3531b8",
       "name": "Osasuna",
-      "revision": 2,
-      "status": "captured_review",
-      "reason": "user_reset",
-      "episode_token": "7b6531526aaa30da",
-      "requested_at": "2026-11-22T19:45:21.283962+00:00",
-      "updated_at": "2026-11-22T19:49:28.985141+00:00",
-      "attempts": 1,
-      "image_incident": {
-        "project": "ttendencias-v2",
-        "trend_id": "trv2-b96bf810341ffde7ea3531b8",
-        "revision": 1,
-        "editorial_sha256": "19ab1cea750da8f1465ed8e79d2fc23d894771eb9585326bf601ffb7723c2563",
-        "command_id": "v2-img-trv2-b96bf810341ffde7ea3531b8-r1-a1-1019719d1ad200b0a44791ac",
-        "at": "2026-11-22T19:40:39.175705+00:00",
-        "code": "V2_IMAGE_GITHUB_CONFLICT_NO_REPLAY",
-        "detail_safe": "El guardado coincidió con otro cambio y necesita revisión.",
-        "retry_mode": "manual_only"
-      },
+      "revision": 3,
+      "status": "review_pending",
+      "reason": "stale_reentry_48h",
+      "episode_token": "8e7cac07e94dc9c2",
+      "requested_at": "2026-11-29T13:03:09.812525+00:00",
+      "updated_at": "2026-11-29T13:03:09.812525+00:00",
+      "attempts": 0,
       "previous_attempts": [
         {
           "revision": 1,
@@ -37380,36 +37369,12 @@
           "reason": "explicit_RE_reset"
         }
       ],
-      "review_mode": "standard",
       "incident_retries": 0,
-      "capture": {
+      "previous_explanation": {
         "revision": 2,
-        "chat_url": "https://chatgpt.com/c/6b0346b2-3320-83eb-9099-17874632997f",
-        "sha256": "ced6ab9c4712dc4d3c6299f62bd0829de5c06f360d016dabd9728c88c0b0d9fe",
-        "answer": "Osasuna — Victoria por 1-0 ante el Málaga con gol de Budimir\n\nHecho deportivo confirmado Causa predominante identificada con alta confianza\n\n22 de noviembre de 2026 · España · Deportes · Fútbol · LaLiga EA Sports\n\nESTADO_CAUSA: CONFIRMADA\n\nESTADO_X: NO_NECESARIO\n\nExplicación principal — apta para X\nWriting\n\nOsasuna vence 1-0 al Málaga en El Sadar gracias a un cabezazo de Ante Budimir en el minuto 20, en la jornada 13 de LaLiga.\n\n118 caracteres · Texto listo para X\n\nHashtags: #Osasuna #MálagaCF #Budimir #LaLiga\n\nHechos contrastados\n\nEl Club Atlético Osasuna ha disputado este domingo 22 de noviembre su encuentro de la jornada 13 de LaLiga EA Sports frente al Málaga CF, en el estadio El Sadar de Pamplona.\n\nResultado: Osasuna 1-0 Málaga.\n\nGoleador: Ante Budimir, minuto 20.\n\nJugada: remate de cabeza tras un centro de Valentin Rosier.\n\nCompetición: Primera División española, temporada 2026/27.\n\nConfirmación: el resultado aparece como definitivo en Sky Sports y está respaldado por el marcador y la narración oficial de LaLiga. \nLALIGA\n+1\n\n¿Por qué es tendencia?\n\nEl partido frente al Málaga constituye una explicación sólida y temporalmente coherente para la aparición de «Osasuna» entre las tendencias españolas.\n\nLa coincidencia del encuentro, el gol de Budimir y el resultado favorable proporciona un motivo deportivo predominante. No se han encontrado indicios que justifiquen atribuir la tendencia a una polémica u otro acontecimiento distinto.\n\nLímite de verificación: las fuentes confirman el hecho deportivo, pero no proporcionan estadísticas históricas de X que permitan demostrar qué volumen exacto de publicaciones provocó la entrada del término en tendencias. Tampoco se ha verificado independientemente su posición en el listado español.\n\nLa consulta de publicaciones individuales de X no ha sido necesaria para identificar el acontecimiento predominante.\n\nFuentes\n\nLaLiga — Osasuna contra Málaga, marcador y narración oficial. Resultado, goleador y descripción de la jugada. \nLALIGA\n\nCA Osasuna — Ficha oficial del encuentro. Fecha, estadio, equipos y gol de Budimir. \nOsasuna\n\nSky Sports — Osasuna 1-0 Málaga. Confirmación independiente del marcador final. \n22.11.2026\n\nEuropa Press — Seguimiento del partido. Cobertura publicada el 22 de noviembre de 2026. \neuropapress.es\n\nRemate suave: Budimir puso el gol y Osasuna, los tres puntos.\n\nConclusión editorial: el triunfo ante el Málaga es el motivo predominante razonablemente acreditado. La atribución a la conversación deportiva es sólida, aunque no equivale a una confirmación estadística del funcionamiento de las tendencias de X.\n\nFicha informativa. Sin publicación automática.",
-        "verified_complete": true,
-        "editorial_validated": false,
-        "captured_at": "2026-11-22T19:46:33.271361+00:00",
-        "image": {
-          "sha256": "4eaa7b7dd2588bca42c0057aa13f7620f5e56c7cbf0a2218e20abbb3e838ad1d",
-          "path": "v2/ttendencias/generated-images/trv2-b96bf810341ffde7ea3531b8-r2-4eaa7b7dd2588bca42c0057a.png",
-          "mime": "image/png",
-          "revision": 2,
-          "backend": "github_v1_style",
-          "command_id": "v2-img-trv2-b96bf810341ffde7ea3531b8-r2-a1-54f5d6ef1c0f375d8fcce536",
-          "attempt": 1,
-          "status": "saved",
-          "image_chat_url": "https://chatgpt.com/c/6b03470f-ff9c-83ed-9c93-8f45111beb88"
-        }
-      },
-      "image_retry_summary": {
-        "revision": 2,
-        "editorial_sha256": "ced6ab9c4712dc4d3c6299f62bd0829de5c06f360d016dabd9728c88c0b0d9fe",
-        "state": "saved",
-        "send_attempts": 1,
-        "send_limit": 3,
-        "pre_send_failures": 0,
-        "pre_send_limit": 3
+        "status": "captured_review",
+        "completed_at": "2026-11-22T19:46:33.271361+00:00",
+        "text": "Osasuna — Victoria por 1-0 ante el Málaga con gol de Budimir\n\nHecho deportivo confirmado Causa predominante identificada con alta confianza\n\n22 de noviembre de 2026 · España · Deportes · Fútbol · LaLiga EA Sports\n\nESTADO_CAUSA: CONFIRMADA\n\nESTADO_X: NO_NECESARIO\n\nExplicación principal — apta para X\nWriting\n\nOsasuna vence 1-0 al Málaga en El Sadar gracias a un cabezazo de Ante Budimir en el minuto 20, en la jornada 13 de LaLiga.\n\n118 caracteres · Texto listo para X\n\nHashtags: #Osasuna #MálagaCF #Budimir #LaLiga\n\nHechos contrastados\n\nEl Club Atlético Osasuna ha disputado este domingo 22 de noviembre su encuentro de la jornada 13 de LaLiga EA Sports frente al Málaga CF, en el estadio El Sadar de Pamplona.\n\nResultado: Osasuna 1-0 Málaga.\n\nGoleador: Ante Budimir, minuto 20.\n\nJugada: remate de cabeza tras un centro de Valentin Rosier.\n\nCompetición: Primera División española, temporada 2026/27.\n\nConfirmación: el resultado aparece como definitivo en Sky Sports y está respaldado por el marcador y la narración oficial de LaLiga. \nLALIGA\n+1\n\n¿Por qué es tendencia?\n\nEl partido frente al Málaga constituye una explicación sólida y temporalmente coherente para la aparición de «Osasuna» entre las tendencias españolas.\n\nLa coincidencia del encuentro, el gol de Budimir y el resultado favorable proporciona un motivo deportivo predominante. No se han encontrado indicios que justifiquen atribuir la tendencia a una polémica u otro acontecimiento distinto.\n\nLímite de verificación: las fuentes confirman el hecho deportivo, pero no proporcionan estadísticas históricas de X que permitan demostrar qué volumen exacto de publicaciones provocó la entrada del término en tendencias. Tampoco se ha verificado independientemente su posición en el listado español.\n\nLa consulta de publicaciones individuales de X no ha sido necesaria para identificar el acontecimiento predominante.\n\nFuentes\n\nLaLiga — Osasuna contra Málaga, marcador y narración oficial. Resultado, goleador y descripción de la jugada. \nLALIGA\n\nCA Osasuna — Ficha oficial del encuentro. Fecha, estadio, equipos y gol de Budimir. \nOsasuna\n\nSky Sports — Osasuna 1-0 Málaga. Confirmación independiente del marcador final. \n22.11.2026\n\nEuropa Press — Seguimiento del partido. Cobertura publicada el 22 de noviembre de 2026. \neuropapress.es\n\nRemate suave: Budimir puso el gol y Osasuna, los tres puntos.\n\nConclusión editorial: el triunfo ante el Málaga es el motivo predominante razonablemente acreditado. La atribución a la conversación deportiva es sólida, aunque no equivale a una confirmación estadística del funcionamiento de las tendencias de X.\n\nFicha informativa. Sin publicación automática."
       }
     },
     "trv2-4bea1f654aeb4b93e2a3e037": {
@@ -51775,55 +51740,19 @@
     "trv2-77d3580c2897ff196638ce0a": {
       "trend_id": "trv2-77d3580c2897ff196638ce0a",
       "name": "Mema",
-      "revision": 2,
-      "status": "captured_review",
-      "reason": "user_reexplanation",
-      "episode_token": "444c12ebd5f1cae4",
-      "requested_at": "2026-11-27T06:24:56.701236+00:00",
-      "updated_at": "2026-11-27T07:12:51.737187+00:00",
-      "attempts": 1,
-      "review_mode": "x",
-      "review_hints": "Por los insultos a Mónica García cuando área a Feijóo el usted calladita.",
+      "revision": 3,
+      "status": "review_pending",
+      "reason": "stale_reentry_48h",
+      "episode_token": "3e7a4ecf3e90215a",
+      "requested_at": "2026-11-29T13:03:09.812525+00:00",
+      "updated_at": "2026-11-29T13:03:09.812525+00:00",
+      "attempts": 0,
       "incident_retries": 0,
-      "capture": {
+      "previous_explanation": {
         "revision": 2,
-        "chat_url": "https://chatgpt.com/c/6b0922b4-78d4-83ed-944d-b51ecc200bc0",
-        "sha256": "8ce732e0bd68ee94a3212875f671cfda33bad98e04baf5ad7e5a4b43a67c136e",
-        "answer": "Mema\n\n27 de noviembre de 2026 · España\n\nCategoría: Política nacional / Debate electoral / Redes sociales.\n\nESTADO_CAUSA: NO_CONFIRMADA\nESTADO_X: CONSULTADO\n\nExplicación principal para X\nWriting\n\nMema podría ser tendencia por los comentarios despectivos hacia Mónica García tras criticar el «usted, calladita» de Feijóo a Ada Colau.\n\nHashtags: #Mema #MónicaGarcía #Feijóo #DebateElectoral\n\nRemate: El debate termina, la polémica continúa.\n\nInvestigación y contraste\n\nPresencia de la tendencia: acreditada por GetDayTrends y Snaplytics, que sitúan «Mema» entre las tendencias españolas del 27 de noviembre. \nsnaplytics.io\n+1\n\nOrigen de la polémica: durante el debate electoral del 26 de noviembre, Feijóo reprochó a Ada Colau haber permanecido «calladita» respecto a la gestión de la dana. Mónica García criticó posteriormente esas palabras. \nRTVE.es\n+1\n\nReacciones en X: se han localizado publicaciones y respuestas que emplean expresamente «Mema» como calificativo despectivo contra la ministra, vinculándolo directamente con su reacción al debate. \nteapawt\n+1\n\nAntecedentes: el apodo despectivo está documentado desde hace varios años y deriva de la presentación de García como médica y madre. \nEL PAÍS\n+1\n\nPublicaciones de X revisadas\n\nMónica García — 27/11/2026, 00:28 CET. Critica las palabras de Feijóo. En las respuestas aparecen insultos y cuestionamientos de su interpretación.\n\nhttps://x.com/Monica_Garcia_G/status/2126095714853765513\n\nSonia Lalanda — 27/11/2026, 01:12 CET. Utiliza expresamente «MeMa» al citar la publicación de García.\n\nhttps://x.com/slalanda/status/2126106814299131938\n\nLimitación de acceso: X devuelve un error 403 en el acceso directo. Las publicaciones y sus respuestas se han leído mediante Nitter y el archivo electoral Dicen29N. Existe una vinculación temática documentada, aunque no puede determinarse su peso sobre el conjunto de la tendencia.\n\nFuentes\n\nRTVE — Grabación del intercambio durante el debate: https://www.rtve.es/play/videos/especiales-informativos/calladita-choque-colau-feijoo-gestion-pp-crisis-dana-cargo-publico-mazon/17333083/\n\nEFE — Reacción posterior de Feijóo: https://efe.com/espana/2026-11-27/feijoo-dice-retira-termino-calladita/\n\nDicen29N — Publicación de Mónica García: https://dicen29n.com/d/107036\n\nNitter — Publicación y conversación: https://www.nitter.cf/Monica_Garcia_G/status/2126095714853765513\n\nNitter — Reacción con el término literal: https://www.nitter.cf/slalanda/status/2126106814299131938\n\nGetDayTrends — Tendencias españolas: https://getdaytrends.com/es/spain/\n\nConclusión editorial: hipótesis sólidamente respaldada por publicaciones recientes y hechos contrastados, sin confirmación definitiva de la causa predominante.\n\nNo se ha publicado contenido ni modificado GitHub.",
-        "verified_complete": true,
-        "editorial_validated": false,
-        "captured_at": "2026-11-27T06:26:33.495074+00:00",
-        "image": {
-          "sha256": "8c3f379086d26e165856c6b75454df73e3ed7507108c851d09a2b9aae796dd47",
-          "path": "v2/ttendencias/generated-images/trv2-77d3580c2897ff196638ce0a-r2-8c3f379086d26e165856c6b7.png",
-          "mime": "image/png",
-          "revision": 2,
-          "backend": "github_v1_style",
-          "command_id": "v2-img-trv2-77d3580c2897ff196638ce0a-r2-a2-0cbb0ec41b17a9aab8aff994",
-          "attempt": 2,
-          "status": "saved",
-          "image_chat_url": "https://chatgpt.com/c/6b092d52-942c-83ed-95a4-9be48074ad1f"
-        }
-      },
-      "image_incident": {
-        "project": "ttendencias-v2",
-        "trend_id": "trv2-77d3580c2897ff196638ce0a",
-        "revision": 2,
-        "editorial_sha256": "8ce732e0bd68ee94a3212875f671cfda33bad98e04baf5ad7e5a4b43a67c136e",
-        "command_id": "v2-img-trv2-77d3580c2897ff196638ce0a-r2-a1-453b12839ecb295943d2a044",
-        "at": "2026-11-27T07:07:37.981513+00:00",
-        "code": "V2_IMAGE_GITHUB_CONFLICT_NO_REPLAY",
-        "detail_safe": "El guardado coincidió con otro cambio y necesita revisión.",
-        "retry_mode": "manual_only"
-      },
-      "image_retry_summary": {
-        "revision": 2,
-        "editorial_sha256": "8ce732e0bd68ee94a3212875f671cfda33bad98e04baf5ad7e5a4b43a67c136e",
-        "state": "saved",
-        "send_attempts": 2,
-        "send_limit": 3,
-        "pre_send_failures": 0,
-        "pre_send_limit": 3
+        "status": "captured_review",
+        "completed_at": "2026-11-27T06:26:33.495074+00:00",
+        "text": "Mema\n\n27 de noviembre de 2026 · España\n\nCategoría: Política nacional / Debate electoral / Redes sociales.\n\nESTADO_CAUSA: NO_CONFIRMADA\nESTADO_X: CONSULTADO\n\nExplicación principal para X\nWriting\n\nMema podría ser tendencia por los comentarios despectivos hacia Mónica García tras criticar el «usted, calladita» de Feijóo a Ada Colau.\n\nHashtags: #Mema #MónicaGarcía #Feijóo #DebateElectoral\n\nRemate: El debate termina, la polémica continúa.\n\nInvestigación y contraste\n\nPresencia de la tendencia: acreditada por GetDayTrends y Snaplytics, que sitúan «Mema» entre las tendencias españolas del 27 de noviembre. \nsnaplytics.io\n+1\n\nOrigen de la polémica: durante el debate electoral del 26 de noviembre, Feijóo reprochó a Ada Colau haber permanecido «calladita» respecto a la gestión de la dana. Mónica García criticó posteriormente esas palabras. \nRTVE.es\n+1\n\nReacciones en X: se han localizado publicaciones y respuestas que emplean expresamente «Mema» como calificativo despectivo contra la ministra, vinculándolo directamente con su reacción al debate. \nteapawt\n+1\n\nAntecedentes: el apodo despectivo está documentado desde hace varios años y deriva de la presentación de García como médica y madre. \nEL PAÍS\n+1\n\nPublicaciones de X revisadas\n\nMónica García — 27/11/2026, 00:28 CET. Critica las palabras de Feijóo. En las respuestas aparecen insultos y cuestionamientos de su interpretación.\n\nhttps://x.com/Monica_Garcia_G/status/2126095714853765513\n\nSonia Lalanda — 27/11/2026, 01:12 CET. Utiliza expresamente «MeMa» al citar la publicación de García.\n\nhttps://x.com/slalanda/status/2126106814299131938\n\nLimitación de acceso: X devuelve un error 403 en el acceso directo. Las publicaciones y sus respuestas se han leído mediante Nitter y el archivo electoral Dicen29N. Existe una vinculación temática documentada, aunque no puede determinarse su peso sobre el conjunto de la tendencia.\n\nFuentes\n\nRTVE — Grabación del intercambio durante el debate: https://www.rtve.es/play/videos/especiales-informativos/calladita-choque-colau-feijoo-gestion-pp-crisis-dana-cargo-publico-mazon/17333083/\n\nEFE — Reacción posterior de Feijóo: https://efe.com/espana/2026-11-27/feijoo-dice-retira-termino-calladita/\n\nDicen29N — Publicación de Mónica García: https://dicen29n.com/d/107036\n\nNitter — Publicación y conversación: https://www.nitter.cf/Monica_Garcia_G/status/2126095714853765513\n\nNitter — Reacción con el término literal: https://www.nitter.cf/slalanda/status/2126106814299131938\n\nGetDayTrends — Tendencias españolas: https://getdaytrends.com/es/spain/\n\nConclusión editorial: hipótesis sólidamente respaldada por publicaciones recientes y hechos contrastados, sin confirmación definitiva de la causa predominante.\n\nNo se ha publicado contenido ni modificado GitHub."
       }
     },
     "trv2-435d7d50477462b109a16d61": {
@@ -57117,9 +57046,97 @@
         "pre_send_failures": 0,
         "pre_send_limit": 3
       }
+    },
+    "trv2-3c65f1fc0ee18b814f6e91f6": {
+      "trend_id": "trv2-3c65f1fc0ee18b814f6e91f6",
+      "name": "Muchísima",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "2a3004b1069e24ac",
+      "requested_at": "2026-11-29T13:03:09.812525+00:00",
+      "updated_at": "2026-11-29T13:03:09.812525+00:00",
+      "previous_explanation": null
+    },
+    "trv2-54dfeac77162a05d4a84cc9a": {
+      "trend_id": "trv2-54dfeac77162a05d4a84cc9a",
+      "name": "Frimpong",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "a97e48f8c75a1042",
+      "requested_at": "2026-11-29T13:03:09.812525+00:00",
+      "updated_at": "2026-11-29T13:03:09.812525+00:00",
+      "previous_explanation": null
+    },
+    "trv2-3a25ab68c87da145f1981779": {
+      "trend_id": "trv2-3a25ab68c87da145f1981779",
+      "name": "VOXtado",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "010cd6fc668b0a3b",
+      "requested_at": "2026-11-29T13:03:09.812525+00:00",
+      "updated_at": "2026-11-29T13:03:09.812525+00:00",
+      "previous_explanation": null
+    },
+    "trv2-519af0a4179dfbcf76dd0235": {
+      "trend_id": "trv2-519af0a4179dfbcf76dd0235",
+      "name": "Umineko",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "a4afd47cb27f8e6b",
+      "requested_at": "2026-11-29T13:03:09.812525+00:00",
+      "updated_at": "2026-11-29T13:03:09.812525+00:00",
+      "previous_explanation": null
+    },
+    "trv2-d061d64088cd1d6342b6f724": {
+      "trend_id": "trv2-d061d64088cd1d6342b6f724",
+      "name": "Everton",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "2d7ff0cd5fd4a6ef",
+      "requested_at": "2026-11-29T13:03:09.812525+00:00",
+      "updated_at": "2026-11-29T13:03:09.812525+00:00",
+      "previous_explanation": null
+    },
+    "trv2-f8daf01834b9d2859879d633": {
+      "trend_id": "trv2-f8daf01834b9d2859879d633",
+      "name": "#YoNoVoto",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "25a9cd88e9d4e1e3",
+      "requested_at": "2026-11-29T13:03:09.812525+00:00",
+      "updated_at": "2026-11-29T13:03:09.812525+00:00",
+      "previous_explanation": null
+    },
+    "trv2-8a1815ae1be2128332a19e2f": {
+      "trend_id": "trv2-8a1815ae1be2128332a19e2f",
+      "name": "Jorge Sanz",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "41f257083ebac76d",
+      "requested_at": "2026-11-29T13:03:09.812525+00:00",
+      "updated_at": "2026-11-29T13:03:09.812525+00:00",
+      "previous_explanation": null
+    },
+    "trv2-19eccef3a37cb04836e436e8": {
+      "trend_id": "trv2-19eccef3a37cb04836e436e8",
+      "name": "Memoria",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "2715a0fb4e566aab",
+      "requested_at": "2026-11-29T13:03:09.812525+00:00",
+      "updated_at": "2026-11-29T13:03:09.812525+00:00",
+      "previous_explanation": null
     }
   },
-  "pending_count": 1348,
+  "pending_count": 1356,
   "pending_ids": [
     "trv2-22231fb59ca3c01a1a906e7a",
     "trv2-2597e98b6da6659ce2710a57",
@@ -57906,7 +57923,6 @@
     "trv2-fd209431b775937dc4fcdd1a",
     "trv2-a28b157763604656946bec95",
     "trv2-a377e03ac7a523fbdb6dcf67",
-    "trv2-b96bf810341ffde7ea3531b8",
     "trv2-6819bee37da521086bedaba1",
     "trv2-149143849a4698f980512817",
     "trv2-4bea1f654aeb4b93e2a3e037",
@@ -58290,7 +58306,6 @@
     "trv2-d8eeb4022437c69ae8114176",
     "trv2-e3c5e76b29a44b1e35c5c669",
     "trv2-104fad138a46638ef1905a44",
-    "trv2-77d3580c2897ff196638ce0a",
     "trv2-689f6c5ec9a75fbd78b636ac",
     "trv2-64e66aef1f062ef62739668d",
     "trv2-dc85f7c09f81283f93fea092",
@@ -58468,7 +58483,17 @@
     "trv2-7db83ffdbe50e929dca9f635",
     "trv2-fc92144fc648a7ea71ff5b59",
     "trv2-feea477aebf9a6e71f85e461",
-    "trv2-b67f3e47be3fc31e844a0d6e"
+    "trv2-b67f3e47be3fc31e844a0d6e",
+    "trv2-19eccef3a37cb04836e436e8",
+    "trv2-3a25ab68c87da145f1981779",
+    "trv2-3c65f1fc0ee18b814f6e91f6",
+    "trv2-519af0a4179dfbcf76dd0235",
+    "trv2-54dfeac77162a05d4a84cc9a",
+    "trv2-77d3580c2897ff196638ce0a",
+    "trv2-8a1815ae1be2128332a19e2f",
+    "trv2-b96bf810341ffde7ea3531b8",
+    "trv2-d061d64088cd1d6342b6f724",
+    "trv2-f8daf01834b9d2859879d633"
   ],
   "effects_enabled": false
 }
