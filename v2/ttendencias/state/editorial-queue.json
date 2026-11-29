@@ -59201,13 +59201,13 @@
       "trend_id": "trv2-933a3c9da679f6d2aa4bd4e2",
       "name": "#CopaDavis",
       "revision": 2,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "58bb68c0497134df",
       "requested_at": "2026-11-29T20:21:42.009942+00:00",
       "updated_at": "2026-11-29T20:21:42.009942+00:00",
       "previous_explanation": null,
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -59220,7 +59220,13 @@
           "archived_at": "2026-11-29T20:21:42.009942+00:00"
         }
       ],
-      "incident_retries": 1
+      "incident_retries": 1,
+      "lease": {
+        "token": "afa81e6dc3876444107e1d42a4589d10cfabda70e5115800",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-29T20:24:32.048691+00:00",
+        "expires_at": "2026-11-29T21:04:32.048691+00:00"
+      }
     },
     "trv2-f4af48885767313a5e65538c": {
       "trend_id": "trv2-f4af48885767313a5e65538c",
