@@ -59066,12 +59066,12 @@
       "trend_id": "trv2-e842b869378ec7f5c82fb555",
       "name": "Corea del Norte",
       "revision": 3,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "10215826603ef21e",
       "requested_at": "2026-11-29T20:29:07.331355+00:00",
       "updated_at": "2026-11-29T20:29:07.331355+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "review_mode": "x",
       "review_hints": "Dónde irse si gana la derecha",
       "incident_retries": 1,
@@ -59086,7 +59086,13 @@
           "incident_reason": "worker_or_capture_failed",
           "archived_at": "2026-11-29T20:29:07.331355+00:00"
         }
-      ]
+      ],
+      "lease": {
+        "token": "70c5a0b43ebd5caab54e32fec782414fc381bc7b98e48786",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-29T20:29:54.110983+00:00",
+        "expires_at": "2026-11-29T21:09:54.110983+00:00"
+      }
     },
     "trv2-e9c587d7db192d2cf35194f9": {
       "trend_id": "trv2-e9c587d7db192d2cf35194f9",
