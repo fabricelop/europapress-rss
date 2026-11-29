@@ -33487,26 +33487,32 @@
     "trv2-1ba5059701529a7de322ba51": {
       "trend_id": "trv2-1ba5059701529a7de322ba51",
       "name": "Carlos Martínez",
-      "revision": 2,
-      "status": "in_progress",
-      "reason": "stale_reentry_48h",
+      "revision": 3,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "3a67408b15fb2094",
-      "requested_at": "2026-11-28T23:46:44.536252+00:00",
-      "updated_at": "2026-11-28T23:46:44.536252+00:00",
+      "requested_at": "2026-11-29T00:31:17.291196+00:00",
+      "updated_at": "2026-11-29T00:31:17.291196+00:00",
       "previous_explanation": {
         "revision": 1,
         "status": "captured_review",
         "completed_at": "2026-11-21T21:14:19.848362+00:00",
         "text": "Carlos Martínez — Narrador del Real Madrid-Celta en el Santiago Bernabéu\n\nCausalidad probable, no confirmada Hecho deportivo contrastado\n\n21 de noviembre de 2026 · España · Deportes · Fútbol · LaLiga EA Sports · Jornada 13\n\nExplicación principal — apta para X\nWriting\n\nCarlos Martínez podría ser tendencia por narrar el Real Madrid-Celta de esta noche en Movistar Plus+. #RealMadrid #Celta #LaLiga\n\nContexto de la noticia\n\nEl periodista deportivo Carlos Martínez García, una de las voces habituales del fútbol español, está designado para narrar el encuentro entre el Real Madrid y el Celta de Vigo de este sábado 21 de noviembre.\n\nEl partido se disputa en el Santiago Bernabéu a las 21:00, dentro de la jornada 13 de LaLiga EA Sports.\n\nSegún la programación publicada el 19 de noviembre por AS, el equipo de retransmisión está formado por:\n\nCarlos Martínez: narración.\n\nÁlvaro Benito: comentarios.\n\nJulio Maldonado «Maldini»: análisis.\n\nRicardo Sierra: información a pie de campo.\n\nLa coincidencia entre el partido y la aparición del nombre entre las tendencias españolas constituye una explicación plausible de su popularidad. \nAS.com\n\nInvestigación y contraste\n\nIndicios encontrados\n\nRetransmisión confirmada. La programación de la jornada identifica expresamente a Carlos Martínez como integrante del equipo encargado del Real Madrid-Celta.\n\nCoincidencia temporal. El encuentro se celebra hoy, 21 de noviembre, a las 21:00.\n\nAntecedentes de conversación social. El narrador ha protagonizado comentarios y debates en redes durante anteriores retransmisiones del Real Madrid. Esos antecedentes no acreditan una polémica actual. \nAS.com\n+1\n\nOtras coincidencias del nombre\n\nTambién hay noticias actuales sobre Carlos Martínez, secretario general del PSOE de Castilla y León, relacionadas con actos políticos del 20 y 21 de noviembre.\n\nPor tanto, la coincidencia del nombre no permite identificar automáticamente a una sola persona. \nPSOE de Castilla y León\n+1\n\nComprobación de X\n\nSe buscaron referencias recientes relacionadas con Carlos Martínez, el Real Madrid y el Celta.\n\nSin embargo, el acceso directo a las conversaciones de X resultó bloqueado. No fue posible leer y verificar publicaciones recientes ni identificar comentarios concretos que expliquen la tendencia.\n\nNo hay pruebas suficientes para atribuirla a una declaración, polémica o incidente específico.\n\nFuentes\n\nAS — Sevilla, escenario de una cita apasionante — 19/11/2026. Programación y narradores del Real Madrid-Celta.\n\nRelevo — Comentaristas y narradores de la Champions 2026/27 — Contexto profesional del periodista.\n\nPSOE Castilla y León — Declaraciones de Carlos Martínez — 21/11/2026. Identificación de otra persona homónima con actividad informativa actual.\n\nTribuna Noticias — Carlos Martínez critica al PP — 20/11/2026.\n\nResultado editorial\n\nLa retransmisión del Real Madrid-Celta es la hipótesis deportiva mejor respaldada por las fuentes consultadas, pero no se ha demostrado que sea el motivo predominante de la tendencia.\n\nLa ficha puede utilizarse con esa atribución condicional, sin añadir supuestas polémicas ni declaraciones no verificadas.\n\nESTADO_CAUSA: NO_CONFIRMADA\n\nESTADO_X: INACCESIBLE"
       },
-      "attempts": 1,
-      "incident_retries": 0,
-      "lease": {
-        "token": "40368a8db9ee5a8bec1864a107d6e6e44cd35f13c5788b21",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-11-29T00:28:58.796332+00:00",
-        "expires_at": "2026-11-29T01:08:58.796332+00:00"
-      }
+      "attempts": 0,
+      "incident_retries": 1,
+      "previous_attempts": [
+        {
+          "revision": 2,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-11-29T00:28:58.796332+00:00",
+          "send_intent_at": null,
+          "incident_reason": "worker_or_capture_failed",
+          "archived_at": "2026-11-29T00:31:17.291196+00:00"
+        }
+      ]
     },
     "trv2-91c28e1b4eb765aa3f2c73b4": {
       "trend_id": "trv2-91c28e1b4eb765aa3f2c73b4",
@@ -56768,7 +56774,6 @@
     "trv2-d464f285afc430266200f5d7",
     "trv2-132e8775a2672452bf68cb64",
     "trv2-1a1c47a59de77624591d3131",
-    "trv2-1ba5059701529a7de322ba51",
     "trv2-26bc0447ddc8f6eee533cedc",
     "trv2-2904e4ec01c5557ac3838ff0",
     "trv2-31e8f7f43f3e5e5c10b4fc01",
@@ -56794,7 +56799,8 @@
     "trv2-74eec7c9adeb85dcc5a76268",
     "trv2-b9565a9b10a9b4bca1de7846",
     "trv2-cba282af64f6c99f569cd130",
-    "trv2-36665a62df81231f6e487567"
+    "trv2-36665a62df81231f6e487567",
+    "trv2-1ba5059701529a7de322ba51"
   ],
   "effects_enabled": false
 }
