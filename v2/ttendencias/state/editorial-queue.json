@@ -423,12 +423,12 @@
       "trend_id": "trv2-14b77990bcaab7d19d7c0f1b",
       "name": "España",
       "revision": 3,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "d32273b2bb838947",
       "requested_at": "2026-11-29T23:53:28.556557+00:00",
       "updated_at": "2026-11-29T23:53:28.556557+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "capture_recovery_reason": "message_sent_once_reply_not_captured",
       "incident_retries": 0,
       "image_incident": {
@@ -453,7 +453,13 @@
           "reason": "explicit_RE_reset"
         }
       ],
-      "review_mode": "standard"
+      "review_mode": "standard",
+      "lease": {
+        "token": "e376618f0dbbdf797279131be6b62daeb41d6f5ab690db37",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-29T23:54:15.317747+00:00",
+        "expires_at": "2026-11-30T00:34:15.317747+00:00"
+      }
     },
     "trv2-d9faecf8840614bc8a3dfdc8": {
       "trend_id": "trv2-d9faecf8840614bc8a3dfdc8",
