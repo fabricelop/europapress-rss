@@ -2,7 +2,7 @@
   "schema_version": 1,
   "step": "04_editorial_queue",
   "country": "ES",
-  "source_observed_at": "2026-11-29T13:48:15.071045+00:00",
+  "source_observed_at": "2026-11-29T14:04:08.895047+00:00",
   "items": {
     "trv2-dd5de9a892ab6b7007ef26b6": {
       "trend_id": "trv2-dd5de9a892ab6b7007ef26b6",
@@ -4493,13 +4493,13 @@
     "trv2-876beecc59c543665de75939": {
       "trend_id": "trv2-876beecc59c543665de75939",
       "name": "País Vasco",
-      "revision": 4,
-      "status": "captured_review",
-      "reason": "user_reexplanation",
-      "episode_token": "ef49ebb5aeb88691",
-      "requested_at": "2026-11-17T07:05:09.177873+00:00",
-      "updated_at": "2026-11-17T07:08:34.962685+00:00",
-      "attempts": 1,
+      "revision": 5,
+      "status": "review_pending",
+      "reason": "stale_reentry_48h",
+      "episode_token": "e94da0c6bb67f0bf",
+      "requested_at": "2026-11-29T14:04:08.895047+00:00",
+      "updated_at": "2026-11-29T14:04:08.895047+00:00",
+      "attempts": 0,
       "previous_attempts": [
         {
           "revision": 1,
@@ -4512,27 +4512,12 @@
           "archived_at": "2026-11-15T12:53:11.795395+00:00"
         }
       ],
-      "incident_retries": 1,
-      "review_mode": "x",
-      "review_hints": "Busca en x. Y di al principio podría ser en lugar de no esta verificada",
-      "capture": {
+      "incident_retries": 0,
+      "previous_explanation": {
         "revision": 4,
-        "chat_url": "https://chatgpt.com/c/6afbfced-359c-83ed-8e3b-12a524adfe37",
-        "sha256": "be5b15f42aeaae923ef82232f00e57e5d01ee0eedf4e182f3dccb779a6af78f7",
-        "answer": "País Vasco — La campaña electoral y las propuestas sobre Euskadi centran la actualidad\n\n17 de noviembre de 2026 · España · Política y actualidad vasca\n\nESTADO_CAUSA: NO_CONFIRMADA\n\nExplicación principal — apta para X\nWriting\n\nPaís Vasco podría ser tendencia por el debate electoral y la propuesta del PP sobre el voto de exiliados por ETA. #PaísVasco #Elecciones29N\n\nContexto y contraste\n\nLa actualidad política vasca del 16 de noviembre ofrece dos posibles explicaciones de la circulación del término:\n\nPropuesta del PP: Alberto Núñez Feijóo planteó una denominada «ley de nietos vasca» relacionada con los derechos electorales de personas exiliadas por el terrorismo de ETA y sus descendientes. La noticia fue recogida por Cadena SER y EL PAÍS. \nCadena SER\n+1\n\nDebate electoral: representantes del PNV, EH Bildu, PSOE, PP y Frente Amplio participaron en un debate organizado por EL PAÍS y la SER en Euskadi, en el contexto de las elecciones generales del 29 de noviembre. \nEl País\n\nLa coincidencia temporal hace plausible una explicación política, pero no permite determinar cuál de estos asuntos originó la tendencia.\n\nLa presencia reciente del término sí tiene respaldo externo: un registro de tendencias lo sitúa en el puesto 35 en España el 16 de noviembre, a las 06:00 UTC. Este dato no confirma su posición exacta el día 17. \nsnaplytics.io\n+1\n\nESTADO_X: INACCESIBLE\n\nComprobación de X\n\nSe intentó acceder a la búsqueda de publicaciones recientes con el término literal «País Vasco». X devolvió un error 403 (acceso prohibido). Las búsquedas externas de publicaciones sobre la propuesta electoral tampoco proporcionaron posts individuales verificables.\n\nPor tanto, no hay URLs canónicas de publicaciones que puedan citarse como efectivamente consultadas. La hipótesis política procede de noticias contrastadas, no de conversaciones observadas en X.\n\nFuentes\n\nCadena SER — Propuesta de Feijóo, 16/11/2026\n\nEL PAÍS — Debate electoral vasco, 16/11/2026\n\nSnaplytics — Histórico de tendencias en España\n\nRTVE — Actualidad del País Vasco, 16/11/2026\n\nConclusión: La campaña electoral es una explicación plausible, especialmente por la propuesta del PP y el debate entre partidos. No hay elementos suficientes para atribuirle de forma concluyente el origen de la tendencia.\n\nRemate suave: Euskadi también entra en campaña.\n\nFicha apta para LISTAS. No autoriza publicación automática.",
-        "verified_complete": true,
-        "editorial_validated": false,
-        "captured_at": "2026-11-17T07:05:58.057099+00:00",
-        "image": {
-          "sha256": "575c7fa6acdb980d710b5b31590bbfda2b40b0c88d63bab5146d09601a9c8b78",
-          "path": "v2/ttendencias/generated-images/trv2-876beecc59c543665de75939-r4-575c7fa6acdb980d710b5b31.png",
-          "mime": "image/png",
-          "revision": 4,
-          "backend": "github_v1_style",
-          "command_id": "v2-img-trv2-876beecc59c543665de75939-r4-a1-d5e5e8b91f9c7b81bb906a13",
-          "status": "saved",
-          "image_chat_url": "https://chatgpt.com/c/6afbfd3d-2604-83eb-ac03-bca9ea629ce0"
-        }
+        "status": "captured_review",
+        "completed_at": "2026-11-17T07:05:58.057099+00:00",
+        "text": "País Vasco — La campaña electoral y las propuestas sobre Euskadi centran la actualidad\n\n17 de noviembre de 2026 · España · Política y actualidad vasca\n\nESTADO_CAUSA: NO_CONFIRMADA\n\nExplicación principal — apta para X\nWriting\n\nPaís Vasco podría ser tendencia por el debate electoral y la propuesta del PP sobre el voto de exiliados por ETA. #PaísVasco #Elecciones29N\n\nContexto y contraste\n\nLa actualidad política vasca del 16 de noviembre ofrece dos posibles explicaciones de la circulación del término:\n\nPropuesta del PP: Alberto Núñez Feijóo planteó una denominada «ley de nietos vasca» relacionada con los derechos electorales de personas exiliadas por el terrorismo de ETA y sus descendientes. La noticia fue recogida por Cadena SER y EL PAÍS. \nCadena SER\n+1\n\nDebate electoral: representantes del PNV, EH Bildu, PSOE, PP y Frente Amplio participaron en un debate organizado por EL PAÍS y la SER en Euskadi, en el contexto de las elecciones generales del 29 de noviembre. \nEl País\n\nLa coincidencia temporal hace plausible una explicación política, pero no permite determinar cuál de estos asuntos originó la tendencia.\n\nLa presencia reciente del término sí tiene respaldo externo: un registro de tendencias lo sitúa en el puesto 35 en España el 16 de noviembre, a las 06:00 UTC. Este dato no confirma su posición exacta el día 17. \nsnaplytics.io\n+1\n\nESTADO_X: INACCESIBLE\n\nComprobación de X\n\nSe intentó acceder a la búsqueda de publicaciones recientes con el término literal «País Vasco». X devolvió un error 403 (acceso prohibido). Las búsquedas externas de publicaciones sobre la propuesta electoral tampoco proporcionaron posts individuales verificables.\n\nPor tanto, no hay URLs canónicas de publicaciones que puedan citarse como efectivamente consultadas. La hipótesis política procede de noticias contrastadas, no de conversaciones observadas en X.\n\nFuentes\n\nCadena SER — Propuesta de Feijóo, 16/11/2026\n\nEL PAÍS — Debate electoral vasco, 16/11/2026\n\nSnaplytics — Histórico de tendencias en España\n\nRTVE — Actualidad del País Vasco, 16/11/2026\n\nConclusión: La campaña electoral es una explicación plausible, especialmente por la propuesta del PP y el debate entre partidos. No hay elementos suficientes para atribuirle de forma concluyente el origen de la tendencia.\n\nRemate suave: Euskadi también entra en campaña.\n\nFicha apta para LISTAS. No autoriza publicación automática."
       }
     },
     "trv2-61c0694b4d5ab42ee2c92000": {
@@ -4824,33 +4809,20 @@
     "trv2-752251c9c00a1e3c19954066": {
       "trend_id": "trv2-752251c9c00a1e3c19954066",
       "name": "Euskadi",
-      "revision": 1,
-      "status": "captured_review",
-      "reason": "first_explanation",
-      "episode_token": "e1dc09c96f7830bd",
-      "requested_at": "2026-11-15T14:15:56.022126+00:00",
-      "updated_at": "2026-11-15T14:59:33.387188+00:00",
-      "previous_explanation": null,
-      "attempts": 1,
-      "capture": {
+      "revision": 2,
+      "status": "review_pending",
+      "reason": "stale_reentry_48h",
+      "episode_token": "2575427d039d92f9",
+      "requested_at": "2026-11-29T14:04:08.895047+00:00",
+      "updated_at": "2026-11-29T14:04:08.895047+00:00",
+      "previous_explanation": {
         "revision": 1,
-        "chat_url": "https://chatgpt.com/c/6af9c83c-e744-83ed-af81-b2804a5d1b75",
-        "sha256": "6d302feca9e81a3e59cfad58ccb9a75be8ddbfb8ec1eacf9d0ff19354bcae087",
-        "answer": "Causa predominante confirmada Solo LISTAS · Sin publicación automática\n\nTTActualidad V2 — Euskadi\n\n15 de noviembre de 2026 · Revisión 1\n\nIdentificador: trv2-752251c9c00a1e3c19954066\n\nESTADO_CAUSA: CONFIRMADA\n\nESTADO_X: NO_NECESARIO\n\nExplicación periodística\n\nEuskadi es tendencia, muy probablemente, por la victoria de la selección vasca de fútbol frente a Venezuela (1-0), disputada el sábado 14 de noviembre en San Mamés ante 40.041 espectadores. Mikel Jauregizar marcó el único gol del encuentro, celebrado en el marco del 90.º aniversario del primer Gobierno Vasco. La cita también estuvo marcada por la reivindicación de la oficialidad internacional de la selección vasca. \ndiariodenavarra.es\n+3\n\nLa coincidencia temporal y la cobertura deportiva respaldan esta explicación como motivo predominante probable, aunque no se dispone de datos directos de X que demuestren qué porcentaje de publicaciones impulsó el término.\n\nHashtags\n\n#Euskadi #EuskalSelekzioa #Venezuela #Jauregizar #SanMamés\n\nRemate\n\n🌶️ Euskadi ganó por la mínima y celebró por todo lo alto.\n\nFuentes contrastadas\n\nGobierno Vasco — Presentación oficial del encuentro, 29/10/2026. \nirekia.euskadi.eus\n\nEITB — Gol de Jauregizar y resultado, 14/11/2026. \nkirolakeitb.eus\n\nCadena SER — Crónica del partido, 14/11/2026. \nCadena SER\n\nNaiz — Reivindicación de la oficialidad, 15/11/2026. \nnaiz.eus\n\nEvaluación editorial\n\nHecho deportivo: confirmado por varias fuentes independientes.\n\nMotivo de la tendencia: explicación predominante razonablemente acreditada, sin prueba directa de causalidad en X.\n\nConsulta de X: no necesaria al identificarse un acontecimiento relevante y reciente suficientemente documentado.\n\nPresencia en el ranking: comunicada por el sistema TTActualidad V2, sin verificación independiente del puesto exacto.\n\nDestino: LISTAS. No autoriza publicación automática.",
-        "verified_complete": true,
-        "editorial_validated": false,
-        "captured_at": "2026-11-15T14:56:14.283007+00:00",
-        "image": {
-          "sha256": "f6b3f9fdb241db9efb4b619801619ccb0dd3c307eb8066e80e6cfcdc6b7be9c7",
-          "path": "v2/ttendencias/generated-images/trv2-752251c9c00a1e3c19954066-r1-f6b3f9fdb241db9efb4b6198.png",
-          "mime": "image/png",
-          "revision": 1,
-          "backend": "github_v1_style",
-          "command_id": "v2-img-trv2-752251c9c00a1e3c19954066-r1-a1-78fe569ee938ea38da1abcdf",
-          "status": "saved",
-          "image_chat_url": "https://chatgpt.com/c/6af9c899-4398-83eb-81ca-7ab34d960436"
-        }
-      }
+        "status": "captured_review",
+        "completed_at": "2026-11-15T14:56:14.283007+00:00",
+        "text": "Causa predominante confirmada Solo LISTAS · Sin publicación automática\n\nTTActualidad V2 — Euskadi\n\n15 de noviembre de 2026 · Revisión 1\n\nIdentificador: trv2-752251c9c00a1e3c19954066\n\nESTADO_CAUSA: CONFIRMADA\n\nESTADO_X: NO_NECESARIO\n\nExplicación periodística\n\nEuskadi es tendencia, muy probablemente, por la victoria de la selección vasca de fútbol frente a Venezuela (1-0), disputada el sábado 14 de noviembre en San Mamés ante 40.041 espectadores. Mikel Jauregizar marcó el único gol del encuentro, celebrado en el marco del 90.º aniversario del primer Gobierno Vasco. La cita también estuvo marcada por la reivindicación de la oficialidad internacional de la selección vasca. \ndiariodenavarra.es\n+3\n\nLa coincidencia temporal y la cobertura deportiva respaldan esta explicación como motivo predominante probable, aunque no se dispone de datos directos de X que demuestren qué porcentaje de publicaciones impulsó el término.\n\nHashtags\n\n#Euskadi #EuskalSelekzioa #Venezuela #Jauregizar #SanMamés\n\nRemate\n\n🌶️ Euskadi ganó por la mínima y celebró por todo lo alto.\n\nFuentes contrastadas\n\nGobierno Vasco — Presentación oficial del encuentro, 29/10/2026. \nirekia.euskadi.eus\n\nEITB — Gol de Jauregizar y resultado, 14/11/2026. \nkirolakeitb.eus\n\nCadena SER — Crónica del partido, 14/11/2026. \nCadena SER\n\nNaiz — Reivindicación de la oficialidad, 15/11/2026. \nnaiz.eus\n\nEvaluación editorial\n\nHecho deportivo: confirmado por varias fuentes independientes.\n\nMotivo de la tendencia: explicación predominante razonablemente acreditada, sin prueba directa de causalidad en X.\n\nConsulta de X: no necesaria al identificarse un acontecimiento relevante y reciente suficientemente documentado.\n\nPresencia en el ranking: comunicada por el sistema TTActualidad V2, sin verificación independiente del puesto exacto.\n\nDestino: LISTAS. No autoriza publicación automática."
+      },
+      "attempts": 0,
+      "incident_retries": 0
     },
     "trv2-a377e03ac7a523fbdb6dcf67": {
       "trend_id": "trv2-a377e03ac7a523fbdb6dcf67",
@@ -30173,45 +30145,20 @@
     "trv2-f2cb755a0c1129f71c7cb294": {
       "trend_id": "trv2-f2cb755a0c1129f71c7cb294",
       "name": "Marc",
-      "revision": 2,
-      "status": "captured_review",
-      "reason": "user_reexplanation",
-      "episode_token": "c828247e09a2dbb3",
-      "requested_at": "2026-11-21T15:48:13.043332+00:00",
-      "updated_at": "2026-11-21T15:52:40.398288+00:00",
-      "attempts": 1,
+      "revision": 3,
+      "status": "review_pending",
+      "reason": "stale_reentry_48h",
+      "episode_token": "980014a860405720",
+      "requested_at": "2026-11-29T14:04:08.895047+00:00",
+      "updated_at": "2026-11-29T14:04:08.895047+00:00",
+      "attempts": 0,
       "capture_recovery_reason": "captured_locally_needs_persist",
-      "review_mode": "x",
-      "review_hints": "Se ha caido y no gana el mundial hoy",
       "incident_retries": 0,
-      "capture": {
+      "previous_explanation": {
         "revision": 2,
-        "chat_url": "https://chatgpt.com/c/6b01bd78-3fa8-83eb-8bbb-19e7d97a10b8",
-        "sha256": "447ad1d23350514b1fb996e94de80e3266c073d18eb47d17fa00430a9c6b418a",
-        "answer": "Marc — Una caída aplaza el título mundial de Marc Márquez\n\nHecho deportivo confirmado Causalidad probable, no confirmada\n\n21 de noviembre de 2026 · España · Deportes · Motociclismo · MotoGP · GP de Portugal\n\nExplicación principal — apta para X\nWriting\n\nMarc Márquez se cae en el sprint de Portugal cuando rozaba su décimo título mundial. Se queda sin puntos y deberá esperar para coronarse. #MotoGP\n\nQué ha ocurrido\n\nMarc Márquez ha sufrido una caída este sábado, 21 de noviembre, durante la carrera al sprint del Gran Premio de Portugal de MotoGP, disputada en Portimão.\n\nEl piloto español de Ducati rodaba tercero cuando se fue al suelo a falta de aproximadamente dos vueltas para terminar. Esa posición le habría permitido proclamarse campeón mundial por décima vez, contando todas las categorías.\n\nLa caída tuvo tres consecuencias:\n\nMárquez no puntuó en la carrera al sprint.\n\nJorge Martín mantiene sus opciones matemáticas de disputar el campeonato.\n\nLa coronación queda aplazada, con una nueva oportunidad para Márquez en la carrera del domingo 22 de noviembre.\n\nMarco Bezzecchi ganó el sprint, seguido de Raúl Fernández y Álex Márquez. \n20minutos.es\n+2\n\nRelación con la tendencia «Marc»\n\nLa caída constituye una explicación especialmente sólida de la conversación deportiva sobre Marc Márquez durante la tarde del sábado.\n\nLa coincidencia temporal, el dramatismo del accidente y la posibilidad de conquistar el campeonato respaldan la hipótesis de que este episodio impulse la tendencia.\n\nSin embargo, no se ha podido verificar directamente que sea el motivo predominante de la aparición del término literal «Marc» entre las tendencias españolas de X.\n\nFuentes y contraste\n\nFuente\n\n\t\n\nFecha\n\n\t\n\nInformación contrastada\n\n\n\n\n20minutos\n\n\t\n\n21/11/2026\n\n\t\n\nCaída y aplazamiento del título\n\n\n\n\nAS\n\n\t\n\n21/11/2026\n\n\t\n\nCircunstancias del accidente\n\n\n\n\nInfobae\n\n\t\n\n21/11/2026\n\n\t\n\nConsecuencias para el campeonato\n\n\n\n\nMotoGP — fuente oficial\n\n\t\n\n09/11/2026\n\n\t\n\nSituación previa y opciones matemáticas de Márquez\n\nAS.com\n+3\nComprobación de X\n\nSe intentó consultar:\n\nLa búsqueda reciente de «Marc Marquez Portimao».\n\nLa cuenta oficial @MotoGP.\n\nPublicaciones relacionadas con la caída del 21 de noviembre.\n\nResultado: X devolvió errores de acceso (403 y acceso deshabilitado). Tampoco se localizaron publicaciones individuales actuales cuyo contenido y fecha pudieran verificarse directamente.\n\nPor tanto, no se facilitan enlaces canónicos de publicaciones supuestamente revisadas ni se atribuyen comentarios concretos a usuarios.\n\nDictamen editorial\n\nLa hipótesis informativa es consistente con un hecho deportivo relevante, reciente y contrastado por distintas fuentes.\n\nLa ficha puede utilizarse en LISTAS con la caída como asunto principal, manteniendo la distinción entre el acontecimiento confirmado y su posible relación con la tendencia.\n\nESTADO_CAUSA: NO_CONFIRMADA\n\nESTADO_X: INACCESIBLE\n\nFicha informativa. No autoriza publicación automática.",
-        "verified_complete": true,
-        "editorial_validated": false,
-        "captured_at": "2026-11-21T15:48:50.263722+00:00",
-        "image": {
-          "sha256": "d52b50d9fdb26ee926d303daf60653d283b3ebbc4092d969aa925c3a8b8a298f",
-          "path": "v2/ttendencias/generated-images/trv2-f2cb755a0c1129f71c7cb294-r2-d52b50d9fdb26ee926d303da.png",
-          "mime": "image/png",
-          "revision": 2,
-          "backend": "github_v1_style",
-          "command_id": "v2-img-trv2-f2cb755a0c1129f71c7cb294-r2-a1-7b3b9f381f7446476a509331",
-          "attempt": 1,
-          "status": "saved",
-          "image_chat_url": "https://chatgpt.com/c/6b01be02-97d8-83ed-ad1d-1557bce6d774"
-        }
-      },
-      "image_retry_summary": {
-        "revision": 2,
-        "editorial_sha256": "447ad1d23350514b1fb996e94de80e3266c073d18eb47d17fa00430a9c6b418a",
-        "state": "saved",
-        "send_attempts": 1,
-        "send_limit": 3,
-        "pre_send_failures": 0,
-        "pre_send_limit": 3
+        "status": "captured_review",
+        "completed_at": "2026-11-21T15:48:50.263722+00:00",
+        "text": "Marc — Una caída aplaza el título mundial de Marc Márquez\n\nHecho deportivo confirmado Causalidad probable, no confirmada\n\n21 de noviembre de 2026 · España · Deportes · Motociclismo · MotoGP · GP de Portugal\n\nExplicación principal — apta para X\nWriting\n\nMarc Márquez se cae en el sprint de Portugal cuando rozaba su décimo título mundial. Se queda sin puntos y deberá esperar para coronarse. #MotoGP\n\nQué ha ocurrido\n\nMarc Márquez ha sufrido una caída este sábado, 21 de noviembre, durante la carrera al sprint del Gran Premio de Portugal de MotoGP, disputada en Portimão.\n\nEl piloto español de Ducati rodaba tercero cuando se fue al suelo a falta de aproximadamente dos vueltas para terminar. Esa posición le habría permitido proclamarse campeón mundial por décima vez, contando todas las categorías.\n\nLa caída tuvo tres consecuencias:\n\nMárquez no puntuó en la carrera al sprint.\n\nJorge Martín mantiene sus opciones matemáticas de disputar el campeonato.\n\nLa coronación queda aplazada, con una nueva oportunidad para Márquez en la carrera del domingo 22 de noviembre.\n\nMarco Bezzecchi ganó el sprint, seguido de Raúl Fernández y Álex Márquez. \n20minutos.es\n+2\n\nRelación con la tendencia «Marc»\n\nLa caída constituye una explicación especialmente sólida de la conversación deportiva sobre Marc Márquez durante la tarde del sábado.\n\nLa coincidencia temporal, el dramatismo del accidente y la posibilidad de conquistar el campeonato respaldan la hipótesis de que este episodio impulse la tendencia.\n\nSin embargo, no se ha podido verificar directamente que sea el motivo predominante de la aparición del término literal «Marc» entre las tendencias españolas de X.\n\nFuentes y contraste\n\nFuente\n\n\t\n\nFecha\n\n\t\n\nInformación contrastada\n\n\n\n\n20minutos\n\n\t\n\n21/11/2026\n\n\t\n\nCaída y aplazamiento del título\n\n\n\n\nAS\n\n\t\n\n21/11/2026\n\n\t\n\nCircunstancias del accidente\n\n\n\n\nInfobae\n\n\t\n\n21/11/2026\n\n\t\n\nConsecuencias para el campeonato\n\n\n\n\nMotoGP — fuente oficial\n\n\t\n\n09/11/2026\n\n\t\n\nSituación previa y opciones matemáticas de Márquez\n\nAS.com\n+3\nComprobación de X\n\nSe intentó consultar:\n\nLa búsqueda reciente de «Marc Marquez Portimao».\n\nLa cuenta oficial @MotoGP.\n\nPublicaciones relacionadas con la caída del 21 de noviembre.\n\nResultado: X devolvió errores de acceso (403 y acceso deshabilitado). Tampoco se localizaron publicaciones individuales actuales cuyo contenido y fecha pudieran verificarse directamente.\n\nPor tanto, no se facilitan enlaces canónicos de publicaciones supuestamente revisadas ni se atribuyen comentarios concretos a usuarios.\n\nDictamen editorial\n\nLa hipótesis informativa es consistente con un hecho deportivo relevante, reciente y contrastado por distintas fuentes.\n\nLa ficha puede utilizarse en LISTAS con la caída como asunto principal, manteniendo la distinción entre el acontecimiento confirmado y su posible relación con la tendencia.\n\nESTADO_CAUSA: NO_CONFIRMADA\n\nESTADO_X: INACCESIBLE\n\nFicha informativa. No autoriza publicación automática."
       }
     },
     "trv2-04ec9b9baeb55b6ca96afb33": {
@@ -53203,43 +53150,20 @@
     "trv2-c10b7208108e5adb051dfd35": {
       "trend_id": "trv2-c10b7208108e5adb051dfd35",
       "name": "#valenciagp",
-      "revision": 1,
-      "status": "captured_review",
-      "reason": "first_explanation",
-      "episode_token": "45af85e9075f8e4f",
-      "requested_at": "2026-11-27T13:02:07.879481+00:00",
-      "updated_at": "2026-11-27T13:09:06.219656+00:00",
-      "previous_explanation": null,
-      "attempts": 1,
-      "capture": {
+      "revision": 2,
+      "status": "review_pending",
+      "reason": "stale_reentry_48h",
+      "episode_token": "64faa0920b982f46",
+      "requested_at": "2026-11-29T14:04:08.895047+00:00",
+      "updated_at": "2026-11-29T14:04:08.895047+00:00",
+      "previous_explanation": {
         "revision": 1,
-        "chat_url": "https://chatgpt.com/c/6b097fd3-83ec-83ed-9493-328b4da7a941",
-        "sha256": "d46947320d7c4e29a80773c9a8971142e8b0427ea7917708a17126252d4573fd",
-        "answer": "#valenciagp\n\n27 de noviembre de 2026 · España\n\nCategoría: Deportes / Motociclismo / MotoGP\n\nESTADO_CAUSA: CONFIRMADA\nESTADO_X: NO_NECESARIO\n\nExplicación principal para X\nWriting\n\nCheste acoge hoy los primeros entrenamientos del GP de Valencia, última cita del Mundial de MotoGP y escenario de la despedida de Marc Márquez.\n\nHashtags: #ValenciaGP #MotoGP #MarcMárquez #Cheste\n\nRemate: Un fin de semana para la historia del motociclismo.\n\nInvestigación y fuentes\n\nEl Gran Premio de la Comunitat Valenciana se celebra del 27 al 29 de noviembre de 2026. La jornada inaugural coincide con el anuncio de la retirada de Marc Márquez tras conquistar su décimo título mundial. Ambos acontecimientos respaldan el interés informativo de la etiqueta. \nDiario AS\n+2\n\nTurismo de la Comunitat Valenciana: confirmación oficial de las fechas del Gran Premio. https://www.comunitatvalenciana.com/es/valencia/cheste/eventos/mundial-de-motogp\n\nMotorbike Magazine (27/11/2026): horarios de los primeros entrenamientos. https://www.motorbikemag.es/horario-motogp-hoy-entrenamientos-cheste-gp-valencia-2026/\n\nMundo Deportivo (27/11/2026): último Gran Premio de Marc Márquez antes de su retirada. https://www.mundodeportivo.com/horarios/motociclismo/20261126/1004256021/motogp-horario-canal-ver-tv-gran-premio-valencia-motociclismo.html\n\nLímite de verificación: el acontecimiento está acreditado mediante fuentes independientes, aunque no se ha comprobado directamente el volumen ni la posición de la etiqueta en X.",
-        "verified_complete": true,
-        "editorial_validated": false,
-        "captured_at": "2026-11-27T13:03:58.999353+00:00",
-        "image": {
-          "sha256": "90e56e77b340391cce74e7cb31f4bfa3955f71688a5267eca22530f6a1f12836",
-          "path": "v2/ttendencias/generated-images/trv2-c10b7208108e5adb051dfd35-r1-90e56e77b340391cce74e7cb.png",
-          "mime": "image/png",
-          "revision": 1,
-          "backend": "github_v1_style",
-          "command_id": "v2-img-trv2-c10b7208108e5adb051dfd35-r1-a1-02f095aa276550cce96373fa",
-          "attempt": 1,
-          "status": "saved",
-          "image_chat_url": "https://chatgpt.com/c/6b09809d-3fc0-83ed-8f9e-63d040aacafb"
-        }
+        "status": "captured_review",
+        "completed_at": "2026-11-27T13:03:58.999353+00:00",
+        "text": "#valenciagp\n\n27 de noviembre de 2026 · España\n\nCategoría: Deportes / Motociclismo / MotoGP\n\nESTADO_CAUSA: CONFIRMADA\nESTADO_X: NO_NECESARIO\n\nExplicación principal para X\nWriting\n\nCheste acoge hoy los primeros entrenamientos del GP de Valencia, última cita del Mundial de MotoGP y escenario de la despedida de Marc Márquez.\n\nHashtags: #ValenciaGP #MotoGP #MarcMárquez #Cheste\n\nRemate: Un fin de semana para la historia del motociclismo.\n\nInvestigación y fuentes\n\nEl Gran Premio de la Comunitat Valenciana se celebra del 27 al 29 de noviembre de 2026. La jornada inaugural coincide con el anuncio de la retirada de Marc Márquez tras conquistar su décimo título mundial. Ambos acontecimientos respaldan el interés informativo de la etiqueta. \nDiario AS\n+2\n\nTurismo de la Comunitat Valenciana: confirmación oficial de las fechas del Gran Premio. https://www.comunitatvalenciana.com/es/valencia/cheste/eventos/mundial-de-motogp\n\nMotorbike Magazine (27/11/2026): horarios de los primeros entrenamientos. https://www.motorbikemag.es/horario-motogp-hoy-entrenamientos-cheste-gp-valencia-2026/\n\nMundo Deportivo (27/11/2026): último Gran Premio de Marc Márquez antes de su retirada. https://www.mundodeportivo.com/horarios/motociclismo/20261126/1004256021/motogp-horario-canal-ver-tv-gran-premio-valencia-motociclismo.html\n\nLímite de verificación: el acontecimiento está acreditado mediante fuentes independientes, aunque no se ha comprobado directamente el volumen ni la posición de la etiqueta en X."
       },
-      "image_retry_summary": {
-        "revision": 1,
-        "editorial_sha256": "d46947320d7c4e29a80773c9a8971142e8b0427ea7917708a17126252d4573fd",
-        "state": "saved",
-        "send_attempts": 1,
-        "send_limit": 3,
-        "pre_send_failures": 0,
-        "pre_send_limit": 3
-      }
+      "attempts": 0,
+      "incident_retries": 0
     },
     "trv2-f25d9348ee5a400632c071a7": {
       "trend_id": "trv2-f25d9348ee5a400632c071a7",
@@ -57423,9 +57347,75 @@
         "pre_send_failures": 0,
         "pre_send_limit": 3
       }
+    },
+    "trv2-1f79d43ec0983820a4dd0f92": {
+      "trend_id": "trv2-1f79d43ec0983820a4dd0f92",
+      "name": "Mestalla",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "38faa47e6a5c44fb",
+      "requested_at": "2026-11-29T14:04:08.895047+00:00",
+      "updated_at": "2026-11-29T14:04:08.895047+00:00",
+      "previous_explanation": null
+    },
+    "trv2-d97451de90e150475c6b9292": {
+      "trend_id": "trv2-d97451de90e150475c6b9292",
+      "name": "#29NLaSéptima",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "311db94477c60444",
+      "requested_at": "2026-11-29T14:04:08.895047+00:00",
+      "updated_at": "2026-11-29T14:04:08.895047+00:00",
+      "previous_explanation": null
+    },
+    "trv2-2367357b93f36c484205c13b": {
+      "trend_id": "trv2-2367357b93f36c484205c13b",
+      "name": "Colas",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "b61e2033cc942db8",
+      "requested_at": "2026-11-29T14:04:08.895047+00:00",
+      "updated_at": "2026-11-29T14:04:08.895047+00:00",
+      "previous_explanation": null
+    },
+    "trv2-d4f35a6732621bde401edc9c": {
+      "trend_id": "trv2-d4f35a6732621bde401edc9c",
+      "name": "Arriba España",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "1ccbb4edc1b399b4",
+      "requested_at": "2026-11-29T14:04:08.895047+00:00",
+      "updated_at": "2026-11-29T14:04:08.895047+00:00",
+      "previous_explanation": null
+    },
+    "trv2-b4452e8004c032f6a849e498": {
+      "trend_id": "trv2-b4452e8004c032f6a849e498",
+      "name": "Cierra",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "2ab913e113492521",
+      "requested_at": "2026-11-29T14:04:08.895047+00:00",
+      "updated_at": "2026-11-29T14:04:08.895047+00:00",
+      "previous_explanation": null
+    },
+    "trv2-8c90d71a9e77651a6efd02bd": {
+      "trend_id": "trv2-8c90d71a9e77651a6efd02bd",
+      "name": "PACMA",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "d0641744ef467c2e",
+      "requested_at": "2026-11-29T14:04:08.895047+00:00",
+      "updated_at": "2026-11-29T14:04:08.895047+00:00",
+      "previous_explanation": null
     }
   },
-  "pending_count": 1356,
+  "pending_count": 1362,
   "pending_ids": [
     "trv2-22231fb59ca3c01a1a906e7a",
     "trv2-2597e98b6da6659ce2710a57",
@@ -57571,7 +57561,6 @@
     "trv2-da25d1159d863693de122c68",
     "trv2-54fe15812937b468a3f6ed19",
     "trv2-5cb487e30fa8c214bf72b4e0",
-    "trv2-752251c9c00a1e3c19954066",
     "trv2-7691700966206214e73b24a6",
     "trv2-c76778dd86f624c5db3ea57b",
     "trv2-d20d15278daa59696d78c926",
@@ -57750,7 +57739,6 @@
     "trv2-5107b533c15ae84e9ca55fe8",
     "trv2-b2d379485fbaea7d4163359b",
     "trv2-e4ff0e4f46a58ccc610395b4",
-    "trv2-876beecc59c543665de75939",
     "trv2-aa95c3b3492d3c8d8b44eceb",
     "trv2-7eb4076b8caa411c45539050",
     "trv2-6c39d8f5b35232c2337a514d",
@@ -58083,7 +58071,6 @@
     "trv2-04ec9b9baeb55b6ca96afb33",
     "trv2-058750e68f4c1a04d4d78bc0",
     "trv2-fa5a64d433ec5a0239bbffd8",
-    "trv2-f2cb755a0c1129f71c7cb294",
     "trv2-da4f18766607b8191c52c2c0",
     "trv2-2cb05de5ba33a8c8a317db92",
     "trv2-84ff2565d690c6f3168047c2",
@@ -58626,7 +58613,6 @@
     "trv2-435d7d50477462b109a16d61",
     "trv2-1b42772c561b57a7219d0767",
     "trv2-5cd1631fa06ec1e4c037429a",
-    "trv2-c10b7208108e5adb051dfd35",
     "trv2-f25d9348ee5a400632c071a7",
     "trv2-f9afa7a2dc40f1a1b1a26bcf",
     "trv2-feb111f306f978a405ca6c09",
@@ -58782,7 +58768,17 @@
     "trv2-8a1815ae1be2128332a19e2f",
     "trv2-b96bf810341ffde7ea3531b8",
     "trv2-d061d64088cd1d6342b6f724",
-    "trv2-f8daf01834b9d2859879d633"
+    "trv2-f8daf01834b9d2859879d633",
+    "trv2-1f79d43ec0983820a4dd0f92",
+    "trv2-2367357b93f36c484205c13b",
+    "trv2-752251c9c00a1e3c19954066",
+    "trv2-876beecc59c543665de75939",
+    "trv2-8c90d71a9e77651a6efd02bd",
+    "trv2-b4452e8004c032f6a849e498",
+    "trv2-c10b7208108e5adb051dfd35",
+    "trv2-d4f35a6732621bde401edc9c",
+    "trv2-d97451de90e150475c6b9292",
+    "trv2-f2cb755a0c1129f71c7cb294"
   ],
   "effects_enabled": false
 }
