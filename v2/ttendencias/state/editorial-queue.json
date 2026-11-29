@@ -59065,22 +59065,28 @@
     "trv2-e842b869378ec7f5c82fb555": {
       "trend_id": "trv2-e842b869378ec7f5c82fb555",
       "name": "Corea del Norte",
-      "revision": 2,
-      "status": "in_progress",
-      "reason": "user_reexplanation",
+      "revision": 3,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "10215826603ef21e",
-      "requested_at": "2026-11-29T20:24:54.624519+00:00",
-      "updated_at": "2026-11-29T20:24:54.624519+00:00",
-      "attempts": 1,
+      "requested_at": "2026-11-29T20:29:07.331355+00:00",
+      "updated_at": "2026-11-29T20:29:07.331355+00:00",
+      "attempts": 0,
       "review_mode": "x",
       "review_hints": "Dónde irse si gana la derecha",
-      "incident_retries": 0,
-      "lease": {
-        "token": "01e3ff67b42a303096f49e63b2a030d016c0868ea9da7952",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-11-29T20:27:50.563766+00:00",
-        "expires_at": "2026-11-29T21:07:50.563766+00:00"
-      }
+      "incident_retries": 1,
+      "previous_attempts": [
+        {
+          "revision": 2,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-11-29T20:27:50.563766+00:00",
+          "send_intent_at": null,
+          "incident_reason": "worker_or_capture_failed",
+          "archived_at": "2026-11-29T20:29:07.331355+00:00"
+        }
+      ]
     },
     "trv2-e9c587d7db192d2cf35194f9": {
       "trend_id": "trv2-e9c587d7db192d2cf35194f9",
