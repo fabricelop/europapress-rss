@@ -5568,12 +5568,12 @@
       "trend_id": "trv2-d0395f9d6748dcfbc240ef92",
       "name": "Depor",
       "revision": 3,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "0a15fc772d356482",
       "requested_at": "2026-11-29T17:26:36.660212+00:00",
       "updated_at": "2026-11-29T17:26:36.660212+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "incident_retries": 0,
       "previous_attempts": [
         {
@@ -5586,7 +5586,13 @@
           "reason": "explicit_RE_reset"
         }
       ],
-      "review_mode": "standard"
+      "review_mode": "standard",
+      "lease": {
+        "token": "24fc3bbf96efc513a6c30bb6eaecc50f1f6b430040361196",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-29T17:27:21.998461+00:00",
+        "expires_at": "2026-11-29T18:07:21.998461+00:00"
+      }
     },
     "trv2-604d40b6cc1e839ee70c8fcb": {
       "trend_id": "trv2-604d40b6cc1e839ee70c8fcb",
