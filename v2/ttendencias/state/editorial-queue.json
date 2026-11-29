@@ -57972,12 +57972,12 @@
       "trend_id": "trv2-c18d807165352e6d6931a581",
       "name": "Musetti",
       "revision": 3,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "6c91f1608436127a",
       "requested_at": "2026-11-29T18:40:15.866383+00:00",
       "updated_at": "2026-11-29T18:40:15.866383+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -58000,7 +58000,13 @@
         }
       ],
       "incident_retries": 0,
-      "review_mode": "standard"
+      "review_mode": "standard",
+      "lease": {
+        "token": "9cdb58723d6b72faeb9c66ce5a018d2e42f4e857b67d3c95",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-29T18:41:03.975076+00:00",
+        "expires_at": "2026-11-29T19:21:03.975076+00:00"
+      }
     },
     "trv2-0548ae607e4217636a799853": {
       "trend_id": "trv2-0548ae607e4217636a799853",
