@@ -57785,20 +57785,27 @@
     "trv2-c18d807165352e6d6931a581": {
       "trend_id": "trv2-c18d807165352e6d6931a581",
       "name": "Musetti",
-      "revision": 1,
-      "status": "in_progress",
-      "reason": "first_explanation",
+      "revision": 2,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "6c91f1608436127a",
-      "requested_at": "2026-11-29T15:03:37.137157+00:00",
-      "updated_at": "2026-11-29T15:03:37.137157+00:00",
+      "requested_at": "2026-11-29T15:15:17.200598+00:00",
+      "updated_at": "2026-11-29T15:15:17.200598+00:00",
       "previous_explanation": null,
-      "attempts": 1,
-      "lease": {
-        "token": "6b172ca4de7b054ff81c5b696c0db9094fe1444e4ffc6c58",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-11-29T15:12:52.911024+00:00",
-        "expires_at": "2026-11-29T15:52:52.911024+00:00"
-      }
+      "attempts": 0,
+      "previous_attempts": [
+        {
+          "revision": 1,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-11-29T15:12:52.911024+00:00",
+          "send_intent_at": null,
+          "incident_reason": "worker_or_capture_failed",
+          "archived_at": "2026-11-29T15:15:17.200598+00:00"
+        }
+      ],
+      "incident_retries": 1
     },
     "trv2-0548ae607e4217636a799853": {
       "trend_id": "trv2-0548ae607e4217636a799853",
@@ -59211,13 +59218,13 @@
     "trv2-a11f6305e850833aa0d3694b",
     "trv2-b04e0c44676befbcf9dbb8aa",
     "trv2-ba8fd02769afea7a21993c03",
-    "trv2-c18d807165352e6d6931a581",
     "trv2-d0395f9d6748dcfbc240ef92",
     "trv2-d943f5012b34905178b20490",
     "trv2-e221da9262ac8f0dc3e59897",
     "trv2-f9bfc551990ca44ddf385fc2",
     "trv2-b4452e8004c032f6a849e498",
-    "trv2-b96bf810341ffde7ea3531b8"
+    "trv2-b96bf810341ffde7ea3531b8",
+    "trv2-c18d807165352e6d6931a581"
   ],
   "effects_enabled": false
 }
