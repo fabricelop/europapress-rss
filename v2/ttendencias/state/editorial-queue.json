@@ -29914,19 +29914,19 @@
     "trv2-36665a62df81231f6e487567": {
       "trend_id": "trv2-36665a62df81231f6e487567",
       "name": "Ángel Pérez",
-      "revision": 3,
-      "status": "in_progress",
-      "reason": "stale_reentry_48h",
+      "revision": 4,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "7e87d23e14ce8b80",
-      "requested_at": "2026-11-28T23:46:44.536252+00:00",
-      "updated_at": "2026-11-28T23:46:44.536252+00:00",
+      "requested_at": "2026-11-29T00:23:28.182493+00:00",
+      "updated_at": "2026-11-29T00:23:28.182493+00:00",
       "previous_explanation": {
         "revision": 2,
         "status": "captured_review",
         "completed_at": "2026-11-21T14:16:58.449425+00:00",
         "text": "«Ángel Pérez» — Su gol ante el Deportivo de La Coruña apunta al origen de la tendencia\n\n(Gol confirmado) (Causalidad probable, no confirmada)\n\n21 de noviembre de 2026 · España · Deportes · Fútbol · LaLiga EA Sports · Deportivo Alavés\n\nExplicación principal — apta para X\n:::writing{variant=\"social_post\" id=\"58321\"}\nÁngel Pérez marca para el Alavés ante el Deportivo de La Coruña en Mendizorroza. Su gol podría explicar la tendencia. ⚽ #Alavés #LaLiga\n:::\nHecho informativo contrastado\n\nEl futbolista Ángel Pérez ha marcado un gol en el partido entre el Deportivo Alavés y el Deportivo de La Coruña, disputado este sábado 21 de noviembre de 2026 en Mendizorroza.\n\nLa información queda respaldada por:\n\nRiazor.org: su cobertura en directo, actualizada a las 14:21, recoge un marcador de Alavés 1-0 Deportivo e identifica expresamente a Ángel Pérez como autor del gol.\nEspanyolFantasy / Comuniate: confirma que Ángel Pérez forma parte del once inicial del Alavés, en una información publicada a las 12:57.\nReal Federación Española de Fútbol: su documentación oficial confirma que el encuentro corresponde a la jornada 13 y estaba programado para las 14:00 del 21 de noviembre.\n\nEl gol es un acontecimiento deportivo concreto, reciente y directamente relacionado con el nombre de la tendencia.\n\nLa explicación más plausible es la repercusión inmediata del gol, aunque no se dispone de datos suficientes sobre el volumen y la evolución de las conversaciones para afirmar que sea su causa exclusiva.\n\nFuentes y límites de verificación\nFuente\tFecha\tQué acredita\nRiazor.org — Directo Alavés-Deportivo\t21/11/2026\tGol de Ángel Pérez y marcador 1-0\nComuniate — Alineaciones confirmadas\t21/11/2026\tTitularidad de Ángel Pérez\nRFEF — Designaciones oficiales, jornada 13\t19/11/2026\tFecha, horario y encuentro\nFotMob — Perfil de Ángel Pérez\tConsultado el 21/11/2026\tIdentidad, equipo y trayectoria deportiva\n\nLa información consultada acredita el gol, pero no demuestra mediante datos independientes que el término «Ángel Pérez» haya alcanzado una posición concreta entre las tendencias españolas ni permite cuantificar su difusión.\n\nNo se atribuye esta tendencia a ninguna persona distinta del futbolista.\n\nClasificación editorial\n\nESTADO_CAUSA: NO_CONFIRMADA\n\nESTADO_X: NO_NECESARIO\n\nConclusión: Existe un motivo informativo sólido y reciente para explicar la aparición del nombre: el gol de Ángel Pérez ante el Deportivo. La relación causal con la tendencia es probable, aunque no está acreditada directamente.\n\nLa ficha es apta para listas y revisión editorial, sin autorización de publicación automática."
       },
-      "attempts": 1,
+      "attempts": 0,
       "previous_attempts": [
         {
           "revision": 1,
@@ -29937,15 +29937,19 @@
           "send_intent_at": "2026-11-21T14:08:57.840323+00:00",
           "incident_reason": "capture_chat_target_identity_not_verified",
           "archived_at": "2026-11-21T14:14:24.016794+00:00"
+        },
+        {
+          "revision": 3,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-11-29T00:20:47.375248+00:00",
+          "send_intent_at": null,
+          "incident_reason": "worker_or_capture_failed",
+          "archived_at": "2026-11-29T00:23:28.182493+00:00"
         }
       ],
-      "incident_retries": 0,
-      "lease": {
-        "token": "cb09da39a40af97d1fdd8419b4446639b5acc62a6f380782",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-11-29T00:20:47.375248+00:00",
-        "expires_at": "2026-11-29T01:00:47.375248+00:00"
-      }
+      "incident_retries": 1
     },
     "trv2-d242b8fe1236b106a6b9a7c3": {
       "trend_id": "trv2-d242b8fe1236b106a6b9a7c3",
@@ -56664,7 +56668,6 @@
     "trv2-2904e4ec01c5557ac3838ff0",
     "trv2-31e8f7f43f3e5e5c10b4fc01",
     "trv2-35fa771a57b521d9a7edc7c6",
-    "trv2-36665a62df81231f6e487567",
     "trv2-3c94d99b4dd952bee76c4e50",
     "trv2-407461411af8f58942252103",
     "trv2-464bcf16077669031c4576e1",
@@ -56685,7 +56688,8 @@
     "trv2-f947c7b9229c4ee552c72372",
     "trv2-74eec7c9adeb85dcc5a76268",
     "trv2-b9565a9b10a9b4bca1de7846",
-    "trv2-cba282af64f6c99f569cd130"
+    "trv2-cba282af64f6c99f569cd130",
+    "trv2-36665a62df81231f6e487567"
   ],
   "effects_enabled": false
 }
