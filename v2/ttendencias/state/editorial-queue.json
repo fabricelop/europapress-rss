@@ -2,7 +2,7 @@
   "schema_version": 1,
   "step": "04_editorial_queue",
   "country": "ES",
-  "source_observed_at": "2026-11-30T21:48:02.624275+00:00",
+  "source_observed_at": "2026-11-30T22:03:22.856250+00:00",
   "items": {
     "trv2-dd5de9a892ab6b7007ef26b6": {
       "trend_id": "trv2-dd5de9a892ab6b7007ef26b6",
@@ -27408,24 +27408,13 @@
     "trv2-cf61e05bd26494e02c4eb205": {
       "trend_id": "trv2-cf61e05bd26494e02c4eb205",
       "name": "Fortuño",
-      "revision": 2,
-      "status": "captured_review",
-      "reason": "user_reset",
-      "episode_token": "1baa0462ea4bce0d",
-      "requested_at": "2026-11-20T21:35:14.806337+00:00",
-      "updated_at": "2026-11-20T21:39:10.135749+00:00",
-      "attempts": 1,
-      "image_incident": {
-        "project": "ttendencias-v2",
-        "trend_id": "trv2-cf61e05bd26494e02c4eb205",
-        "revision": 1,
-        "editorial_sha256": "9318b09a993d35080c4e08e34019f1b9e403a8d22fc3744aafdf3897d158c455",
-        "command_id": "v2-img-trv2-cf61e05bd26494e02c4eb205-r1-a1-d65cba5f8e4ae444032ec326",
-        "at": "2026-11-20T21:26:22.685028+00:00",
-        "code": "V2_IMAGE_GITHUB_CONFLICT_NO_REPLAY",
-        "detail_safe": "El guardado coincidió con otro cambio y necesita revisión.",
-        "retry_mode": "manual_only"
-      },
+      "revision": 3,
+      "status": "review_pending",
+      "reason": "stale_reentry_48h",
+      "episode_token": "5b1aa1a4620bb7c7",
+      "requested_at": "2026-11-30T22:03:22.856250+00:00",
+      "updated_at": "2026-11-30T22:03:22.856250+00:00",
+      "attempts": 0,
       "previous_attempts": [
         {
           "revision": 1,
@@ -27437,35 +27426,12 @@
           "reason": "explicit_RE_reset"
         }
       ],
-      "review_mode": "standard",
       "incident_retries": 0,
-      "capture": {
+      "previous_explanation": {
         "revision": 2,
-        "chat_url": "https://chatgpt.com/c/6b00bd59-8a18-83ed-86f1-86ffb6b0902a",
-        "sha256": "735dc63b7ab6be3f7cd84f9c9329bda8424d875dbd90f9ab3e6c6f499168a374",
-        "answer": "Fortuño — Titular con el Espanyol ante el Athletic Club en San Mamés\n\n20 de noviembre de 2026 · España · Deportes · Fútbol · LaLiga EA Sports\n\nESTADO_CAUSA: NO_CONFIRMADA\nESTADO_X: NO_NECESARIO\n\nExplicación principal — apta para X\nWriting\n\nÁngel Fortuño es titular en la portería del Espanyol ante el Athletic Club en San Mamés. Su presencia podría explicar la tendencia.\n\nContexto informativo\n\nÀngel Fortuño figura en el once titular del Espanyol para el partido contra el Athletic Club del viernes 20 de noviembre, correspondiente a la jornada 13 de LaLiga. La alineación aparece en la ficha oficial del encuentro publicada por el Athletic Club y coincide con la información de Comuniate, actualizada a las 19:50. \n20/11/2026\n+1\n\nEl portero ya había ganado protagonismo deportivo durante la temporada 2026-2027. LaLiga registra cinco partidos disputados, todos como titular, y 450 minutos acumulados antes de este encuentro. \nLALIGA\n\nSu presencia en la conversación futbolística también podría estar relacionada con los juegos fantasy: un análisis del 20 de noviembre destaca su revalorización del 29,5 % durante la última semana. Sin embargo, esa circunstancia no demuestra que haya provocado la tendencia. \n4.2 M€ · 86% titular\n\nFuentes y comprobaciones\n\nAthletic Club — fuente oficial: Alineaciones oficiales del encuentro. Confirma la titularidad de Fortuño.\n\nComuniate — 20/11/2026, 19:50: Onces confirmados del Athletic-Espanyol.\n\nEuropa Press — 20/11/2026, 20:01: Seguimiento del partido y contexto deportivo.\n\nLaLiga: Ficha y estadísticas oficiales de Àngel Fortuño.\n\nTu Ayudante Fantasy — 20/11/2026: Evolución de su valoración fantasy.\n\nComprobación de X: Se buscaron publicaciones recientes sobre «Fortuño», «Ángel Fortuño» y su relación con el Athletic-Espanyol. No se pudieron recuperar y leer publicaciones individuales verificables de X. Por ello, no se atribuyen declaraciones a usuarios ni se facilitan enlaces de publicaciones no comprobadas.\n\nLímite de la investigación: La titularidad es un hecho confirmado, pero no se ha demostrado que sea la causa exacta de su aparición entre las tendencias de España. Tampoco se ha verificado de manera independiente el registro de tendencias de X.\n\nHashtags\n\n#Fortuño #RCDE #AthleticEspanyol #LaLiga\n\nConclusión editorial: La titularidad de Ángel Fortuño ante el Athletic constituye el contexto informativo más sólido encontrado. Es una explicación plausible de la conversación sobre su nombre, sin que pueda establecerse una relación causal definitiva.\n\nPublicación automática: No autorizada.",
-        "verified_complete": true,
-        "editorial_validated": false,
-        "captured_at": "2026-11-20T21:35:52.668897+00:00",
-        "image": {
-          "sha256": "24ad8d025062946c87de481c65df3d2e8b8d83bbdafdd11ac7f5e8c94307bf47",
-          "path": "v2/ttendencias/generated-images/trv2-cf61e05bd26494e02c4eb205-r2-24ad8d025062946c87de481c.png",
-          "mime": "image/png",
-          "revision": 2,
-          "backend": "github_v1_style",
-          "command_id": "v2-img-trv2-cf61e05bd26494e02c4eb205-r2-a1-8c56c8b674e6f45b5d02923b",
-          "status": "saved",
-          "image_chat_url": "https://chatgpt.com/c/6b00bdde-9cc4-83ed-b38d-ee5def2e8b28"
-        }
-      },
-      "image_retry_summary": {
-        "revision": 2,
-        "editorial_sha256": "735dc63b7ab6be3f7cd84f9c9329bda8424d875dbd90f9ab3e6c6f499168a374",
-        "state": "saved",
-        "send_attempts": 1,
-        "send_limit": 3,
-        "pre_send_failures": 0,
-        "pre_send_limit": 3
+        "status": "captured_review",
+        "completed_at": "2026-11-20T21:35:52.668897+00:00",
+        "text": "Fortuño — Titular con el Espanyol ante el Athletic Club en San Mamés\n\n20 de noviembre de 2026 · España · Deportes · Fútbol · LaLiga EA Sports\n\nESTADO_CAUSA: NO_CONFIRMADA\nESTADO_X: NO_NECESARIO\n\nExplicación principal — apta para X\nWriting\n\nÁngel Fortuño es titular en la portería del Espanyol ante el Athletic Club en San Mamés. Su presencia podría explicar la tendencia.\n\nContexto informativo\n\nÀngel Fortuño figura en el once titular del Espanyol para el partido contra el Athletic Club del viernes 20 de noviembre, correspondiente a la jornada 13 de LaLiga. La alineación aparece en la ficha oficial del encuentro publicada por el Athletic Club y coincide con la información de Comuniate, actualizada a las 19:50. \n20/11/2026\n+1\n\nEl portero ya había ganado protagonismo deportivo durante la temporada 2026-2027. LaLiga registra cinco partidos disputados, todos como titular, y 450 minutos acumulados antes de este encuentro. \nLALIGA\n\nSu presencia en la conversación futbolística también podría estar relacionada con los juegos fantasy: un análisis del 20 de noviembre destaca su revalorización del 29,5 % durante la última semana. Sin embargo, esa circunstancia no demuestra que haya provocado la tendencia. \n4.2 M€ · 86% titular\n\nFuentes y comprobaciones\n\nAthletic Club — fuente oficial: Alineaciones oficiales del encuentro. Confirma la titularidad de Fortuño.\n\nComuniate — 20/11/2026, 19:50: Onces confirmados del Athletic-Espanyol.\n\nEuropa Press — 20/11/2026, 20:01: Seguimiento del partido y contexto deportivo.\n\nLaLiga: Ficha y estadísticas oficiales de Àngel Fortuño.\n\nTu Ayudante Fantasy — 20/11/2026: Evolución de su valoración fantasy.\n\nComprobación de X: Se buscaron publicaciones recientes sobre «Fortuño», «Ángel Fortuño» y su relación con el Athletic-Espanyol. No se pudieron recuperar y leer publicaciones individuales verificables de X. Por ello, no se atribuyen declaraciones a usuarios ni se facilitan enlaces de publicaciones no comprobadas.\n\nLímite de la investigación: La titularidad es un hecho confirmado, pero no se ha demostrado que sea la causa exacta de su aparición entre las tendencias de España. Tampoco se ha verificado de manera independiente el registro de tendencias de X.\n\nHashtags\n\n#Fortuño #RCDE #AthleticEspanyol #LaLiga\n\nConclusión editorial: La titularidad de Ángel Fortuño ante el Athletic constituye el contexto informativo más sólido encontrado. Es una explicación plausible de la conversación sobre su nombre, sin que pueda establecerse una relación causal definitiva.\n\nPublicación automática: No autorizada."
       }
     },
     "trv2-eafe9221edc5fa6d4dee74a5": {
@@ -36203,44 +36169,19 @@
     "trv2-71bb5accdcb63e88dd731b98": {
       "trend_id": "trv2-71bb5accdcb63e88dd731b98",
       "name": "Calero",
-      "revision": 3,
-      "status": "captured_review",
-      "reason": "user_reexplanation",
-      "episode_token": "b469ab74a2794d6c",
-      "requested_at": "2026-11-22T16:32:33.732536+00:00",
-      "updated_at": "2026-11-22T16:37:23.687384+00:00",
-      "attempts": 1,
-      "review_mode": "x",
-      "review_hints": "Ha acabado y el oviedo ha perdido 3-0. Dilo en la explicacion",
+      "revision": 4,
+      "status": "review_pending",
+      "reason": "stale_reentry_48h",
+      "episode_token": "bd2fe2d470ba2b70",
+      "requested_at": "2026-11-30T22:03:22.856250+00:00",
+      "updated_at": "2026-11-30T22:03:22.856250+00:00",
+      "attempts": 0,
       "incident_retries": 0,
-      "capture": {
+      "previous_explanation": {
         "revision": 3,
-        "chat_url": "https://chatgpt.com/c/6b031994-7254-83ed-9dd8-c8d48c4349ae",
-        "sha256": "ca1cfdf067dbcb533b00afd2c941720e10ad378864362ccb2494bdf58a660c7a",
-        "answer": "Calero — La goleada del Córdoba al Oviedo (3-0) reabre el debate sobre su destitución\n\nCausa probable, no confirmada Resultado deportivo confirmado\n\n22 de noviembre de 2026 · España · Deportes · Fútbol · LaLiga Hypermotion\n\nExplicación principal — apta para X\nWriting\n\nCalero podría ser tendencia tras el 3-0 sufrido por el Oviedo ante el Córdoba, que reabre el debate sobre su destitución y la llegada de Raúl.\n\nContexto informativo\n\nEl Real Oviedo ha perdido 3-0 ante el Córdoba CF este domingo 22 de noviembre, en la jornada 15 de LaLiga Hypermotion. El resultado está confirmado por la web oficial del club asturiano y las crónicas deportivas. \nWeb Oficial\nAS.com\n\nEl encuentro terminó con los siguientes goleadores:\n\nDani Budesca, minuto 13.\n\nDiego Bri, minuto 59.\n\nKevin Medina, minuto 90, de penalti.\n\nEl equipo dirigido por Raúl González acumula dos derrotas en sus dos primeros encuentros, después del 1-2 frente al Girona y el 3-0 ante el Córdoba. \nKiller Asturias\n\n¿Qué relación tiene Julián Calero?\n\nEl Real Oviedo destituyó oficialmente a Julián Calero el 9 de noviembre de 2026, después de haber ganado al Cádiz por 1-2.\n\nRaúl González asumió el banquillo en su sustitución, con contrato hasta junio de 2028. \nWeb Oficial\n+2\n\nLas dos derrotas posteriores ofrecen un contexto deportivo plausible para que resurjan las comparaciones entre ambos entrenadores y las críticas al cambio de técnico.\n\nSin embargo, la coincidencia temporal no acredita que ese debate sea el origen de la tendencia «Calero» en X.\n\nInvestigación y fuentes\n\nHECHOS CONTRASTADOS\n\nReal Oviedo — Comunicado oficial sobre Julián Calero. 9 de noviembre. Confirma la destitución.\n\nAgencia EFE — Raúl González, nuevo entrenador del Oviedo. 9 de noviembre. Confirma su contratación.\n\nReal Oviedo — Web oficial. Confirma el resultado final Córdoba 3-0 Oviedo.\n\nAS — Un afinado Córdoba no da margen al Oviedo de Raúl. 22 de noviembre. Crónica de la derrota.\n\nKiller Asturias — El Oviedo pierde los papeles en Córdoba. 22 de noviembre. Analiza el partido y la segunda derrota consecutiva.\n\nCOMPROBACIÓN DE X\n\nSe han realizado búsquedas específicas de publicaciones que relacionen «Calero», «Oviedo», «Raúl», «Córdoba» y «3-0», restringidas a conversaciones recientes y al dominio x.com.\n\nNo se han recuperado publicaciones individuales cuyo contenido y fecha puedan verificarse.\n\nPor tanto:\n\nNo es posible identificar publicaciones concretas que expliquen el volumen de menciones.\n\nNo se pueden aportar enlaces canónicos de posts realmente consultados.\n\nNo está acreditado que el debate sobre la destitución sea el motivo predominante de la tendencia.\n\nLa presencia de «Calero» entre las tendencias españolas procede del dato editorial recibido, sin verificación independiente.\n\nHashtags\n\n#Calero #RealOviedo #CórdobaCF #RaúlGonzález #LaLigaHypermotion\n\nRemate opcional: El marcador vuelve a poner el foco en el banquillo azul.\n\nESTADO_CAUSA: NO_CONFIRMADA\n\nESTADO_X: INACCESIBLE\n\nConclusión editorial: Ficha apta para LISTAS y revisión manual. La derrota por 3-0 y el relevo de entrenador están contrastados; su relación causal con la tendencia sigue siendo una hipótesis. No autoriza publicación automática.",
-        "verified_complete": true,
-        "editorial_validated": false,
-        "captured_at": "2026-11-22T16:34:02.333456+00:00",
-        "image": {
-          "sha256": "154de3a79f79282b3b296e6797a1e519a816211a112aa6d2a27df83a19985224",
-          "path": "v2/ttendencias/generated-images/trv2-71bb5accdcb63e88dd731b98-r3-154de3a79f79282b3b296e67.png",
-          "mime": "image/png",
-          "revision": 3,
-          "backend": "github_v1_style",
-          "command_id": "v2-img-trv2-71bb5accdcb63e88dd731b98-r3-a1-c9de741077bbe4b195d6912a",
-          "attempt": 1,
-          "status": "saved",
-          "image_chat_url": "https://chatgpt.com/c/6b031a0b-528c-83ed-a3f4-14e2fbe25d41"
-        }
-      },
-      "image_retry_summary": {
-        "revision": 3,
-        "editorial_sha256": "ca1cfdf067dbcb533b00afd2c941720e10ad378864362ccb2494bdf58a660c7a",
-        "state": "saved",
-        "send_attempts": 1,
-        "send_limit": 3,
-        "pre_send_failures": 0,
-        "pre_send_limit": 3
+        "status": "captured_review",
+        "completed_at": "2026-11-22T16:34:02.333456+00:00",
+        "text": "Calero — La goleada del Córdoba al Oviedo (3-0) reabre el debate sobre su destitución\n\nCausa probable, no confirmada Resultado deportivo confirmado\n\n22 de noviembre de 2026 · España · Deportes · Fútbol · LaLiga Hypermotion\n\nExplicación principal — apta para X\nWriting\n\nCalero podría ser tendencia tras el 3-0 sufrido por el Oviedo ante el Córdoba, que reabre el debate sobre su destitución y la llegada de Raúl.\n\nContexto informativo\n\nEl Real Oviedo ha perdido 3-0 ante el Córdoba CF este domingo 22 de noviembre, en la jornada 15 de LaLiga Hypermotion. El resultado está confirmado por la web oficial del club asturiano y las crónicas deportivas. \nWeb Oficial\nAS.com\n\nEl encuentro terminó con los siguientes goleadores:\n\nDani Budesca, minuto 13.\n\nDiego Bri, minuto 59.\n\nKevin Medina, minuto 90, de penalti.\n\nEl equipo dirigido por Raúl González acumula dos derrotas en sus dos primeros encuentros, después del 1-2 frente al Girona y el 3-0 ante el Córdoba. \nKiller Asturias\n\n¿Qué relación tiene Julián Calero?\n\nEl Real Oviedo destituyó oficialmente a Julián Calero el 9 de noviembre de 2026, después de haber ganado al Cádiz por 1-2.\n\nRaúl González asumió el banquillo en su sustitución, con contrato hasta junio de 2028. \nWeb Oficial\n+2\n\nLas dos derrotas posteriores ofrecen un contexto deportivo plausible para que resurjan las comparaciones entre ambos entrenadores y las críticas al cambio de técnico.\n\nSin embargo, la coincidencia temporal no acredita que ese debate sea el origen de la tendencia «Calero» en X.\n\nInvestigación y fuentes\n\nHECHOS CONTRASTADOS\n\nReal Oviedo — Comunicado oficial sobre Julián Calero. 9 de noviembre. Confirma la destitución.\n\nAgencia EFE — Raúl González, nuevo entrenador del Oviedo. 9 de noviembre. Confirma su contratación.\n\nReal Oviedo — Web oficial. Confirma el resultado final Córdoba 3-0 Oviedo.\n\nAS — Un afinado Córdoba no da margen al Oviedo de Raúl. 22 de noviembre. Crónica de la derrota.\n\nKiller Asturias — El Oviedo pierde los papeles en Córdoba. 22 de noviembre. Analiza el partido y la segunda derrota consecutiva.\n\nCOMPROBACIÓN DE X\n\nSe han realizado búsquedas específicas de publicaciones que relacionen «Calero», «Oviedo», «Raúl», «Córdoba» y «3-0», restringidas a conversaciones recientes y al dominio x.com.\n\nNo se han recuperado publicaciones individuales cuyo contenido y fecha puedan verificarse.\n\nPor tanto:\n\nNo es posible identificar publicaciones concretas que expliquen el volumen de menciones.\n\nNo se pueden aportar enlaces canónicos de posts realmente consultados.\n\nNo está acreditado que el debate sobre la destitución sea el motivo predominante de la tendencia.\n\nLa presencia de «Calero» entre las tendencias españolas procede del dato editorial recibido, sin verificación independiente.\n\nHashtags\n\n#Calero #RealOviedo #CórdobaCF #RaúlGonzález #LaLigaHypermotion\n\nRemate opcional: El marcador vuelve a poner el foco en el banquillo azul.\n\nESTADO_CAUSA: NO_CONFIRMADA\n\nESTADO_X: INACCESIBLE\n\nConclusión editorial: Ficha apta para LISTAS y revisión manual. La derrota por 3-0 y el relevo de entrenador están contrastados; su relación causal con la tendencia sigue siendo una hipótesis. No autoriza publicación automática."
       }
     },
     "trv2-aa8d12e5e4c0bbee0bd61b8a": {
@@ -36334,14 +36275,19 @@
     "trv2-b80ffd79cb1e3ffcd68dde90": {
       "trend_id": "trv2-b80ffd79cb1e3ffcd68dde90",
       "name": "Pachuca",
-      "revision": 2,
-      "status": "captured_review",
-      "reason": "retry_after_incident",
-      "episode_token": "6188a07ce63539cc",
-      "requested_at": "2026-11-22T15:09:31.674740+00:00",
-      "updated_at": "2026-11-22T15:23:37.657425+00:00",
-      "previous_explanation": null,
-      "attempts": 1,
+      "revision": 3,
+      "status": "review_pending",
+      "reason": "stale_reentry_48h",
+      "episode_token": "c74a6a46bf3243b8",
+      "requested_at": "2026-11-30T22:03:22.856250+00:00",
+      "updated_at": "2026-11-30T22:03:22.856250+00:00",
+      "previous_explanation": {
+        "revision": 2,
+        "status": "captured_review",
+        "completed_at": "2026-11-22T15:17:34.512678+00:00",
+        "text": "Pachuca — Derrota al Toluca por 2-0 y consigue clasificarse para la Liguilla mexicana\n\nResultado deportivo confirmado Relación con la tendencia probable\n\n22 de noviembre de 2026 · España · Deportes · Fútbol · Liga MX\n\nESTADO_CAUSA: NO_CONFIRMADA\n\nESTADO_X: NO_NECESARIO\n\nExplicación principal — apta para X\nWriting\n\nPachuca podría ser tendencia tras vencer 2-0 al Toluca y clasificarse para la Liguilla del Apertura 2026 de México. #Pachuca #LigaMX\n\nQué ha sucedido\n\nEl Club Pachuca logró una victoria decisiva frente al Deportivo Toluca el sábado 21 de noviembre de 2026, en la última jornada de la fase regular del Apertura de la Liga MX.\n\nLIGA MX · JORNADA 17\n\nFinalizado\n\nPachuca\n\n2 – 0\n\n21 nov 2026\n\nToluca\n\n 47' — Alan Bautista, 1-0\n\n 89' — Salomón Rondón, 2-0 (penalti)\n\nEl partido dejó varios acontecimientos destacados:\n\nSalomón Rondón vio anulados tres goles durante la primera mitad.\n\nAlan Bautista abrió el marcador tras el descanso.\n\nEl guardameta del Toluca, Hugo González, fue expulsado en los minutos finales.\n\nEl delantero Paulinho tuvo que colocarse bajo los palos al haberse agotado los cambios.\n\nRondón transformó el penalti definitivo, alcanzando los 17 goles en el campeonato.\n\nEl triunfo permitió al Pachuca asegurar su participación en la fase final del Apertura 2026. \nWeb Oficial\n+2\n\nInvestigación sobre la tendencia en España\n\nLa victoria ante Toluca es el acontecimiento reciente más sólido identificado alrededor de «Pachuca».\n\nHechos contrastados:\n\nEl resultado final de 2-0 figura en la web oficial del Toluca.\n\nLa clasificación del Pachuca para la Liguilla está confirmada por medios deportivos independientes.\n\nLos hechos ocurrieron el 21 de noviembre, inmediatamente antes de la fecha de esta tendencia.\n\nLímite de la atribución:\n\nNo se ha podido acreditar mediante datos públicos de X que ese partido sea el desencadenante específico de la tendencia en España.\n\nTambién existe una conexión del nombre Pachuca con el fútbol español a través del Grupo Pachuca, vinculado al Real Oviedo, pero no se ha encontrado un acontecimiento relacionado que justifique atribuirle esta tendencia.\n\nLa explicación deportiva es, por tanto, una hipótesis razonable sustentada en un partido reciente, no una causa demostrada.\n\nConsulta de X: no se han podido leer publicaciones recientes concretas que permitan verificar la conversación asociada. Las búsquedas no aportaron mensajes recientes comprobables, por lo que no se incluyen enlaces a publicaciones ni se marca X como consultado.\n\nFuentes verificadas\n\nFuentes primarias\n\nDeportivo Toluca — Resultado oficial Pachuca 2-0 Toluca. 21 de noviembre de 2026.\n\nDeportivo Toluca — Crónica oficial del partido. 22 de noviembre de 2026.\n\nPrensa independiente\n\nLa Jornada — Pachuca y León sellan su pase a la Liguilla. 21 de noviembre de 2026.\n\nTUDN — Pachuca derrota al Toluca y accede a la Liguilla. 22 de noviembre de 2026.\n\nAS México — Crónica y clasificación del Pachuca. 21 de noviembre de 2026.\n\nConclusión editorial: Apta para listas\n\nEl hecho deportivo está confirmado por fuentes oficiales y periodísticas. La relación con la tendencia española sigue siendo probable, sin verificación directa de su origen en X.\n\nNo se ha publicado contenido en redes sociales ni se han modificado repositorios."
+      },
+      "attempts": 0,
       "previous_attempts": [
         {
           "revision": 1,
@@ -36354,36 +36300,7 @@
           "archived_at": "2026-11-22T15:09:31.674740+00:00"
         }
       ],
-      "incident_retries": 1,
-      "capture": {
-        "revision": 2,
-        "chat_url": "https://chatgpt.com/c/6b0307ae-4d08-83ed-9d37-0a9ee55a69b2",
-        "sha256": "d3f4c591d38c4f3428446e73660f6433760057d0662bca169e0a769d39e3c69c",
-        "answer": "Pachuca — Derrota al Toluca por 2-0 y consigue clasificarse para la Liguilla mexicana\n\nResultado deportivo confirmado Relación con la tendencia probable\n\n22 de noviembre de 2026 · España · Deportes · Fútbol · Liga MX\n\nESTADO_CAUSA: NO_CONFIRMADA\n\nESTADO_X: NO_NECESARIO\n\nExplicación principal — apta para X\nWriting\n\nPachuca podría ser tendencia tras vencer 2-0 al Toluca y clasificarse para la Liguilla del Apertura 2026 de México. #Pachuca #LigaMX\n\nQué ha sucedido\n\nEl Club Pachuca logró una victoria decisiva frente al Deportivo Toluca el sábado 21 de noviembre de 2026, en la última jornada de la fase regular del Apertura de la Liga MX.\n\nLIGA MX · JORNADA 17\n\nFinalizado\n\nPachuca\n\n2 – 0\n\n21 nov 2026\n\nToluca\n\n 47' — Alan Bautista, 1-0\n\n 89' — Salomón Rondón, 2-0 (penalti)\n\nEl partido dejó varios acontecimientos destacados:\n\nSalomón Rondón vio anulados tres goles durante la primera mitad.\n\nAlan Bautista abrió el marcador tras el descanso.\n\nEl guardameta del Toluca, Hugo González, fue expulsado en los minutos finales.\n\nEl delantero Paulinho tuvo que colocarse bajo los palos al haberse agotado los cambios.\n\nRondón transformó el penalti definitivo, alcanzando los 17 goles en el campeonato.\n\nEl triunfo permitió al Pachuca asegurar su participación en la fase final del Apertura 2026. \nWeb Oficial\n+2\n\nInvestigación sobre la tendencia en España\n\nLa victoria ante Toluca es el acontecimiento reciente más sólido identificado alrededor de «Pachuca».\n\nHechos contrastados:\n\nEl resultado final de 2-0 figura en la web oficial del Toluca.\n\nLa clasificación del Pachuca para la Liguilla está confirmada por medios deportivos independientes.\n\nLos hechos ocurrieron el 21 de noviembre, inmediatamente antes de la fecha de esta tendencia.\n\nLímite de la atribución:\n\nNo se ha podido acreditar mediante datos públicos de X que ese partido sea el desencadenante específico de la tendencia en España.\n\nTambién existe una conexión del nombre Pachuca con el fútbol español a través del Grupo Pachuca, vinculado al Real Oviedo, pero no se ha encontrado un acontecimiento relacionado que justifique atribuirle esta tendencia.\n\nLa explicación deportiva es, por tanto, una hipótesis razonable sustentada en un partido reciente, no una causa demostrada.\n\nConsulta de X: no se han podido leer publicaciones recientes concretas que permitan verificar la conversación asociada. Las búsquedas no aportaron mensajes recientes comprobables, por lo que no se incluyen enlaces a publicaciones ni se marca X como consultado.\n\nFuentes verificadas\n\nFuentes primarias\n\nDeportivo Toluca — Resultado oficial Pachuca 2-0 Toluca. 21 de noviembre de 2026.\n\nDeportivo Toluca — Crónica oficial del partido. 22 de noviembre de 2026.\n\nPrensa independiente\n\nLa Jornada — Pachuca y León sellan su pase a la Liguilla. 21 de noviembre de 2026.\n\nTUDN — Pachuca derrota al Toluca y accede a la Liguilla. 22 de noviembre de 2026.\n\nAS México — Crónica y clasificación del Pachuca. 21 de noviembre de 2026.\n\nConclusión editorial: Apta para listas\n\nEl hecho deportivo está confirmado por fuentes oficiales y periodísticas. La relación con la tendencia española sigue siendo probable, sin verificación directa de su origen en X.\n\nNo se ha publicado contenido en redes sociales ni se han modificado repositorios.",
-        "verified_complete": true,
-        "editorial_validated": false,
-        "captured_at": "2026-11-22T15:17:34.512678+00:00",
-        "image": {
-          "sha256": "833d4d1baab6c0ebf759f18243493d3aae703c73d29911147f0ff4bc48da0a8b",
-          "path": "v2/ttendencias/generated-images/trv2-b80ffd79cb1e3ffcd68dde90-r2-833d4d1baab6c0ebf759f182.png",
-          "mime": "image/png",
-          "revision": 2,
-          "backend": "github_v1_style",
-          "command_id": "v2-img-trv2-b80ffd79cb1e3ffcd68dde90-r2-a1-520ba124f40d600346497967",
-          "attempt": 1,
-          "status": "saved",
-          "image_chat_url": "https://chatgpt.com/c/6b0308c0-89c0-83ed-8d4c-9858f3b43ee5"
-        }
-      },
-      "image_retry_summary": {
-        "revision": 2,
-        "editorial_sha256": "d3f4c591d38c4f3428446e73660f6433760057d0662bca169e0a769d39e3c69c",
-        "state": "saved",
-        "send_attempts": 1,
-        "send_limit": 3,
-        "pre_send_failures": 0,
-        "pre_send_limit": 3
-      }
+      "incident_retries": 0
     },
     "trv2-3535fae1868a8eabd332e2ca": {
       "trend_id": "trv2-3535fae1868a8eabd332e2ca",
@@ -63812,9 +63729,20 @@
         "pre_send_failures": 0,
         "pre_send_limit": 3
       }
+    },
+    "trv2-93c8c5cc3511e93096314fe6": {
+      "trend_id": "trv2-93c8c5cc3511e93096314fe6",
+      "name": "#LaRevuelta",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "c8033413fbe9ad6a",
+      "requested_at": "2026-11-30T22:03:22.856250+00:00",
+      "updated_at": "2026-11-30T22:03:22.856250+00:00",
+      "previous_explanation": null
     }
   },
-  "pending_count": 1494,
+  "pending_count": 1495,
   "pending_ids": [
     "trv2-22231fb59ca3c01a1a906e7a",
     "trv2-2597e98b6da6659ce2710a57",
@@ -64376,7 +64304,6 @@
     "trv2-6dc0e8ea9e87443ce811c877",
     "trv2-c6e72a82d22c6f14dc44ecbe",
     "trv2-265a7c19d56ae1ca59578160",
-    "trv2-cf61e05bd26494e02c4eb205",
     "trv2-c0efe7e6fb44b284d08e84d2",
     "trv2-6583d6ff7f30f857c4677f31",
     "trv2-d69600be42f0e3eb439ecafb",
@@ -64539,11 +64466,9 @@
     "trv2-bada52f81061429219f97495",
     "trv2-f48816f5d3e0542d3db72bf2",
     "trv2-84bf7bc5c9dfda42851cd691",
-    "trv2-b80ffd79cb1e3ffcd68dde90",
     "trv2-bfb1f608fce23e28eafc8efb",
     "trv2-95556c7622898ade62ca18f5",
     "trv2-5c87300e1348d48e6f8d87d2",
-    "trv2-71bb5accdcb63e88dd731b98",
     "trv2-2beccdadcc836e3b67a89b52",
     "trv2-48be2215f63dbcefbf31aaee",
     "trv2-e3b14442e6965c0c50ab18c0",
@@ -65309,7 +65234,11 @@
     "trv2-7ff111e0e7f82d3fc883e1ad",
     "trv2-80f510feb5bfa82df76ff152",
     "trv2-98734b3b088390e752dee2b3",
-    "trv2-828ab70560e35dcdd7a3a075"
+    "trv2-828ab70560e35dcdd7a3a075",
+    "trv2-71bb5accdcb63e88dd731b98",
+    "trv2-93c8c5cc3511e93096314fe6",
+    "trv2-b80ffd79cb1e3ffcd68dde90",
+    "trv2-cf61e05bd26494e02c4eb205"
   ],
   "effects_enabled": false
 }
