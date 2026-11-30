@@ -58462,12 +58462,12 @@
       "trend_id": "trv2-75b03ce5de156fb8025b195f",
       "name": "Cataluña",
       "revision": 2,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "ee0288eb8b5ae068",
       "requested_at": "2026-11-30T06:17:16.698146+00:00",
       "updated_at": "2026-11-30T06:17:16.698146+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -58480,7 +58480,13 @@
         }
       ],
       "review_mode": "standard",
-      "incident_retries": 0
+      "incident_retries": 0,
+      "lease": {
+        "token": "6db0245052ff82a7dbe8d549fc66ff807ff2bb510cd55746",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-30T06:18:15.712887+00:00",
+        "expires_at": "2026-11-30T06:58:15.712887+00:00"
+      }
     },
     "trv2-0a25f171cc487f44cfdd424d": {
       "trend_id": "trv2-0a25f171cc487f44cfdd424d",
