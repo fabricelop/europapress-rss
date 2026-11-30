@@ -61710,12 +61710,12 @@
       "trend_id": "trv2-145e1a7e7aa1ca4e1a2e9d04",
       "name": "Julen",
       "revision": 2,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reexplanation",
       "episode_token": "79555445d8193ce4",
       "requested_at": "2026-11-30T10:25:05.169683+00:00",
       "updated_at": "2026-11-30T10:25:05.169683+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "image_incident": {
         "project": "ttendencias-v2",
         "trend_id": "trv2-145e1a7e7aa1ca4e1a2e9d04",
@@ -61729,7 +61729,13 @@
       },
       "review_mode": "x",
       "review_hints": "Por las distintas contestaciones en x a los tuits de Julen Bollain",
-      "incident_retries": 0
+      "incident_retries": 0,
+      "lease": {
+        "token": "704567a34eda54a55b2bda3af09592c8a836fc61b5d9077b",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-30T10:26:12.877844+00:00",
+        "expires_at": "2026-11-30T11:06:12.877844+00:00"
+      }
     },
     "trv2-fb46d2d238ba87e9dcb5e7c1": {
       "trend_id": "trv2-fb46d2d238ba87e9dcb5e7c1",
