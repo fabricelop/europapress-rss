@@ -62125,20 +62125,27 @@
     "trv2-eb4f69480cdbe2e629ea7c20": {
       "trend_id": "trv2-eb4f69480cdbe2e629ea7c20",
       "name": "#ÚltimaHora",
-      "revision": 1,
-      "status": "in_progress",
-      "reason": "first_explanation",
+      "revision": 2,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "29815f2a01bb2d7d",
-      "requested_at": "2026-11-30T11:03:36.849819+00:00",
-      "updated_at": "2026-11-30T11:03:36.849819+00:00",
+      "requested_at": "2026-11-30T11:21:13.283586+00:00",
+      "updated_at": "2026-11-30T11:21:13.283586+00:00",
       "previous_explanation": null,
-      "attempts": 1,
-      "lease": {
-        "token": "5e9b411e78a56c2c7a6f4806e72652c81df4e571681812f6",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-11-30T11:18:01.361623+00:00",
-        "expires_at": "2026-11-30T11:58:01.361623+00:00"
-      }
+      "attempts": 0,
+      "previous_attempts": [
+        {
+          "revision": 1,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-11-30T11:18:01.361623+00:00",
+          "send_intent_at": null,
+          "incident_reason": "worker_or_capture_failed",
+          "archived_at": "2026-11-30T11:21:13.283586+00:00"
+        }
+      ],
+      "incident_retries": 1
     },
     "trv2-b437965568928807ea11321e": {
       "trend_id": "trv2-b437965568928807ea11321e",
@@ -63663,8 +63670,8 @@
     "trv2-d427f4bf8c417e3e1c0eea48",
     "trv2-d61d5c091d0959e4703c91f7",
     "trv2-e40ffe66742c88c4404090da",
-    "trv2-eb4f69480cdbe2e629ea7c20",
-    "trv2-f90b1be7865b7ba9dbbe0300"
+    "trv2-f90b1be7865b7ba9dbbe0300",
+    "trv2-eb4f69480cdbe2e629ea7c20"
   ],
   "effects_enabled": false
 }
