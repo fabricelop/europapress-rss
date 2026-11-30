@@ -21174,20 +21174,27 @@
     "trv2-a50c6553f3ce2663544fc359": {
       "trend_id": "trv2-a50c6553f3ce2663544fc359",
       "name": "Robert",
-      "revision": 1,
-      "status": "in_progress",
-      "reason": "first_explanation",
+      "revision": 2,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "0eec580efb4cf9c3",
-      "requested_at": "2026-11-19T01:32:07.515276+00:00",
-      "updated_at": "2026-11-19T01:32:07.515276+00:00",
+      "requested_at": "2026-11-30T04:03:34.043751+00:00",
+      "updated_at": "2026-11-30T04:03:34.043751+00:00",
       "previous_explanation": null,
-      "attempts": 1,
-      "lease": {
-        "token": "28b5bd0c892c4fffdd5056b1177962a23756cb15176d756d",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-11-19T01:37:56.973945+00:00",
-        "expires_at": "2026-11-19T02:17:56.973945+00:00"
-      }
+      "attempts": 0,
+      "previous_attempts": [
+        {
+          "revision": 1,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-11-19T01:37:56.973945+00:00",
+          "send_intent_at": null,
+          "incident_reason": "lease_expired_without_capture",
+          "archived_at": "2026-11-30T04:03:34.043751+00:00"
+        }
+      ],
+      "incident_retries": 1
     },
     "trv2-d852ad8231745a3579857d07": {
       "trend_id": "trv2-d852ad8231745a3579857d07",
@@ -61237,7 +61244,6 @@
     "trv2-df65b8669ab36e3830aee7a1",
     "trv2-3dad459a3d8204643c5fd4b4",
     "trv2-fd32d2e70dfd575cd33d27ed",
-    "trv2-a50c6553f3ce2663544fc359",
     "trv2-add3fa1adb10adbe909202f5",
     "trv2-d852ad8231745a3579857d07",
     "trv2-c01c9754539e2b29f9fd1622",
@@ -62210,7 +62216,8 @@
     "trv2-29b46e31d9572851e5237c7f",
     "trv2-53e00881fed9b4a3160a3352",
     "trv2-78da2bc0a169185fe3c972d5",
-    "trv2-767a757b9a27dc95768d204e"
+    "trv2-767a757b9a27dc95768d204e",
+    "trv2-a50c6553f3ce2663544fc359"
   ],
   "effects_enabled": false
 }
