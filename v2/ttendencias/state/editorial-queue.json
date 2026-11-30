@@ -21175,13 +21175,13 @@
       "trend_id": "trv2-a50c6553f3ce2663544fc359",
       "name": "Robert",
       "revision": 2,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "0eec580efb4cf9c3",
       "requested_at": "2026-11-30T04:03:34.043751+00:00",
       "updated_at": "2026-11-30T04:03:34.043751+00:00",
       "previous_explanation": null,
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -21194,7 +21194,13 @@
           "archived_at": "2026-11-30T04:03:34.043751+00:00"
         }
       ],
-      "incident_retries": 1
+      "incident_retries": 1,
+      "lease": {
+        "token": "56ea3259c86ccd8c62112788798c232074f57684041f9eb9",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-30T04:04:59.292311+00:00",
+        "expires_at": "2026-11-30T04:44:59.292311+00:00"
+      }
     },
     "trv2-d852ad8231745a3579857d07": {
       "trend_id": "trv2-d852ad8231745a3579857d07",
