@@ -63650,13 +63650,13 @@
       "trend_id": "trv2-7ff111e0e7f82d3fc883e1ad",
       "name": "PPSOE",
       "revision": 2,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "45ea2c71449c628d",
       "requested_at": "2026-11-30T19:12:45.108092+00:00",
       "updated_at": "2026-11-30T19:12:45.108092+00:00",
       "previous_explanation": null,
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -63669,7 +63669,13 @@
           "archived_at": "2026-11-30T19:12:45.108092+00:00"
         }
       ],
-      "incident_retries": 1
+      "incident_retries": 1,
+      "lease": {
+        "token": "0028a000428fdfa24b425e59bd25d33a69f5f54bedfc1215",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-30T19:15:39.549038+00:00",
+        "expires_at": "2026-11-30T19:55:39.549038+00:00"
+      }
     },
     "trv2-feb18e7371890fcbcd712cd7": {
       "trend_id": "trv2-feb18e7371890fcbcd712cd7",
