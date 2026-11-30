@@ -61630,12 +61630,19 @@
       "trend_id": "trv2-81bea58852f931aa8f94c66f",
       "name": "Dimite",
       "revision": 1,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "first_explanation",
       "episode_token": "1851b2bd5df0d659",
       "requested_at": "2026-11-30T10:04:03.956572+00:00",
       "updated_at": "2026-11-30T10:04:03.956572+00:00",
-      "previous_explanation": null
+      "previous_explanation": null,
+      "attempts": 1,
+      "lease": {
+        "token": "81bb5960ae483f9576efa65505d74125a82e46af0a6b10c4",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-11-30T10:07:14.742947+00:00",
+        "expires_at": "2026-11-30T10:47:14.742947+00:00"
+      }
     },
     "trv2-145e1a7e7aa1ca4e1a2e9d04": {
       "trend_id": "trv2-145e1a7e7aa1ca4e1a2e9d04",
