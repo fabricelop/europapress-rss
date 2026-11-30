@@ -2,7 +2,7 @@
   "schema_version": 1,
   "step": "04_editorial_queue",
   "country": "ES",
-  "source_observed_at": "2026-11-30T22:48:10.019733+00:00",
+  "source_observed_at": "2026-11-30T23:03:17.221780+00:00",
   "items": {
     "trv2-dd5de9a892ab6b7007ef26b6": {
       "trend_id": "trv2-dd5de9a892ab6b7007ef26b6",
@@ -27064,55 +27064,19 @@
     "trv2-cf20bd12ff10259aa4169426": {
       "trend_id": "trv2-cf20bd12ff10259aa4169426",
       "name": "#rcde",
-      "revision": 2,
-      "status": "captured_review",
-      "reason": "user_reexplanation",
-      "episode_token": "8ee0cc437327f209",
-      "requested_at": "2026-11-20T21:59:26.911565+00:00",
-      "updated_at": "2026-11-20T23:17:26.732701+00:00",
-      "attempts": 1,
-      "review_mode": "x",
-      "review_hints": "Partido acabado. De el resultado",
+      "revision": 3,
+      "status": "review_pending",
+      "reason": "stale_reentry_48h",
+      "episode_token": "e50480c9f70f6ad5",
+      "requested_at": "2026-11-30T23:03:17.221780+00:00",
+      "updated_at": "2026-11-30T23:03:17.221780+00:00",
+      "attempts": 0,
       "incident_retries": 0,
-      "capture": {
+      "previous_explanation": {
         "revision": 2,
-        "chat_url": "https://chatgpt.com/c/6b00c2f8-fe24-83ed-aca2-12605a513433",
-        "sha256": "ed2e06eb21c63a8ef035aef4f1ee879d8a9284d5a24901b92e868107e9270f85",
-        "answer": "#RCDE — El Espanyol vence al Athletic en San Mamés (0-1)\n\nResultado contrastado Causalidad de la tendencia no acreditada\n\n20 de noviembre de 2026 · España · Deportes · Fútbol · LaLiga EA Sports\n\nESTADO_CAUSA: NO_CONFIRMADA\nESTADO_X: INACCESIBLE\n\nExplicación principal — apta para X\nWriting\n\nEl Espanyol vence 0-1 al Athletic Club en San Mamés con un gol de Roberto Fernández en el minuto 66. El triunfo podría explicar la tendencia #RCDE.\n\nHechos contrastados\n\nEl RCD Espanyol ha derrotado al Athletic Club por 0-1 en San Mamés, en el encuentro correspondiente a la jornada 13 de LaLiga EA Sports, disputado este viernes 20 de noviembre.\n\nResultado: Athletic Club 0-1 RCD Espanyol.\n\nGoleador: Roberto Fernández.\n\nMinuto: 66.\n\nAsistencia: Tyrhys Dolan.\n\nEstadio: San Mamés, Bilbao.\n\nLa ficha oficial de LaLiga registra el gol y el marcador 0-1. Los registros del encuentro publicados en Reddit también muestran ese resultado al término del partido. \nLALIGA\n+1\n\nLa coincidencia temporal entre el encuentro y la aparición comunicada del hashtag hace razonable relacionar ambos acontecimientos, aunque no acredita por sí sola qué conversación impulsó #RCDE.\n\nInvestigación de X\n\nSe intentó localizar actividad reciente sobre #RCDE, RCDE y el partido Athletic-Espanyol mediante búsquedas web específicas de publicaciones de X y acceso directo a su búsqueda de publicaciones recientes.\n\nResultado: X devolvió un error de acceso y las búsquedas no permitieron recuperar publicaciones individuales verificables.\n\nNo se pudieron leer posts recientes con su contenido y fecha.\n\nNo se dispone de enlaces canónicos a publicaciones efectivamente consultadas.\n\nNo se pudo comprobar el volumen de conversación ni la posición del hashtag entre las tendencias españolas.\n\nPor tanto, la asociación con la victoria del Espanyol es una hipótesis informativa sólida por su contexto deportivo, pero no una causalidad demostrada mediante actividad observada en X.\n\nFuentes y contraste\n\nLaLiga — Athletic Club vs. RCD Espanyol, jornada 13. Fuente oficial del marcador, goleador y minuto. \nLALIGA\n\nAthletic Club — Ficha oficial del encuentro. Confirma fecha, estadio y celebración del partido, aunque la versión recuperada estaba desactualizada en el minuto 63. \n20/11/2026\n\nReddit r/soccer — Match Thread Athletic-Espanyol. Registra el resultado final 0-1. \nLaLiga\n\nEuropa Press — Athletic-Espanyol, 20 de noviembre. Confirma el contexto de la jornada y el horario, pero no sirve como verificación del resultado final. \neuropapress.es\n\nHashtags y remate\n\n#RCDE #Espanyol #AthleticClub #LaLiga #SanMamés\n\nTres puntos de mucho valor para los pericos.\n\nConclusión editorial: El resultado 0-1 está suficientemente respaldado. Es razonable que la conversación sobre esta victoria esté relacionada con #RCDE, pero no se ha podido demostrar que sea la causa predominante de su presencia entre las tendencias españolas.\n\nLa ficha queda elaborada exclusivamente para revisión editorial, sin autorizar ninguna publicación automática.",
-        "verified_complete": true,
-        "editorial_validated": false,
-        "captured_at": "2026-11-20T22:00:05.768995+00:00",
-        "image": {
-          "sha256": "4bf9b5fdbdf4e090ef9fb19e55819beed072c8d9c043273a7fea44cad71b548e",
-          "path": "v2/ttendencias/generated-images/trv2-cf20bd12ff10259aa4169426-r2-4bf9b5fdbdf4e090ef9fb19e.png",
-          "mime": "image/png",
-          "revision": 2,
-          "backend": "github_v1_style",
-          "command_id": "v2-img-trv2-cf20bd12ff10259aa4169426-r2-a4-4555238a8ae81813492bdd20",
-          "attempt": 4,
-          "status": "saved",
-          "image_chat_url": "https://chatgpt.com/c/6b00cad7-8c48-83eb-9743-bb5c8ee75448"
-        }
-      },
-      "image_incident": {
-        "project": "ttendencias-v2",
-        "trend_id": "trv2-cf20bd12ff10259aa4169426",
-        "revision": 2,
-        "editorial_sha256": "ed2e06eb21c63a8ef035aef4f1ee879d8a9284d5a24901b92e868107e9270f85",
-        "command_id": "v2-img-trv2-cf20bd12ff10259aa4169426-r2-a4-4555238a8ae81813492bdd20",
-        "at": "2026-11-20T22:34:48.302885+00:00",
-        "code": "V2_IMAGE_WORKER_FAILED",
-        "detail_safe": "No se pudo completar la imagen. Revise el proceso local de imágenes.",
-        "retry_mode": "manual_only"
-      },
-      "image_retry_summary": {
-        "revision": 2,
-        "editorial_sha256": "ed2e06eb21c63a8ef035aef4f1ee879d8a9284d5a24901b92e868107e9270f85",
-        "state": "blocked",
-        "send_attempts": 4,
-        "send_limit": 3,
-        "pre_send_failures": 0,
-        "pre_send_limit": 3
+        "status": "captured_review",
+        "completed_at": "2026-11-20T22:00:05.768995+00:00",
+        "text": "#RCDE — El Espanyol vence al Athletic en San Mamés (0-1)\n\nResultado contrastado Causalidad de la tendencia no acreditada\n\n20 de noviembre de 2026 · España · Deportes · Fútbol · LaLiga EA Sports\n\nESTADO_CAUSA: NO_CONFIRMADA\nESTADO_X: INACCESIBLE\n\nExplicación principal — apta para X\nWriting\n\nEl Espanyol vence 0-1 al Athletic Club en San Mamés con un gol de Roberto Fernández en el minuto 66. El triunfo podría explicar la tendencia #RCDE.\n\nHechos contrastados\n\nEl RCD Espanyol ha derrotado al Athletic Club por 0-1 en San Mamés, en el encuentro correspondiente a la jornada 13 de LaLiga EA Sports, disputado este viernes 20 de noviembre.\n\nResultado: Athletic Club 0-1 RCD Espanyol.\n\nGoleador: Roberto Fernández.\n\nMinuto: 66.\n\nAsistencia: Tyrhys Dolan.\n\nEstadio: San Mamés, Bilbao.\n\nLa ficha oficial de LaLiga registra el gol y el marcador 0-1. Los registros del encuentro publicados en Reddit también muestran ese resultado al término del partido. \nLALIGA\n+1\n\nLa coincidencia temporal entre el encuentro y la aparición comunicada del hashtag hace razonable relacionar ambos acontecimientos, aunque no acredita por sí sola qué conversación impulsó #RCDE.\n\nInvestigación de X\n\nSe intentó localizar actividad reciente sobre #RCDE, RCDE y el partido Athletic-Espanyol mediante búsquedas web específicas de publicaciones de X y acceso directo a su búsqueda de publicaciones recientes.\n\nResultado: X devolvió un error de acceso y las búsquedas no permitieron recuperar publicaciones individuales verificables.\n\nNo se pudieron leer posts recientes con su contenido y fecha.\n\nNo se dispone de enlaces canónicos a publicaciones efectivamente consultadas.\n\nNo se pudo comprobar el volumen de conversación ni la posición del hashtag entre las tendencias españolas.\n\nPor tanto, la asociación con la victoria del Espanyol es una hipótesis informativa sólida por su contexto deportivo, pero no una causalidad demostrada mediante actividad observada en X.\n\nFuentes y contraste\n\nLaLiga — Athletic Club vs. RCD Espanyol, jornada 13. Fuente oficial del marcador, goleador y minuto. \nLALIGA\n\nAthletic Club — Ficha oficial del encuentro. Confirma fecha, estadio y celebración del partido, aunque la versión recuperada estaba desactualizada en el minuto 63. \n20/11/2026\n\nReddit r/soccer — Match Thread Athletic-Espanyol. Registra el resultado final 0-1. \nLaLiga\n\nEuropa Press — Athletic-Espanyol, 20 de noviembre. Confirma el contexto de la jornada y el horario, pero no sirve como verificación del resultado final. \neuropapress.es\n\nHashtags y remate\n\n#RCDE #Espanyol #AthleticClub #LaLiga #SanMamés\n\nTres puntos de mucho valor para los pericos.\n\nConclusión editorial: El resultado 0-1 está suficientemente respaldado. Es razonable que la conversación sobre esta victoria esté relacionada con #RCDE, pero no se ha podido demostrar que sea la causa predominante de su presencia entre las tendencias españolas.\n\nLa ficha queda elaborada exclusivamente para revisión editorial, sin autorizar ninguna publicación automática."
       }
     },
     "trv2-6dc0e8ea9e87443ce811c877": {
@@ -36587,51 +36551,20 @@
     "trv2-95556c7622898ade62ca18f5": {
       "trend_id": "trv2-95556c7622898ade62ca18f5",
       "name": "Raúl",
-      "revision": 2,
-      "status": "captured_review",
-      "reason": "user_reexplanation",
-      "episode_token": "e2dbd74fcea30c29",
-      "requested_at": "2026-11-22T15:29:56.543Z",
-      "updated_at": "2026-11-22T15:44:44.576884+00:00",
-      "attempts": 1,
+      "revision": 3,
+      "status": "review_pending",
+      "reason": "stale_reentry_48h",
+      "episode_token": "d98eecc79e55b570",
+      "requested_at": "2026-11-30T23:03:17.221780+00:00",
+      "updated_at": "2026-11-30T23:03:17.221780+00:00",
+      "attempts": 0,
       "previous_explanation": {
-        "revision": 1,
+        "revision": 2,
         "status": "captured_review",
-        "completed_at": "2026-11-22T15:12:26.636156+00:00",
-        "text": "Raúl — Su estreno a domicilio con el Real Oviedo ante el Córdoba centra la atención\n\nCausa probable, no confirmada Hecho deportivo contrastado\n\n22 de noviembre de 2026 · España · Deportes · Fútbol · LaLiga Hypermotion\n\nESTADO_CAUSA: NO_CONFIRMADA\n\nESTADO_X: INACCESIBLE\n\nExplicación principal — apta para X\nWriting\n\nRaúl González podría ser tendencia por su primer partido a domicilio al frente del Real Oviedo, que visita al Córdoba en Segunda División.\n\nContexto y actualidad\n\nEl exfutbolista del Real Madrid Raúl González Blanco protagoniza este domingo una nueva jornada como entrenador del Real Oviedo.\n\n9 de noviembre: el Oviedo anuncia su contratación como entrenador hasta junio de 2028.\n\n14 de noviembre: debuta con una derrota por 1-2 frente al Girona.\n\n22 de noviembre: afronta su primer encuentro fuera de casa, ante el Córdoba, en la jornada 15 de Segunda División.\n\nDurante el partido: el Córdoba se adelanta con un gol de Daniel Budesca en el minuto 13. El seguimiento consultado recoge un 1-0 a las 15:15, sin que ese dato represente el marcador definitivo. \nEL PAÍS\n+2\n\nEl encuentro tiene un atractivo añadido: Raúl se enfrenta a Iván Ania, entrenador del Córdoba, en un duelo que ha recibido atención específica de la prensa deportiva. \nAS.com\n\nInvestigación y fuentes\n\nLa coincidencia temporal entre el encuentro y la presencia de «Raúl» entre las tendencias proporciona una explicación razonable, pero no demuestra que sea el motivo predominante.\n\nFuentes contrastadas:\n\n1. AS — 22/11/2026. El duelo Ania-Raúl entra en una nueva dimensión. Confirma el enfrentamiento entre ambos entrenadores.\n\n2. Cordópolis — 22/11/2026. Córdoba-Real Oviedo: alineaciones, altas y bajas. Acredita que se trata del primer desplazamiento del Oviedo dirigido por Raúl.\n\n3. Cordópolis — 22/11/2026. Seguimiento del encuentro. Documenta el desarrollo del partido.\n\n4. EL PAÍS — 10/11/2026. Presentación de Raúl como entrenador del Oviedo. Confirma su llegada al banquillo asturiano.\n\nComprobación de X\n\nSe buscaron publicaciones relacionadas con «Raúl», «Oviedo» y «Córdoba», incluidas combinaciones fechadas el 22 de noviembre de 2026.\n\nEl acceso directo a la búsqueda de X resultó inaccesible. No fue posible leer publicaciones recientes individuales ni verificar sus fechas.\n\nPor tanto:\n\nNo se aportan enlaces a publicaciones individuales que no hayan podido comprobarse.\n\nNo puede establecerse qué conversaciones concretas impulsaron la tendencia.\n\nLa asociación con el partido del Oviedo es una hipótesis respaldada por actualidad deportiva, no una causalidad demostrada.\n\nLa presencia actual del término en el listado de tendencias tampoco se ha verificado de forma independiente.\n\nHashtags\n\n#RaúlGonzález #RealOviedo #CórdobaCF #LaLigaHypermotion\n\nRemate opcional: Un nuevo examen para Raúl en el banquillo.\n\nConclusión editorial: La explicación más sólida disponible es el partido Córdoba-Oviedo y la atención al inicio de Raúl González como entrenador profesional. La ficha es apta para LISTAS con causalidad no confirmada y no implica autorización para publicar."
+        "completed_at": "2026-11-22T15:37:30.038648+00:00",
+        "text": "Raúl — El Oviedo cae 3-0 ante el Córdoba en el segundo partido de Raúl González\n\nCausa probable, no confirmada Resultado deportivo contrastado\n\n22 de noviembre de 2026 · España · Deportes · Fútbol · LaLiga Hypermotion\n\nESTADO_CAUSA: NO_CONFIRMADA\nESTADO_X: INACCESIBLE\n\nExplicación principal — apta para X\nWriting\n\nRaúl González podría ser tendencia tras la derrota por 3-0 del Real Oviedo ante el Córdoba, su segunda derrota en dos partidos como entrenador azul.\n\nHashtags: #RaúlGonzález #RealOviedo #CórdobaCF #LaLigaHypermotion\n\nContexto informativo\n\nEl Real Oviedo perdió por 3-0 ante el Córdoba CF este domingo 22 de noviembre en el Nuevo Arcángel, en la jornada 15 de Segunda División. El resultado figura como finalizado en un seguimiento automatizado del encuentro y coincide con otro marcador deportivo consultado. \nNov 22, 2026\n+1\n\nEl encuentro tenía especial interés por Raúl González Blanco, histórico delantero del Real Madrid y nuevo entrenador del conjunto asturiano desde el 9 de noviembre.\n\nRaúl había perdido su primer encuentro al frente del Oviedo, ante el Girona (1-2), el 14 de noviembre. La derrota en Córdoba supone, por tanto, su segundo tropiezo consecutivo desde su llegada al banquillo. \nas.com\n+1\n\nLa combinación de un resultado abultado y la notoriedad del entrenador constituye una explicación razonable de la conversación alrededor de su nombre.\n\nInvestigación y fuentes\n\nAspecto\n\n\t\n\nResultado\n\n\n\n\nIdentidad probable\n\n\t\n\nRaúl González Blanco\n\n\n\n\nPartido\n\n\t\n\nCórdoba CF – Real Oviedo\n\n\n\n\nFecha\n\n\t\n\n22/11/2026\n\n\n\n\nResultado\n\n\t\n\n3-0\n\n\n\n\nSituación del entrenador\n\n\t\n\nSegunda derrota consecutiva\n\n\n\n\nRelación con la tendencia\n\n\t\n\nProbable, no demostrada\n\n\n\n\nPublicaciones actuales de X\n\n\t\n\nNo verificables\n\nFuentes contrastadas:\n\nSeguimiento del Córdoba–Oviedo, 22 de noviembre. Registra el 3-0 como resultado final. \nNov 22, 2026\n\nKadario — Córdoba vs. Oviedo. También muestra el 3-0. \nkadario.com\n\nLaLiga — Ficha oficial del partido. La información recuperada seguía desactualizada, por lo que no permite corroborar el marcador final. \nLALIGA\n\nEFE — Nombramiento de Raúl González, 9 de noviembre. Confirma su incorporación como entrenador. \nefe.com\n\nAS — El duelo Ania-Raúl entra en una nueva dimensión. Publicado el 22 de noviembre; contextualiza el enfrentamiento. \nAS.com\n\nComprobación obligatoria de X\n\nSe buscaron conversaciones recientes con las combinaciones «Raúl», «Raúl González», «Oviedo», «Córdoba» y «3-0», incluyendo búsquedas restringidas a x.com.\n\nEl acceso directo al buscador de X devolvió un error de acceso. Las búsquedas externas tampoco proporcionaron publicaciones recientes que pudieran abrirse y verificarse individualmente.\n\nPor ello:\n\nNo hay publicaciones de X verificadas que permitan identificar el detonante exacto.\n\nNo se atribuyen declaraciones ni reacciones a aficionados o periodistas.\n\nNo se aportan enlaces individuales a publicaciones porque no se pudieron comprobar.\n\nConclusión editorial\n\nLa derrota por 3-0 del Real Oviedo ante el Córdoba ofrece una hipótesis informativa concreta y sólida para explicar la aparición de «Raúl» entre las tendencias españolas.\n\nEl resultado y la vinculación del entrenador con el encuentro están respaldados por las fuentes consultadas, aunque la confirmación del marcador en la ficha oficial de LaLiga quedó pendiente.\n\nLa relación causal con la tendencia no puede darse por demostrada sin datos verificables sobre las conversaciones de X.\n\nFicha apta para LISTAS, con atribución causal prudente. No autoriza publicación automática."
       },
-      "review_mode": "x",
-      "review_hints": "El oviedo ha perdido 3-0",
-      "incident_retries": 0,
-      "capture": {
-        "revision": 2,
-        "chat_url": "https://chatgpt.com/c/6b030c4f-73a4-83ed-85b6-6af81ef4b557",
-        "sha256": "595de2463c17d0260f6951d5baf82bcbd35bf8cfbf290093db629752b67dd310",
-        "answer": "Raúl — El Oviedo cae 3-0 ante el Córdoba en el segundo partido de Raúl González\n\nCausa probable, no confirmada Resultado deportivo contrastado\n\n22 de noviembre de 2026 · España · Deportes · Fútbol · LaLiga Hypermotion\n\nESTADO_CAUSA: NO_CONFIRMADA\nESTADO_X: INACCESIBLE\n\nExplicación principal — apta para X\nWriting\n\nRaúl González podría ser tendencia tras la derrota por 3-0 del Real Oviedo ante el Córdoba, su segunda derrota en dos partidos como entrenador azul.\n\nHashtags: #RaúlGonzález #RealOviedo #CórdobaCF #LaLigaHypermotion\n\nContexto informativo\n\nEl Real Oviedo perdió por 3-0 ante el Córdoba CF este domingo 22 de noviembre en el Nuevo Arcángel, en la jornada 15 de Segunda División. El resultado figura como finalizado en un seguimiento automatizado del encuentro y coincide con otro marcador deportivo consultado. \nNov 22, 2026\n+1\n\nEl encuentro tenía especial interés por Raúl González Blanco, histórico delantero del Real Madrid y nuevo entrenador del conjunto asturiano desde el 9 de noviembre.\n\nRaúl había perdido su primer encuentro al frente del Oviedo, ante el Girona (1-2), el 14 de noviembre. La derrota en Córdoba supone, por tanto, su segundo tropiezo consecutivo desde su llegada al banquillo. \nas.com\n+1\n\nLa combinación de un resultado abultado y la notoriedad del entrenador constituye una explicación razonable de la conversación alrededor de su nombre.\n\nInvestigación y fuentes\n\nAspecto\n\n\t\n\nResultado\n\n\n\n\nIdentidad probable\n\n\t\n\nRaúl González Blanco\n\n\n\n\nPartido\n\n\t\n\nCórdoba CF – Real Oviedo\n\n\n\n\nFecha\n\n\t\n\n22/11/2026\n\n\n\n\nResultado\n\n\t\n\n3-0\n\n\n\n\nSituación del entrenador\n\n\t\n\nSegunda derrota consecutiva\n\n\n\n\nRelación con la tendencia\n\n\t\n\nProbable, no demostrada\n\n\n\n\nPublicaciones actuales de X\n\n\t\n\nNo verificables\n\nFuentes contrastadas:\n\nSeguimiento del Córdoba–Oviedo, 22 de noviembre. Registra el 3-0 como resultado final. \nNov 22, 2026\n\nKadario — Córdoba vs. Oviedo. También muestra el 3-0. \nkadario.com\n\nLaLiga — Ficha oficial del partido. La información recuperada seguía desactualizada, por lo que no permite corroborar el marcador final. \nLALIGA\n\nEFE — Nombramiento de Raúl González, 9 de noviembre. Confirma su incorporación como entrenador. \nefe.com\n\nAS — El duelo Ania-Raúl entra en una nueva dimensión. Publicado el 22 de noviembre; contextualiza el enfrentamiento. \nAS.com\n\nComprobación obligatoria de X\n\nSe buscaron conversaciones recientes con las combinaciones «Raúl», «Raúl González», «Oviedo», «Córdoba» y «3-0», incluyendo búsquedas restringidas a x.com.\n\nEl acceso directo al buscador de X devolvió un error de acceso. Las búsquedas externas tampoco proporcionaron publicaciones recientes que pudieran abrirse y verificarse individualmente.\n\nPor ello:\n\nNo hay publicaciones de X verificadas que permitan identificar el detonante exacto.\n\nNo se atribuyen declaraciones ni reacciones a aficionados o periodistas.\n\nNo se aportan enlaces individuales a publicaciones porque no se pudieron comprobar.\n\nConclusión editorial\n\nLa derrota por 3-0 del Real Oviedo ante el Córdoba ofrece una hipótesis informativa concreta y sólida para explicar la aparición de «Raúl» entre las tendencias españolas.\n\nEl resultado y la vinculación del entrenador con el encuentro están respaldados por las fuentes consultadas, aunque la confirmación del marcador en la ficha oficial de LaLiga quedó pendiente.\n\nLa relación causal con la tendencia no puede darse por demostrada sin datos verificables sobre las conversaciones de X.\n\nFicha apta para LISTAS, con atribución causal prudente. No autoriza publicación automática.",
-        "verified_complete": true,
-        "editorial_validated": false,
-        "captured_at": "2026-11-22T15:37:30.038648+00:00",
-        "image": {
-          "sha256": "2a93ccfdded2dd27c16ac5a83133577752cdbac130081d1d710a24fbc02ae5f8",
-          "path": "v2/ttendencias/generated-images/trv2-95556c7622898ade62ca18f5-r2-2a93ccfdded2dd27c16ac5a8.png",
-          "mime": "image/png",
-          "revision": 2,
-          "backend": "github_v1_style",
-          "command_id": "v2-img-trv2-95556c7622898ade62ca18f5-r2-a1-2b8ebb096d4045dbfc01ce2d",
-          "attempt": 1,
-          "status": "saved",
-          "image_chat_url": "https://chatgpt.com/c/6b030d9f-43d4-83eb-925f-3a58460fcf23"
-        }
-      },
-      "image_retry_summary": {
-        "revision": 2,
-        "editorial_sha256": "595de2463c17d0260f6951d5baf82bcbd35bf8cfbf290093db629752b67dd310",
-        "state": "saved",
-        "send_attempts": 1,
-        "send_limit": 3,
-        "pre_send_failures": 0,
-        "pre_send_limit": 3
-      }
+      "incident_retries": 0
     },
     "trv2-0063b2b53d03a339d50aecf4": {
       "trend_id": "trv2-0063b2b53d03a339d50aecf4",
@@ -54423,43 +54356,20 @@
     "trv2-1bfcaa89fbe97c162ad2c6df": {
       "trend_id": "trv2-1bfcaa89fbe97c162ad2c6df",
       "name": "Borja",
-      "revision": 1,
-      "status": "captured_review",
-      "reason": "first_explanation",
-      "episode_token": "1b2669a1a4c5e2ab",
-      "requested_at": "2026-11-27T18:02:57.979079+00:00",
-      "updated_at": "2026-11-27T18:26:29.383202+00:00",
-      "previous_explanation": null,
-      "attempts": 1,
-      "capture": {
+      "revision": 2,
+      "status": "review_pending",
+      "reason": "stale_reentry_48h",
+      "episode_token": "3df2cfde847f8846",
+      "requested_at": "2026-11-30T23:03:17.221780+00:00",
+      "updated_at": "2026-11-30T23:03:17.221780+00:00",
+      "previous_explanation": {
         "revision": 1,
-        "chat_url": "https://chatgpt.com/c/6b09c999-d830-83ed-a8b0-4222a61bab59",
-        "sha256": "744a3f7cb77a15f6dc4029fb51fc9f2c6083ef2b114603305c3d6b042e3b651a",
-        "answer": "Borja\n\n27 de noviembre de 2026 · España\n\nCategoría: Política / Deportes / Actualidad electoral.\n\nESTADO_CAUSA: NO_CONFIRMADA\nESTADO_X: INACCESIBLE\n\nExplicación principal para X\nWriting\n\nBorja podría ser tendencia por las declaraciones de Borja Iglesias sobre las elecciones del 29N o por las de Borja Sémper tras el debate electoral.\n\nHashtags: #Borja #Elecciones29N\n\nFuentes y contraste\n\n- El HuffPost (27/11/2026, 16:13). Borja Iglesias publicó cinco imágenes en X defendiendo derechos sociales ante las elecciones del 29N. Según el medio, consiguió más de 50.000 visualizaciones y 3.000 «me gusta» en menos de una hora. Es el indicio más sólido por su actualidad y repercusión. \nElHuffPost\n\nhttps://www.huffingtonpost.es/virales/borja-iglesias-menciona-ningun-partido-clara-prioridades-elecciones-29n-f202611.html\n\n- La Sexta (27/11/2026, 01:08). Borja Sémper defendió las palabras de Feijóo dirigidas a Ada Colau durante el debate electoral. \nLaSexta\n\nhttps://www.lasexta.com/elecciones/generales/borja-semper-trata-justificar-calladita-feijoo-ada-colau-frente-cabreo-domingo-nos-van-oir_202611276b08ca14ff6fec29219c2832.html\n\n- elDiario.es (27/11/2026, 00:25). Recoge las valoraciones de Sémper tras el debate. \nelDiario.es\n\nhttps://www.eldiario.es/politica/ultima-hora-ultimo-debate-electoral-sanchez-feijoo-colau-abascal_6_13696999_1126952.html\n\nResultado de la investigación: la hipótesis de Borja Iglesias tiene mayor respaldo por la repercusión en redes documentada por la prensa. X devuelve un error 403 y las búsquedas alternativas no proporcionan publicaciones originales accesibles. Tampoco se ha podido verificar independientemente la presencia del término en el listado nacional de tendencias.\n\nDestino editorial: LISTAS. Sin publicación ni modificaciones en GitHub.\n\nIs this conversation helpful so far?",
-        "verified_complete": true,
-        "editorial_validated": false,
-        "captured_at": "2026-11-27T18:17:30.194456+00:00",
-        "image": {
-          "sha256": "44a194589577d3f48094674f036e7d93058c0b0ece97ed4ac4423dd8f43ca3fd",
-          "path": "v2/ttendencias/generated-images/trv2-1bfcaa89fbe97c162ad2c6df-r1-44a194589577d3f48094674f.png",
-          "mime": "image/png",
-          "revision": 1,
-          "backend": "github_v1_style",
-          "command_id": "v2-img-trv2-1bfcaa89fbe97c162ad2c6df-r1-a1-c6eb0bb049a0cd7b53f5d584",
-          "attempt": 1,
-          "status": "saved",
-          "image_chat_url": "https://chatgpt.com/c/6b09cb29-52e0-83eb-aece-e9271f310b47"
-        }
+        "status": "captured_review",
+        "completed_at": "2026-11-27T18:17:30.194456+00:00",
+        "text": "Borja\n\n27 de noviembre de 2026 · España\n\nCategoría: Política / Deportes / Actualidad electoral.\n\nESTADO_CAUSA: NO_CONFIRMADA\nESTADO_X: INACCESIBLE\n\nExplicación principal para X\nWriting\n\nBorja podría ser tendencia por las declaraciones de Borja Iglesias sobre las elecciones del 29N o por las de Borja Sémper tras el debate electoral.\n\nHashtags: #Borja #Elecciones29N\n\nFuentes y contraste\n\n- El HuffPost (27/11/2026, 16:13). Borja Iglesias publicó cinco imágenes en X defendiendo derechos sociales ante las elecciones del 29N. Según el medio, consiguió más de 50.000 visualizaciones y 3.000 «me gusta» en menos de una hora. Es el indicio más sólido por su actualidad y repercusión. \nElHuffPost\n\nhttps://www.huffingtonpost.es/virales/borja-iglesias-menciona-ningun-partido-clara-prioridades-elecciones-29n-f202611.html\n\n- La Sexta (27/11/2026, 01:08). Borja Sémper defendió las palabras de Feijóo dirigidas a Ada Colau durante el debate electoral. \nLaSexta\n\nhttps://www.lasexta.com/elecciones/generales/borja-semper-trata-justificar-calladita-feijoo-ada-colau-frente-cabreo-domingo-nos-van-oir_202611276b08ca14ff6fec29219c2832.html\n\n- elDiario.es (27/11/2026, 00:25). Recoge las valoraciones de Sémper tras el debate. \nelDiario.es\n\nhttps://www.eldiario.es/politica/ultima-hora-ultimo-debate-electoral-sanchez-feijoo-colau-abascal_6_13696999_1126952.html\n\nResultado de la investigación: la hipótesis de Borja Iglesias tiene mayor respaldo por la repercusión en redes documentada por la prensa. X devuelve un error 403 y las búsquedas alternativas no proporcionan publicaciones originales accesibles. Tampoco se ha podido verificar independientemente la presencia del término en el listado nacional de tendencias.\n\nDestino editorial: LISTAS. Sin publicación ni modificaciones en GitHub.\n\nIs this conversation helpful so far?"
       },
-      "image_retry_summary": {
-        "revision": 1,
-        "editorial_sha256": "744a3f7cb77a15f6dc4029fb51fc9f2c6083ef2b114603305c3d6b042e3b651a",
-        "state": "saved",
-        "send_attempts": 1,
-        "send_limit": 3,
-        "pre_send_failures": 0,
-        "pre_send_limit": 3
-      }
+      "attempts": 0,
+      "incident_retries": 0
     },
     "trv2-bd4e870a6ad82a6e120ffd1d": {
       "trend_id": "trv2-bd4e870a6ad82a6e120ffd1d",
@@ -63857,9 +63767,196 @@
         "pre_send_failures": 0,
         "pre_send_limit": 3
       }
+    },
+    "trv2-53c333c54a4dc45def8de39d": {
+      "trend_id": "trv2-53c333c54a4dc45def8de39d",
+      "name": "#ELCOMITE4",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "c9baad9a3d51ab73",
+      "requested_at": "2026-11-30T23:03:17.221780+00:00",
+      "updated_at": "2026-11-30T23:03:17.221780+00:00",
+      "previous_explanation": null
+    },
+    "trv2-e902ac9382f87ab278e9d667": {
+      "trend_id": "trv2-e902ac9382f87ab278e9d667",
+      "name": "#HonestyHouse",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "5be7c809d302e746",
+      "requested_at": "2026-11-30T23:03:17.221780+00:00",
+      "updated_at": "2026-11-30T23:03:17.221780+00:00",
+      "previous_explanation": null
+    },
+    "trv2-a1bf055e61be1258873d9ad9": {
+      "trend_id": "trv2-a1bf055e61be1258873d9ad9",
+      "name": "#ElEsconditeTVE",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "fcbd0b1e665514fd",
+      "requested_at": "2026-11-30T23:03:17.221780+00:00",
+      "updated_at": "2026-11-30T23:03:17.221780+00:00",
+      "previous_explanation": null
+    },
+    "trv2-963824bc960a580b44d7b6e8": {
+      "trend_id": "trv2-963824bc960a580b44d7b6e8",
+      "name": "Chaves",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "5b39e34dd5e508ad",
+      "requested_at": "2026-11-30T23:03:17.221780+00:00",
+      "updated_at": "2026-11-30T23:03:17.221780+00:00",
+      "previous_explanation": null
+    },
+    "trv2-a029e415d7af439549d953db": {
+      "trend_id": "trv2-a029e415d7af439549d953db",
+      "name": "Espanyol",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "1c8fa2c97da375f6",
+      "requested_at": "2026-11-30T23:03:17.221780+00:00",
+      "updated_at": "2026-11-30T23:03:17.221780+00:00",
+      "previous_explanation": null
+    },
+    "trv2-5c42a224c71a4e78e3550531": {
+      "trend_id": "trv2-5c42a224c71a4e78e3550531",
+      "name": "Carvajal",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "0c2f8bafc1fe95b1",
+      "requested_at": "2026-11-30T23:03:17.221780+00:00",
+      "updated_at": "2026-11-30T23:03:17.221780+00:00",
+      "previous_explanation": null
+    },
+    "trv2-e3b2d0696e9b30e6bec249b3": {
+      "trend_id": "trv2-e3b2d0696e9b30e6bec249b3",
+      "name": "Cesc",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "e32a2f496ec69a79",
+      "requested_at": "2026-11-30T23:03:17.221780+00:00",
+      "updated_at": "2026-11-30T23:03:17.221780+00:00",
+      "previous_explanation": null
+    },
+    "trv2-a323731e42aa46d2c1b3a51b": {
+      "trend_id": "trv2-a323731e42aa46d2c1b3a51b",
+      "name": "Tartiere",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "57aa536185219065",
+      "requested_at": "2026-11-30T23:03:17.221780+00:00",
+      "updated_at": "2026-11-30T23:03:17.221780+00:00",
+      "previous_explanation": null
+    },
+    "trv2-135a0acb7b6bb16be1238116": {
+      "trend_id": "trv2-135a0acb7b6bb16be1238116",
+      "name": "Fascistas",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "f7284ef8688c00bf",
+      "requested_at": "2026-11-30T23:03:17.221780+00:00",
+      "updated_at": "2026-11-30T23:03:17.221780+00:00",
+      "previous_explanation": null
+    },
+    "trv2-a5edda6ac55e1f85d943fcb9": {
+      "trend_id": "trv2-a5edda6ac55e1f85d943fcb9",
+      "name": "Pedro Pascal",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "82e571db29b95e4d",
+      "requested_at": "2026-11-30T23:03:17.221780+00:00",
+      "updated_at": "2026-11-30T23:03:17.221780+00:00",
+      "previous_explanation": null
+    },
+    "trv2-2257a4b0f239b3a9b50cf33f": {
+      "trend_id": "trv2-2257a4b0f239b3a9b50cf33f",
+      "name": "Democratas",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "a874b2c40bdfacb2",
+      "requested_at": "2026-11-30T23:03:17.221780+00:00",
+      "updated_at": "2026-11-30T23:03:17.221780+00:00",
+      "previous_explanation": null
+    },
+    "trv2-35e4e50621babdd491ba8d22": {
+      "trend_id": "trv2-35e4e50621babdd491ba8d22",
+      "name": "Mar Espinar",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "1f6e1066af5be986",
+      "requested_at": "2026-11-30T23:03:17.221780+00:00",
+      "updated_at": "2026-11-30T23:03:17.221780+00:00",
+      "previous_explanation": null
+    },
+    "trv2-dccd2c2f62c0db208bd0054b": {
+      "trend_id": "trv2-dccd2c2f62c0db208bd0054b",
+      "name": "Bienvenida",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "b071ceba38d15883",
+      "requested_at": "2026-11-30T23:03:17.221780+00:00",
+      "updated_at": "2026-11-30T23:03:17.221780+00:00",
+      "previous_explanation": null
+    },
+    "trv2-e72b0c00ef79a125826a8a6d": {
+      "trend_id": "trv2-e72b0c00ef79a125826a8a6d",
+      "name": "Mopongo",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "b4f86e5bcebc3b2c",
+      "requested_at": "2026-11-30T23:03:17.221780+00:00",
+      "updated_at": "2026-11-30T23:03:17.221780+00:00",
+      "previous_explanation": null
+    },
+    "trv2-08ff5cbdc30379f6ec96c20c": {
+      "trend_id": "trv2-08ff5cbdc30379f6ec96c20c",
+      "name": "Daniel",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "c061b2f602476eb9",
+      "requested_at": "2026-11-30T23:03:17.221780+00:00",
+      "updated_at": "2026-11-30T23:03:17.221780+00:00",
+      "previous_explanation": null
+    },
+    "trv2-bd2ecb1609c2b59e2ea42881": {
+      "trend_id": "trv2-bd2ecb1609c2b59e2ea42881",
+      "name": "Otegi",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "a53383bf10df59b5",
+      "requested_at": "2026-11-30T23:03:17.221780+00:00",
+      "updated_at": "2026-11-30T23:03:17.221780+00:00",
+      "previous_explanation": null
+    },
+    "trv2-800f418c800993cb807067e3": {
+      "trend_id": "trv2-800f418c800993cb807067e3",
+      "name": "Eva Cárdenas",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "695bcc12c076f344",
+      "requested_at": "2026-11-30T23:03:17.221780+00:00",
+      "updated_at": "2026-11-30T23:03:17.221780+00:00",
+      "previous_explanation": null
     }
   },
-  "pending_count": 1495,
+  "pending_count": 1512,
   "pending_ids": [
     "trv2-22231fb59ca3c01a1a906e7a",
     "trv2-2597e98b6da6659ce2710a57",
@@ -64425,7 +64522,6 @@
     "trv2-6583d6ff7f30f857c4677f31",
     "trv2-d69600be42f0e3eb439ecafb",
     "trv2-074267a69d3df1d30b5e1e1f",
-    "trv2-cf20bd12ff10259aa4169426",
     "trv2-1e4eda7142735c9402c4e08b",
     "trv2-2642ecce86bafc3c74fc8365",
     "trv2-33d4ebbd380ce00102086b42",
@@ -64584,7 +64680,6 @@
     "trv2-f48816f5d3e0542d3db72bf2",
     "trv2-84bf7bc5c9dfda42851cd691",
     "trv2-bfb1f608fce23e28eafc8efb",
-    "trv2-95556c7622898ade62ca18f5",
     "trv2-5c87300e1348d48e6f8d87d2",
     "trv2-2beccdadcc836e3b67a89b52",
     "trv2-48be2215f63dbcefbf31aaee",
@@ -65022,7 +65117,6 @@
     "trv2-7f53babc87fc5f9c450a9aa0",
     "trv2-cfed89475bc9b5dae338af82",
     "trv2-01599e906c5ad891fdc9f56e",
-    "trv2-1bfcaa89fbe97c162ad2c6df",
     "trv2-2383b4827776322f0e1bf446",
     "trv2-31fcf73aef4d5c5aac22e816",
     "trv2-3535fae1868a8eabd332e2ca",
@@ -65355,7 +65449,27 @@
     "trv2-71bb5accdcb63e88dd731b98",
     "trv2-93c8c5cc3511e93096314fe6",
     "trv2-b80ffd79cb1e3ffcd68dde90",
-    "trv2-cf61e05bd26494e02c4eb205"
+    "trv2-cf61e05bd26494e02c4eb205",
+    "trv2-08ff5cbdc30379f6ec96c20c",
+    "trv2-135a0acb7b6bb16be1238116",
+    "trv2-1bfcaa89fbe97c162ad2c6df",
+    "trv2-2257a4b0f239b3a9b50cf33f",
+    "trv2-35e4e50621babdd491ba8d22",
+    "trv2-53c333c54a4dc45def8de39d",
+    "trv2-5c42a224c71a4e78e3550531",
+    "trv2-800f418c800993cb807067e3",
+    "trv2-95556c7622898ade62ca18f5",
+    "trv2-963824bc960a580b44d7b6e8",
+    "trv2-a029e415d7af439549d953db",
+    "trv2-a1bf055e61be1258873d9ad9",
+    "trv2-a323731e42aa46d2c1b3a51b",
+    "trv2-a5edda6ac55e1f85d943fcb9",
+    "trv2-bd2ecb1609c2b59e2ea42881",
+    "trv2-cf20bd12ff10259aa4169426",
+    "trv2-dccd2c2f62c0db208bd0054b",
+    "trv2-e3b2d0696e9b30e6bec249b3",
+    "trv2-e72b0c00ef79a125826a8a6d",
+    "trv2-e902ac9382f87ab278e9d667"
   ],
   "effects_enabled": false
 }
