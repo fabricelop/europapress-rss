@@ -53710,26 +53710,32 @@
     "trv2-5cd1631fa06ec1e4c037429a": {
       "trend_id": "trv2-5cd1631fa06ec1e4c037429a",
       "name": "Ester Expósito",
-      "revision": 2,
-      "status": "in_progress",
-      "reason": "stale_reentry_48h",
+      "revision": 3,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "909a742b90d93122",
-      "requested_at": "2026-12-01T20:02:31.419195+00:00",
-      "updated_at": "2026-12-01T20:02:31.419195+00:00",
+      "requested_at": "2026-12-01T20:25:18.204188+00:00",
+      "updated_at": "2026-12-01T20:25:18.204188+00:00",
       "previous_explanation": {
         "revision": 1,
         "status": "captured_review",
         "completed_at": "2026-11-27T13:09:37.783333+00:00",
         "text": "Ester Expósito\n\n27 de noviembre de 2026 · España\n\nCategoría: Sociedad / Política nacional / Elecciones generales.\n\nESTADO_CAUSA: CONFIRMADA\n\nESTADO_X: NO_NECESARIO\n\nExplicación principal para X\nWriting\n\nEster Expósito llama a las mujeres a votar el 29N tras el polémico «calladita» de Feijóo a Ada Colau durante el debate electoral.\n\nHashtags: #EsterExpósito #Feijóo #AdaColau #Elecciones29N\n\nRemate\n\nDel silencio a las urnas.\n\nInvestigación y contraste\n\nLa actriz publicó una historia en Instagram animando a las mujeres a acudir a las urnas este domingo, 29 de noviembre, después de las palabras de Feijóo durante el debate electoral celebrado el jueves 26. Su reacción ha sido recogida por numerosos medios nacionales durante la mañana de este viernes. \nculturaocio.com\n+3\n\nLa coincidencia temporal y temática permite identificar un motivo predominante razonablemente acreditado. No se ha consultado directamente la historia original ni se ha comprobado el volumen de publicaciones en X.\n\nFuentes\n\nEuropa Press – CulturaOcio (27/11/2026): https://www.culturaocio.com/cine/noticia-ester-exposito-indignada-calladita-feijoo-colau-debate-votar-todas-nos-van-escuchar-20261127120102.html\n\nelDiario.es (27/11/2026): https://www.eldiario.es/rastreador/ester-exposito-llama-mujeres-votar-29n-calladitas_132_13697869.html\n\nCadena SER (27/11/2026): https://cadenaser.com/nacional/2026/11/27/ester-exposito-llama-a-las-mujeres-a-votar-el-29n-tras-el-polemico-calladita-de-feijoo-nos-van-a-escuchar-cadena-ser/\n\nLa Vanguardia (27/11/2026): https://www.lavanguardia.com/gente/20261127/11694924/ester-exposito-responde-calladita-nunez-feijoo-colau-escuchar.html"
       },
-      "attempts": 1,
-      "incident_retries": 0,
-      "lease": {
-        "token": "2ccce81048de00f9fe9d8036c6becfe1831f70764a3f6eba",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-12-01T20:23:29.405327+00:00",
-        "expires_at": "2026-12-01T21:03:29.405327+00:00"
-      }
+      "attempts": 0,
+      "incident_retries": 1,
+      "previous_attempts": [
+        {
+          "revision": 2,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-12-01T20:23:29.405327+00:00",
+          "send_intent_at": null,
+          "incident_reason": "worker_or_capture_failed",
+          "archived_at": "2026-12-01T20:25:18.204188+00:00"
+        }
+      ]
     },
     "trv2-b4a45fe403bedada3fa0d877": {
       "trend_id": "trv2-b4a45fe403bedada3fa0d877",
@@ -68088,12 +68094,12 @@
     "trv2-535dd883802e457686c7cdfb",
     "trv2-464682d66d7c6dce82bd89e5",
     "trv2-478559637dbef874ead3ae4b",
-    "trv2-5cd1631fa06ec1e4c037429a",
     "trv2-6bc0446f530589b96403abed",
     "trv2-8620ab36184ac10bbd243fe7",
     "trv2-9acdbe00872c8e13acf82dc3",
     "trv2-a01a956028e8be3f1f661c12",
-    "trv2-c2e9725078d794b43afbe947"
+    "trv2-c2e9725078d794b43afbe947",
+    "trv2-5cd1631fa06ec1e4c037429a"
   ],
   "effects_enabled": false
 }
