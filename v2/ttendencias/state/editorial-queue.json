@@ -2,7 +2,7 @@
   "schema_version": 1,
   "step": "04_editorial_queue",
   "country": "ES",
-  "source_observed_at": "2026-12-01T22:00:57.758226+00:00",
+  "source_observed_at": "2026-12-01T22:05:44.350414+00:00",
   "items": {
     "trv2-dd5de9a892ab6b7007ef26b6": {
       "trend_id": "trv2-dd5de9a892ab6b7007ef26b6",
@@ -1051,23 +1051,20 @@
     "trv2-38fe784e35097e53eb5a1b13": {
       "trend_id": "trv2-38fe784e35097e53eb5a1b13",
       "name": "Junior",
-      "revision": 1,
-      "status": "captured_review",
-      "reason": "first_explanation",
-      "episode_token": "6ab4a8f03ca0cb2a",
-      "requested_at": "2026-11-12T23:15:10.646468+00:00",
-      "updated_at": "2026-11-13T15:46:00.185354+00:00",
-      "previous_explanation": null,
-      "attempts": 1,
-      "capture": {
+      "revision": 2,
+      "status": "review_pending",
+      "reason": "stale_reentry_48h",
+      "episode_token": "8f0a72815dee9145",
+      "requested_at": "2026-12-01T22:05:44.350414+00:00",
+      "updated_at": "2026-12-01T22:05:44.350414+00:00",
+      "previous_explanation": {
         "revision": 1,
-        "chat_url": "https://chatgpt.com/c/6af730c4-69bc-83eb-a7bc-68feb2b6bac8",
-        "sha256": "15ecd810088d9ae17e018a2ad24a6e794883e0d3f75a8f0c2c12f0fa26602670",
-        "answer": "TTActualidad V2 — Elaboración editorial\n\nMotivo no verificado\n\nTendencia: Junior\nIdentificador: trv2-38fe784e35097e53eb5a1b13\nRevisión: 1\nFecha: 13 de noviembre de 2026\n\nExplicación periodística:\n\n«Junior» apareció entre las tendencias de X en España durante la noche del 12 de noviembre, en las posiciones 42 y 43, clasificado dentro del ámbito futbolístico. Sin embargo, las fuentes consultadas no permiten identificar con seguridad al protagonista ni el acontecimiento concreto que provocó la conversación. No hay pruebas suficientes para atribuirlo a un futbolista determinado. \nsnaplytics.io\n+1\n\nHashtags: #Junior #Fútbol\n\nRemate: Omitido por falta de contexto verificable.\n\nFuentes:\n\nArchivo de tendencias de X en España, 12 de noviembre: https://twitter-trends.snaplytics.io/spain/2026-11-12/\n\nTendencias actuales en España: https://alert.gosocialsuite.com/tendencias/resumen/es\n\nResultado editorial: NO VERIFICADO. No se recomienda pasar a READY hasta identificar el motivo concreto mediante fuentes fiables.\n\nGitHub: Sin modificaciones. Publicación: Ninguna.",
-        "verified_complete": true,
-        "editorial_validated": false,
-        "captured_at": "2026-11-13T15:46:00.185354+00:00"
-      }
+        "status": "captured_review",
+        "completed_at": "2026-11-13T15:46:00.185354+00:00",
+        "text": "TTActualidad V2 — Elaboración editorial\n\nMotivo no verificado\n\nTendencia: Junior\nIdentificador: trv2-38fe784e35097e53eb5a1b13\nRevisión: 1\nFecha: 13 de noviembre de 2026\n\nExplicación periodística:\n\n«Junior» apareció entre las tendencias de X en España durante la noche del 12 de noviembre, en las posiciones 42 y 43, clasificado dentro del ámbito futbolístico. Sin embargo, las fuentes consultadas no permiten identificar con seguridad al protagonista ni el acontecimiento concreto que provocó la conversación. No hay pruebas suficientes para atribuirlo a un futbolista determinado. \nsnaplytics.io\n+1\n\nHashtags: #Junior #Fútbol\n\nRemate: Omitido por falta de contexto verificable.\n\nFuentes:\n\nArchivo de tendencias de X en España, 12 de noviembre: https://twitter-trends.snaplytics.io/spain/2026-11-12/\n\nTendencias actuales en España: https://alert.gosocialsuite.com/tendencias/resumen/es\n\nResultado editorial: NO VERIFICADO. No se recomienda pasar a READY hasta identificar el motivo concreto mediante fuentes fiables.\n\nGitHub: Sin modificaciones. Publicación: Ninguna."
+      },
+      "attempts": 0,
+      "incident_retries": 0
     },
     "trv2-81ad7aa296969b35dd290070": {
       "trend_id": "trv2-81ad7aa296969b35dd290070",
@@ -33560,13 +33557,13 @@
     "trv2-b1c195ee4aec77b7882f20d0": {
       "trend_id": "trv2-b1c195ee4aec77b7882f20d0",
       "name": "Mbappe",
-      "revision": 4,
-      "status": "captured_review",
+      "revision": 5,
+      "status": "review_pending",
       "reason": "stale_reentry_48h",
-      "episode_token": "9516ffa0f77a5b45",
-      "requested_at": "2026-11-28T23:46:44.536252+00:00",
-      "updated_at": "2026-11-29T00:20:03.283168+00:00",
-      "attempts": 1,
+      "episode_token": "8966c2095d3dfbc7",
+      "requested_at": "2026-12-01T22:05:44.350414+00:00",
+      "updated_at": "2026-12-01T22:05:44.350414+00:00",
+      "attempts": 0,
       "previous_attempts": [
         {
           "revision": 1,
@@ -33580,39 +33577,10 @@
       ],
       "incident_retries": 0,
       "previous_explanation": {
-        "revision": 3,
+        "revision": 4,
         "status": "captured_review",
-        "completed_at": "2026-11-24T22:08:43.829810+00:00",
-        "text": "Mbappe — Doblete en la goleada del Real Madrid ante el PSV\n\n24 de noviembre de 2026 · España · Deportes / Fútbol\n\nESTADO_CAUSA: CONFIRMADA\n\nESTADO_X: NO_NECESARIO\n\nExplicación principal para X\nWriting\n\nKylian Mbappé marca dos goles en la victoria del Real Madrid por 5-1 ante el PSV Eindhoven en la quinta jornada de la Champions League.\n\nHashtags: #Mbappé #RealMadrid #ChampionsLeague #UCL\n\nContexto y motivo de la tendencia\n\nMbappé anota en los minutos 64 y 84, contribuyendo a la remontada del Real Madrid, que perdía por 0-1 al descanso. El delantero francés encadena cinco jornadas consecutivas de Champions League marcando. \nCadena SER\n+1\n\nFuentes contrastadas\n\nReal Madrid — 24/11/2026: confirma la titularidad del delantero francés.\nhttps://www.realmadrid.com/es-ES/noticias/futbol/primer-equipo/actualidad/once-inicial-del-real-madrid-ante-el-psv-24-11-2026\n\nCadena SER — 24/11/2026, 22:52: confirma el doblete y el resultado definitivo.\nhttps://cadenaser.com/nacional/2026/11/24/real-madrid-5-1-psv-resumen-resultado-y-goles-del-partido-de-la-fase-liga-en-la-champions-league-cadena-ser/\n\nEuropa Press — 24/11/2026, 22:59: confirma la victoria por 5-1.\nhttps://www.europapress.es/deportes/estadisticas-deportivas/noticia-real-madrid-psv-eindhoven-resumen-goles-resultado-partido-hoy-20261124225935.html\n\nConclusión del contraste: el doblete constituye un motivo predominante suficientemente acreditado. No ha sido necesario consultar X, aunque no se ha verificado independientemente la posición exacta del término entre las tendencias.\n\nFicha elaborada sin publicar ni modificar repositorios."
-      },
-      "capture": {
-        "revision": 4,
-        "chat_url": "https://chatgpt.com/c/6b0b6e4a-ddd8-83eb-b453-85f0d61868ce",
-        "sha256": "f49bc5ab980ce679da8c6d4e6cd7ac000d0d64e389f352e72f3f6dc3a916a281",
-        "answer": "Mbappe\n\n29 de noviembre de 2026 · España\n\nCategoría: Deportes / Fútbol / LaLiga\n\nESTADO_CAUSA: CONFIRMADA\n\nESTADO_X: NO_NECESARIO\n\nExplicación principal para X\n\nMbappé marca el único gol del Real Madrid en la derrota por 1-2 ante el Alavés, que sorprende al conjunto blanco en el Bernabéu.\n\nHashtags: #Mbappé #RealMadrid #Alavés #LaLiga\n\nRemate: Esta vez, ni Mbappé pudo salvar al Madrid.\n\nExplicación ampliada\n\nKylian Mbappé fue el autor del único gol del Real Madrid en su derrota frente al Deportivo Alavés (1-2), el sábado 28 de noviembre, en la decimocuarta jornada de LaLiga. El delantero francés recortó distancias en el minuto 69 con un remate de izquierda tras una asistencia de Jude Bellingham.\n\nEl Alavés se había adelantado gracias a los goles de Toni Martínez y Ángel Pérez. Mbappé dispuso de varias oportunidades durante el encuentro, pero se encontró con las intervenciones del guardameta Antonio Sivera. Su gol devolvió las esperanzas de remontada al conjunto dirigido por José Mourinho.\n\nLa actuación del francés cobra protagonismo en el debate sobre la eficacia ofensiva del Madrid, que terminó el encuentro sin conseguir el empate. La derrota deja al equipo blanco con 33 puntos y complica sus aspiraciones en la lucha por el campeonato liguero.\n\nFuentes consultadas\n\nReal Madrid — 28/11/2026. Crónica oficial que confirma el gol de Mbappé y sus ocasiones. \nReal Madrid Official Site\n\nhttps://www.realmadrid.com/en-US/news/football/first-team/reports/cronica-real-madrid-alaves-j14-liga-28-11-2026\n\nLaLiga — 28/11/2026. Registro oficial del encuentro. \nLALIGA\n\nhttps://www.laliga.com/es-ID/partido/temporada-2026-2027-laliga-ea-sports-real-madrid-deportivo-alaves-14\n\nAS — 28/11/2026. Crónica y resumen del partido. \nDiario AS\n\nhttps://as.com/futbol/primera/real-madrid-alaves-hoy-en-directo-laliga-ea-sports-en-vivo-ultima-hora-en-el-bernabeu-f202611-d/\n\nEuropa Press — 28/11/2026. Ficha técnica, goles y clasificación. \nEuropa Press\n\nhttps://www.europapress.es/deportes/estadisticas-deportivas/noticia-real-madrid-deportivo-alaves-resumen-goles-resultado-partido-hoy-20261128225908.html\n\nConclusión del contraste: acontecimiento acreditado mediante fuentes oficiales y periodísticas. La coincidencia temporal permite identificarlo razonablemente como motivo predominante de la tendencia. No ha sido necesario consultar X, aunque no se ha verificado independientemente su posición en el ranking.",
-        "verified_complete": true,
-        "editorial_validated": false,
-        "captured_at": "2026-11-29T00:12:37.950543+00:00",
-        "image": {
-          "sha256": "9348d5fb8191a104d5192e18b7b51f66aeac096db90620d3fe58877c422469ca",
-          "path": "v2/ttendencias/generated-images/trv2-b1c195ee4aec77b7882f20d0-r4-9348d5fb8191a104d5192e18.png",
-          "mime": "image/png",
-          "revision": 4,
-          "backend": "github_v1_style",
-          "command_id": "v2-img-trv2-b1c195ee4aec77b7882f20d0-r4-a1-f6ca715f4a02677a076c0231",
-          "attempt": 1,
-          "status": "saved",
-          "image_chat_url": "https://chatgpt.com/c/6b0b6f8a-4bf8-83eb-9e14-3efe66c2fc4b"
-        }
-      },
-      "image_retry_summary": {
-        "revision": 4,
-        "editorial_sha256": "f49bc5ab980ce679da8c6d4e6cd7ac000d0d64e389f352e72f3f6dc3a916a281",
-        "state": "saved",
-        "send_attempts": 1,
-        "send_limit": 3,
-        "pre_send_failures": 0,
-        "pre_send_limit": 3
+        "completed_at": "2026-11-29T00:12:37.950543+00:00",
+        "text": "Mbappe\n\n29 de noviembre de 2026 · España\n\nCategoría: Deportes / Fútbol / LaLiga\n\nESTADO_CAUSA: CONFIRMADA\n\nESTADO_X: NO_NECESARIO\n\nExplicación principal para X\n\nMbappé marca el único gol del Real Madrid en la derrota por 1-2 ante el Alavés, que sorprende al conjunto blanco en el Bernabéu.\n\nHashtags: #Mbappé #RealMadrid #Alavés #LaLiga\n\nRemate: Esta vez, ni Mbappé pudo salvar al Madrid.\n\nExplicación ampliada\n\nKylian Mbappé fue el autor del único gol del Real Madrid en su derrota frente al Deportivo Alavés (1-2), el sábado 28 de noviembre, en la decimocuarta jornada de LaLiga. El delantero francés recortó distancias en el minuto 69 con un remate de izquierda tras una asistencia de Jude Bellingham.\n\nEl Alavés se había adelantado gracias a los goles de Toni Martínez y Ángel Pérez. Mbappé dispuso de varias oportunidades durante el encuentro, pero se encontró con las intervenciones del guardameta Antonio Sivera. Su gol devolvió las esperanzas de remontada al conjunto dirigido por José Mourinho.\n\nLa actuación del francés cobra protagonismo en el debate sobre la eficacia ofensiva del Madrid, que terminó el encuentro sin conseguir el empate. La derrota deja al equipo blanco con 33 puntos y complica sus aspiraciones en la lucha por el campeonato liguero.\n\nFuentes consultadas\n\nReal Madrid — 28/11/2026. Crónica oficial que confirma el gol de Mbappé y sus ocasiones. \nReal Madrid Official Site\n\nhttps://www.realmadrid.com/en-US/news/football/first-team/reports/cronica-real-madrid-alaves-j14-liga-28-11-2026\n\nLaLiga — 28/11/2026. Registro oficial del encuentro. \nLALIGA\n\nhttps://www.laliga.com/es-ID/partido/temporada-2026-2027-laliga-ea-sports-real-madrid-deportivo-alaves-14\n\nAS — 28/11/2026. Crónica y resumen del partido. \nDiario AS\n\nhttps://as.com/futbol/primera/real-madrid-alaves-hoy-en-directo-laliga-ea-sports-en-vivo-ultima-hora-en-el-bernabeu-f202611-d/\n\nEuropa Press — 28/11/2026. Ficha técnica, goles y clasificación. \nEuropa Press\n\nhttps://www.europapress.es/deportes/estadisticas-deportivas/noticia-real-madrid-deportivo-alaves-resumen-goles-resultado-partido-hoy-20261128225908.html\n\nConclusión del contraste: acontecimiento acreditado mediante fuentes oficiales y periodísticas. La coincidencia temporal permite identificarlo razonablemente como motivo predominante de la tendencia. No ha sido necesario consultar X, aunque no se ha verificado independientemente su posición en el ranking."
       }
     },
     "trv2-1a1c47a59de77624591d3131": {
@@ -66935,13 +66903,56 @@
         "pre_send_failures": 0,
         "pre_send_limit": 3
       }
+    },
+    "trv2-f06556a3bc75532d7401c67d": {
+      "trend_id": "trv2-f06556a3bc75532d7401c67d",
+      "name": "Deossa",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "f599e58d2e6ac228",
+      "requested_at": "2026-12-01T22:05:44.350414+00:00",
+      "updated_at": "2026-12-01T22:05:44.350414+00:00",
+      "previous_explanation": null
+    },
+    "trv2-bfb690e676b3cff0d07e03d0": {
+      "trend_id": "trv2-bfb690e676b3cff0d07e03d0",
+      "name": "#FirstDates1D",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "9b409d691ec47baf",
+      "requested_at": "2026-12-01T22:05:44.350414+00:00",
+      "updated_at": "2026-12-01T22:05:44.350414+00:00",
+      "previous_explanation": null
+    },
+    "trv2-ebfe1951caba8d30d8f78f80": {
+      "trend_id": "trv2-ebfe1951caba8d30d8f78f80",
+      "name": "Correa",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "18ad578ca42b653d",
+      "requested_at": "2026-12-01T22:05:44.350414+00:00",
+      "updated_at": "2026-12-01T22:05:44.350414+00:00",
+      "previous_explanation": null
+    },
+    "trv2-56939aae6d0f934558a12135": {
+      "trend_id": "trv2-56939aae6d0f934558a12135",
+      "name": "Numancia",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "303f6442380a222e",
+      "requested_at": "2026-12-01T22:05:44.350414+00:00",
+      "updated_at": "2026-12-01T22:05:44.350414+00:00",
+      "previous_explanation": null
     }
   },
-  "pending_count": 1567,
+  "pending_count": 1571,
   "pending_ids": [
     "trv2-22231fb59ca3c01a1a906e7a",
     "trv2-2597e98b6da6659ce2710a57",
-    "trv2-38fe784e35097e53eb5a1b13",
     "trv2-4af97720cf2e1f22ebc8c761",
     "trv2-684555bdfda25cc518c2e4b4",
     "trv2-7ef98681adb8fdbfc9a916a6",
@@ -68153,7 +68164,6 @@
     "trv2-8c6fd47fc1b0022abec06bbc",
     "trv2-8ce7fdd4e7de8c730ff0663c",
     "trv2-94ec2503fc71e801734bd8fa",
-    "trv2-b1c195ee4aec77b7882f20d0",
     "trv2-b99169dacd9b9c33e035222d",
     "trv2-c59d10a6a47b76eb605f6d57",
     "trv2-d0fa8dcdd0cc370b8c6b1f1b",
@@ -68505,7 +68515,13 @@
     "trv2-d8108f7a61d08542c6723a4f",
     "trv2-47e070006fa6e84e30a15709",
     "trv2-30d19e93b1d66308550306f9",
-    "trv2-69b5ed78bcf819bb74fdfeec"
+    "trv2-69b5ed78bcf819bb74fdfeec",
+    "trv2-38fe784e35097e53eb5a1b13",
+    "trv2-56939aae6d0f934558a12135",
+    "trv2-b1c195ee4aec77b7882f20d0",
+    "trv2-bfb690e676b3cff0d07e03d0",
+    "trv2-ebfe1951caba8d30d8f78f80",
+    "trv2-f06556a3bc75532d7401c67d"
   ],
   "effects_enabled": false
 }
