@@ -2,7 +2,7 @@
   "schema_version": 1,
   "step": "04_editorial_queue",
   "country": "ES",
-  "source_observed_at": "2026-12-01T20:47:32.847764+00:00",
+  "source_observed_at": "2026-12-01T21:02:47.139641+00:00",
   "items": {
     "trv2-dd5de9a892ab6b7007ef26b6": {
       "trend_id": "trv2-dd5de9a892ab6b7007ef26b6",
@@ -885,23 +885,20 @@
     "trv2-30d19e93b1d66308550306f9": {
       "trend_id": "trv2-30d19e93b1d66308550306f9",
       "name": "Riquelme",
-      "revision": 1,
-      "status": "captured_review",
-      "reason": "first_explanation",
-      "episode_token": "110726524016dcf0",
-      "requested_at": "2026-11-12T23:15:10.646468+00:00",
-      "updated_at": "2026-11-13T13:53:04.491707+00:00",
-      "previous_explanation": null,
-      "attempts": 1,
-      "capture": {
+      "revision": 2,
+      "status": "review_pending",
+      "reason": "stale_reentry_48h",
+      "episode_token": "20a70ad178b54c93",
+      "requested_at": "2026-12-01T21:02:47.139641+00:00",
+      "updated_at": "2026-12-01T21:02:47.139641+00:00",
+      "previous_explanation": {
         "revision": 1,
-        "chat_url": "https://chatgpt.com/c/6af7164d-3578-83ed-976a-5fa05234fbe9",
-        "sha256": "6fa42e9c88a9bf0050817851126cefc62b465c69514d42e6e5bb2fccbf140815",
-        "answer": "TTActualidad V2 · 13/11/2026 · trv2-30d19e93b1d66308550306f9 · Revisión 1\n\nRiquelme — Motivo verificado\n\nRodrigo «Roro» Riquelme es tendencia tras convertirse en el héroe del Real Betis en la Copa del Rey. El extremo marcó dos goles ante el Navalcarnero, incluido el decisivo en el minuto 96 de la prórroga, para sellar la victoria por 2-3. El canterano Rodrigo Marina había salvado antes al equipo con el empate en el minuto 92. \nMundo Deportivo\n+1\n\nHashtags: #Riquelme #RealBetis #CopaDelRey #Navalcarnero\n\nRemate: 🌶️ Riquelme necesitó una prórroga para cerrar el susto.\n\nFuentes verificadas:\n\nMundo Deportivo (12/11): https://www.mundodeportivo.com/futbol/betis/20261112/1004250388/riquelme-debutante-marina-libran-betis-alcorconazo.html\n\nTelemadrid / EFE (13/11): https://www.telemadrid.es/noticias/deportes/2-3-riquelme-acaba-prorroga_1_2811817.html\n\nEstadio Deportivo (13/11): https://www.estadiodeportivo.com/futbol/betis/a-riquelme-le-mola-mas-que-a-nadie-el-increible-registro-del-extremo-del-betis-en-la-copa-del-rey-20261113-550568.html\n\n Motivo contrastado con fuentes actuales. Sin publicar ni modificar GitHub.",
-        "verified_complete": true,
-        "editorial_validated": false,
-        "captured_at": "2026-11-13T13:53:04.491707+00:00"
-      }
+        "status": "captured_review",
+        "completed_at": "2026-11-13T13:53:04.491707+00:00",
+        "text": "TTActualidad V2 · 13/11/2026 · trv2-30d19e93b1d66308550306f9 · Revisión 1\n\nRiquelme — Motivo verificado\n\nRodrigo «Roro» Riquelme es tendencia tras convertirse en el héroe del Real Betis en la Copa del Rey. El extremo marcó dos goles ante el Navalcarnero, incluido el decisivo en el minuto 96 de la prórroga, para sellar la victoria por 2-3. El canterano Rodrigo Marina había salvado antes al equipo con el empate en el minuto 92. \nMundo Deportivo\n+1\n\nHashtags: #Riquelme #RealBetis #CopaDelRey #Navalcarnero\n\nRemate: 🌶️ Riquelme necesitó una prórroga para cerrar el susto.\n\nFuentes verificadas:\n\nMundo Deportivo (12/11): https://www.mundodeportivo.com/futbol/betis/20261112/1004250388/riquelme-debutante-marina-libran-betis-alcorconazo.html\n\nTelemadrid / EFE (13/11): https://www.telemadrid.es/noticias/deportes/2-3-riquelme-acaba-prorroga_1_2811817.html\n\nEstadio Deportivo (13/11): https://www.estadiodeportivo.com/futbol/betis/a-riquelme-le-mola-mas-que-a-nadie-el-increible-registro-del-extremo-del-betis-en-la-copa-del-rey-20261113-550568.html\n\n Motivo contrastado con fuentes actuales. Sin publicar ni modificar GitHub."
+      },
+      "attempts": 0,
+      "incident_retries": 0
     },
     "trv2-5c897f6071059f194f6971f4": {
       "trend_id": "trv2-5c897f6071059f194f6971f4",
@@ -41668,44 +41665,19 @@
     "trv2-b95cf2437cae2548df99a7a3": {
       "trend_id": "trv2-b95cf2437cae2548df99a7a3",
       "name": "Levante",
-      "revision": 2,
-      "status": "captured_review",
-      "reason": "user_reexplanation",
-      "episode_token": "40e93ecbf3cc7fce",
-      "requested_at": "2026-11-23T21:56:03.024247+00:00",
-      "updated_at": "2026-11-23T22:00:03.963678+00:00",
-      "attempts": 1,
-      "review_mode": "x",
-      "review_hints": "Final. Empate a uno",
+      "revision": 3,
+      "status": "review_pending",
+      "reason": "stale_reentry_48h",
+      "episode_token": "118524d7894c8786",
+      "requested_at": "2026-12-01T21:02:47.139641+00:00",
+      "updated_at": "2026-12-01T21:02:47.139641+00:00",
+      "attempts": 0,
       "incident_retries": 0,
-      "capture": {
+      "previous_explanation": {
         "revision": 2,
-        "chat_url": "https://chatgpt.com/c/6b04b6bf-9750-83eb-b390-7de160a916b5",
-        "sha256": "4aa6b251612db2ab77e6046c60b36bf8a8ab409f6240eb0f10350e149b5159c3",
-        "answer": "Levante — Empate 1-1 ante el Elche en LaLiga\n\n23 de noviembre de 2026 · España · Deportes / Fútbol / LaLiga EA Sports · Jornada 13\n\nESTADO_CAUSA: NO_CONFIRMADA\n\nESTADO_X: INACCESIBLE\n\nExplicación principal para X\nWriting\n\nEl Levante empata 1-1 ante el Elche en el Ciutat de València, en un derbi de la jornada 13 de LaLiga entre dos equipos en puestos de descenso.\n\nHashtags: #LevanteUD #ElcheCF #LaLiga #LEV​ELC\n\nContexto informativo\n\nEl Levante UD y el Elche CF se enfrentaron este lunes 23 de noviembre en el Ciutat de València. El encuentro terminó 1-1, según el marcador actualizado por Europa Press a las 22:50. \nEuropa Press\n+1\n\nAmbos equipos llegaban necesitados de puntos: el Levante ocupaba la antepenúltima posición, con 11 puntos, y el Elche era penúltimo, con 10. El derbi tenía especial importancia para la permanencia. \nEuropa Press\n+1\n\nEl resultado ofrece una explicación informativa concreta y muy plausible de la presencia de «Levante» entre las tendencias españolas. Sin embargo, no se dispone de una comprobación directa de las conversaciones de X que permita afirmar que sea su causa predominante.\n\nComprobación de X\n\nSe ha intentado acceder a la búsqueda reciente de X sobre «Levante», «Elche» y el partido del 23 de noviembre, además de localizar publicaciones de la cuenta oficial del Levante UD.\n\nLa búsqueda directa devolvió un error 403 (acceso prohibido). Tampoco se pudieron recuperar publicaciones recientes individuales con su texto, fecha e identificador verificables.\n\nPor tanto, no se aportan URLs canónicas de publicaciones de X ni se atribuyen comentarios o reacciones concretas a sus usuarios.\n\nFuentes contrastadas\n\nEuropa Press — Levante 1-1 Elche, 23/11/2026\n\nLaLiga — Ficha oficial del partido\n\nLevante UD — Ficha oficial y estadísticas\n\nRTVC — Seguimiento del encuentro\n\nConclusión editorial\n\nHecho acreditado: empate 1-1 entre Levante y Elche, el 23 de noviembre de 2026. El marcador también figura como resultado final en el seguimiento del encuentro. \nLaLiga\n+1\n\nCausa de la tendencia: asociación muy plausible con el derbi y su resultado, pero sin verificación directa de la conversación en X ni de los datos de tendencias.\n\nApta para LISTAS: sí, como información deportiva contrastada, sin presentar como demostrada la causalidad de la tendencia.\n\nNo se ha realizado ninguna publicación ni modificación de repositorios.",
-        "verified_complete": true,
-        "editorial_validated": false,
-        "captured_at": "2026-11-23T21:57:03.366093+00:00",
-        "image": {
-          "sha256": "331c2c3687cc2614e1dcc5834c08897a5bde94768de268195580898b4e614150",
-          "path": "v2/ttendencias/generated-images/trv2-b95cf2437cae2548df99a7a3-r2-331c2c3687cc2614e1dcc583.png",
-          "mime": "image/png",
-          "revision": 2,
-          "backend": "github_v1_style",
-          "command_id": "v2-img-trv2-b95cf2437cae2548df99a7a3-r2-a1-68cec1e0e0fa389dcd86def6",
-          "attempt": 1,
-          "status": "saved",
-          "image_chat_url": "https://chatgpt.com/c/6b04b71a-1340-83ed-a2a3-110405129700"
-        }
-      },
-      "image_retry_summary": {
-        "revision": 2,
-        "editorial_sha256": "4aa6b251612db2ab77e6046c60b36bf8a8ab409f6240eb0f10350e149b5159c3",
-        "state": "saved",
-        "send_attempts": 1,
-        "send_limit": 3,
-        "pre_send_failures": 0,
-        "pre_send_limit": 3
+        "status": "captured_review",
+        "completed_at": "2026-11-23T21:57:03.366093+00:00",
+        "text": "Levante — Empate 1-1 ante el Elche en LaLiga\n\n23 de noviembre de 2026 · España · Deportes / Fútbol / LaLiga EA Sports · Jornada 13\n\nESTADO_CAUSA: NO_CONFIRMADA\n\nESTADO_X: INACCESIBLE\n\nExplicación principal para X\nWriting\n\nEl Levante empata 1-1 ante el Elche en el Ciutat de València, en un derbi de la jornada 13 de LaLiga entre dos equipos en puestos de descenso.\n\nHashtags: #LevanteUD #ElcheCF #LaLiga #LEV​ELC\n\nContexto informativo\n\nEl Levante UD y el Elche CF se enfrentaron este lunes 23 de noviembre en el Ciutat de València. El encuentro terminó 1-1, según el marcador actualizado por Europa Press a las 22:50. \nEuropa Press\n+1\n\nAmbos equipos llegaban necesitados de puntos: el Levante ocupaba la antepenúltima posición, con 11 puntos, y el Elche era penúltimo, con 10. El derbi tenía especial importancia para la permanencia. \nEuropa Press\n+1\n\nEl resultado ofrece una explicación informativa concreta y muy plausible de la presencia de «Levante» entre las tendencias españolas. Sin embargo, no se dispone de una comprobación directa de las conversaciones de X que permita afirmar que sea su causa predominante.\n\nComprobación de X\n\nSe ha intentado acceder a la búsqueda reciente de X sobre «Levante», «Elche» y el partido del 23 de noviembre, además de localizar publicaciones de la cuenta oficial del Levante UD.\n\nLa búsqueda directa devolvió un error 403 (acceso prohibido). Tampoco se pudieron recuperar publicaciones recientes individuales con su texto, fecha e identificador verificables.\n\nPor tanto, no se aportan URLs canónicas de publicaciones de X ni se atribuyen comentarios o reacciones concretas a sus usuarios.\n\nFuentes contrastadas\n\nEuropa Press — Levante 1-1 Elche, 23/11/2026\n\nLaLiga — Ficha oficial del partido\n\nLevante UD — Ficha oficial y estadísticas\n\nRTVC — Seguimiento del encuentro\n\nConclusión editorial\n\nHecho acreditado: empate 1-1 entre Levante y Elche, el 23 de noviembre de 2026. El marcador también figura como resultado final en el seguimiento del encuentro. \nLaLiga\n+1\n\nCausa de la tendencia: asociación muy plausible con el derbi y su resultado, pero sin verificación directa de la conversación en X ni de los datos de tendencias.\n\nApta para LISTAS: sí, como información deportiva contrastada, sin presentar como demostrada la causalidad de la tendencia.\n\nNo se ha realizado ninguna publicación ni modificación de repositorios."
       }
     },
     "trv2-9e991eb05b37e4cb40dffa36": {
@@ -66598,13 +66570,100 @@
         "pre_send_failures": 0,
         "pre_send_limit": 3
       }
+    },
+    "trv2-14456d4959181f1a56805de7": {
+      "trend_id": "trv2-14456d4959181f1a56805de7",
+      "name": "Kylian",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "1e5b40a44929c5ae",
+      "requested_at": "2026-12-01T21:02:47.139641+00:00",
+      "updated_at": "2026-12-01T21:02:47.139641+00:00",
+      "previous_explanation": null
+    },
+    "trv2-d8108f7a61d08542c6723a4f": {
+      "trend_id": "trv2-d8108f7a61d08542c6723a4f",
+      "name": "kiki",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "e9f42b4e60cd4f92",
+      "requested_at": "2026-12-01T21:02:47.139641+00:00",
+      "updated_at": "2026-12-01T21:02:47.139641+00:00",
+      "previous_explanation": null
+    },
+    "trv2-804090e3ebe041a32920ccc6": {
+      "trend_id": "trv2-804090e3ebe041a32920ccc6",
+      "name": "Hakimi",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "238af353a66fe980",
+      "requested_at": "2026-12-01T21:02:47.139641+00:00",
+      "updated_at": "2026-12-01T21:02:47.139641+00:00",
+      "previous_explanation": null
+    },
+    "trv2-3fe504449317751a76bbe214": {
+      "trend_id": "trv2-3fe504449317751a76bbe214",
+      "name": "Arana",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "b9d04fb3e4c4992d",
+      "requested_at": "2026-12-01T21:02:47.139641+00:00",
+      "updated_at": "2026-12-01T21:02:47.139641+00:00",
+      "previous_explanation": null
+    },
+    "trv2-a75423194d3718ba9677d50d": {
+      "trend_id": "trv2-a75423194d3718ba9677d50d",
+      "name": "Dedicate",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "58337d441d9f3620",
+      "requested_at": "2026-12-01T21:02:47.139641+00:00",
+      "updated_at": "2026-12-01T21:02:47.139641+00:00",
+      "previous_explanation": null
+    },
+    "trv2-69b5ed78bcf819bb74fdfeec": {
+      "trend_id": "trv2-69b5ed78bcf819bb74fdfeec",
+      "name": "Extremadura",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "60a62a5caa67f7fd",
+      "requested_at": "2026-12-01T21:02:47.139641+00:00",
+      "updated_at": "2026-12-01T21:02:47.139641+00:00",
+      "previous_explanation": null
+    },
+    "trv2-47e070006fa6e84e30a15709": {
+      "trend_id": "trv2-47e070006fa6e84e30a15709",
+      "name": "España y Portugal",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "e43776d386b23086",
+      "requested_at": "2026-12-01T21:02:47.139641+00:00",
+      "updated_at": "2026-12-01T21:02:47.139641+00:00",
+      "previous_explanation": null
+    },
+    "trv2-b910f0d7bfc7c0633eb1ec6c": {
+      "trend_id": "trv2-b910f0d7bfc7c0633eb1ec6c",
+      "name": "Nolan",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "3c038397e92e1894",
+      "requested_at": "2026-12-01T21:02:47.139641+00:00",
+      "updated_at": "2026-12-01T21:02:47.139641+00:00",
+      "previous_explanation": null
     }
   },
-  "pending_count": 1559,
+  "pending_count": 1567,
   "pending_ids": [
     "trv2-22231fb59ca3c01a1a906e7a",
     "trv2-2597e98b6da6659ce2710a57",
-    "trv2-30d19e93b1d66308550306f9",
     "trv2-38fe784e35097e53eb5a1b13",
     "trv2-4af97720cf2e1f22ebc8c761",
     "trv2-684555bdfda25cc518c2e4b4",
@@ -67420,7 +67479,6 @@
     "trv2-2204370f0a85b2e9310bea27",
     "trv2-1e6281b0a5ed66e1a0920c8c",
     "trv2-9e991eb05b37e4cb40dffa36",
-    "trv2-b95cf2437cae2548df99a7a3",
     "trv2-4d83ddf9606d5c05c5abaaf8",
     "trv2-5cd37cc61183a9224f2325e2",
     "trv2-70678da6c111124ed73c94e6",
@@ -68160,7 +68218,17 @@
     "trv2-9acdbe00872c8e13acf82dc3",
     "trv2-a01a956028e8be3f1f661c12",
     "trv2-c2e9725078d794b43afbe947",
-    "trv2-5cd1631fa06ec1e4c037429a"
+    "trv2-5cd1631fa06ec1e4c037429a",
+    "trv2-14456d4959181f1a56805de7",
+    "trv2-30d19e93b1d66308550306f9",
+    "trv2-3fe504449317751a76bbe214",
+    "trv2-47e070006fa6e84e30a15709",
+    "trv2-69b5ed78bcf819bb74fdfeec",
+    "trv2-804090e3ebe041a32920ccc6",
+    "trv2-a75423194d3718ba9677d50d",
+    "trv2-b910f0d7bfc7c0633eb1ec6c",
+    "trv2-b95cf2437cae2548df99a7a3",
+    "trv2-d8108f7a61d08542c6723a4f"
   ],
   "effects_enabled": false
 }
