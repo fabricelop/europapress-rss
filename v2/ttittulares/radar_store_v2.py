@@ -243,6 +243,8 @@ class GitHubStore:
             raise StoreError("COMMIT_PATH_OUTSIDE_SCOPE")
         additions = [{"path": path, "contents": base64.b64encode(encode(doc).encode()).decode("ascii")}
                      for path, doc in sorted(writes.items())]
+        if self.branch == "ttactualidad-v2-radar-live" and sum(len(a["contents"]) for a in additions) >= 8388608:
+            return self._commit_large_radar_v2(expected_head, additions, message)
         result = self._request("POST", "/graphql", {
             "query": "mutation($input:CreateCommitOnBranchInput!){createCommitOnBranch(input:$input){commit{oid}}}",
             "variables": {"input": {
@@ -280,6 +282,96 @@ class GitHubStore:
             return _oid(result["data"]["createCommitOnBranch"]["commit"]["oid"])
         except (KeyError, TypeError):
             raise UncertainCommit("GITHUB_COMMIT_RESPONSE_UNCERTAIN") from None
+
+
+    def _commit_large_radar_v2(self, expected_head, additions, message):
+        import hashlib
+        import sys
+        if self.branch != "ttactualidad-v2-radar-live":
+            raise StoreError("RADAR_LARGE_COMMIT_WRONG_BRANCH")
+        _oid(expected_head)
+        if not additions or any(not (allowed_write(a["path"]) or RECEIPT_PATH.fullmatch(a["path"])) for a in additions):
+            raise StoreError("COMMIT_PATH_OUTSIDE_SCOPE")
+        if self.head() != expected_head:
+            raise Conflict("GITHUB_HEAD_CHANGED")
+
+        def post(suffix, body):
+            return self._request("POST", '/repos/' + REPOSITORY + suffix, body)
+
+        def stage(name):
+            print("RADAR_WRITE_STAGE=" + name, file=sys.stderr)
+
+        stage("REPOSITORY_AND_BASE")
+        owner, name = REPOSITORY.split("/", 1)
+        repo_result = self._request("POST", "/graphql", {
+            "query": "query($owner:String!,$name:String!){repository(owner:$owner,name:$name){id}}",
+            "variables": {"owner": owner, "name": name}})
+        if repo_result.get("errors"):
+            raise StoreError("RADAR_REPOSITORY_QUERY_REJECTED")
+        try:
+            repo_id = repo_result["data"]["repository"]["id"]
+            if not isinstance(repo_id, str) or not repo_id:
+                raise ValueError()
+            base = self._get("/git/commits/" + expected_head)
+            if _oid(base["sha"]) != expected_head:
+                raise ValueError()
+            base_tree = _oid(base["tree"]["sha"])
+        except (KeyError, TypeError, ValueError):
+            raise StoreError("RADAR_BASE_COMMIT_INVALID") from None
+
+        stage("BLOBS")
+        entries = []
+        for a in additions:
+            data = base64.b64decode(a["contents"], validate=True)
+            digest = hashlib.sha1(("blob %d\0" % len(data)).encode("ascii") + data).hexdigest()
+            print("RADAR_FILE_BYTES=" + str(len(data)) + " " + a["path"], file=sys.stderr)
+            if len(data) > 100 * 1024 * 1024:
+                raise StoreError("RADAR_SINGLE_BLOB_TOO_LARGE")
+            blob = post("/git/blobs", {"content": a["contents"], "encoding": "base64"})
+            if _oid(blob["sha"]) != digest:
+                raise StoreError("RADAR_BLOB_HASH_MISMATCH")
+            entries.append({"path": a["path"], "mode": "100644", "type": "blob", "sha": digest})
+            del data
+
+        stage("TREE")
+        tree = post("/git/trees", {"base_tree": base_tree, "tree": entries})
+        tree_oid = _oid(tree["sha"])
+        stage("COMMIT_OBJECT")
+        created = post("/git/commits", {"message": message, "tree": tree_oid, "parents": [expected_head]})
+        commit_oid = _oid(created["sha"])
+        if _oid(created["tree"]["sha"]) != tree_oid or [_oid(p["sha"]) for p in created["parents"]] != [expected_head]:
+            raise StoreError("RADAR_COMMIT_OBJECT_INVALID")
+
+        # Los objetos anteriores no publican ni modifican ninguna rama.
+        # La única actualización visible se hace con CAS exacto del servidor.
+        stage("REF_CAS")
+        if self.head() != expected_head:
+            raise Conflict("GITHUB_HEAD_CHANGED")
+        result = self._request("POST", "/graphql", {
+            "query": "mutation($input:UpdateRefsInput!){updateRefs(input:$input){clientMutationId}}",
+            "variables": {"input": {
+                "repositoryId": repo_id, "clientMutationId": commit_oid,
+                "refUpdates": [{"name": "refs/heads/ttactualidad-v2-radar-live",
+                                "beforeOid": expected_head, "afterOid": commit_oid,
+                                "force": False}]}}})
+        if not isinstance(result, dict):
+            raise UncertainCommit("GITHUB_COMMIT_RESPONSE_UNCERTAIN")
+        if result.get("errors"):
+            observed = self.head()
+            if observed == commit_oid:
+                return commit_oid
+            if observed != expected_head:
+                raise Conflict("GITHUB_HEAD_CHANGED")
+            raise StoreError("RADAR_REF_CAS_REJECTED")
+        try:
+            if result["data"]["updateRefs"]["clientMutationId"] != commit_oid:
+                raise ValueError()
+        except (KeyError, TypeError, ValueError):
+            raise UncertainCommit("GITHUB_COMMIT_RESPONSE_UNCERTAIN") from None
+        stage("REF_ACCEPTED_READBACK_REQUIRED")
+        # El llamador original sigue verificando recibo y documentos del commit.
+        return commit_oid
+
 
 
 def validate_plan(plan, documents):
