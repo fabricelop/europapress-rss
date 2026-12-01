@@ -253,6 +253,28 @@ class GitHubStore:
             # Do not classify conflicts by human-language API messages or expose them.
             if self.head() != expected_head:
                 raise Conflict("GITHUB_HEAD_CHANGED")
+            if self.branch == "ttactualidad-v2-radar-live":
+                import sys
+                for error in result.get("errors", []):
+                    msg = str(error.get("message", "")).lower()
+                    checks = {
+                        "PERMISSION": ("permission", "forbidden", "not accessible", "authorized"),
+                        "SIZE": ("too large", "size limit", "payload"),
+                        "RATE_LIMIT": ("rate limit", "secondary rate"),
+                        "ACCOUNT": ("flagged", "suspended", "restricted"),
+                        "CONFLICT": ("conflict", "expected head"),
+                        "SERVER": ("internal", "timeout"),
+                    }
+                    category = [
+                        key for key, words in checks.items()
+                        if any(word in msg for word in words)
+                    ]
+                    print("RADAR_ERROR_CATEGORY=" +
+                          ",".join(category or ["OTHER"]), file=sys.stderr)
+                print("RADAR_FILES=" + str(len(additions)), file=sys.stderr)
+                print("RADAR_BASE64_BYTES=" +
+                      str(sum(len(a["contents"]) for a in additions)),
+                      file=sys.stderr)
             raise StoreError("GITHUB_COMMIT_REJECTED")
         try:
             return _oid(result["data"]["createCommitOnBranch"]["commit"]["oid"])
