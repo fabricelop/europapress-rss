@@ -66287,24 +66287,27 @@
     "trv2-3959f16f11bc771bd6412df3": {
       "trend_id": "trv2-3959f16f11bc771bd6412df3",
       "name": "Ministerio",
-      "revision": 1,
-      "status": "in_progress",
-      "reason": "first_explanation",
+      "revision": 2,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "1e70193bfc238a0e",
-      "requested_at": "2026-12-01T19:03:37.103011+00:00",
-      "updated_at": "2026-12-01T19:20:15.480455+00:00",
+      "requested_at": "2026-12-01T19:21:52.697371+00:00",
+      "updated_at": "2026-12-01T19:21:52.697371+00:00",
       "previous_explanation": null,
-      "attempts": 1,
-      "lease": {
-        "token": "a93372f1ba87faf177fb0870d0038761c0cac43d97b809ea",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-12-01T19:18:25.180714+00:00",
-        "expires_at": "2026-12-01T19:58:25.180714+00:00"
-      },
-      "send_intent": {
-        "token": "a93372f1ba87faf177fb0870d0038761c0cac43d97b809ea",
-        "at": "2026-12-01T19:20:15.480426+00:00"
-      }
+      "attempts": 0,
+      "previous_attempts": [
+        {
+          "revision": 1,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-12-01T19:18:25.180714+00:00",
+          "send_intent_at": "2026-12-01T19:20:15.480426+00:00",
+          "incident_reason": "worker_or_capture_failed",
+          "archived_at": "2026-12-01T19:21:52.697371+00:00"
+        }
+      ],
+      "incident_retries": 1
     }
   },
   "pending_count": 1554,
@@ -67859,10 +67862,10 @@
     "trv2-eb52292b5e1ca5eb3c7f263e",
     "trv2-f9370681dd12eac7157ead0c",
     "trv2-bfd09b6955f0e602f8e2bca2",
-    "trv2-3959f16f11bc771bd6412df3",
     "trv2-3da612234dc77a002e3847c6",
     "trv2-535dd883802e457686c7cdfb",
-    "trv2-b70f8a355bfc89ac1540fd31"
+    "trv2-b70f8a355bfc89ac1540fd31",
+    "trv2-3959f16f11bc771bd6412df3"
   ],
   "effects_enabled": false
 }
