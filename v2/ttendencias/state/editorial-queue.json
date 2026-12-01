@@ -886,12 +886,12 @@
       "trend_id": "trv2-30d19e93b1d66308550306f9",
       "name": "Riquelme",
       "revision": 3,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "20a70ad178b54c93",
       "requested_at": "2026-12-01T22:02:53.646478+00:00",
       "updated_at": "2026-12-01T22:02:53.646478+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "incident_retries": 0,
       "previous_attempts": [
         {
@@ -904,7 +904,13 @@
           "reason": "explicit_RE_reset"
         }
       ],
-      "review_mode": "standard"
+      "review_mode": "standard",
+      "lease": {
+        "token": "6bdac3ff44daa47181a04eed73db031a043a1e5505617080",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-12-01T22:04:11.101313+00:00",
+        "expires_at": "2026-12-01T22:44:11.101313+00:00"
+      }
     },
     "trv2-5c897f6071059f194f6971f4": {
       "trend_id": "trv2-5c897f6071059f194f6971f4",
