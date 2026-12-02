@@ -40303,12 +40303,12 @@
       "trend_id": "trv2-7cdabf122f28eeb9c3e46cf4",
       "name": "Copa del Rey",
       "revision": 4,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "2fdea9ac60e3e450",
       "requested_at": "2026-12-02T06:19:47.945878+00:00",
       "updated_at": "2026-12-02T06:19:47.945878+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "incident_retries": 0,
       "previous_attempts": [
         {
@@ -40321,7 +40321,13 @@
           "reason": "explicit_RE_reset"
         }
       ],
-      "review_mode": "standard"
+      "review_mode": "standard",
+      "lease": {
+        "token": "0f231a1d173008c942552c0aa14646a9cb15929108c30377",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-12-02T06:25:17.205988+00:00",
+        "expires_at": "2026-12-02T07:05:17.205988+00:00"
+      }
     },
     "trv2-2dc1a203849f0a4b47e47d62": {
       "trend_id": "trv2-2dc1a203849f0a4b47e47d62",
