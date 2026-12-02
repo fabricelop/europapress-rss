@@ -10,6 +10,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            v2/ttendencias
+            v2/ttittulares
+            v3/delay
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -19,8 +25,11 @@ jobs:
       - name: Worker build and tests (no deploy)
         working-directory: v2/ttendencias/private-worker
         run: |
-          npm ci
+          node --check src/index.js
+          node --check web-source/news.js
+          node --check web-source/app.js
           npm run build
           npm test
       - name: Python syntax check (no external effects)
+        if: always()
         run: python -m compileall -q v2/ttendencias v2/ttittulares

@@ -39,7 +39,7 @@ def prompt_for(claim):
     ident=identity(claim)
     command="radar-inv-"+ident["request_id"]
     proof=bol_identity_proof(ident["event_id"],1,command)
-    return ("TTN2_BOL_PROOF "+proof+"\nTTN2_SUBMISSION_ID "+
+    return (proof+"\nTTN2_SUBMISSION_ID "+
         json.dumps({"event_id":ident["event_id"],"revision":1,"command_id":command})+
         "\nTTActualidad V2 — INV de UNA noticia Radar, no BOL. Nueva conversación independiente. "
         "Investiga hechos y fechas con búsqueda web real y al menos dos medios independientes fiables; "
