@@ -69947,24 +69947,27 @@
     "trv2-f42c06a75ac79aaf741d9e0e": {
       "trend_id": "trv2-f42c06a75ac79aaf741d9e0e",
       "name": "Luffy",
-      "revision": 1,
-      "status": "in_progress",
-      "reason": "first_explanation",
+      "revision": 2,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "615853e8f8ffa59c",
-      "requested_at": "2026-12-02T17:04:20.231741+00:00",
-      "updated_at": "2026-12-02T17:14:21.141183+00:00",
+      "requested_at": "2026-12-02T17:18:50.520838+00:00",
+      "updated_at": "2026-12-02T17:18:50.520838+00:00",
       "previous_explanation": null,
-      "attempts": 1,
-      "lease": {
-        "token": "6607c0b1ee4e73aae25859e54d0e7b37e7874c4c6f6e3b39",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-12-02T17:12:27.169626+00:00",
-        "expires_at": "2026-12-02T17:52:27.169626+00:00"
-      },
-      "send_intent": {
-        "token": "6607c0b1ee4e73aae25859e54d0e7b37e7874c4c6f6e3b39",
-        "at": "2026-12-02T17:14:21.141145+00:00"
-      }
+      "attempts": 0,
+      "previous_attempts": [
+        {
+          "revision": 1,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-12-02T17:12:27.169626+00:00",
+          "send_intent_at": "2026-12-02T17:14:21.141145+00:00",
+          "incident_reason": "worker_or_capture_failed",
+          "archived_at": "2026-12-02T17:18:50.520838+00:00"
+        }
+      ],
+      "incident_retries": 1
     },
     "trv2-d4f18cb0f2f1f291e26ce3da": {
       "trend_id": "trv2-d4f18cb0f2f1f291e26ce3da",
@@ -71658,8 +71661,8 @@
     "trv2-d4f18cb0f2f1f291e26ce3da",
     "trv2-d5f9a29cb3a266e0e6fee046",
     "trv2-f094ed30e9c9f814e8ac5683",
-    "trv2-f42c06a75ac79aaf741d9e0e",
-    "trv2-d2a2dca135dde068bac2e312"
+    "trv2-d2a2dca135dde068bac2e312",
+    "trv2-f42c06a75ac79aaf741d9e0e"
   ],
   "effects_enabled": false
 }
