@@ -223,6 +223,77 @@ class HourlyContractTests(unittest.TestCase):
         generic = "Se han confirmado nuevos datos sobre este acontecimiento reciente."
         self.assertFalse(same_bol_new_fact({**a, "new_fact": generic}, {**b, "new_fact": generic}))
 
+    def test_history_has_all_identities_beyond_200_and_exact_facts(self):
+        from .trend_hourly_contract_v2 import compact_bol_history
+        history = [{"story_key": "history-"+str(i), "title": "Headline "+str(i),
+                    "verified_at": TIME, "new_fact": "Concrete fact "+str(i)} for i in range(263)]
+        prompt = build_prompt(self.run_id, self.command, self.trends(), history, [], now=self.now, manual=True)
+        context = json.loads(prompt.split("\nCONTEXTO JSON:\n",1)[1])
+        self.assertEqual(context["existing_news_count"], 263)
+        self.assertEqual(context["existing_news_facts_omitted"], 0)
+        self.assertEqual(context["existing_news"][0], ["history-0", "Headline 0", TIME, "Concrete fact 0"])
+        self.assertEqual(context["existing_news"][-1][0], "history-262")
+        rows, omitted = compact_bol_history(history, budget=18000)
+        self.assertEqual(len(rows), len(history))
+        self.assertGreater(omitted, 0)
+        self.assertEqual(sum(r[3] is None for r in rows), omitted)
+        with self.assertRaisesRegex(HourlyContractError, "HISTORY_INDEX_BUDGET"):
+            compact_bol_history(history, budget=100)
+
+    def test_verified_blob_read_handles_small_and_large_contents_api(self):
+        import hashlib
+        from .trend_hourly_runner_v2 import read_feed, encode_bol_feed, HourlyRuntimeError
+        feed = merge_feed(empty_feed(), self.parse([article()]))
+        feed["fixture_padding"] = "x"*1100000
+        raw = encode_bol_feed(feed)
+        sha = hashlib.sha1(("blob "+str(len(raw))+"\0").encode("ascii")+raw).hexdigest()
+        encoded = base64.b64encode(raw).decode("ascii")
+        metadata = {"type":"file", "sha":sha, "size":len(raw), "encoding":"none", "content":""}
+        blob = {"sha":sha, "size":len(raw), "encoding":"base64", "content":encoded}
+        with patch("v2.ttittulares.trend_hourly_runner_v2.request_json",
+                   side_effect=[metadata, blob]) as call:
+            self.assertEqual(read_feed("token"), (feed,sha))
+            self.assertEqual(call.call_count,2)
+            self.assertTrue(call.call_args.args[0].endswith("/git/blobs/"+sha))
+        with patch("v2.ttittulares.trend_hourly_runner_v2.request_json",
+                   return_value={**metadata, "encoding":"base64", "content":encoded}) as call:
+            self.assertEqual(read_feed("token"), (feed,sha))
+            self.assertEqual(call.call_count,1)
+        with patch("v2.ttittulares.trend_hourly_runner_v2.request_json",
+                   side_effect=[metadata, {**blob,"content":base64.b64encode(b"tampered").decode("ascii")}]):
+            with self.assertRaisesRegex(HourlyRuntimeError, "BLOB_HASH_MISMATCH"):
+                read_feed("token")
+        with patch("v2.ttittulares.trend_hourly_runner_v2.request_json",
+                   return_value={**metadata,"size":6000001}) as call:
+            with self.assertRaisesRegex(HourlyRuntimeError, "STORAGE_BUDGET"):
+                read_feed("token")
+            self.assertEqual(call.call_count,1)
+
+    def test_bol_source_read_does_not_download_radar(self):
+        from .trend_hourly_runner_v2 import read_sources, RADAR_PATH
+        top, queue = self.top, self.queue
+        with patch("v2.ttittulares.trend_hourly_runner_v2.request_json",
+                   side_effect=[top, queue, self.visible]) as call:
+            trends, radar, _ = read_sources(include_visibility=True)
+            self.assertEqual(len(trends), 1)
+            self.assertEqual(radar, [])
+            self.assertEqual(call.call_count,3)
+            self.assertTrue(all(RADAR_PATH not in c.args[0] for c in call.call_args_list))
+
+    def test_completed_journal_compaction_is_terminal_only(self):
+        from .trend_hourly_runner_v2 import compact_completed_journal
+        data = {"uid":"id","closed":True,"persisted":False,"answer":"reply",
+                "existing":[{"story_key":"history"}],"trends":[{"trend_id":ID}],
+                "selected":[ID],"radar_titles":["unused"],"commit":"verified"}
+        self.assertEqual(compact_completed_journal(dict(data)), data)
+        self.assertEqual(compact_completed_journal({**data,"closed":False,"persisted":True})["answer"],"reply")
+        result = compact_completed_journal({**data,"persisted":True})
+        self.assertEqual(result["uid"], "id")
+        self.assertEqual(result["commit"], "verified")
+        self.assertEqual(result["history_count"], 1)
+        self.assertEqual(result["trend_count"], 1)
+        self.assertFalse(any(k in result for k in ("answer","existing","trends","selected","radar_titles")))
+
     def test_bol_prompt_distinguishes_existing_bol_from_radar(self):
         prompt = build_prompt(self.run_id, self.command, self.trends(),
                               [{"story_key": "previa", "title": "Anterior BOL"}],
@@ -566,6 +637,29 @@ class HourlyContractTests(unittest.TestCase):
         self.assertIn("code_path=(Resolve-Path -LiteralPath $code).Path", install)
         self.assertIn("if($settings.code_path){$code=[string]$settings.code_path}", watcher)
         self.assertIn("Disable-ScheduledTask -TaskName $name", install)
+
+    def test_uncertain_put_reconciles_exact_rows_without_second_write(self):
+        from urllib.error import URLError
+        from .trend_hourly_runner_v2 import commit_articles, HourlyRuntimeError
+        original = self.trends()
+        rows = self.parse([article()])
+        feed = empty_feed()
+        saved = {"feed":feed}
+        def put(url, **kwargs):
+            saved["feed"] = json.loads(base64.b64decode(kwargs["body"]["content"]))
+            raise URLError("lost response")
+        with (patch("v2.ttittulares.trend_hourly_runner_v2.read_sources",return_value=(original,[],TIME)),
+              patch("v2.ttittulares.trend_hourly_runner_v2.read_feed",side_effect=lambda token:(saved["feed"],"sha")),
+              patch("v2.ttittulares.trend_hourly_runner_v2.request_json",side_effect=put) as write):
+            result = commit_articles("token",rows,original)
+            self.assertEqual(result["new"],1)
+            self.assertEqual(write.call_count,1)
+        with (patch("v2.ttittulares.trend_hourly_runner_v2.read_sources",return_value=(original,[],TIME)),
+              patch("v2.ttittulares.trend_hourly_runner_v2.read_feed",return_value=(feed,"sha")),
+              patch("v2.ttittulares.trend_hourly_runner_v2.request_json",side_effect=URLError("lost response")) as write):
+            with self.assertRaisesRegex(HourlyRuntimeError,"BOL_COMMIT_UNCERTAIN_NO_RESEND"):
+                commit_articles("token",rows,original)
+            self.assertEqual(write.call_count,1)
 
     def test_bol_drops_photo_if_mostrar_imagen_switched_off_before_commit(self):
         from .trend_hourly_runner_v2 import commit_articles
