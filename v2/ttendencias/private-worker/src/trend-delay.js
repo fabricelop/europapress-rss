@@ -38,6 +38,7 @@ export async function reconcileTrendDelays(env,items,{now=Date.now(),advance=fal
  for(const row of rows){
   const item=byId.get(row.trend_id);
   if(!exact(row,item)){
+   if(item&&iso(item.entered_top30_at)===iso(row.entered_top30_at)&&item.revision<row.base_revision)continue;
    // A due revision is complete as a request once the exact next revision
    // has been observed. Old text/image remain in the queue's previous fields.
    const state=row.state==="DUE"&&item&&iso(item.entered_top30_at)===iso(row.entered_top30_at)&&item.revision===row.base_revision+1?"APPLIED":"CANCELLED";

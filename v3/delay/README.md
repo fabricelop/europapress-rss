@@ -10,3 +10,6 @@ Site (private, owner-only) must route via existing owner-authenticated Edge func
 - Server rejects active jobs and reserved links/batches; wait/cancel existing reservation before setting. R cancels WAITING, as does leaving exact fresh Top30. Change time creates new request_id.
 - Default off until V2 Windows workers, D1 and Site tested; validate transactional fixtures, new and prior revision IDs, image readiness, R and race conditions.
 - SQL guard requires exact baseline of each patched function; never blindly overwrite a changed function. Rollback file for pre-activation only.
+
+## 2026-12-02 — installed disabled
+Migration `ttv3_delay_staged_disabled` applied successfully to live Supabase. Config false; zero delay rows; anon/authenticated cannot execute RPC; service_role can. Transactional test with a current RECEIVED editorial verified set, block, projection, cancel, finish, exactly one new job, previous text, duplicate rejection; all test writes rolled back. Site and activation still pending.

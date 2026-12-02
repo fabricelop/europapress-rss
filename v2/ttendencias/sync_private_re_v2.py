@@ -169,7 +169,7 @@ def synchronize_requests(core, api, auth):
     import delay_guard_v2
     delays = delay_guard_v2.poll(auth)
     blocked = delay_guard_v2.blocked_keys(delays)
-    requests = [r for r in requests if (r.get("trend_id"),r.get("base_revision")) not in blocked]
+    requests = [r for r in requests if isinstance(r,dict) and (r.get("trend_id"),r.get("base_revision")) not in blocked]
     requests += [{**r,"purpose":"delay_refresh"} for r in delays if r.get("state")=="DUE"]
     if not requests:
         return 0

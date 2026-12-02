@@ -1,0 +1,26 @@
+name: DELAY and Radar INV branch validation
+on:
+  push:
+    branches:
+      - feature/tt-v2-v3-delay-radar-inv-20261202
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Worker build and tests (no deploy)
+        working-directory: v2/ttendencias/private-worker
+        run: |
+          npm ci
+          npm run build
+          npm test
+      - name: Python syntax check (no external effects)
+        run: python -m compileall -q v2/ttendencias v2/ttittulares

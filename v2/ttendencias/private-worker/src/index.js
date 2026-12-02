@@ -267,7 +267,7 @@ async function imageVisibility(request,env) {
     return json({ok:true,trend_id,revision,scope,hidden:scope==="both"?hidden:undefined,visible:scope==="public"?visible:undefined});
   }catch{return json({error:"image_visibility_unavailable"},503);}
 }
-async function currentRanking(env) {
+async function currentRanking(env,{requireFresh=false}={}) {
   const upstream=await fetch(SOURCE+"web-top30.json",{headers:{"Accept":"application/json"},cf:{cacheTtl:15,cacheEverything:true}});
   if(!upstream.ok) throw Error("RANKING_UNAVAILABLE");
   const data=await upstream.json();
@@ -276,7 +276,9 @@ async function currentRanking(env) {
   // Editorial explanations still come from the separate, read-only GitHub V2 ledger.
   let live=null;
   try{live=await loadRadar(env?.MARKS_DB);}catch(error){console.warn("TT_V2_RADAR_READ_FALLBACK",String(error));}
-  return (await mergeEditorialRadar(data,live)).items;
+  const view=await mergeEditorialRadar(data,live);
+  if(requireFresh){const captured=Date.parse(view.captured_at||view.observed_at||'');if(!Number.isFinite(captured)||Date.now()-captured>25*60000||captured>Date.now()+60000||view.items.length!==30)throw Error('RANKING_STALE');}
+  return view.items;
 }
 // Marks are valid only for the current Top30 stay. The stored timestamp is
 // the time of the owner's R/PU (legacy rows stored the entry timestamp).
@@ -777,7 +779,7 @@ export default {
     if(url.pathname==="/api/news-worker-controls")return newsWorkerControls(request,env,{json});
     // The PC watches only for explicit BOL requests. No hourly editorial cron.
     if(url.pathname==="/api/trend-bulletin-machine")return machineBulletin(request,env,{json});
-    if(url.pathname==="/api/trend-delay-machine")return trendDelayMachine(request,env,{json,authorized:ownerMachineAuthorized,ranking:()=>currentRanking(env)});
+    if(url.pathname==="/api/trend-delay-machine")return trendDelayMachine(request,env,{json,authorized:ownerMachineAuthorized,ranking:()=>currentRanking(env,{requireFresh:true})});
     if(url.pathname==="/api/radar-inv-machine"){
       return radarInvMachine(request,env,{json,authorized:ownerMachineAuthorized,readRadar:async id=>{await newsMasterTable(env.MARKS_DB);return currentRadarArticle(id);}});
     }
@@ -847,7 +849,7 @@ export default {
       if(request.method==="POST"&&response.ok)await clearEditorialOverridesCache(env.MARKS_DB);
       return response;
     }
-    if(url.pathname==="/api/trend-delay")return trendDelayUser(request,env,{json,sameOrigin,ranking:()=>currentRanking(env)});
+    if(url.pathname==="/api/trend-delay")return trendDelayUser(request,env,{json,sameOrigin,ranking:()=>currentRanking(env,{requireFresh:true})});
     if(url.pathname==="/api/radar-inv")return radarInvUser(request,env,{json,sameOrigin,readRadar:async id=>{await newsMasterTable(env.MARKS_DB);return currentRadarArticle(id);}});
     if(url.pathname==="/api/news-master-action")return actOnMaster(request,env,{json,sameOrigin});
     if(url.pathname==="/api/news-master-publications")return newsMasterPublicationCount(env,{json});
