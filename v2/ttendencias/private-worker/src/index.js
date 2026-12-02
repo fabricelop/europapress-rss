@@ -7,7 +7,9 @@ import {newsControls,newsView,newsAction,newsPublicationCount,newsManualImage,ne
 import {readImageIncident} from "./image-incidents.js";
 import {publicTrendImageRetries,trendImageRetry} from "./trend-image-retry.js";
 import {clearlySameTrendTopic} from "./trend-topic-links.js";
-import {userBulletin,machineBulletin} from "./trend-manual-bulletin.js";
+import {userBulletin,machineBulletin,ownerMachineAuthorized} from "./trend-manual-bulletin.js";
+import {radarInvUser,radarInvMachine} from "./radar-inv.js";
+import {currentRadarArticle,newsMasterTable} from "./news-master.js";
 import {ensureReadBudgetIndexes,readRecentReRequests} from "./d1-read-indexes.js";
 // Private application and API assets require a session; only fixed public branding files are exempt.
 const COOKIE = "__Host-ttv2";
@@ -773,6 +775,9 @@ export default {
     if(url.pathname==="/api/news-worker-controls")return newsWorkerControls(request,env,{json});
     // The PC watches only for explicit BOL requests. No hourly editorial cron.
     if(url.pathname==="/api/trend-bulletin-machine")return machineBulletin(request,env,{json});
+    if(url.pathname==="/api/radar-inv-machine"){
+      return radarInvMachine(request,env,{json,authorized:ownerMachineAuthorized,readRadar:async id=>{await newsMasterTable(env.MARKS_DB);return currentRadarArticle(id);}});
+    }
     if(url.pathname==="/api/public-news-controls"){
       if(request.method!=="GET")return json({error:"method_not_allowed"},405);
       try{return json({schema_version:1,project:"ttittulares-v2",actions:[]});}catch{return json({error:"news_controls_unavailable"},503);}
@@ -839,6 +844,7 @@ export default {
       if(request.method==="POST"&&response.ok)await clearEditorialOverridesCache(env.MARKS_DB);
       return response;
     }
+    if(url.pathname==="/api/radar-inv")return radarInvUser(request,env,{json,sameOrigin,readRadar:async id=>{await newsMasterTable(env.MARKS_DB);return currentRadarArticle(id);}});
     if(url.pathname==="/api/news-master-action")return actOnMaster(request,env,{json,sameOrigin});
     if(url.pathname==="/api/news-master-publications")return newsMasterPublicationCount(env,{json});
     if(url.pathname.startsWith("/api/news-master-image/"))return readBolImage(request);

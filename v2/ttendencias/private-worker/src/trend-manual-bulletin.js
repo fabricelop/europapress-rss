@@ -1,3 +1,4 @@
+import {radarInvEnabled,radarInvPending} from "./radar-inv.js";
 // A single-owner manual queue. Only a human click can enqueue a bulletin;
 // the Windows watcher polls cheaply, without starting editorial work by itself.
 import {evolutionEnabled,pendingRewrites,claimBolOrders,settleBolOrders} from "./bol-news-controls.js";
@@ -283,7 +284,7 @@ export async function machineBulletin(request,env,{json,fetcher=fetch,clock=Date
    if(controls){await newsMasterTable(env.MARKS_DB);rewrites=await pendingRewrites(env.MARKS_DB);}
    return json({...publicStatus(row),selected:ticket.selected,mode:ticket.mode,
     ...(ticket.reason?{reason:ticket.reason}:{}),auto_available:autoAvailable(env),evolution_enabled:env.BOL_EVOLUTION_ENABLED==="YES",
-    pending_rewrites:rewrites});
+    pending_rewrites:rewrites,...(radarInvEnabled(env)?{radar_inv_pending:await radarInvPendingSafe(env)}:{})});
   }
   if(Number(request.headers.get("content-length")||0)>12000)return json({error:"invalid_payload"},413);
   let data;try{const raw=await request.text();if(raw.length>12000)return json({error:"invalid_payload"},413);data=JSON.parse(raw);}catch{return json({error:"invalid_payload"},400);}
@@ -340,3 +341,5 @@ export async function machineBulletin(request,env,{json,fetcher=fetch,clock=Date
   return json({ok:true,...publicStatus(updated),...(data.action==="start"&&evolutionEnabled(env)?{orders}: {})});
  }catch{return json({error:"bulletin_control_unavailable"},503);}
 }
+
+async function radarInvPendingSafe(env){try{await newsMasterTable(env.MARKS_DB);return await radarInvPending(env.MARKS_DB);}catch{return false;}}

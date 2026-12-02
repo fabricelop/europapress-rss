@@ -79,7 +79,9 @@
   for(const item of data.items){
    const card=node("article","news-card");const summary=node("div","news-card-head");
    if(item.marked_red)card.classList.add("marked-red");
-   const heading=node("span","news-title-wrap");heading.append(node("strong","news-title",item.title));
+   const inv=item.origin!=="trend_hourly"?item.radar_inv:null;
+   const research=inv?.result&&!inv.result.stale?inv.result:null;
+   const heading=node("span","news-title-wrap");heading.append(node("strong","news-title",research?.title||item.title));
    const arrival=node("span","news-meta",(item.arrival_source==="feed_commit"?"Llegada a V2 · ":"Fecha registrada · ")+date(item.arrived_at||item.verified_at));
    arrival.title="Verificada · "+date(item.verified_at)+(item.arrival_source==="feed_commit"?"":" (fecha de llegada histórica no registrada)");
    heading.append(arrival);
@@ -130,6 +132,19 @@
     }
     card.append(details);
    }
+   if(inv?.result){
+    const r=inv.result;
+    card.append(node("p","news-derived-summary",r.summary));
+    const details=node("details","news-derived-details");
+    details.append(node("summary","news-derived-open",r.stale?"Investigación anterior (fuente actualizada)":"Leer investigación INV"));
+    details.append(node("div","news-derived-article",r.body));
+    const sources=node("div","news-derived-sources");sources.append(node("strong","","Fuentes de la investigación"));
+    for(const source of r.source_evidence||[]){
+     const link=node("a","news-derived-source",source.publisher+" · "+source.title);
+     link.href=source.url;link.target="_blank";link.rel="noopener noreferrer";sources.append(link);
+    }
+    details.append(sources);card.append(details);
+   }
    const controls=node("div","news-actions");
    const remove=node("button","publish-action","SUPRIMIR");remove.type="button";remove.addEventListener("click",()=>void action(item,"suppress"));
    const red=node("button","publish-action news-red-mark",item.marked_red?"R 🔴":"R");
@@ -149,14 +164,32 @@
    post.addEventListener("click",()=>{
     const link=publicationUrl(item);
     const caption=item.title.slice(0,280-link.length-1)+" "+link;
-    const prepared=item.origin==="trend_hourly"?(item.x_text+"\n"+link):caption;
+    const prepared=item.origin==="trend_hourly"?(item.x_text+"\n"+link):research?research.x_text:caption;
     window.open("https://twitter.com/intent/tweet?text="+encodeURIComponent(prepared),"_blank","noopener,noreferrer");
    });
    const published=node("button","publish-action",item.published_at?"PU ✓":"PU");
    published.type="button";published.disabled=!!item.published_at;
    published.title="Registrar una publicación ya realizada en X";
    published.addEventListener("click",()=>void action(item,"published"));
-   controls.append(red,remove,post);
+   controls.append(red,remove);
+   if(data.radar_inv_enabled===true&&item.origin!=="trend_hourly"&&!item.published_at){
+    const busy=["QUEUED","RUNNING"].includes(inv?.state);
+    const button=node("button","publish-action",busy?(inv.state==="RUNNING"?"INV · en curso":"INV · pendiente"):"INV");
+    button.type="button";button.disabled=busy;
+    button.title="Investigar esta noticia Radar en ChatGPT y actualizar la misma ficha";
+    button.addEventListener("click",async()=>{
+     button.disabled=true;
+     try{
+      const response=await fetch("/api/radar-inv",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","x-ttv2-action":"1"},body:JSON.stringify({event_id:item.id,base_verified_at:item.verified_at})});
+      const result=await response.json();
+      if(!response.ok||result.state!=="QUEUED"||result.event_id!==item.id||result.base_verified_at!==item.verified_at)throw Error("No se pudo confirmar INV. Actualiza la lista.");
+      await refreshNews();
+     }catch(error){$("news-error").textContent=error.message;$("news-error").hidden=false;button.disabled=false;}
+    });
+    controls.append(button);
+    if(["FAILED","EXPIRED","STALE"].includes(inv?.state))controls.append(node("span","news-meta","INV · revisar / reintentar"));
+   }
+   controls.append(post);
    if(data.bol_controls_enabled===true&&item.origin==="trend_hourly"&&!item.published_at){
     if(item.bol_order&&item.bol_order.state!=="incident"){
      controls.append(node("span","news-meta","BOL · "+(item.bol_order.state==="running"?"en curso":"pendiente")));
