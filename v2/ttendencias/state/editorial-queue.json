@@ -69284,13 +69284,13 @@
       "trend_id": "trv2-bf14ea713becde2e538b7510",
       "name": "Sant Boi",
       "revision": 2,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "a509ec22df54e5eb",
       "requested_at": "2026-12-02T14:26:32.822120+00:00",
       "updated_at": "2026-12-02T14:26:32.822120+00:00",
       "previous_explanation": null,
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -69303,7 +69303,13 @@
           "archived_at": "2026-12-02T14:26:32.822120+00:00"
         }
       ],
-      "incident_retries": 1
+      "incident_retries": 1,
+      "lease": {
+        "token": "4b66e895264e37374b0916927f7be6789cced8128a9a8682",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-12-02T14:27:32.932560+00:00",
+        "expires_at": "2026-12-02T15:07:32.932560+00:00"
+      }
     }
   },
   "pending_count": 1620,
