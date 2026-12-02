@@ -15,6 +15,7 @@ from urllib.parse import urlsplit
 
 from .news_bol_identity_v2 import bol_identity_proof
 from .selection_v1_parity_v2 import same_editorial_fact
+from .identity_v2 import comparable_url, event_actions, event_stage, tokens
 
 BRANCH = "feature/ttactualidad-v2-clean"
 REPO = "fabricelop/europapress-rss"
@@ -86,6 +87,78 @@ def stable_id(key):
 def normalized_title(value):
     value = unicodedata.normalize("NFKD", value).casefold()
     return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9ñ]+", " ", value)).strip()
+
+
+# The relationship badge is intentionally broad; a durable duplicate veto
+# needs stronger evidence. Compare only BOL, never Radar headlines.
+_BOL_DUPLICATE_WINDOW = timedelta(days=7)
+_BOL_GENERIC = set("""noticia noticias nuevo nueva nuevos nuevas hecho hechos dato datos
+    confirma confirmado avance avances informacion acontecimiento anterior anteriores
+    actualidad personas persona gobierno presidente ministro partido pais paises ciudad
+    estado equipo mundo ultima hora lunes martes miercoles jueves viernes sabado domingo
+    hoy ayer presenta anuncia explica publica declarado declara ano anos mes meses
+    millones euros medida medidas cambia cambio importante detalles""".split())
+
+
+def _bol_fact_signature(value):
+    if not isinstance(value, str):
+        return ""
+    # Preserve negation, words and numeric punctuation; only normalize
+    # typography/case/whitespace, not meaning or numeric values.
+    text = "".join(c for c in unicodedata.normalize("NFKD", value.casefold())
+                   if not unicodedata.combining(c))
+    return " ".join(text.strip().rstrip(".").split())
+
+
+def _bol_specific(value):
+    return {word for word in tokens(value) if not word.isdigit() and word not in _BOL_GENERIC}
+
+
+def _bol_source_keys(row):
+    result = set()
+    sources = row.get("source_evidence")
+    if not isinstance(sources, list):
+        return result
+    for evidence in sources:
+        if not isinstance(evidence, dict):
+            continue
+        key = comparable_url(evidence.get("url"))
+        if key and key.startswith("https://") and urlsplit(key).path:
+            result.add(key)
+    return result
+
+
+def same_bol_new_fact(candidate, prior):
+    """High-precision guard; shared links alone or similarity are never enough.
+
+    Exact specific fact text, two shared independent article URLs, comparable
+    headline anchors, compatible numerical/action details and a recent window.
+    A possible relation that fails any test remains a separate article.
+    """
+    if candidate.get("origin") != "trend_hourly" or prior.get("origin") != "trend_hourly":
+        return False
+    fact = _bol_fact_signature(candidate.get("new_fact"))
+    if not fact or fact != _bol_fact_signature(prior.get("new_fact")) or len(_bol_specific(fact)) < 6:
+        return False
+    try:
+        if abs(stamp(candidate.get("verified_at")) - stamp(prior.get("verified_at"))) > _BOL_DUPLICATE_WINDOW:
+            return False
+    except (HourlyContractError, OverflowError):
+        return False
+    title, old_title = candidate.get("title"), prior.get("title")
+    if not isinstance(title, str) or not isinstance(old_title, str):
+        return False
+    if len(_bol_specific(title) & _bol_specific(old_title)) < 2:
+        return False
+    nums = lambda value: set(re.findall(r"\b\d+(?:[.,]\d+)*\b", value))
+    a_nums, b_nums = nums(title), nums(old_title)
+    if a_nums and b_nums and a_nums != b_nums:
+        return False
+    a_actions, b_actions = event_actions(title), event_actions(old_title)
+    if event_stage(title) != event_stage(old_title) or (a_actions and b_actions and not a_actions & b_actions):
+        return False
+    shared = _bol_source_keys(candidate) & _bol_source_keys(prior)
+    return len({source_domain(url) for url in shared}) >= 2
 
 
 def empty_feed():
@@ -244,6 +317,9 @@ def build_prompt(run_id, command_id, trends, history, radar_titles, *, now, manu
             "Un partido acabado exige resultado FINAL contrastado. Dos fuentes independientes "
             "HTTPS con URL canónica comprobable por artículo; distingue el hecho del supuesto motivo de tendencia. "
             "No repitas noticias ya redactadas por BOL; una actualización debe contener HECHOS NUEVOS identificados.\n"
+            "No crees otra story_key para el mismo hecho solo porque cambie el titular. "
+            "Expresa en new_fact el avance concreto, con entidades, acción, cifras o fechas pertinentes; "
+            "no uses frases genéricas de novedad.\n"
             + output_rule + "Formato: {event_id,revision,command_id,articles:[{story_key," 
             "title,summary,body,x_text,new_fact,trend_ids,source_evidence:[{url,publisher,title}]," 
             "image_candidate_trend_id}]}. story_key: identificador semántico estable en minúsculas "
@@ -312,7 +388,8 @@ def _answer_articles(answer, *, run_id, command_id):
     return articles
 
 
-def parse_answer(answer, *, run_id, command_id, trends, existing, radar_titles, now):
+def parse_answer(answer, *, run_id, command_id, trends, existing, radar_titles, now,
+                 prevent_fact_duplicates=True):
     articles = _answer_articles(answer, run_id=run_id, command_id=command_id)
     known = {t["trend_id"] for t in trends}
     existing_keys = {x.get("story_key") for x in existing}
@@ -355,7 +432,7 @@ def parse_answer(answer, *, run_id, command_id, trends, existing, radar_titles, 
         image = next((t["image_path"] for t in related_with_image if t["trend_id"] == candidate), None)
         x_text = clean_text(item.get("x_text"), 30, 250, "HOURLY_X_TEXT_INVALID")
         require(len(x_text.encode("utf-16-le")) // 2 <= 250, "HOURLY_X_TEXT_INVALID")
-        accepted.append({"id": stable_id(key), "story_key": key, "origin": "trend_hourly",
+        row = {"id": stable_id(key), "story_key": key, "origin": "trend_hourly",
                          "title": title,
                          "summary": clean_text(item.get("summary"), 40, 280, "HOURLY_SUMMARY_INVALID"),
                          "body": clean_text(item.get("body"), 500, 4500, "HOURLY_BODY_INVALID"),
@@ -364,7 +441,10 @@ def parse_answer(answer, *, run_id, command_id, trends, existing, radar_titles, 
                          "trend_ids": trend_ids, "source_evidence": evidence,
                          "image_url": ("https://raw.githubusercontent.com/" + REPO + "/" + BRANCH + "/" + image)
                                       if image else None,
-                         "verified_at": now.isoformat().replace("+00:00", "Z")})
+                         "verified_at": now.isoformat().replace("+00:00", "Z")}
+        if prevent_fact_duplicates and any(same_bol_new_fact(row, old) for old in [*existing, *accepted]):
+            continue
+        accepted.append(row)
         new_keys.add(key)
         existing_titles.append(title)
     return accepted
@@ -375,7 +455,8 @@ def merge_feed(feed, proposals):
     items = list(feed["items"])
     keys = {x["story_key"] for x in items}
     for row in proposals:
-        if row["story_key"] in keys or any(same_editorial_fact(row["title"], x["title"]) for x in items):
+        if row["story_key"] in keys or any(same_editorial_fact(row["title"], x["title"])
+                                          or same_bol_new_fact(row, x) for x in items):
             continue
         items.append(row)
         keys.add(row["story_key"])
@@ -486,7 +567,8 @@ def parse_evolution_answer(answer, *, run_id, command_id, trends, existing,
                               "command_id": command_id, "articles": [item]})
             parse_trends = list(trends) + [{"trend_id":tid,"image_path":None} for tid in sorted(permitted-known)]
             rows = parse_answer(raw, run_id=run_id, command_id=command_id,
-                                trends=parse_trends, existing=peers, radar_titles=radar_titles, now=now)
+                                trends=parse_trends, existing=peers, radar_titles=radar_titles, now=now,
+                                prevent_fact_duplicates=(action == "create"))
             if not rows:
                 continue
             row = rows[0]
