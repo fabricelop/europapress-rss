@@ -70788,13 +70788,13 @@
       "trend_id": "trv2-46d09544ed8ff283e6ca2727",
       "name": "#AyusoEH",
       "revision": 2,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "f8ff9dcbec5ce962",
       "requested_at": "2026-12-02T22:14:58.946673+00:00",
       "updated_at": "2026-12-02T22:14:58.946673+00:00",
       "previous_explanation": null,
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -70807,7 +70807,13 @@
           "archived_at": "2026-12-02T22:14:58.946673+00:00"
         }
       ],
-      "incident_retries": 1
+      "incident_retries": 1,
+      "lease": {
+        "token": "c2322fbbced8f4490a62b385a4380e6bd8d6e11f34a40c1c",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-12-02T22:44:40.496435+00:00",
+        "expires_at": "2026-12-02T23:24:40.496435+00:00"
+      }
     },
     "trv2-b0bff2d267c29207bc629d9f": {
       "trend_id": "trv2-b0bff2d267c29207bc629d9f",
