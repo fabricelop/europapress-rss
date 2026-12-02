@@ -28632,12 +28632,12 @@
       "trend_id": "trv2-73240e51f24e8a820925cc39",
       "name": "Quevedo",
       "revision": 4,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "154f3a53b135a007",
       "requested_at": "2026-12-02T15:36:29.508731+00:00",
       "updated_at": "2026-12-02T15:36:29.508731+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "incident_retries": 0,
       "previous_attempts": [
         {
@@ -28660,7 +28660,13 @@
           "reason": "explicit_RE_reset"
         }
       ],
-      "review_mode": "standard"
+      "review_mode": "standard",
+      "lease": {
+        "token": "b865dab2232579bd29f8c46e7bbe289b2084a45fc0e2fe92",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-12-02T15:41:01.430112+00:00",
+        "expires_at": "2026-12-02T16:21:01.430112+00:00"
+      }
     },
     "trv2-55b55d7bcd0fa4e6035ea711": {
       "trend_id": "trv2-55b55d7bcd0fa4e6035ea711",
