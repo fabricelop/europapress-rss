@@ -27,6 +27,40 @@ class _Store:
 
 
 class RadarMasterTests(unittest.TestCase):
+    def test_same_scan_coverage_is_compact_and_does_not_expose_raw_errors(self):
+        from .radar_live_v2 import compact_radar_coverage
+        stamp = "2026-11-19T17:00:00Z"
+        health = {"updated_at": stamp, "minimum_healthy_general_sources": 2,
+                  "configured_general_sources": 3, "healthy_general_sources": 2,
+                  "healthy_general_families": 1, "sources": [
+                      {"source": "A", "family": "one", "type": "general", "state": "ok",
+                       "ok": True, "fallback_used": True, "url": "https://example.org/a"},
+                      {"source": "B", "family": "one", "type": "general", "state": "ok", "ok": True},
+                      {"source": "C", "family": "two", "type": "general", "state": "failed",
+                       "ok": False, "error": "raw internal diagnostic"}]}
+        result = compact_radar_coverage(health, stamp)
+        self.assertEqual(len(result["sources"]), 3)
+        self.assertTrue(result["sources"][0]["fallback"])
+        self.assertNotIn("url", result["sources"][0])
+        self.assertNotIn("error", result["sources"][2])
+        self.assertIsNone(compact_radar_coverage(health, "2026-11-19T18:00:00Z"))
+        self.assertIsNone(compact_radar_coverage({**health, "healthy_general_families": 2}, stamp))
+        self.assertIsNone(compact_radar_coverage({**health, "sources": health["sources"]*2}, stamp))
+
+    def test_live_embeds_coverage_in_same_verified_commit(self):
+        from .test_radar_live_v2 import BranchStore
+        from .test_radar_snapshot_v2 import fixture
+        from .test_radar_ingest_v2 import BASE
+        radar = BranchStore(RADAR_LIVE_BRANCH, {RADAR_PATH: {"project": "ttittulares-v2", "items": {}},
+                            MASTER_PATH: {"project": "ttittulares-v2", "kind": "master_news", "items": []}})
+        editorial = BranchStore(BRANCH, {INDEX_PATH: {"project": "ttittulares-v2", "items": {}}})
+        result = persist_live(fixture(), radar, editorial, now=BASE)
+        master = radar.commits[radar.current][MASTER_PATH]
+        self.assertTrue(result["verified"])
+        self.assertEqual(master["radar_coverage"]["observed_at"], master["observed_at"])
+        self.assertGreater(len(master["radar_coverage"]["sources"]), 0)
+        self.assertEqual(editorial.write_count, 0)
+
     def test_new_path_is_allowed_but_no_chat_job_is_emitted(self):
         self.assertTrue(allowed_write(MASTER_PATH))
         self.assertFalse(allowed_write("v2/ttittulares/jobs/editorial/any.json"))

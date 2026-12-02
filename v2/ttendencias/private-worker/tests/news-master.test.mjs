@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {validateMaster,projectMaster,actOnMaster,newsMasterPublicationCount} from "../src/news-master.js";
+import {validateMaster,projectMaster,actOnMaster,newsMasterPublicationCount,radarCoverageStatus} from "../src/news-master.js";
 
 const t="2026-11-19T17:00:00Z";
 const id="ttn2-"+"a".repeat(24);
@@ -241,4 +241,45 @@ test("an identical red action is confirmed without rewriting authoritative flags
   assert.equal(lookups,1);
   assert.equal(writes,0);
  }finally{globalThis.fetch=previousFetch;}
+});
+
+const coverageFixture=()=>({schema_version:1,observed_at:t,minimum_general_sources:3,
+ sources:[...Array.from({length:4},(_,i)=>({name:"Medio "+i,family:"family"+i,type:"general",state:"ok",fallback:i===0})),
+ {name:"Deporte",family:"sport",type:"sport",state:"failed",fallback:false}]});
+test("radar coverage counts actual independent families, failures and alternative routes",()=>{
+ const c=coverageFixture();let h=radarCoverageStatus(c,t,Date.parse(t)+60000);
+ assert.equal(h.state,"COMPLETE");assert.equal(h.general_ok,4);assert.equal(h.families_ok,4);
+ assert.equal(h.sources_ok,4);assert.equal(h.sources_total,5);
+ assert.equal(h.sources[0].fallback,true);
+ c.sources[3].state="failed";h=radarCoverageStatus(c,t,Date.parse(t));
+ assert.equal(h.state,"DEGRADED");assert.equal(h.general_ok,3);assert.equal(h.families_ok,3);
+ c.sources[3].state="ok";c.sources[3].family="family0";
+ assert.equal(radarCoverageStatus(c,t,Date.parse(t)).state,"DEGRADED");
+});
+test("coverage freshness is independent of historical source success",()=>{
+ const c=coverageFixture(),now=Date.parse(t);
+ assert.equal(radarCoverageStatus(c,t,now+19*60000).freshness,"RECENT");
+ assert.equal(radarCoverageStatus(c,t,now+20*60000).freshness,"DELAYED");
+ assert.equal(radarCoverageStatus(c,t,now+40*60000).freshness,"STALE");
+ assert.equal(radarCoverageStatus(c,t,now-6*60000).freshness,"UNKNOWN");
+ assert.equal(radarCoverageStatus(null,t,now).state,"UNKNOWN");
+});
+test("malformed or mismatched coverage cannot break master or report healthy",()=>{
+ for(const c of [null,{...coverageFixture(),observed_at:"2026-11-18T17:00:00Z"},
+  {...coverageFixture(),sources:[...coverageFixture().sources,...coverageFixture().sources]},
+  {...coverageFixture(),minimum_general_sources:20}]){
+  const raw={...sample(),radar_coverage:c},m=validateMaster(raw);
+  assert.equal(m.items.length,1);assert.equal(m.radar_coverage,undefined);
+  assert.equal(projectMaster(m,[],new URLSearchParams(),{privateView:true}).radar_health.state,"UNKNOWN");
+ }
+});
+test("coverage is private, not affected by search pagination or marks",()=>{
+ const master=validateMaster({...sample(),radar_coverage:coverageFixture()});
+ const options={privateView:true};
+ const full=projectMaster(master,[],new URLSearchParams(),options);
+ const filtered=projectMaster(master,[{event_id:id,suppressed_at:t}],new URLSearchParams({q:"missing"}),options);
+ assert.equal(filtered.total,0);assert.equal(full.radar_health.general_ok,filtered.radar_health.general_ok);
+ const publicView=projectMaster(master,[],new URLSearchParams());
+ assert.equal(publicView.radar_coverage,undefined);assert.equal(publicView.radar_health,undefined);
+ assert.equal(full.radar_coverage,undefined);
 });
