@@ -14256,12 +14256,12 @@
       "trend_id": "trv2-314fcb2d3209bd923e70db1f",
       "name": "goty",
       "revision": 5,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "733dffb012f11f3b",
       "requested_at": "2026-12-02T11:26:10.199407+00:00",
       "updated_at": "2026-12-02T11:26:10.199407+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -14294,7 +14294,13 @@
         }
       ],
       "incident_retries": 0,
-      "review_mode": "standard"
+      "review_mode": "standard",
+      "lease": {
+        "token": "482e5147ad7fb77ebc1d70ba8e7e25f67d713c4445cb88ef",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-12-02T11:27:04.503122+00:00",
+        "expires_at": "2026-12-02T12:07:04.503122+00:00"
+      }
     },
     "trv2-91f61a7f92b9c38b60f46622": {
       "trend_id": "trv2-91f61a7f92b9c38b60f46622",
