@@ -273,9 +273,50 @@ def select_manual_trends(trends, selection):
     return chosen
 
 
+BOL_HISTORY_BUDGET = 240_000
+BOL_PROMPT_BUDGET = 360_000
+
+
+def _compact_bytes(value):
+    return len(json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+
+
+def compact_bol_history(history, *, budget=BOL_HISTORY_BUDGET):
+    """Keep every identity, title and date; include full facts within budget.
+
+    No persistent index, duplicate database, or silent 200-story cutoff.
+    A partial factual context is explicitly labeled, and persistence still
+    compares against the complete authoritative feed.
+    """
+    rows = [[x.get("story_key"), x.get("title"), x.get("verified_at"), None]
+            for x in history]
+    require(_compact_bytes(rows) <= budget, "BOL_HISTORY_INDEX_BUDGET_EXCEEDED")
+    remaining = budget - _compact_bytes(rows)
+    omitted = 0
+    # Prefer newest verification times, including updated older identities.
+    order = sorted(range(len(history)), key=lambda i: str(history[i].get("verified_at") or ""), reverse=True)
+    for i in order:
+        fact = history[i].get("new_fact")
+        if fact is None:
+            continue
+        extra = _compact_bytes(fact) - 4
+        if extra <= remaining:
+            rows[i][3] = fact
+            remaining -= extra
+        else:
+            omitted += 1
+    return rows, omitted
+
+
+def bounded_bol_prompt(prompt):
+    require(len(prompt.encode("utf-8")) <= BOL_PROMPT_BUDGET, "BOL_PROMPT_BUDGET_EXCEEDED")
+    return prompt
+
+
 def build_prompt(run_id, command_id, trends, history, radar_titles, *, now, manual=False):
     require(NEWS.fullmatch(run_id), "HOURLY_RUN_ID_INVALID")
     require(len(trends) <= 30, "HOURLY_TOO_MANY_TRENDS")
+    history_rows, omitted = compact_bol_history(history)
     context = {"event_id": run_id, "revision": 1, "command_id": command_id,
                "hour_utc": now.isoformat(), "manual_selection": manual,
                "current_trends": [{key: row[key] for key in
@@ -284,9 +325,10 @@ def build_prompt(run_id, command_id, trends, history, radar_titles, *, now, manu
                "photo_candidates_visible_on_v2": [
                    {"trend_id": row["trend_id"], "name": row["name"], "rank": row["rank"]}
                    for row in trends if row.get("image_path")],
-               "existing_news": [{"story_key": x.get("story_key"), "title": x.get("title"),
-                                   "verified_at": x.get("verified_at"), "new_fact": x.get("new_fact")}
-                                  for x in history[-200:]]}
+               "existing_news_columns": ["story_key", "title", "verified_at", "new_fact"],
+               "existing_news_count": len(history_rows),
+               "existing_news_facts_omitted": omitted,
+               "existing_news": history_rows}
     # ChatGPT may collapse a long user bubble to the first few visible words.
     # Use a compact 128-bit proof as the FIRST line so that the existing
     # confirmation reader can identify this exact send even in that layout.
@@ -303,7 +345,7 @@ def build_prompt(run_id, command_id, trends, history, radar_titles, *, now, manu
         "Entrega solo un JSON entre los marcadores exactos TTN2_EDITORIAL_BEGIN y "
         "TTN2_EDITORIAL_END. "
     )
-    return (bol_identity_proof(run_id, 1, command_id) + "\n"
+    return bounded_bol_prompt(bol_identity_proof(run_id, 1, command_id) + "\n"
             "TTN2_BOL_SUBMISSION_ID " + submission_identity + "\n"
             "TTActualidad · BOLETÍN "+("MANUAL BOL" if manual else "HORARIO")+" DE NOTICIAS A PARTIR DE TENDENCIAS. "
             "Una única conversación NUEVA, investigación real, y NINGUNA publicación.\n"
@@ -335,6 +377,9 @@ def build_prompt(run_id, command_id, trends, history, radar_titles, *, now, manu
             "No inventes citas, enlaces ni atribuciones. Si falta evidencia, omite el artículo. "
             "Escribe las URL como https://dominio/ruta, sin escapes Markdown ante : o .; "
             "verifica que el JSON sea válido.\n"
+            "existing_news contiene todas las identidades BOL; cada fila sigue existing_news_columns. "
+            "Un new_fact nulo no demuestra que no existan hechos previos; si el titular coincide, "
+            "no inventes una identidad ni una actualización sin evidencia.\n"
             "CONTEXTO JSON:\n" + json.dumps(context, ensure_ascii=False, separators=(",", ":")))
 
 
@@ -520,7 +565,7 @@ def build_evolution_prompt(run_id, command_id, trends, history, radar_titles, *,
         "Usa action:update y la misma story_key; puedes usar los trend_ids históricos de esa orden "
         "solo para actualizar su noticia, nunca para inventar una nueva.\n"
     )
-    return base.replace("\nCONTEXTO JSON:\n", rules + "\nCONTEXTO JSON:\n", 1)
+    return bounded_bol_prompt(base.replace("\nCONTEXTO JSON:\n", rules + "\nCONTEXTO JSON:\n", 1))
 
 
 def parse_evolution_answer(answer, *, run_id, command_id, trends, existing,

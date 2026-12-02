@@ -17,6 +17,7 @@ import time
 import uuid
 from datetime import datetime, timezone
 from urllib.error import HTTPError, URLError
+from binascii import Error as Base64Error
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 
@@ -35,6 +36,9 @@ TOP_PATH = "v2/ttendencias/state/web-top30.json"
 QUEUE_PATH = "v2/ttendencias/state/editorial-queue.json"
 RADAR_PATH = "v2/ttittulares/state/radar/master-news.json"
 RADAR_BRANCH = "ttactualidad-v2-radar-live"
+# Keep margin below the Worker 8 MB input / 3000 row limits.
+BOL_FEED_MAX_BYTES = 6_000_000
+BOL_FEED_MAX_ITEMS = 2800
 
 
 class HourlyRuntimeError(RuntimeError):
@@ -49,8 +53,9 @@ class HourlyRuntimeError(RuntimeError):
 BOL_PROFILE_INSPECTOR = exact_chrome_profile_pids
 
 
-def request_json(url, *, timeout=30, token=None, method="GET", body=None):
-    headers = {"User-Agent": "TTActualidad-TrendHourly/1.0", "Accept": "application/vnd.github+json"}
+def request_json(url, *, timeout=30, token=None, method="GET", body=None,
+                 accept="application/vnd.github+json"):
+    headers = {"User-Agent": "TTActualidad-TrendHourly/1.0", "Accept": accept}
     if token:
         headers["Authorization"] = "Bearer " + token
         headers["X-GitHub-Api-Version"] = "2022-11-28"
@@ -67,22 +72,56 @@ def request_json(url, *, timeout=30, token=None, method="GET", body=None):
 
 
 def read_feed(token):
+    # The Contents API stops embedding base64 above 1 MB. Obtain metadata
+    # with the object media type and fetch the exact immutable blob only if needed.
     try:
-        data = request_json(API + "?ref=" + quote(BRANCH, safe=""), token=token)
+        data = request_json(API + "?ref=" + quote(BRANCH, safe=""), token=token,
+                            accept="application/vnd.github.object+json")
     except HTTPError as exc:
+        # A missing established feed must not bootstrap an empty history.
         if exc.code == 404:
-            return empty_feed(), None
+            raise HourlyRuntimeError("BOL_FEED_MISSING") from None
         raise
-    content = base64.b64decode(data["content"].replace("\n", ""))
-    return validate_feed(json.loads(content)), data["sha"]
+    sha, size = data.get("sha"), data.get("size")
+    if (not isinstance(sha, str) or not re.fullmatch(r"[a-f0-9]{40}", sha)
+            or type(size) is not int or size < 1 or data.get("type") != "file"):
+        raise HourlyRuntimeError("BOL_FEED_METADATA_INVALID")
+    if size > BOL_FEED_MAX_BYTES:
+        raise HourlyRuntimeError("BOL_FEED_STORAGE_BUDGET_EXCEEDED")
+    blob = data
+    if data.get("encoding") == "none" and data.get("content") == "":
+        blob = request_json("https://api.github.com/repos/" + REPO + "/git/blobs/" + sha,
+                            token=token)
+        if blob.get("sha") != sha or blob.get("size") != size:
+            raise HourlyRuntimeError("BOL_FEED_BLOB_IDENTITY_MISMATCH")
+    try:
+        if blob.get("encoding") != "base64" or not isinstance(blob.get("content"), str):
+            raise ValueError("encoding")
+        content = base64.b64decode("".join(blob["content"].split()), validate=True)
+    except (ValueError, Base64Error):
+        raise HourlyRuntimeError("BOL_FEED_CONTENT_INVALID") from None
+    if len(content) != size or hashlib.sha1(
+            ("blob " + str(size) + "\0").encode("ascii") + content).hexdigest() != sha:
+        raise HourlyRuntimeError("BOL_FEED_BLOB_HASH_MISMATCH")
+    feed = validate_feed(json.loads(content))
+    if len(feed["items"]) > BOL_FEED_MAX_ITEMS:
+        raise HourlyRuntimeError("BOL_FEED_ITEM_BUDGET_EXCEEDED")
+    return feed, sha
+
+
+def encode_bol_feed(feed):
+    # Lossless compact JSON; do not generate a separate archival copy.
+    content = (json.dumps(feed, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
+    if len(content) > BOL_FEED_MAX_BYTES or len(feed["items"]) > BOL_FEED_MAX_ITEMS:
+        raise HourlyRuntimeError("BOL_FEED_STORAGE_BUDGET_EXCEEDED")
+    return content
 
 
 def read_sources(*, include_visibility, include_pending=False):
     top = request_json(RAW + BRANCH + "/" + TOP_PATH)
     queue = request_json(RAW + BRANCH + "/" + QUEUE_PATH)
-    radar = request_json(RAW + RADAR_BRANCH + "/" + RADAR_PATH)
-    if not isinstance(radar.get("items"), list):
-        raise HourlyRuntimeError("HOURLY_RADAR_MASTER_INVALID")
+    # Radar is not BOL history and its titles are intentionally unused by
+    # the editorial contract. Never download the multi-megabyte radar master.
     visible = None
     if include_visibility:
         try:
@@ -91,8 +130,7 @@ def read_sources(*, include_visibility, include_pending=False):
             # Cloudflare down/quota exhausted: still create TEXT ONLY news.
             visible = None
     return (snapshot_trends(top, queue, visible, include_pending=include_pending),
-            [row["title"] for row in radar["items"] if isinstance(row.get("title"), str)],
-            top.get("captured_at"))
+            [], top.get("captured_at"))
 
 
 def latest_identity_matches(original, latest, proposals):
@@ -162,18 +200,36 @@ def commit_articles(token, proposals, original, *, retries=5, selected_snapshot=
         # Do not block BOL because the radar also covered this fact.
         # merge_feed() only dedupes against already-written BOL articles.
         body = {"message": "TTNoticias: boletín horario de tendencias verificado",
-                "branch": BRANCH, "content": base64.b64encode((json.dumps(updated, ensure_ascii=False,
-                    sort_keys=True, indent=2) + "\n").encode("utf-8")).decode("ascii")}
+                "branch": BRANCH, "content": base64.b64encode(encode_bol_feed(updated)).decode("ascii")}
         if sha:
             body["sha"] = sha
+        uncertain = False
         try:
             response = request_json(API, token=token, method="PUT", body=body)
         except HTTPError as exc:
             if exc.code in (409, 422):
                 continue
+            if exc.code < 500:
+                raise
+            uncertain = True
+            response = {}
+        except (URLError, OSError, ValueError):
+            uncertain = True
+            response = {}
+        # A lost response is not a reason to resend the PUT or model prompt.
+        # Only exact changed rows read back from authority prove persistence.
+        try:
+            stored, _ = read_feed(token)
+        except Exception:
+            if uncertain:
+                raise HourlyRuntimeError("BOL_COMMIT_UNCERTAIN_NO_RESEND") from None
             raise
-        # Read authoritative branch AFTER commit, not merely response status.
-        stored, _ = read_feed(token)
+        if uncertain:
+            previous_rows = {x["id"]: x for x in feed["items"]}
+            stored_rows = {x["id"]: x for x in stored["items"]}
+            changed_rows = [x for x in updated["items"] if previous_rows.get(x["id"]) != x]
+            if not changed_rows or any(stored_rows.get(x["id"]) != x for x in changed_rows):
+                raise HourlyRuntimeError("BOL_COMMIT_UNCERTAIN_NO_RESEND")
         added_ids = {x["id"] for x in updated["items"]} - {x["id"] for x in feed["items"]}
         updated_ids = []
         if evolution:
@@ -249,6 +305,18 @@ def recover_captured(root, token, current_trends, radar_titles):
         item.pop("answer", None)
         write_private(path, item)
     return total
+
+
+def compact_completed_journal(journal):
+    """Discard only redundant payloads after a verified terminal outcome.
+    Never touch incomplete, uncertain or unclosed journals or other sessions.
+    """
+    if journal.get("closed") is True and journal.get("persisted") is True:
+        journal["trend_count"] = len(journal.get("trends", []))
+        journal["history_count"] = len(journal.get("existing", []))
+        for key in ("answer", "existing", "radar_titles", "trends", "selected"):
+            journal.pop(key, None)
+    return journal
 
 
 def perform(root, *, selection, browser_factory=ChromeJob, evolution=False, forced_keys=(), orders=()):
@@ -425,8 +493,7 @@ def perform(root, *, selection, browser_factory=ChromeJob, evolution=False, forc
                                      radar_titles=radar_titles, now=datetime.now(timezone.utc))
         if not proposals:
             journal["persisted"] = True
-            journal.pop("answer", None)
-            write_private(journal_file, journal)
+            write_private(journal_file, compact_completed_journal(journal))
             if incidents:
                 return {"state": "INCIDENT", "code": "BOL_ARTICLE_VALIDATION_FAILED",
                         "created": 0, "updated": 0, "incidents": incidents, "closed": True}
@@ -441,8 +508,7 @@ def perform(root, *, selection, browser_factory=ChromeJob, evolution=False, forc
             journal["article_incidents"] = incidents
             journal["created"] = outcome["new"]
             journal["updated"] = outcome["updated"]
-        journal.pop("answer", None)
-        write_private(journal_file, journal)
+        write_private(journal_file, compact_completed_journal(journal))
         if evolution:
             state = "INCIDENT" if incidents else ("PERSISTED" if outcome["new"] or outcome["updated"] else "NO_NEWS")
             return {"state": state, "created": outcome["new"], "updated": outcome["updated"],
