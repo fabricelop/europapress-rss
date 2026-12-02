@@ -16,7 +16,8 @@ try:
     from .source_publication_v2 import clean_feed_value, parse_publication_date, utc_iso
     from .identity_v2 import (normalize, tokens, fingerprint, best_match, titles_match,
         has_independent_evidence_consensus, add_appearance, recalc_event_sources, title_match_value,
-        prune_event_outliers, events_match, same_fact, is_material_update, comparable_url)
+        prune_event_outliers, events_match, same_fact, is_material_update, comparable_url,
+        coherent_radar_match, coherent_radar_merge)
     from .source_health_v2 import project_source_health
 except ImportError:
     from source_catalog_v2 import load_catalog, source_map, source_family
@@ -24,7 +25,8 @@ except ImportError:
     from source_publication_v2 import clean_feed_value, parse_publication_date, utc_iso
     from identity_v2 import (normalize, tokens, fingerprint, best_match, titles_match,
         has_independent_evidence_consensus, add_appearance, recalc_event_sources,
-        prune_event_outliers, events_match, same_fact, is_material_update, comparable_url)
+        prune_event_outliers, events_match, same_fact, is_material_update, comparable_url,
+        title_match_value, coherent_radar_match, coherent_radar_merge)
     from source_health_v2 import project_source_health
 
 ROOT=Path(__file__).resolve().parent
@@ -184,7 +186,7 @@ class _TokenLookup:
         return [self.rows[key] for key in sorted(ids, key=self.positions.__getitem__)]
 
 
-def _merge_candidate_events(events,catalog,protected_ids=None):
+def _merge_candidate_events(events,catalog,protected_ids=None, *, conservative=False):
     protected_ids=set(protected_ids or ())
     ordered=sorted(events.values(),key=lambda x:(x.get("first_seen_at",""),x["event_id"]))
     kept=[]
@@ -206,7 +208,7 @@ def _merge_candidate_events(events,catalog,protected_ids=None):
             # Never rewrite an event_id that already exists in the persisted news index.
             if event["event_id"] in protected_ids or prior["event_id"] in protected_ids:
                 continue
-            if events_match(event,prior):
+            if events_match(event,prior) and (not conservative or coherent_radar_merge(event,prior)):
                 target=prior
                 break
         if target is None:
@@ -342,7 +344,8 @@ def _material_candidate_add(candidate,row,now,catalog):
     return True
 
 
-def ingest_scan(rows, source_statuses, previous_state=None, news_index=None, *, now=None, catalog=None):
+def ingest_scan(rows, source_statuses, previous_state=None, news_index=None, *, now=None, catalog=None,
+                conservative=False):
     """Pure scan transition. Returns snapshots; never writes files or calls external services."""
     clock=_aware(now or datetime.now(timezone.utc))
     stamp=utc_iso(clock)
@@ -422,7 +425,9 @@ def ingest_scan(rows, source_statuses, previous_state=None, news_index=None, *, 
         if match is None:
             match,match_score=best_match(row["title"],[e for e in
                  event_lookup.candidates(row["title"])
-                 if e.get("status") in ("monitoring","eligible")],0.50)
+                 if e.get("status") in ("monitoring","eligible") and
+                 (not conservative or coherent_radar_match(row["title"],e,
+                     incoming_family=row["source_family"]))],0.50)
         if match is not None:
             _append_appearance(match,row,stamp,cat)
             event_lookup.add(match,urls=[row["canonical_url"]])
@@ -462,7 +467,7 @@ def ingest_scan(rows, source_statuses, previous_state=None, news_index=None, *, 
         event_lookup.add(candidate,urls=[row["canonical_url"]])
 
     # Consolidate candidates split by paraphrased source titles before quorum.
-    events,remap=_merge_candidate_events(events,cat,protected_event_ids)
+    events,remap=_merge_candidate_events(events,cat,protected_event_ids,conservative=conservative)
     for event in events.values():
         if event.get("status")=="monitoring":
             prune_event_outliers(event)

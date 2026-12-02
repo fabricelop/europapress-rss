@@ -8,6 +8,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 
 from .selection_v1_parity_v2 import same_editorial_fact
+from .identity_v2 import radar_anchor_match
 
 RETENTION_DAYS = 30
 MIN_FAMILIES = 4
@@ -43,7 +44,20 @@ def _sources(event):
     return list(sources.values())
 
 
-def project_master_news(radar_state, *, now=None):
+def corroborated_radar_duplicate(candidate, prior):
+    """Strong independent evidence before withholding a NEW visible identity.
+    Both events remain intact in the durable radar ledger.
+    """
+    if not radar_anchor_match(candidate["title"], prior["title"]):
+        return False
+    new_families = {s["family"] for s in candidate["sources"]
+                    if radar_anchor_match(s.get("title"), prior["title"], 0.80)}
+    old_families = {s["family"] for s in prior["sources"]
+                    if radar_anchor_match(s.get("title"), candidate["title"], 0.65)}
+    return len(new_families) >= 3 and len(old_families) >= 2
+
+
+def project_master_news(radar_state, *, now=None, previous_master=None):
     """Return a deterministic, 30-day master list from proven radar events.
 
     Every scan recomputes this projection from the durable radar history.
@@ -83,21 +97,40 @@ def project_master_news(radar_state, *, now=None):
         })
     # Keep the first verified version of the same fact as the stable identity.
     candidates.sort(key=lambda item: (item["verified_at"], item["id"]))
-    selected = []
-    for item in candidates:
-        when = _when(item["verified_at"])
-        duplicate = False
-        for prior in reversed(selected):
-            if when - _when(prior["verified_at"]) > timedelta(hours=48):
-                break
-            if (same_editorial_fact(item["title"], prior["title"])
-                    or (item["url"] and item["url"] == prior["url"])):
-                duplicate = True
-                break
-        if duplicate:
-            continue
-        selected.append(item)
-    selected.reverse()
+    if previous_master is None:
+        # Legacy projections and previews retain their historical behavior.
+        selected = []
+        for item in candidates:
+            when = _when(item["verified_at"])
+            duplicate = False
+            for prior in reversed(selected):
+                if when - _when(prior["verified_at"]) > timedelta(hours=48):
+                    break
+                if (same_editorial_fact(item["title"], prior["title"])
+                        or (item["url"] and item["url"] == prior["url"])):
+                    duplicate = True
+                    break
+            if not duplicate:
+                selected.append(item)
+        selected.reverse()
+    else:
+        # Already visible IDs can carry private R/PU/suppression flags. Never
+        # consolidate them retrospectively. Normal retention/quorum still apply.
+        protected = {row["id"] for row in previous_master["items"]}
+        selected = [row for row in candidates if row["id"] in protected]
+        for item in candidates:
+            if item["id"] in protected:
+                continue
+            when = _when(item["verified_at"])
+            duplicate = any(
+                abs(when - _when(prior["verified_at"])) <= timedelta(hours=48)
+                and (same_editorial_fact(item["title"], prior["title"])
+                     or (item["url"] and item["url"] == prior["url"])
+                     or corroborated_radar_duplicate(item, prior))
+                for prior in selected)
+            if not duplicate:
+                selected.append(item)
+        selected.sort(key=lambda item: (item["verified_at"], item["id"]), reverse=True)
     return {
         "schema_version": 1,
         "project": "ttittulares-v2",

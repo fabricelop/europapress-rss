@@ -253,6 +253,68 @@ class QuorumAndGroupingTests(unittest.TestCase):
         self.assertEqual(filtered["filtered"][0]["reason"], "sport_not_in_priority_scope")
 
 
+class LiveCoherenceTests(unittest.TestCase):
+    def test_variant_cannot_bridge_two_distinct_events(self):
+        from .identity_v2 import coherent_radar_match
+        anchor = "El Consorcio del Ebro adjudica un contrato ferroviario en Zaragoza"
+        bridge = "El Consorcio del Ebro anuncia un contrato ferroviario y un hospital en Zaragoza"
+        unrelated = "El Consorcio del Ebro inaugura un hospital en Zaragoza"
+        event = {"canonical_title": anchor, "appearances": [
+            {"source_family": "a", "source_type": "general", "title": anchor},
+            {"source_family": "b", "source_type": "general", "title": bridge}]}
+        self.assertFalse(coherent_radar_match(unrelated, event))
+
+    def test_contradictory_numbers_and_actions_do_not_corroborate(self):
+        from .identity_v2 import radar_anchor_match
+        a = "El Consorcio del Ebro adjudica 42 millones al contrato ferroviario de Zaragoza"
+        self.assertFalse(radar_anchor_match(a, a.replace("42", "43")))
+        self.assertFalse(radar_anchor_match(
+            "El tribunal abre la causa ferroviaria del Consorcio del Ebro",
+            "El tribunal archiva la causa ferroviaria del Consorcio del Ebro"))
+        self.assertFalse(radar_anchor_match(
+            "El Parlamento aprueba la reforma ferroviaria del Consorcio del Ebro",
+            "El Parlamento rechaza la reforma ferroviaria del Consorcio del Ebro"))
+        self.assertTrue(radar_anchor_match(a, a.replace("42 millones al ", "el ")))
+
+    def test_independent_support_not_outlet_count(self):
+        from .identity_v2 import coherent_radar_match
+        title = "El Consorcio del Ebro adjudica un contrato ferroviario en Zaragoza"
+        event = {"canonical_title": title, "appearances": [
+            {"source_type": "general", "source_family": "a", "title": title},
+            {"source_type": "general", "source_family": "a", "title": title},
+            {"source_type": "general", "source_family": "b",
+             "title": "Una empresa abre una nueva planta industrial en Málaga"}]}
+        self.assertFalse(coherent_radar_match(title, event))
+        event["appearances"][2]["title"] = title
+        self.assertTrue(coherent_radar_match(title, event))
+
+    def test_live_quorum_and_valid_paraphrases_still_pass(self):
+        identical = [make_row(source, suffix=str(i)) for i,source in enumerate(GENERAL[:4])]
+        result = ingest_scan(identical, statuses(), now=BASE, catalog=CATALOG, conservative=True)
+        self.assertEqual(len(result["newly_eligible"]), 1)
+        self.assertEqual(result["newly_eligible"][0]["source_count"], 4)
+        titles = [
+            ("EL PAÍS", "El Gobierno ultima el cese del delegado en Ceuta"),
+            ("laSexta Noticias", "El Ejecutivo ultima el cese del delegado del Gobierno en Ceuta"),
+            ("Público", "El delegado del Gobierno en Ceuta abandona el cargo"),
+            ("Europa Press", "El Gobierno prepara el relevo del delegado del Gobierno en Ceuta tras comunicar su deseo de no continuar en el cargo")]
+        rows = [make_row(source,title,suffix=str(i)) for i,(source,title) in enumerate(titles)]
+        out = ingest_scan(rows, statuses(), now=BASE, catalog=CATALOG, conservative=True)
+        self.assertEqual(len(out["newly_eligible"]), 1)
+
+    def test_previous_eligible_id_remains_and_input_is_not_mutated(self):
+        rows = [make_row(source, suffix=str(i)) for i,source in enumerate(GENERAL[:4])]
+        first = ingest_scan(rows, statuses(), now=BASE, catalog=CATALOG, conservative=True)
+        previous = first["radar_state"]
+        before = copy.deepcopy(previous)
+        original = first["newly_eligible"][0]["event_id"]
+        second = ingest_scan(rows, statuses(), previous, now=BASE+timedelta(minutes=10),
+                             catalog=CATALOG, conservative=True)
+        self.assertEqual(previous, before)
+        self.assertEqual(second["radar_state"]["items"][original]["status"], "eligible")
+        self.assertEqual(second["newly_eligible"], [])
+
+
 class LifecycleTests(unittest.TestCase):
     def test_horoscope_and_routine_draw_rows_never_enter_radar(self):
         rows = [make_row("EL PAÍS","Tu horóscopo diario: lunes 16 de noviembre","h"),

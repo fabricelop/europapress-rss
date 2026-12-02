@@ -53,18 +53,6 @@ def persist_live(fetch_result, radar_store, editorial_store, *, now, max_attempt
                     "new_job_count": 0, "editorial_execution_enabled": False,
                     "publication_enabled": False, "attempts": attempt}
 
-        plan = ingest_scan(fetch_result["rows"], fetch_result["source_statuses"],
-                           copy.deepcopy(previous), copy.deepcopy(editorial_index), now=now)
-        radar = plan["radar_state"]
-        master = project_master_news(radar, now=now)
-        radar, archive_path, archive_document = archive_expired_events(radar, now=now)
-        if archive_path:
-            # Never overwrite a previous archive, including after a CAS retry.
-            if archive_path in radar_store.inventory(head):
-                raise StoreError("RADAR_ARCHIVE_FILE_EXISTS")
-            # A lossless rotation must not alter the currently verified feed.
-            if sha256(project_master_news(radar, now=now)) != sha256(master):
-                raise StoreError("RADAR_ARCHIVE_MASTER_FEED_CHANGED")
         # Previous public master is the arrival authority, not first monitoring.
         try:
             previous_master = radar_store.read_documents(head, [MASTER_PATH])[MASTER_PATH]
@@ -78,6 +66,18 @@ def persist_live(fetch_result, radar_store, editorial_store, *, now, max_attempt
                 previous_master.get("kind") != "master_news" or
                 not isinstance(previous_master.get("items"), list)):
             raise StoreError("PREVIOUS_MASTER_INVALID")
+        plan = ingest_scan(fetch_result["rows"], fetch_result["source_statuses"],
+                           copy.deepcopy(previous), copy.deepcopy(editorial_index),
+                           now=now, conservative=True)
+        radar = plan["radar_state"]
+        master = project_master_news(radar, now=now, previous_master=previous_master)
+        radar, archive_path, archive_document = archive_expired_events(radar, now=now)
+        if archive_path:
+            # Never overwrite a previous archive, including after a CAS retry.
+            if archive_path in radar_store.inventory(head):
+                raise StoreError("RADAR_ARCHIVE_FILE_EXISTS")
+            if sha256(project_master_news(radar, now=now, previous_master=previous_master)) != sha256(master):
+                raise StoreError("RADAR_ARCHIVE_MASTER_FEED_CHANGED")
         master = stamp_master_arrivals(master, previous_master, committed_at=arrival_clock())
         summary = {"schema_version": 1, "project": "ttittulares-v2",
                    "kind": "independent_radar_summary", "observed_at": radar["observed_at"],
