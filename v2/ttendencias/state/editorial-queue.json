@@ -66393,12 +66393,12 @@
       "trend_id": "trv2-535dd883802e457686c7cdfb",
       "name": "Reus",
       "revision": 3,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "abd6a0af5fb77efd",
       "requested_at": "2026-12-02T06:27:28.190884+00:00",
       "updated_at": "2026-12-02T06:27:28.190884+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "review_mode": "standard",
       "incident_retries": 0,
       "previous_attempts": [
@@ -66411,7 +66411,13 @@
           "reset_at": "2026-12-02T06:27:28.190884+00:00",
           "reason": "explicit_RE_reset"
         }
-      ]
+      ],
+      "lease": {
+        "token": "ef3624a23e43f38ba4fa9dbe6e61a5480197be853c9f333d",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-12-02T07:01:08.651080+00:00",
+        "expires_at": "2026-12-02T07:41:08.651080+00:00"
+      }
     },
     "trv2-3959f16f11bc771bd6412df3": {
       "trend_id": "trv2-3959f16f11bc771bd6412df3",
