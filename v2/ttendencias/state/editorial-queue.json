@@ -69334,20 +69334,27 @@
     "trv2-42b3872ce1f778b706fe4967": {
       "trend_id": "trv2-42b3872ce1f778b706fe4967",
       "name": "La Fiscalía",
-      "revision": 1,
-      "status": "in_progress",
-      "reason": "first_explanation",
+      "revision": 2,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "1056e780375c2689",
-      "requested_at": "2026-12-02T15:05:57.088562+00:00",
-      "updated_at": "2026-12-02T15:05:57.088562+00:00",
+      "requested_at": "2026-12-02T15:14:11.719230+00:00",
+      "updated_at": "2026-12-02T15:14:11.719230+00:00",
       "previous_explanation": null,
-      "attempts": 1,
-      "lease": {
-        "token": "c41811045bcfe83446ca023dde608093594db26e798a9260",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-12-02T15:07:37.902651+00:00",
-        "expires_at": "2026-12-02T15:47:37.902651+00:00"
-      }
+      "attempts": 0,
+      "previous_attempts": [
+        {
+          "revision": 1,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-12-02T15:07:37.902651+00:00",
+          "send_intent_at": null,
+          "incident_reason": "chrome_or_cdp_failure",
+          "archived_at": "2026-12-02T15:14:11.719230+00:00"
+        }
+      ],
+      "incident_retries": 1
     },
     "trv2-37f10d3b41f2dffbf4b500e9": {
       "trend_id": "trv2-37f10d3b41f2dffbf4b500e9",
@@ -71047,13 +71054,13 @@
     "trv2-bf14ea713becde2e538b7510",
     "trv2-2b62778015ddf18d4cd7ef87",
     "trv2-37f10d3b41f2dffbf4b500e9",
-    "trv2-42b3872ce1f778b706fe4967",
     "trv2-513d86f4aaa1fa53dcd27aa4",
     "trv2-73240e51f24e8a820925cc39",
     "trv2-748194d08309b20629994a76",
     "trv2-c7c0a7eee015f6cbdb5a91b0",
     "trv2-cb6acde644754680027ec5b9",
-    "trv2-d9a80dee77e7838bf4220ccc"
+    "trv2-d9a80dee77e7838bf4220ccc",
+    "trv2-42b3872ce1f778b706fe4967"
   ],
   "effects_enabled": false
 }
