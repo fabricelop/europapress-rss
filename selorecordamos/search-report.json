@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-02T16:06:39.250Z",
-  "fetched_at": "2026-12-02T16:06:13.207Z",
+  "generated_at": "2026-12-02T17:06:24.766Z",
+  "fetched_at": "2026-12-02T17:05:38.140Z",
   "mode": "incremental",
   "query": "\"recordadme\" OR \"que alguien me recuerde\" OR \"alguien que me recuerde\" OR \"alguien me recuerde\" OR \"que me recuerden\" OR \"@SeLoRecordamos\"",
-  "status": "no_new_candidates",
-  "note": "Sin candidatos nuevos. Extraídos: 11; ya vistos: 11; descartados: 0.",
-  "extracted": 11,
-  "already_seen": 11,
+  "status": "error",
+  "note": "Error: X_SEARCH_NAVIGATION_FAILED after 2 attempts: locator.waitFor: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('article[data-testid=\"tweet\"], [data-testid=\"primaryColumn\"], main').first()\u001b[22m\n / locator.waitFor: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('article[data-testid=\"tweet\"], [data-testid=\"primaryColumn\"], main').first()\u001b[22m\n\n    at openSearchWithRetry (C:\\Users\\I052279\\europapress-rss\\selorecordamos\\search_x.js:137:11)\n    at async C:\\Users\\I052279\\europapress-rss\\selorecordamos\\search_x.js:142:23",
+  "extracted": 0,
+  "already_seen": 0,
   "new_found": []
 }
