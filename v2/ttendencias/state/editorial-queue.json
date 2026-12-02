@@ -70625,24 +70625,27 @@
     "trv2-46d09544ed8ff283e6ca2727": {
       "trend_id": "trv2-46d09544ed8ff283e6ca2727",
       "name": "#AyusoEH",
-      "revision": 1,
-      "status": "in_progress",
-      "reason": "first_explanation",
+      "revision": 2,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "f8ff9dcbec5ce962",
-      "requested_at": "2026-12-02T22:02:40.128654+00:00",
-      "updated_at": "2026-12-02T22:09:37.241798+00:00",
+      "requested_at": "2026-12-02T22:14:58.946673+00:00",
+      "updated_at": "2026-12-02T22:14:58.946673+00:00",
       "previous_explanation": null,
-      "attempts": 1,
-      "lease": {
-        "token": "b0cffa78efb8e7a3d4e4318e2435b4d76e79048f54719888",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-12-02T22:05:50.706401+00:00",
-        "expires_at": "2026-12-02T22:45:50.706401+00:00"
-      },
-      "send_intent": {
-        "token": "b0cffa78efb8e7a3d4e4318e2435b4d76e79048f54719888",
-        "at": "2026-12-02T22:09:37.241773+00:00"
-      }
+      "attempts": 0,
+      "previous_attempts": [
+        {
+          "revision": 1,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-12-02T22:05:50.706401+00:00",
+          "send_intent_at": "2026-12-02T22:09:37.241773+00:00",
+          "incident_reason": "worker_or_capture_failed",
+          "archived_at": "2026-12-02T22:14:58.946673+00:00"
+        }
+      ],
+      "incident_retries": 1
     },
     "trv2-b0bff2d267c29207bc629d9f": {
       "trend_id": "trv2-b0bff2d267c29207bc629d9f",
@@ -72362,7 +72365,6 @@
     "trv2-149143849a4698f980512817",
     "trv2-19c086302e47b85530749369",
     "trv2-2c97d260ba5baf1f9dcc6e53",
-    "trv2-46d09544ed8ff283e6ca2727",
     "trv2-4ab1e1d784e3b149e376c363",
     "trv2-762376a6e4b5cd31eb0abe4d",
     "trv2-7c83a39433339984dc50503f",
@@ -72372,7 +72374,8 @@
     "trv2-d68f720837cdc04a5b00bd24",
     "trv2-d71dd7f53ad33628e03edf7f",
     "trv2-d848082ce817032e26b2c886",
-    "trv2-dc92e643d04aa30267c8b5fe"
+    "trv2-dc92e643d04aa30267c8b5fe",
+    "trv2-46d09544ed8ff283e6ca2727"
   ],
   "effects_enabled": false
 }
