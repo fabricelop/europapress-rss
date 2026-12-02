@@ -40,9 +40,10 @@ class RadarMasterTests(unittest.TestCase):
                                 "observed_at": "2026-11-19T17:00:00Z",
                                 "source_health": {}, "metrics": {"eligible_count": 0}},
                 "newly_eligible": [], "material_updates_eligible": []}
-        with patch("v2.ttittulares.radar_live_v2.ingest_scan", return_value=plan):
+        with patch("v2.ttittulares.radar_live_v2.ingest_scan", return_value=plan) as ingest:
             output = persist_live({"rows": [], "source_statuses": [{"ok": True}]},
                                   radar, editorial, now=now)
+        self.assertTrue(ingest.call_args.kwargs["conservative"])
         self.assertTrue(output["verified"])
         self.assertEqual(output["new_job_count"], 0)
         self.assertEqual(radar.documents[MASTER_PATH]["items"], [])

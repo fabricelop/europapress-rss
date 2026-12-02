@@ -187,6 +187,84 @@ def best_match(title,events,threshold=0.50):
     return (best,best_score) if best and best_score>=threshold else (None,best_score)
 
 
+# Live-only guard for future assignments and candidate consolidations.
+# Unlike the older variant-based best_match, no single bridge headline can
+# establish a different event. Exact same-article URL identity stays separate.
+_RADAR_GENERIC = GENERIC_MATCH | set("""
+gobierno presidente ministro partido pais paises ciudad estado equipo mundo
+noticias noticia nuevo nueva nuevos nuevas confirma confirmado informa
+presenta anuncia explica publica declarado declara ano anos mes meses
+millones euros medida medidas cambia cambio importante detalles
+""".split())
+
+
+def radar_specific(title):
+    return {t for t in fingerprint(title) if not t.isdigit() and t not in _RADAR_GENERIC}
+
+
+def _radar_numbers(title):
+    return set(re.findall(r"\b\d+(?:[.,]\d+)*\b", title or ""))
+
+
+def radar_title_compatible(left, right):
+    """Reject explicit contradictory headline signals, not every new detail."""
+    a, b = _radar_numbers(left), _radar_numbers(right)
+    # A shorter headline may omit a number. Contradictory numerical detail
+    # cannot itself supply corroboration across different articles.
+    if a and b and not (a <= b or b <= a):
+        return False
+    a, b = event_actions(left), event_actions(right)
+    if a and b and not a & b:
+        return False
+    a, b = tokens(left), tokens(right)
+    opening = {"abre", "abrir", "incoa", "iniciar", "inicia", "aprueba", "aprobar", "avala", "avalar"}
+    closing = {"rechaza", "desestima", "archiva", "cierra", "revoca"}
+    if (a & opening and b & closing) or (b & opening and a & closing):
+        return False
+    return event_stage(left) == event_stage(right)
+
+
+def radar_anchor_match(left, right, threshold=0.55):
+    if not left or not right or not radar_title_compatible(left, right):
+        return False
+    return (len(fingerprint(left) & fingerprint(right)) >= 3
+            and len(radar_specific(left) & radar_specific(right)) >= 2
+            and title_match_value(left, right) >= threshold)
+
+
+def coherent_radar_match(title, event, *, incoming_family=None):
+    """Require the canonical anchor AND independently sourced support."""
+    anchor = event.get("canonical_title") or event.get("title") or ""
+    if not radar_anchor_match(title, anchor):
+        return False
+    representatives = {}
+    for appearance in event.get("appearances") or []:
+        family = appearance.get("source_family")
+        if (appearance.get("source_type") == "general" and family
+                and family != incoming_family and appearance.get("title")):
+            representatives.setdefault(family, []).append(appearance["title"])
+    if len(representatives) < 2:
+        return True
+    supported = sum(any(radar_anchor_match(title, variant, 0.40) for variant in variants)
+                    for variants in representatives.values())
+    # Count distinct families, not outlets or repeated headlines.
+    return supported >= 2
+
+
+def coherent_radar_merge(left, right):
+    """Only consolidate new, unprotected groups that agree in both directions."""
+    if not (coherent_radar_match(left.get("canonical_title", ""), right)
+            and coherent_radar_match(right.get("canonical_title", ""), left)):
+        return False
+    for incoming, target in ((left, right), (right, left)):
+        for appearance in incoming.get("appearances") or []:
+            if appearance.get("source_type") == "general" and not coherent_radar_match(
+                    appearance.get("title", ""), target,
+                    incoming_family=appearance.get("source_family")):
+                return False
+    return True
+
+
 def evidence_title_eligible(title):
     all_tokens=fingerprint(title)
     distinctive=all_tokens-GENERIC_MATCH

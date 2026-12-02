@@ -56,6 +56,48 @@ class MasterNewsTests(unittest.TestCase):
                                              now=self.now + timedelta(minutes=5))["items"][0]["id"],
                          original["event_id"])
 
+    def test_live_projection_never_hides_previously_visible_ids(self):
+        first = self.event()
+        second = self.event("ttn2-"+"b"*24)
+        second["canonical_url"] = "https://example.com/b"
+        previous = {"items": [{"id": first["event_id"]}, {"id": second["event_id"]}]}
+        before = copy.deepcopy(previous)
+        state = self.scan([first,second])
+        out = project_master_news(state, now=self.now, previous_master=previous)
+        self.assertEqual({row["id"] for row in out["items"]}, {first["event_id"],second["event_id"]})
+        self.assertEqual(previous, before)
+
+    def test_live_projection_corroborated_new_duplicate_and_distinct_numbers(self):
+        from .master_news_v2 import corroborated_radar_duplicate
+        first = self.event()
+        first["canonical_title"] = "El Consorcio del Ebro adjudica el contrato ferroviario en Zaragoza"
+        for a in first["appearances"]:
+            a["title"] = first["canonical_title"]
+        duplicate = copy.deepcopy(first)
+        duplicate["event_id"] = "ttn2-"+"b"*24
+        duplicate["canonical_url"] = "https://example.com/b"
+        duplicate["canonical_title"] = "Zaragoza: contrato ferroviario adjudicado por el Consorcio del Ebro"
+        for a in duplicate["appearances"]:
+            a["title"] = first["canonical_title"]
+            a["url"] += "-b"
+        state = self.scan([first, duplicate])
+        one = project_master_news(self.scan([first]), now=self.now)["items"][0]
+        two = project_master_news(self.scan([duplicate]), now=self.now)["items"][0]
+        self.assertTrue(corroborated_radar_duplicate(two, one))
+        previous = {"items": [one]}
+        before = copy.deepcopy(state)
+        out = project_master_news(state, now=self.now, previous_master=previous)
+        self.assertEqual([row["id"] for row in out["items"]], [first["event_id"]])
+        self.assertEqual(state, before)
+        # Three genuinely independent source families are required; weak
+        # candidate support cannot trigger the added guard on its own.
+        weak = copy.deepcopy(two)
+        weak["sources"] = weak["sources"][:2]
+        self.assertFalse(corroborated_radar_duplicate(weak, one))
+        a = {**one, "title": one["title"]+" por 42 millones"}
+        b = {**two, "title": two["title"]+" por 43 millones"}
+        self.assertFalse(corroborated_radar_duplicate(b,a))
+
     def test_late_arrival_sorted_above_existing_and_does_not_move_each_scan(self):
         old = {"id": "ttn2-"+"a"*24, "verified_at": self.stamp}
         late = {"id": "ttn2-"+"b"*24,
