@@ -227,8 +227,14 @@ def radar_title_compatible(left, right):
 def radar_anchor_match(left, right, threshold=0.55):
     if not left or not right or not radar_title_compatible(left, right):
         return False
+    specific = radar_specific(left) & radar_specific(right)
+    # A shared person, organization or place alone does not establish a fact.
+    # Retain short paraphrases when their recognized action is also the same.
+    fact_words = specific - (proper_tokens(left) | proper_tokens(right))
+    fact_anchor = (normalize(left) == normalize(right) or bool(fact_words)
+                   or bool(event_actions(left) & event_actions(right)))
     return (len(fingerprint(left) & fingerprint(right)) >= 3
-            and len(radar_specific(left) & radar_specific(right)) >= 2
+            and len(specific) >= 2 and fact_anchor
             and title_match_value(left, right) >= threshold)
 
 
