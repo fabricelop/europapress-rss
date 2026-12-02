@@ -64280,12 +64280,12 @@
       "trend_id": "trv2-93c8c5cc3511e93096314fe6",
       "name": "#LaRevuelta",
       "revision": 2,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "b72a1de4c2a03c52",
       "requested_at": "2026-12-02T22:44:59.191036+00:00",
       "updated_at": "2026-12-02T22:44:59.191036+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -64298,7 +64298,13 @@
         }
       ],
       "review_mode": "standard",
-      "incident_retries": 0
+      "incident_retries": 0,
+      "lease": {
+        "token": "8548386a49c8bf76262722e0bee210daba3631a4b3653568",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-12-02T22:51:49.147224+00:00",
+        "expires_at": "2026-12-02T23:31:49.147224+00:00"
+      }
     },
     "trv2-53c333c54a4dc45def8de39d": {
       "trend_id": "trv2-53c333c54a4dc45def8de39d",
