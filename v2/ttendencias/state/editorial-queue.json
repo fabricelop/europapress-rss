@@ -69763,20 +69763,27 @@
     "trv2-d2a2dca135dde068bac2e312": {
       "trend_id": "trv2-d2a2dca135dde068bac2e312",
       "name": "Castilla",
-      "revision": 1,
-      "status": "in_progress",
-      "reason": "first_explanation",
+      "revision": 2,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "37f6a695fa6295f8",
-      "requested_at": "2026-12-02T16:01:31.867055+00:00",
-      "updated_at": "2026-12-02T16:01:31.867055+00:00",
+      "requested_at": "2026-12-02T16:18:32.271715+00:00",
+      "updated_at": "2026-12-02T16:18:32.271715+00:00",
       "previous_explanation": null,
-      "attempts": 1,
-      "lease": {
-        "token": "c296d8e4e7fa8a0157f2c9e8d716ba08eaa792c939cd65af",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-12-02T16:10:14.090497+00:00",
-        "expires_at": "2026-12-02T16:50:14.090497+00:00"
-      }
+      "attempts": 0,
+      "previous_attempts": [
+        {
+          "revision": 1,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-12-02T16:10:14.090497+00:00",
+          "send_intent_at": null,
+          "incident_reason": "chat_not_ready",
+          "archived_at": "2026-12-02T16:18:32.271715+00:00"
+        }
+      ],
+      "incident_retries": 1
     },
     "trv2-ec880317d6371f596dc60987": {
       "trend_id": "trv2-ec880317d6371f596dc60987",
@@ -71442,8 +71449,8 @@
     "trv2-8096589a20cd49365b5819c9",
     "trv2-85250f5cc19d3226094d76ec",
     "trv2-91e6480444b3d2ee8849ea95",
-    "trv2-d2a2dca135dde068bac2e312",
-    "trv2-ec880317d6371f596dc60987"
+    "trv2-ec880317d6371f596dc60987",
+    "trv2-d2a2dca135dde068bac2e312"
   ],
   "effects_enabled": false
 }
