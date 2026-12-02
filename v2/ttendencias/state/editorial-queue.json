@@ -62556,12 +62556,12 @@
       "trend_id": "trv2-e9f0d3dac552db2c04e93234",
       "name": "Consejo de Estado",
       "revision": 2,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "432d561ae053a6c9",
       "requested_at": "2026-12-02T06:27:28.190884+00:00",
       "updated_at": "2026-12-02T06:27:28.190884+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -62574,7 +62574,13 @@
         }
       ],
       "review_mode": "standard",
-      "incident_retries": 0
+      "incident_retries": 0,
+      "lease": {
+        "token": "01509d23fdca8b8ced61e877ce09ea89e6b6d5e840888541",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-12-02T07:06:28.512075+00:00",
+        "expires_at": "2026-12-02T07:46:28.512075+00:00"
+      }
     },
     "trv2-33e7874246b2128282629caa": {
       "trend_id": "trv2-33e7874246b2128282629caa",
