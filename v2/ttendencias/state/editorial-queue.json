@@ -45112,11 +45112,11 @@
       "trend_id": "trv2-122b511c6e9696b667c01b61",
       "name": "Rudiger",
       "revision": 2,
-      "status": "in_progress",
+      "status": "capture_recovery",
       "reason": "stale_reentry_48h",
       "episode_token": "6ad9677c3ba5ad99",
       "requested_at": "2026-12-02T20:04:05.895171+00:00",
-      "updated_at": "2026-12-02T20:16:44.680059+00:00",
+      "updated_at": "2026-12-02T20:18:57.567336+00:00",
       "previous_explanation": {
         "revision": 1,
         "status": "captured_review",
@@ -45125,16 +45125,11 @@
       },
       "attempts": 1,
       "incident_retries": 0,
-      "lease": {
-        "token": "eb4bf0cbcc0fb86e6a4479092e7e0fbe78c4c7c0d9705f6e",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-12-02T20:15:30.262413+00:00",
-        "expires_at": "2026-12-02T20:55:30.262413+00:00"
-      },
       "send_intent": {
         "token": "eb4bf0cbcc0fb86e6a4479092e7e0fbe78c4c7c0d9705f6e",
         "at": "2026-12-02T20:16:44.680027+00:00"
-      }
+      },
+      "capture_recovery_reason": "captured_locally_needs_persist"
     },
     "trv2-8a0d58fd879f5a6728ca8e23": {
       "trend_id": "trv2-8a0d58fd879f5a6728ca8e23",
