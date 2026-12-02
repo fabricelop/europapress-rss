@@ -68068,20 +68068,27 @@
     "trv2-b14c2473d39160866c47b10e": {
       "trend_id": "trv2-b14c2473d39160866c47b10e",
       "name": "Ucrania",
-      "revision": 1,
-      "status": "in_progress",
-      "reason": "first_explanation",
+      "revision": 2,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "4b10e0547a176e20",
-      "requested_at": "2026-12-02T10:03:29.503959+00:00",
-      "updated_at": "2026-12-02T10:03:29.503959+00:00",
+      "requested_at": "2026-12-02T10:09:37.652051+00:00",
+      "updated_at": "2026-12-02T10:09:37.652051+00:00",
       "previous_explanation": null,
-      "attempts": 1,
-      "lease": {
-        "token": "b7a3def88cab2d1c3c44624b938d400306cbb918feaa477c",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-12-02T10:08:24.481009+00:00",
-        "expires_at": "2026-12-02T10:48:24.481009+00:00"
-      }
+      "attempts": 0,
+      "previous_attempts": [
+        {
+          "revision": 1,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-12-02T10:08:24.481009+00:00",
+          "send_intent_at": null,
+          "incident_reason": "chrome_or_cdp_failure",
+          "archived_at": "2026-12-02T10:09:37.652051+00:00"
+        }
+      ],
+      "incident_retries": 1
     }
   },
   "pending_count": 1593,
@@ -69676,9 +69683,9 @@
     "trv2-3543ca169bb447aeeb127358",
     "trv2-274186f760924c6b17979bd5",
     "trv2-32de8fa494b70bc6eca25319",
-    "trv2-b14c2473d39160866c47b10e",
     "trv2-c268e7cdc494059b418594a3",
-    "trv2-d282cdbfe74d6f0b52297649"
+    "trv2-d282cdbfe74d6f0b52297649",
+    "trv2-b14c2473d39160866c47b10e"
   ],
   "effects_enabled": false
 }
