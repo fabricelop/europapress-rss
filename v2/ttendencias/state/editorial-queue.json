@@ -69274,24 +69274,27 @@
     "trv2-bf14ea713becde2e538b7510": {
       "trend_id": "trv2-bf14ea713becde2e538b7510",
       "name": "Sant Boi",
-      "revision": 1,
-      "status": "in_progress",
-      "reason": "first_explanation",
+      "revision": 2,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "a509ec22df54e5eb",
-      "requested_at": "2026-12-02T14:03:57.200250+00:00",
-      "updated_at": "2026-12-02T14:25:27.015361+00:00",
+      "requested_at": "2026-12-02T14:26:32.822120+00:00",
+      "updated_at": "2026-12-02T14:26:32.822120+00:00",
       "previous_explanation": null,
-      "attempts": 1,
-      "lease": {
-        "token": "92959c5ae5b0a8f755ff28a3e26479dbcc06d0bf5b6786ee",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-12-02T14:24:32.278698+00:00",
-        "expires_at": "2026-12-02T15:04:32.278698+00:00"
-      },
-      "send_intent": {
-        "token": "92959c5ae5b0a8f755ff28a3e26479dbcc06d0bf5b6786ee",
-        "at": "2026-12-02T14:25:27.015335+00:00"
-      }
+      "attempts": 0,
+      "previous_attempts": [
+        {
+          "revision": 1,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-12-02T14:24:32.278698+00:00",
+          "send_intent_at": "2026-12-02T14:25:27.015335+00:00",
+          "incident_reason": "worker_or_capture_failed",
+          "archived_at": "2026-12-02T14:26:32.822120+00:00"
+        }
+      ],
+      "incident_retries": 1
     }
   },
   "pending_count": 1620,
@@ -70911,11 +70914,11 @@
     "trv2-7490b0961f290e82f8ff948e",
     "trv2-8618120b23df4e3a39bfc6e1",
     "trv2-9c5a39b4d29c338c24e87ab8",
-    "trv2-bf14ea713becde2e538b7510",
     "trv2-c7f438b8cc9d30572c39a4ef",
     "trv2-cf2e576790750c2e2bd7df05",
     "trv2-f716b62242c54dba91de19dc",
-    "trv2-12232b52dc610bfec15720ca"
+    "trv2-12232b52dc610bfec15720ca",
+    "trv2-bf14ea713becde2e538b7510"
   ],
   "effects_enabled": false
 }
