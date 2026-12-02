@@ -47,8 +47,30 @@
    const data=await r.json();if(Number.isSafeInteger(data.count))$("publication-summary").textContent="PU · "+data.count+" / 24 h";
   }catch{}
  }
+ function renderRadarHealth(data){
+  const banner=$("radar-time"),h=data.radar_health;
+  banner.replaceChildren(node("span","","Último barrido · "+date(data.observed_at)));
+  if(!h||h.state==="UNKNOWN"){
+   banner.append(node("span","news-meta"," · Cobertura no disponible"));
+  }else{
+   const detail=node("details","news-derived-details");
+   const coverage=h.state==="COMPLETE"?"Completa":h.state==="PARTIAL"?"Parcial":"Degradada";
+   detail.append(node("summary","news-derived-open","Radar · "+h.general_ok+"/"+h.general_total+" medios · "+h.families_ok+"/"+h.families_total+" familias · "+coverage));
+   const states={ok:"OK",degraded:"Degradada",failed:"Error",not_checked:"Sin comprobar"};
+   detail.append(node("p","news-meta","Cobertura del último barrido (no implica verificación de cada noticia). Fuentes totales: "+h.sources_ok+"/"+h.sources_total+". Mínimo saludable: "+h.minimum_general_sources+" medios generalistas."));
+   for(const source of h.sources||[]){
+    detail.append(node("div","news-meta",source.name+" · "+(states[source.state]||"Sin comprobar")+(source.fallback?" · vía alternativa":"")));
+   }
+   banner.append(detail);
+  }
+  if(h?.freshness==="DELAYED"||h?.freshness==="STALE"){
+   banner.append(node("span","news-meta"," · "+(h.freshness==="STALE"?"Radar desactualizado":"Radar con retraso")+" ("+h.age_minutes+" min)"));
+  }else if(!h||h.freshness==="UNKNOWN"){
+   banner.append(node("span","news-meta"," · Frescura no comprobada"));
+  }
+ }
  function render(data){
-  $("radar-time").textContent="Último barrido · "+date(data.observed_at);
+  renderRadarHealth(data);
   if(Number.isSafeInteger(data.unmarked_since_last_red))dispatchEvent(new CustomEvent("ttv2:news-master-refreshed",{detail:{count:data.unmarked_since_last_red}}));
   const list=$("news-list");list.replaceChildren();
   if(data.related_state==="UNAVAILABLE")list.append(node("p","news-meta","Relaciones temporalmente no disponibles."));
@@ -219,6 +241,7 @@
    if(state.controller!==controller)return;
    $("news-error").textContent=error.name==="AbortError"?"La consulta ha tardado demasiado. Inténtalo de nuevo.":error.message;
    $("news-error").hidden=false;
+   $("radar-time").textContent="Radar · actualización no disponible";
    $("news-list").replaceChildren(node("p","news-empty","No se ha podido cargar la lista de noticias."));
   }finally{
    clearTimeout(timeout);

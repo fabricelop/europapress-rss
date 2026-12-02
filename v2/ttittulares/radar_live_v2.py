@@ -22,6 +22,39 @@ MASTER_PATH = PREFIX + "state/radar/master-news.json"
 INDEX_PATH = PREFIX + "state/news-index.json"
 
 
+def compact_radar_coverage(health, observed_at):
+    """Same-scan coverage, no extra requests, internal URLs or raw errors."""
+    if not isinstance(health, dict) or health.get("updated_at") != observed_at:
+        return None
+    rows = health.get("sources")
+    if not isinstance(rows, list) or not 1 <= len(rows) <= 100:
+        return None
+    sources = []
+    seen = set()
+    for row in rows:
+        if not isinstance(row, dict):
+            return None
+        name, family, kind, state = (row.get(k) for k in ("source", "family", "type", "state"))
+        if (not all(isinstance(v, str) and 0 < len(v) <= 120 for v in (name, family))
+                or name in seen or kind not in ("general", "sport", "discovery", "social")
+                or state not in ("ok", "degraded", "failed", "not_checked")
+                or row.get("ok") is not (state == "ok")):
+            return None
+        seen.add(name)
+        sources.append({"name": name, "family": family, "type": kind, "state": state,
+                        "fallback": state == "ok" and row.get("fallback_used") is True})
+    general = [r for r in sources if r["type"] == "general"]
+    healthy = [r for r in general if r["state"] == "ok"]
+    minimum = health.get("minimum_healthy_general_sources")
+    if (not general or type(minimum) is not int or not 1 <= minimum <= len(general)
+            or health.get("configured_general_sources") != len(general)
+            or health.get("healthy_general_sources") != len(healthy)
+            or health.get("healthy_general_families") != len({r["family"] for r in healthy})):
+        return None
+    return {"schema_version": 1, "observed_at": observed_at,
+            "minimum_general_sources": minimum, "sources": sources}
+
+
 def persist_live(fetch_result, radar_store, editorial_store, *, now, max_attempts=4,
                  arrival_clock=lambda: datetime.now(timezone.utc)):
     """Persist one radar scan plus the compact, verified news master feed."""
@@ -79,6 +112,9 @@ def persist_live(fetch_result, radar_store, editorial_store, *, now, max_attempt
             if sha256(project_master_news(radar, now=now, previous_master=previous_master)) != sha256(master):
                 raise StoreError("RADAR_ARCHIVE_MASTER_FEED_CHANGED")
         master = stamp_master_arrivals(master, previous_master, committed_at=arrival_clock())
+        coverage = compact_radar_coverage(radar.get("source_health"), radar["observed_at"])
+        if coverage is not None:
+            master["radar_coverage"] = coverage
         summary = {"schema_version": 1, "project": "ttittulares-v2",
                    "kind": "independent_radar_summary", "observed_at": radar["observed_at"],
                    "radar_sha256": sha256(radar), "source_health_sha256": sha256(radar["source_health"]),

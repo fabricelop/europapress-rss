@@ -58,3 +58,11 @@ test('BOL P-IA and preview use authenticated same-origin images (CSP connect-src
  assert.ok(js.includes('const text=item.x_text+"\\n"+publicationUrl(item);'));
  assert.ok(js.includes('pia.disabled=!!item.published_at'));
 });
+
+test('Radar health is rendered from the existing private news response, not a second request',()=>{
+ assert.match(js,/renderRadarHealth\(data\)/);
+ assert.ok(js.includes("Cobertura no disponible"));
+ assert.ok(js.includes("Radar desactualizado"));
+ assert.ok(js.includes("Radar · actualización no disponible"));
+ assert.doesNotMatch(js,/fetch\([^\n]*source-health/);
+});

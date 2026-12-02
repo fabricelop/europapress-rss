@@ -21,6 +21,42 @@ function arrivalFields(row){
 }
 const newestArrivalFirst=(a,b)=>Date.parse(b.arrived_at||b.verified_at)-Date.parse(a.arrived_at||a.verified_at)||Date.parse(b.verified_at)-Date.parse(a.verified_at)||a.id.localeCompare(b.id);
 
+// Health is optional on older feeds. Never turn absent or inconsistent
+// metadata into a healthy result, and never fail the news list because of it.
+export function validateRadarCoverage(raw,observedAt){
+ if(raw?.schema_version!==1||raw.observed_at!==observedAt||
+    typeof observedAt!=="string"||!Number.isFinite(Date.parse(observedAt))||
+    !Array.isArray(raw.sources)||raw.sources.length<1||raw.sources.length>100)return null;
+ const names=new Set(),sources=[];
+ for(const row of raw.sources){
+  if(typeof row?.name!=="string"||!row.name.trim()||row.name.length>120||names.has(row.name)||
+     typeof row.family!=="string"||!row.family.trim()||row.family.length>120||
+     !["general","sport","discovery","social"].includes(row.type)||
+     !["ok","degraded","failed","not_checked"].includes(row.state)||
+     typeof row.fallback!=="boolean"||(row.fallback&&row.state!=="ok"))return null;
+  names.add(row.name);
+  sources.push({name:row.name,family:row.family,type:row.type,state:row.state,fallback:row.fallback});
+ }
+ const general=sources.filter(x=>x.type==="general"),minimum=raw.minimum_general_sources;
+ if(!Number.isSafeInteger(minimum)||minimum<1||minimum>general.length)return null;
+ return {schema_version:1,observed_at:observedAt,minimum_general_sources:minimum,sources};
+}
+export function radarCoverageStatus(raw,observedAt,now=Date.now()){
+ const stamp=typeof observedAt==="string"?Date.parse(observedAt):NaN;
+ const age=Number.isFinite(stamp)&&stamp<=now+300000?Math.max(0,Math.floor((now-stamp)/60000)):null;
+ const freshness=age===null?"UNKNOWN":age>=40?"STALE":age>=20?"DELAYED":"RECENT";
+ const coverage=validateRadarCoverage(raw,observedAt);
+ if(!coverage)return {freshness,age_minutes:age,state:"UNKNOWN"};
+ const general=coverage.sources.filter(s=>s.type==="general"),ok=general.filter(s=>s.state==="ok");
+ const totalFamilies=new Set(general.map(s=>s.family)).size,okFamilies=new Set(ok.map(s=>s.family)).size;
+ const state=ok.length<coverage.minimum_general_sources||okFamilies<4?"DEGRADED":ok.length<general.length?"PARTIAL":"COMPLETE";
+ return {freshness,age_minutes:age,state,observed_at:observedAt,
+  general_total:general.length,general_ok:ok.length,families_total:totalFamilies,families_ok:okFamilies,
+  minimum_general_sources:coverage.minimum_general_sources,
+  sources_total:coverage.sources.length,sources_ok:coverage.sources.filter(s=>s.state==="ok").length,
+  sources:coverage.sources};
+}
+
 export function validateMaster(raw){
  if(raw?.project!=="ttittulares-v2"||raw.schema_version!==1||raw.kind!=="master_news"||!Array.isArray(raw.items))
   throw Error("MASTER_NEWS_INVALID");
@@ -43,7 +79,8 @@ export function validateMaster(raw){
    first_seen_at:row.first_seen_at||row.verified_at,last_seen_at:row.last_seen_at||row.verified_at,
    source_count:families.size,sources:row.sources});
  }
- return {project:"ttittulares-v2",schema_version:1,kind:"master_news",observed_at:raw.observed_at,items};
+ const radar_coverage=validateRadarCoverage(raw.radar_coverage,raw.observed_at);
+ return {project:"ttittulares-v2",schema_version:1,kind:"master_news",observed_at:raw.observed_at,items,...(radar_coverage?{radar_coverage}:{})};
 }
 
 export async function fetchMaster(fetcher=fetch){
@@ -229,7 +266,9 @@ export function projectMaster(master,flags,params=new URLSearchParams(),{orders=
   catch{extra.related_state="UNAVAILABLE";}
   extra.related_verified_same_event=false;
  }
- return {...master,total:items.length,pages,page,unmarked_since_last_red,items:pageItems,...extra};
+ const {radar_coverage,...publicMaster}=master;
+ if(privateView)extra.radar_health=radarCoverageStatus(radar_coverage,master.observed_at);
+ return {...publicMaster,total:items.length,pages,page,unmarked_since_last_red,items:pageItems,...extra};
 }
 
 
