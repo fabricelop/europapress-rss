@@ -70618,13 +70618,13 @@
       "trend_id": "trv2-c9d406104ff0ed5c407de58e",
       "name": "#BarçaAtleti",
       "revision": 2,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "ab7e7afe16128a9a",
       "requested_at": "2026-12-02T21:13:43.585288+00:00",
       "updated_at": "2026-12-02T21:13:43.585288+00:00",
       "previous_explanation": null,
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -70637,7 +70637,13 @@
           "archived_at": "2026-12-02T21:13:43.585288+00:00"
         }
       ],
-      "incident_retries": 1
+      "incident_retries": 1,
+      "lease": {
+        "token": "85fbba342c172e275c93c990bea4635e77a5b4c078786f5a",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-12-02T21:28:41.318219+00:00",
+        "expires_at": "2026-12-02T22:08:41.318219+00:00"
+      }
     },
     "trv2-703abd05b6927322d7c8646e": {
       "trend_id": "trv2-703abd05b6927322d7c8646e",
