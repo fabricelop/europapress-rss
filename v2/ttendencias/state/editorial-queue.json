@@ -68109,13 +68109,13 @@
       "trend_id": "trv2-b14c2473d39160866c47b10e",
       "name": "Ucrania",
       "revision": 2,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "4b10e0547a176e20",
       "requested_at": "2026-12-02T10:09:37.652051+00:00",
       "updated_at": "2026-12-02T10:09:37.652051+00:00",
       "previous_explanation": null,
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -68128,7 +68128,13 @@
           "archived_at": "2026-12-02T10:09:37.652051+00:00"
         }
       ],
-      "incident_retries": 1
+      "incident_retries": 1,
+      "lease": {
+        "token": "fdf9c2a4d203d4d1e45a83e6e8ece99ff722b57130a89ea3",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-12-02T10:12:51.918741+00:00",
+        "expires_at": "2026-12-02T10:52:51.918741+00:00"
+      }
     }
   },
   "pending_count": 1593,
