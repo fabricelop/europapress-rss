@@ -70650,20 +70650,27 @@
     "trv2-b0bff2d267c29207bc629d9f": {
       "trend_id": "trv2-b0bff2d267c29207bc629d9f",
       "name": "Oblak",
-      "revision": 1,
-      "status": "in_progress",
-      "reason": "first_explanation",
+      "revision": 2,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "8afba7a60f3ca258",
-      "requested_at": "2026-12-02T22:02:40.128654+00:00",
-      "updated_at": "2026-12-02T22:02:40.128654+00:00",
+      "requested_at": "2026-12-02T22:15:07.197825+00:00",
+      "updated_at": "2026-12-02T22:15:07.197825+00:00",
       "previous_explanation": null,
-      "attempts": 1,
-      "lease": {
-        "token": "fa5c2f081b303470d9f644d69e60ee11949794d586d153e2",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-12-02T22:10:37.852296+00:00",
-        "expires_at": "2026-12-02T22:50:37.852296+00:00"
-      }
+      "attempts": 0,
+      "previous_attempts": [
+        {
+          "revision": 1,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-12-02T22:10:37.852296+00:00",
+          "send_intent_at": null,
+          "incident_reason": "chrome_or_cdp_failure",
+          "archived_at": "2026-12-02T22:15:07.197825+00:00"
+        }
+      ],
+      "incident_retries": 1
     },
     "trv2-19c086302e47b85530749369": {
       "trend_id": "trv2-19c086302e47b85530749369",
@@ -72369,13 +72376,13 @@
     "trv2-762376a6e4b5cd31eb0abe4d",
     "trv2-7c83a39433339984dc50503f",
     "trv2-97af12d3558124db36fb5d35",
-    "trv2-b0bff2d267c29207bc629d9f",
     "trv2-c197e6a2dc7be213092ec774",
     "trv2-d68f720837cdc04a5b00bd24",
     "trv2-d71dd7f53ad33628e03edf7f",
     "trv2-d848082ce817032e26b2c886",
     "trv2-dc92e643d04aa30267c8b5fe",
-    "trv2-46d09544ed8ff283e6ca2727"
+    "trv2-46d09544ed8ff283e6ca2727",
+    "trv2-b0bff2d267c29207bc629d9f"
   ],
   "effects_enabled": false
 }
