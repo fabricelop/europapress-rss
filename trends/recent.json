@@ -1,19 +1,20 @@
 {
   "project": "TTendencias",
   "country": "ES",
-  "captured_at": "2026-12-02T18:01:09+01:00",
+  "captured_at": "2026-12-02T18:10:41+01:00",
   "primary_source": "getdaytrends",
   "selection_method": "getdaytrends-spain-now",
   "sources_used": [
     "getdaytrends"
   ],
   "source_count": 8,
-  "non_stale_source_count": 4,
+  "non_stale_source_count": 6,
   "fresh_sources": [
+    "whatstrends",
     "xtrendsiamrohit"
   ],
   "live_verified": false,
-  "source_observation_age_minutes": 10.0,
+  "source_observation_age_minutes": 1.0,
   "freshness_note": "GetDayTrends España · Ahora: orden directo 1-30; origen X sin verificación independiente",
   "reliability": "unverified",
   "top10": [
@@ -21,47 +22,407 @@
     "#SpotifyWrapped",
     "Leire",
     "#AyusoFachaPutisimaBorracha",
-    "#Premios3DJuegosLenovo2026",
     "#GHVIP2D",
-    "Pedraz",
     "Bolaños",
     "#TEM2D",
-    "Castilla"
+    "#Premios3DJuegosLenovo2026",
+    "Castilla",
+    "Pedraz"
   ],
   "top30": [
     "La UCO",
     "#SpotifyWrapped",
     "Leire",
     "#AyusoFachaPutisimaBorracha",
-    "#Premios3DJuegosLenovo2026",
     "#GHVIP2D",
-    "Pedraz",
     "Bolaños",
     "#TEM2D",
+    "#Premios3DJuegosLenovo2026",
     "Castilla",
-    "La Fiscalía",
-    "Manolito",
-    "Balas",
-    "Taylor",
+    "Pedraz",
+    "Camavinga",
     "M.Rajoy",
+    "Dolset",
+    "La Fiscalía",
+    "Balas",
+    "Manolito",
     "Cospedal",
-    "Cloacas",
+    "Luffy",
+    "Taylor",
     "Rafael Delgado",
+    "Cloacas",
+    "Aina Calvo",
+    "Montoro",
     "olivia rodrigo",
+    "MNAC",
     "Kitchen",
     "Quevedo",
-    "goty",
-    "Tezanos",
-    "Montoro",
-    "Supercopa",
-    "Calama",
-    "La UNESCO",
-    "Pésame",
-    "Junior",
-    "Garamendi"
+    "bárcenas",
+    "Gernika",
+    "Bad Bunny"
   ],
   "rank_movement_version": 3,
   "rank_movement_history": {
+    "ghvip2d": {
+      "rank": 5,
+      "name": "#GHVIP2D",
+      "movement_version": 3,
+      "movement": "up",
+      "previous_rank": 6,
+      "rank_delta": 1,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T12:01:21+01:00",
+      "first_seen_at": "2026-12-02T01:10:38+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
+    },
+    "premios3djuegoslenovo2026": {
+      "rank": 8,
+      "name": "#Premios3DJuegosLenovo2026",
+      "movement_version": 3,
+      "movement": "down",
+      "previous_rank": 5,
+      "rank_delta": -3,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T12:01:21+01:00",
+      "first_seen_at": "2026-12-02T12:01:21+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
+    },
+    "manolito": {
+      "rank": 16,
+      "name": "Manolito",
+      "movement_version": 3,
+      "movement": "down",
+      "previous_rank": 12,
+      "rank_delta": -4,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T13:10:39+01:00",
+      "first_seen_at": "2026-12-02T13:10:39+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
+    },
+    "la uco": {
+      "rank": 1,
+      "name": "La UCO",
+      "movement_version": 3,
+      "movement": "up",
+      "previous_rank": 2,
+      "rank_delta": 1,
+      "last_changed_at": "2026-12-02T15:10:43+01:00",
+      "entered_top30_at": "2026-12-02T14:10:40+01:00",
+      "first_seen_at": "2026-11-26T13:10:41+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
+    },
+    "spotifywrapped": {
+      "rank": 2,
+      "name": "#SpotifyWrapped",
+      "movement_version": 3,
+      "movement": "up",
+      "previous_rank": 3,
+      "rank_delta": 1,
+      "last_changed_at": "2026-12-02T15:10:43+01:00",
+      "entered_top30_at": "2026-12-02T14:10:40+01:00",
+      "first_seen_at": "2026-12-02T14:10:40+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
+    },
+    "leire": {
+      "rank": 3,
+      "name": "Leire",
+      "movement_version": 3,
+      "movement": "up",
+      "previous_rank": 4,
+      "rank_delta": 1,
+      "last_changed_at": "2026-12-02T17:10:44+01:00",
+      "entered_top30_at": "2026-12-02T15:10:43+01:00",
+      "first_seen_at": "2026-12-02T15:10:43+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
+    },
+    "pedraz": {
+      "rank": 10,
+      "name": "Pedraz",
+      "movement_version": 3,
+      "movement": "down",
+      "previous_rank": 7,
+      "rank_delta": -3,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T15:10:43+01:00",
+      "first_seen_at": "2026-12-02T15:10:43+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
+    },
+    "cloacas": {
+      "rank": 21,
+      "name": "Cloacas",
+      "movement_version": 3,
+      "movement": "down",
+      "previous_rank": 17,
+      "rank_delta": -4,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T15:10:43+01:00",
+      "first_seen_at": "2026-12-02T15:10:43+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
+    },
+    "taylor": {
+      "rank": 19,
+      "name": "Taylor",
+      "movement_version": 3,
+      "movement": "down",
+      "previous_rank": 14,
+      "rank_delta": -5,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T15:10:43+01:00",
+      "first_seen_at": "2026-12-02T15:10:43+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
+    },
+    "olivia rodrigo": {
+      "rank": 24,
+      "name": "olivia rodrigo",
+      "movement_version": 3,
+      "movement": "down",
+      "previous_rank": 19,
+      "rank_delta": -5,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T15:10:43+01:00",
+      "first_seen_at": "2026-12-02T15:10:43+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
+    },
+    "bolanos": {
+      "rank": 6,
+      "name": "Bolaños",
+      "movement_version": 3,
+      "movement": "up",
+      "previous_rank": 8,
+      "rank_delta": 2,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T16:10:46+01:00",
+      "first_seen_at": "2026-11-30T16:10:40+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
+    },
+    "la fiscalia": {
+      "rank": 14,
+      "name": "La Fiscalía",
+      "movement_version": 3,
+      "movement": "down",
+      "previous_rank": 11,
+      "rank_delta": -3,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T16:10:46+01:00",
+      "first_seen_at": "2026-12-02T16:10:46+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
+    },
+    "rafael delgado": {
+      "rank": 20,
+      "name": "Rafael Delgado",
+      "movement_version": 3,
+      "movement": "down",
+      "previous_rank": 18,
+      "rank_delta": -2,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T16:10:46+01:00",
+      "first_seen_at": "2026-12-02T16:10:46+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
+    },
+    "m.rajoy": {
+      "rank": 12,
+      "name": "M.Rajoy",
+      "movement_version": 3,
+      "movement": "up",
+      "previous_rank": 15,
+      "rank_delta": 3,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T16:10:46+01:00",
+      "first_seen_at": "2026-12-02T16:10:46+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
+    },
+    "cospedal": {
+      "rank": 17,
+      "name": "Cospedal",
+      "movement_version": 3,
+      "movement": "down",
+      "previous_rank": 16,
+      "rank_delta": -1,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T16:10:46+01:00",
+      "first_seen_at": "2026-12-02T16:10:46+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
+    },
+    "ayusofachaputisimaborracha": {
+      "rank": 4,
+      "name": "#AyusoFachaPutisimaBorracha",
+      "movement_version": 3,
+      "movement": "up",
+      "previous_rank": 17,
+      "rank_delta": 13,
+      "last_changed_at": "2026-12-02T17:10:44+01:00",
+      "entered_top30_at": "2026-12-02T16:10:46+01:00",
+      "first_seen_at": "2026-12-02T16:10:46+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
+    },
+    "quevedo": {
+      "rank": 27,
+      "name": "Quevedo",
+      "movement_version": 3,
+      "movement": "down",
+      "previous_rank": 21,
+      "rank_delta": -6,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T16:10:46+01:00",
+      "first_seen_at": "2026-12-02T16:10:46+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
+    },
+    "montoro": {
+      "rank": 23,
+      "name": "Montoro",
+      "movement_version": 3,
+      "movement": "up",
+      "previous_rank": 24,
+      "rank_delta": 1,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T16:10:46+01:00",
+      "first_seen_at": "2026-12-02T16:10:46+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
+    },
+    "kitchen": {
+      "rank": 26,
+      "name": "Kitchen",
+      "movement_version": 3,
+      "movement": "down",
+      "previous_rank": 20,
+      "rank_delta": -6,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T16:10:46+01:00",
+      "first_seen_at": "2026-12-02T16:10:46+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
+    },
+    "tem2d": {
+      "rank": 7,
+      "name": "#TEM2D",
+      "movement_version": 3,
+      "movement": "up",
+      "previous_rank": 9,
+      "rank_delta": 2,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T17:10:44+01:00",
+      "first_seen_at": "2026-12-02T17:10:44+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
+    },
+    "castilla": {
+      "rank": 9,
+      "name": "Castilla",
+      "movement_version": 3,
+      "movement": "up",
+      "previous_rank": 10,
+      "rank_delta": 1,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T17:10:44+01:00",
+      "first_seen_at": "2026-12-02T17:10:44+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
+    },
+    "balas": {
+      "rank": 15,
+      "name": "Balas",
+      "movement_version": 3,
+      "movement": "down",
+      "previous_rank": 13,
+      "rank_delta": -2,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T17:10:44+01:00",
+      "first_seen_at": "2026-12-02T17:10:44+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
+    },
+    "bad bunny": {
+      "rank": 30,
+      "name": "Bad Bunny",
+      "movement_version": 3,
+      "movement": "new",
+      "previous_rank": null,
+      "rank_delta": null,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T18:10:41+01:00",
+      "first_seen_at": "2026-11-29T23:10:39+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
+    },
+    "camavinga": {
+      "rank": 11,
+      "name": "Camavinga",
+      "movement_version": 3,
+      "movement": "new",
+      "previous_rank": null,
+      "rank_delta": null,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T18:10:41+01:00",
+      "first_seen_at": "2026-12-02T18:10:41+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
+    },
+    "dolset": {
+      "rank": 13,
+      "name": "Dolset",
+      "movement_version": 3,
+      "movement": "new",
+      "previous_rank": null,
+      "rank_delta": null,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T18:10:41+01:00",
+      "first_seen_at": "2026-12-02T18:10:41+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
+    },
+    "luffy": {
+      "rank": 18,
+      "name": "Luffy",
+      "movement_version": 3,
+      "movement": "new",
+      "previous_rank": null,
+      "rank_delta": null,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T18:10:41+01:00",
+      "first_seen_at": "2026-12-02T18:10:41+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
+    },
+    "aina calvo": {
+      "rank": 22,
+      "name": "Aina Calvo",
+      "movement_version": 3,
+      "movement": "new",
+      "previous_rank": null,
+      "rank_delta": null,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T18:10:41+01:00",
+      "first_seen_at": "2026-12-02T18:10:41+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
+    },
+    "mnac": {
+      "rank": 25,
+      "name": "MNAC",
+      "movement_version": 3,
+      "movement": "new",
+      "previous_rank": null,
+      "rank_delta": null,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T18:10:41+01:00",
+      "first_seen_at": "2026-12-02T18:10:41+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
+    },
+    "barcenas": {
+      "rank": 28,
+      "name": "bárcenas",
+      "movement_version": 3,
+      "movement": "new",
+      "previous_rank": null,
+      "rank_delta": null,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T18:10:41+01:00",
+      "first_seen_at": "2026-12-02T18:10:41+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
+    },
+    "gernika": {
+      "rank": 29,
+      "name": "Gernika",
+      "movement_version": 3,
+      "movement": "new",
+      "previous_rank": null,
+      "rank_delta": null,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T18:10:41+01:00",
+      "first_seen_at": "2026-12-02T18:10:41+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
+    },
     "garamendi": {
       "rank": 30,
       "name": "Garamendi",
@@ -86,66 +447,6 @@
       "first_seen_at": "2026-12-01T23:10:39+01:00",
       "last_seen_at": "2026-12-02T18:01:09+01:00"
     },
-    "ghvip2d": {
-      "rank": 6,
-      "name": "#GHVIP2D",
-      "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 5,
-      "rank_delta": -1,
-      "last_changed_at": "2026-12-02T16:10:46+01:00",
-      "entered_top30_at": "2026-12-02T12:01:21+01:00",
-      "first_seen_at": "2026-12-02T01:10:38+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00"
-    },
-    "premios3djuegoslenovo2026": {
-      "rank": 5,
-      "name": "#Premios3DJuegosLenovo2026",
-      "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 3,
-      "rank_delta": -2,
-      "last_changed_at": "2026-12-02T17:10:44+01:00",
-      "entered_top30_at": "2026-12-02T12:01:21+01:00",
-      "first_seen_at": "2026-12-02T12:01:21+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00"
-    },
-    "manolito": {
-      "rank": 12,
-      "name": "Manolito",
-      "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 7,
-      "rank_delta": -5,
-      "last_changed_at": "2026-12-02T17:10:44+01:00",
-      "entered_top30_at": "2026-12-02T13:10:39+01:00",
-      "first_seen_at": "2026-12-02T13:10:39+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00"
-    },
-    "la uco": {
-      "rank": 1,
-      "name": "La UCO",
-      "movement_version": 3,
-      "movement": "up",
-      "previous_rank": 2,
-      "rank_delta": 1,
-      "last_changed_at": "2026-12-02T15:10:43+01:00",
-      "entered_top30_at": "2026-12-02T14:10:40+01:00",
-      "first_seen_at": "2026-11-26T13:10:41+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00"
-    },
-    "spotifywrapped": {
-      "rank": 2,
-      "name": "#SpotifyWrapped",
-      "movement_version": 3,
-      "movement": "up",
-      "previous_rank": 3,
-      "rank_delta": 1,
-      "last_changed_at": "2026-12-02T15:10:43+01:00",
-      "entered_top30_at": "2026-12-02T14:10:40+01:00",
-      "first_seen_at": "2026-12-02T14:10:40+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00"
-    },
     "pesame": {
       "rank": 28,
       "name": "Pésame",
@@ -158,54 +459,6 @@
       "first_seen_at": "2026-12-02T14:10:40+01:00",
       "last_seen_at": "2026-12-02T18:01:09+01:00"
     },
-    "leire": {
-      "rank": 3,
-      "name": "Leire",
-      "movement_version": 3,
-      "movement": "up",
-      "previous_rank": 4,
-      "rank_delta": 1,
-      "last_changed_at": "2026-12-02T17:10:44+01:00",
-      "entered_top30_at": "2026-12-02T15:10:43+01:00",
-      "first_seen_at": "2026-12-02T15:10:43+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00"
-    },
-    "pedraz": {
-      "rank": 7,
-      "name": "Pedraz",
-      "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 5,
-      "rank_delta": -2,
-      "last_changed_at": "2026-12-02T17:10:44+01:00",
-      "entered_top30_at": "2026-12-02T15:10:43+01:00",
-      "first_seen_at": "2026-12-02T15:10:43+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00"
-    },
-    "cloacas": {
-      "rank": 17,
-      "name": "Cloacas",
-      "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 13,
-      "rank_delta": -4,
-      "last_changed_at": "2026-12-02T17:10:44+01:00",
-      "entered_top30_at": "2026-12-02T15:10:43+01:00",
-      "first_seen_at": "2026-12-02T15:10:43+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00"
-    },
-    "taylor": {
-      "rank": 14,
-      "name": "Taylor",
-      "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 8,
-      "rank_delta": -6,
-      "last_changed_at": "2026-12-02T17:10:44+01:00",
-      "entered_top30_at": "2026-12-02T15:10:43+01:00",
-      "first_seen_at": "2026-12-02T15:10:43+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00"
-    },
     "calama": {
       "rank": 26,
       "name": "Calama",
@@ -213,18 +466,6 @@
       "movement": "down",
       "previous_rank": 23,
       "rank_delta": -3,
-      "last_changed_at": "2026-12-02T17:10:44+01:00",
-      "entered_top30_at": "2026-12-02T15:10:43+01:00",
-      "first_seen_at": "2026-12-02T15:10:43+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00"
-    },
-    "olivia rodrigo": {
-      "rank": 19,
-      "name": "olivia rodrigo",
-      "movement_version": 3,
-      "movement": "up",
-      "previous_rank": 20,
-      "rank_delta": 1,
       "last_changed_at": "2026-12-02T17:10:44+01:00",
       "entered_top30_at": "2026-12-02T15:10:43+01:00",
       "first_seen_at": "2026-12-02T15:10:43+01:00",
@@ -240,114 +481,6 @@
       "last_changed_at": "2026-12-02T17:10:44+01:00",
       "entered_top30_at": "2026-12-02T16:10:46+01:00",
       "first_seen_at": "2026-12-02T12:01:21+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00"
-    },
-    "bolanos": {
-      "rank": 8,
-      "name": "Bolaños",
-      "movement_version": 3,
-      "movement": "up",
-      "previous_rank": 14,
-      "rank_delta": 6,
-      "last_changed_at": "2026-12-02T17:10:44+01:00",
-      "entered_top30_at": "2026-12-02T16:10:46+01:00",
-      "first_seen_at": "2026-11-30T16:10:40+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00"
-    },
-    "la fiscalia": {
-      "rank": 11,
-      "name": "La Fiscalía",
-      "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 9,
-      "rank_delta": -2,
-      "last_changed_at": "2026-12-02T17:10:44+01:00",
-      "entered_top30_at": "2026-12-02T16:10:46+01:00",
-      "first_seen_at": "2026-12-02T16:10:46+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00"
-    },
-    "rafael delgado": {
-      "rank": 18,
-      "name": "Rafael Delgado",
-      "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 10,
-      "rank_delta": -8,
-      "last_changed_at": "2026-12-02T17:10:44+01:00",
-      "entered_top30_at": "2026-12-02T16:10:46+01:00",
-      "first_seen_at": "2026-12-02T16:10:46+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00"
-    },
-    "m.rajoy": {
-      "rank": 15,
-      "name": "M.Rajoy",
-      "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 11,
-      "rank_delta": -4,
-      "last_changed_at": "2026-12-02T17:10:44+01:00",
-      "entered_top30_at": "2026-12-02T16:10:46+01:00",
-      "first_seen_at": "2026-12-02T16:10:46+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00"
-    },
-    "cospedal": {
-      "rank": 16,
-      "name": "Cospedal",
-      "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 12,
-      "rank_delta": -4,
-      "last_changed_at": "2026-12-02T17:10:44+01:00",
-      "entered_top30_at": "2026-12-02T16:10:46+01:00",
-      "first_seen_at": "2026-12-02T16:10:46+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00"
-    },
-    "ayusofachaputisimaborracha": {
-      "rank": 4,
-      "name": "#AyusoFachaPutisimaBorracha",
-      "movement_version": 3,
-      "movement": "up",
-      "previous_rank": 17,
-      "rank_delta": 13,
-      "last_changed_at": "2026-12-02T17:10:44+01:00",
-      "entered_top30_at": "2026-12-02T16:10:46+01:00",
-      "first_seen_at": "2026-12-02T16:10:46+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00"
-    },
-    "quevedo": {
-      "rank": 21,
-      "name": "Quevedo",
-      "movement_version": 3,
-      "movement": "flat",
-      "previous_rank": null,
-      "rank_delta": null,
-      "last_changed_at": null,
-      "entered_top30_at": "2026-12-02T16:10:46+01:00",
-      "first_seen_at": "2026-12-02T16:10:46+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00"
-    },
-    "montoro": {
-      "rank": 24,
-      "name": "Montoro",
-      "movement_version": 3,
-      "movement": "up",
-      "previous_rank": 25,
-      "rank_delta": 1,
-      "last_changed_at": "2026-12-02T17:10:44+01:00",
-      "entered_top30_at": "2026-12-02T16:10:46+01:00",
-      "first_seen_at": "2026-12-02T16:10:46+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00"
-    },
-    "kitchen": {
-      "rank": 20,
-      "name": "Kitchen",
-      "movement_version": 3,
-      "movement": "up",
-      "previous_rank": 28,
-      "rank_delta": 8,
-      "last_changed_at": "2026-12-02T17:10:44+01:00",
-      "entered_top30_at": "2026-12-02T16:10:46+01:00",
-      "first_seen_at": "2026-12-02T16:10:46+01:00",
       "last_seen_at": "2026-12-02T18:01:09+01:00"
     },
     "la unesco": {
@@ -372,42 +505,6 @@
       "last_changed_at": "2026-12-02T17:10:44+01:00",
       "entered_top30_at": "2026-12-02T17:10:44+01:00",
       "first_seen_at": "2026-11-23T13:10:46+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00"
-    },
-    "tem2d": {
-      "rank": 9,
-      "name": "#TEM2D",
-      "movement_version": 3,
-      "movement": "new",
-      "previous_rank": null,
-      "rank_delta": null,
-      "last_changed_at": "2026-12-02T17:10:44+01:00",
-      "entered_top30_at": "2026-12-02T17:10:44+01:00",
-      "first_seen_at": "2026-12-02T17:10:44+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00"
-    },
-    "castilla": {
-      "rank": 10,
-      "name": "Castilla",
-      "movement_version": 3,
-      "movement": "new",
-      "previous_rank": null,
-      "rank_delta": null,
-      "last_changed_at": "2026-12-02T17:10:44+01:00",
-      "entered_top30_at": "2026-12-02T17:10:44+01:00",
-      "first_seen_at": "2026-12-02T17:10:44+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00"
-    },
-    "balas": {
-      "rank": 13,
-      "name": "Balas",
-      "movement_version": 3,
-      "movement": "new",
-      "previous_rank": null,
-      "rank_delta": null,
-      "last_changed_at": "2026-12-02T17:10:44+01:00",
-      "entered_top30_at": "2026-12-02T17:10:44+01:00",
-      "first_seen_at": "2026-12-02T17:10:44+01:00",
       "last_seen_at": "2026-12-02T18:01:09+01:00"
     },
     "supercopa": {
@@ -3773,18 +3870,6 @@
     "javierito": {
       "rank": 27,
       "name": "Javierito",
-      "movement_version": 3,
-      "movement": "new",
-      "previous_rank": null,
-      "rank_delta": null,
-      "last_changed_at": "2026-11-29T23:10:39+01:00",
-      "entered_top30_at": "2026-11-29T23:10:39+01:00",
-      "first_seen_at": "2026-11-29T23:10:39+01:00",
-      "last_seen_at": "2026-11-30T00:01:04+01:00"
-    },
-    "bad bunny": {
-      "rank": 30,
-      "name": "Bad Bunny",
       "movement_version": 3,
       "movement": "new",
       "previous_rank": null,
@@ -8622,382 +8707,335 @@
     },
     {
       "rank": 5,
-      "name": "#Premios3DJuegosLenovo2026",
-      "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 3,
-      "rank_delta": -2,
-      "last_changed_at": "2026-12-02T17:10:44+01:00",
-      "entered_top30_at": "2026-12-02T12:01:21+01:00",
-      "first_seen_at": "2026-12-02T12:01:21+01:00",
-      "entered_top10_at": "2026-12-02T12:01:21+01:00"
-    },
-    {
-      "rank": 6,
       "name": "#GHVIP2D",
       "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 5,
-      "rank_delta": -1,
-      "last_changed_at": "2026-12-02T16:10:46+01:00",
+      "movement": "up",
+      "previous_rank": 6,
+      "rank_delta": 1,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
       "entered_top30_at": "2026-12-02T12:01:21+01:00",
       "first_seen_at": "2026-12-02T01:10:38+01:00",
       "entered_top10_at": "2026-12-02T12:01:21+01:00"
     },
     {
-      "rank": 7,
-      "name": "Pedraz",
-      "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 5,
-      "rank_delta": -2,
-      "last_changed_at": "2026-12-02T17:10:44+01:00",
-      "entered_top30_at": "2026-12-02T15:10:43+01:00",
-      "first_seen_at": "2026-12-02T15:10:43+01:00",
-      "entered_top10_at": "2026-12-02T15:10:43+01:00"
-    },
-    {
-      "rank": 8,
+      "rank": 6,
       "name": "Bolaños",
       "movement_version": 3,
       "movement": "up",
-      "previous_rank": 14,
-      "rank_delta": 6,
-      "last_changed_at": "2026-12-02T17:10:44+01:00",
+      "previous_rank": 8,
+      "rank_delta": 2,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
       "entered_top30_at": "2026-12-02T16:10:46+01:00",
       "first_seen_at": "2026-11-30T16:10:40+01:00",
       "entered_top10_at": "2026-12-02T17:10:44+01:00"
     },
     {
-      "rank": 9,
+      "rank": 7,
       "name": "#TEM2D",
       "movement_version": 3,
-      "movement": "new",
-      "previous_rank": null,
-      "rank_delta": null,
-      "last_changed_at": "2026-12-02T17:10:44+01:00",
+      "movement": "up",
+      "previous_rank": 9,
+      "rank_delta": 2,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T17:10:44+01:00",
+      "first_seen_at": "2026-12-02T17:10:44+01:00",
+      "entered_top10_at": "2026-12-02T17:10:44+01:00"
+    },
+    {
+      "rank": 8,
+      "name": "#Premios3DJuegosLenovo2026",
+      "movement_version": 3,
+      "movement": "down",
+      "previous_rank": 5,
+      "rank_delta": -3,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T12:01:21+01:00",
+      "first_seen_at": "2026-12-02T12:01:21+01:00",
+      "entered_top10_at": "2026-12-02T12:01:21+01:00"
+    },
+    {
+      "rank": 9,
+      "name": "Castilla",
+      "movement_version": 3,
+      "movement": "up",
+      "previous_rank": 10,
+      "rank_delta": 1,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
       "entered_top30_at": "2026-12-02T17:10:44+01:00",
       "first_seen_at": "2026-12-02T17:10:44+01:00",
       "entered_top10_at": "2026-12-02T17:10:44+01:00"
     },
     {
       "rank": 10,
-      "name": "Castilla",
-      "movement_version": 3,
-      "movement": "new",
-      "previous_rank": null,
-      "rank_delta": null,
-      "last_changed_at": "2026-12-02T17:10:44+01:00",
-      "entered_top30_at": "2026-12-02T17:10:44+01:00",
-      "first_seen_at": "2026-12-02T17:10:44+01:00",
-      "entered_top10_at": "2026-12-02T17:10:44+01:00"
-    },
-    {
-      "rank": 11,
-      "name": "La Fiscalía",
-      "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 9,
-      "rank_delta": -2,
-      "last_changed_at": "2026-12-02T17:10:44+01:00",
-      "entered_top30_at": "2026-12-02T16:10:46+01:00",
-      "first_seen_at": "2026-12-02T16:10:46+01:00",
-      "entered_top10_at": "2026-12-02T18:01:09+01:00"
-    },
-    {
-      "rank": 12,
-      "name": "Manolito",
+      "name": "Pedraz",
       "movement_version": 3,
       "movement": "down",
       "previous_rank": 7,
-      "rank_delta": -5,
-      "last_changed_at": "2026-12-02T17:10:44+01:00",
-      "entered_top30_at": "2026-12-02T13:10:39+01:00",
-      "first_seen_at": "2026-12-02T13:10:39+01:00",
-      "entered_top10_at": "2026-12-02T18:01:09+01:00"
+      "rank_delta": -3,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T15:10:43+01:00",
+      "first_seen_at": "2026-12-02T15:10:43+01:00",
+      "entered_top10_at": "2026-12-02T15:10:43+01:00"
     },
     {
-      "rank": 13,
-      "name": "Balas",
+      "rank": 11,
+      "name": "Camavinga",
       "movement_version": 3,
       "movement": "new",
       "previous_rank": null,
       "rank_delta": null,
-      "last_changed_at": "2026-12-02T17:10:44+01:00",
-      "entered_top30_at": "2026-12-02T17:10:44+01:00",
-      "first_seen_at": "2026-12-02T17:10:44+01:00",
-      "entered_top10_at": "2026-12-02T18:01:09+01:00"
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T18:10:41+01:00",
+      "first_seen_at": "2026-12-02T18:10:41+01:00",
+      "entered_top10_at": "2026-12-02T18:10:41+01:00"
+    },
+    {
+      "rank": 12,
+      "name": "M.Rajoy",
+      "movement_version": 3,
+      "movement": "up",
+      "previous_rank": 15,
+      "rank_delta": 3,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T16:10:46+01:00",
+      "first_seen_at": "2026-12-02T16:10:46+01:00",
+      "entered_top10_at": "2026-12-02T18:10:41+01:00"
+    },
+    {
+      "rank": 13,
+      "name": "Dolset",
+      "movement_version": 3,
+      "movement": "new",
+      "previous_rank": null,
+      "rank_delta": null,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T18:10:41+01:00",
+      "first_seen_at": "2026-12-02T18:10:41+01:00",
+      "entered_top10_at": "2026-12-02T18:10:41+01:00"
     },
     {
       "rank": 14,
-      "name": "Taylor",
-      "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 8,
-      "rank_delta": -6,
-      "last_changed_at": "2026-12-02T17:10:44+01:00",
-      "entered_top30_at": "2026-12-02T15:10:43+01:00",
-      "first_seen_at": "2026-12-02T15:10:43+01:00",
-      "entered_top10_at": "2026-12-02T18:01:09+01:00"
-    },
-    {
-      "rank": 15,
-      "name": "M.Rajoy",
+      "name": "La Fiscalía",
       "movement_version": 3,
       "movement": "down",
       "previous_rank": 11,
-      "rank_delta": -4,
-      "last_changed_at": "2026-12-02T17:10:44+01:00",
+      "rank_delta": -3,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
       "entered_top30_at": "2026-12-02T16:10:46+01:00",
       "first_seen_at": "2026-12-02T16:10:46+01:00",
-      "entered_top10_at": "2026-12-02T18:01:09+01:00"
+      "entered_top10_at": "2026-12-02T18:10:41+01:00"
+    },
+    {
+      "rank": 15,
+      "name": "Balas",
+      "movement_version": 3,
+      "movement": "down",
+      "previous_rank": 13,
+      "rank_delta": -2,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T17:10:44+01:00",
+      "first_seen_at": "2026-12-02T17:10:44+01:00",
+      "entered_top10_at": "2026-12-02T18:10:41+01:00"
     },
     {
       "rank": 16,
-      "name": "Cospedal",
+      "name": "Manolito",
       "movement_version": 3,
       "movement": "down",
       "previous_rank": 12,
       "rank_delta": -4,
-      "last_changed_at": "2026-12-02T17:10:44+01:00",
-      "entered_top30_at": "2026-12-02T16:10:46+01:00",
-      "first_seen_at": "2026-12-02T16:10:46+01:00",
-      "entered_top10_at": "2026-12-02T18:01:09+01:00"
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T13:10:39+01:00",
+      "first_seen_at": "2026-12-02T13:10:39+01:00",
+      "entered_top10_at": "2026-12-02T18:10:41+01:00"
     },
     {
       "rank": 17,
-      "name": "Cloacas",
-      "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 13,
-      "rank_delta": -4,
-      "last_changed_at": "2026-12-02T17:10:44+01:00",
-      "entered_top30_at": "2026-12-02T15:10:43+01:00",
-      "first_seen_at": "2026-12-02T15:10:43+01:00",
-      "entered_top10_at": "2026-12-02T18:01:09+01:00"
-    },
-    {
-      "rank": 18,
-      "name": "Rafael Delgado",
-      "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 10,
-      "rank_delta": -8,
-      "last_changed_at": "2026-12-02T17:10:44+01:00",
-      "entered_top30_at": "2026-12-02T16:10:46+01:00",
-      "first_seen_at": "2026-12-02T16:10:46+01:00",
-      "entered_top10_at": "2026-12-02T18:01:09+01:00"
-    },
-    {
-      "rank": 19,
-      "name": "olivia rodrigo",
-      "movement_version": 3,
-      "movement": "up",
-      "previous_rank": 20,
-      "rank_delta": 1,
-      "last_changed_at": "2026-12-02T17:10:44+01:00",
-      "entered_top30_at": "2026-12-02T15:10:43+01:00",
-      "first_seen_at": "2026-12-02T15:10:43+01:00",
-      "entered_top10_at": "2026-12-02T18:01:09+01:00"
-    },
-    {
-      "rank": 20,
-      "name": "Kitchen",
-      "movement_version": 3,
-      "movement": "up",
-      "previous_rank": 28,
-      "rank_delta": 8,
-      "last_changed_at": "2026-12-02T17:10:44+01:00",
-      "entered_top30_at": "2026-12-02T16:10:46+01:00",
-      "first_seen_at": "2026-12-02T16:10:46+01:00",
-      "entered_top10_at": "2026-12-02T18:01:09+01:00"
-    },
-    {
-      "rank": 21,
-      "name": "Quevedo",
-      "movement_version": 3,
-      "movement": "flat",
-      "previous_rank": null,
-      "rank_delta": null,
-      "last_changed_at": null,
-      "entered_top30_at": "2026-12-02T16:10:46+01:00",
-      "first_seen_at": "2026-12-02T16:10:46+01:00",
-      "entered_top10_at": "2026-12-02T18:01:09+01:00"
-    },
-    {
-      "rank": 22,
-      "name": "goty",
+      "name": "Cospedal",
       "movement_version": 3,
       "movement": "down",
       "previous_rank": 16,
-      "rank_delta": -6,
-      "last_changed_at": "2026-12-02T17:10:44+01:00",
+      "rank_delta": -1,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
       "entered_top30_at": "2026-12-02T16:10:46+01:00",
-      "first_seen_at": "2026-12-02T12:01:21+01:00",
-      "entered_top10_at": "2026-12-02T18:01:09+01:00"
+      "first_seen_at": "2026-12-02T16:10:46+01:00",
+      "entered_top10_at": "2026-12-02T18:10:41+01:00"
+    },
+    {
+      "rank": 18,
+      "name": "Luffy",
+      "movement_version": 3,
+      "movement": "new",
+      "previous_rank": null,
+      "rank_delta": null,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T18:10:41+01:00",
+      "first_seen_at": "2026-12-02T18:10:41+01:00",
+      "entered_top10_at": "2026-12-02T18:10:41+01:00"
+    },
+    {
+      "rank": 19,
+      "name": "Taylor",
+      "movement_version": 3,
+      "movement": "down",
+      "previous_rank": 14,
+      "rank_delta": -5,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T15:10:43+01:00",
+      "first_seen_at": "2026-12-02T15:10:43+01:00",
+      "entered_top10_at": "2026-12-02T18:10:41+01:00"
+    },
+    {
+      "rank": 20,
+      "name": "Rafael Delgado",
+      "movement_version": 3,
+      "movement": "down",
+      "previous_rank": 18,
+      "rank_delta": -2,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T16:10:46+01:00",
+      "first_seen_at": "2026-12-02T16:10:46+01:00",
+      "entered_top10_at": "2026-12-02T18:10:41+01:00"
+    },
+    {
+      "rank": 21,
+      "name": "Cloacas",
+      "movement_version": 3,
+      "movement": "down",
+      "previous_rank": 17,
+      "rank_delta": -4,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T15:10:43+01:00",
+      "first_seen_at": "2026-12-02T15:10:43+01:00",
+      "entered_top10_at": "2026-12-02T18:10:41+01:00"
+    },
+    {
+      "rank": 22,
+      "name": "Aina Calvo",
+      "movement_version": 3,
+      "movement": "new",
+      "previous_rank": null,
+      "rank_delta": null,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T18:10:41+01:00",
+      "first_seen_at": "2026-12-02T18:10:41+01:00",
+      "entered_top10_at": "2026-12-02T18:10:41+01:00"
     },
     {
       "rank": 23,
-      "name": "Tezanos",
-      "movement_version": 3,
-      "movement": "new",
-      "previous_rank": null,
-      "rank_delta": null,
-      "last_changed_at": "2026-12-02T17:10:44+01:00",
-      "entered_top30_at": "2026-12-02T17:10:44+01:00",
-      "first_seen_at": "2026-11-23T13:10:46+01:00",
-      "entered_top10_at": "2026-12-02T18:01:09+01:00"
-    },
-    {
-      "rank": 24,
       "name": "Montoro",
       "movement_version": 3,
       "movement": "up",
-      "previous_rank": 25,
+      "previous_rank": 24,
       "rank_delta": 1,
-      "last_changed_at": "2026-12-02T17:10:44+01:00",
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
       "entered_top30_at": "2026-12-02T16:10:46+01:00",
       "first_seen_at": "2026-12-02T16:10:46+01:00",
-      "entered_top10_at": "2026-12-02T18:01:09+01:00"
+      "entered_top10_at": "2026-12-02T18:10:41+01:00"
+    },
+    {
+      "rank": 24,
+      "name": "olivia rodrigo",
+      "movement_version": 3,
+      "movement": "down",
+      "previous_rank": 19,
+      "rank_delta": -5,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T15:10:43+01:00",
+      "first_seen_at": "2026-12-02T15:10:43+01:00",
+      "entered_top10_at": "2026-12-02T18:10:41+01:00"
     },
     {
       "rank": 25,
-      "name": "Supercopa",
+      "name": "MNAC",
       "movement_version": 3,
       "movement": "new",
       "previous_rank": null,
       "rank_delta": null,
-      "last_changed_at": "2026-12-02T17:10:44+01:00",
-      "entered_top30_at": "2026-12-02T17:10:44+01:00",
-      "first_seen_at": "2026-12-02T17:10:44+01:00",
-      "entered_top10_at": "2026-12-02T18:01:09+01:00"
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T18:10:41+01:00",
+      "first_seen_at": "2026-12-02T18:10:41+01:00",
+      "entered_top10_at": "2026-12-02T18:10:41+01:00"
     },
     {
       "rank": 26,
-      "name": "Calama",
+      "name": "Kitchen",
       "movement_version": 3,
       "movement": "down",
-      "previous_rank": 23,
-      "rank_delta": -3,
-      "last_changed_at": "2026-12-02T17:10:44+01:00",
-      "entered_top30_at": "2026-12-02T15:10:43+01:00",
-      "first_seen_at": "2026-12-02T15:10:43+01:00",
-      "entered_top10_at": "2026-12-02T18:01:09+01:00"
+      "previous_rank": 20,
+      "rank_delta": -6,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T16:10:46+01:00",
+      "first_seen_at": "2026-12-02T16:10:46+01:00",
+      "entered_top10_at": "2026-12-02T18:10:41+01:00"
     },
     {
       "rank": 27,
-      "name": "La UNESCO",
+      "name": "Quevedo",
+      "movement_version": 3,
+      "movement": "down",
+      "previous_rank": 21,
+      "rank_delta": -6,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T16:10:46+01:00",
+      "first_seen_at": "2026-12-02T16:10:46+01:00",
+      "entered_top10_at": "2026-12-02T18:10:41+01:00"
+    },
+    {
+      "rank": 28,
+      "name": "bárcenas",
       "movement_version": 3,
       "movement": "new",
       "previous_rank": null,
       "rank_delta": null,
-      "last_changed_at": "2026-12-02T17:10:44+01:00",
-      "entered_top30_at": "2026-12-02T17:10:44+01:00",
-      "first_seen_at": "2026-12-02T11:10:39+01:00",
-      "entered_top10_at": "2026-12-02T18:01:09+01:00"
-    },
-    {
-      "rank": 28,
-      "name": "Pésame",
-      "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 22,
-      "rank_delta": -6,
-      "last_changed_at": "2026-12-02T17:10:44+01:00",
-      "entered_top30_at": "2026-12-02T14:10:40+01:00",
-      "first_seen_at": "2026-12-02T14:10:40+01:00",
-      "entered_top10_at": "2026-12-02T18:01:09+01:00"
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T18:10:41+01:00",
+      "first_seen_at": "2026-12-02T18:10:41+01:00",
+      "entered_top10_at": "2026-12-02T18:10:41+01:00"
     },
     {
       "rank": 29,
-      "name": "Junior",
+      "name": "Gernika",
       "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 24,
-      "rank_delta": -5,
-      "last_changed_at": "2026-12-02T17:10:44+01:00",
-      "entered_top30_at": "2026-12-02T12:01:21+01:00",
-      "first_seen_at": "2026-12-01T23:10:39+01:00",
-      "entered_top10_at": "2026-12-02T18:01:09+01:00"
+      "movement": "new",
+      "previous_rank": null,
+      "rank_delta": null,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T18:10:41+01:00",
+      "first_seen_at": "2026-12-02T18:10:41+01:00",
+      "entered_top10_at": "2026-12-02T18:10:41+01:00"
     },
     {
       "rank": 30,
-      "name": "Garamendi",
+      "name": "Bad Bunny",
       "movement_version": 3,
-      "movement": "down",
-      "previous_rank": 29,
-      "rank_delta": -1,
-      "last_changed_at": "2026-12-02T17:10:44+01:00",
-      "entered_top30_at": "2026-12-02T04:10:39+01:00",
-      "first_seen_at": "2026-12-01T14:10:52+01:00",
-      "entered_top10_at": "2026-12-02T18:01:09+01:00"
+      "movement": "new",
+      "previous_rank": null,
+      "rank_delta": null,
+      "last_changed_at": "2026-12-02T18:10:41+01:00",
+      "entered_top30_at": "2026-12-02T18:10:41+01:00",
+      "first_seen_at": "2026-11-29T23:10:39+01:00",
+      "entered_top10_at": "2026-12-02T18:10:41+01:00"
     }
   ],
-  "unchanged_from_previous": true,
+  "unchanged_from_previous": false,
   "new_entries": [],
-  "upcoming": [],
-  "radar_history": {
-    "garamendi": {
-      "name": "Garamendi",
-      "best_observed_rank": 24,
-      "social_source_count": 4,
-      "rank_history": [
-        {
-          "captured_at": "2026-12-02T02:50:38+01:00",
-          "best_rank": 10,
-          "source_count": 4
-        },
-        {
-          "captured_at": "2026-12-02T03:01:09+01:00",
-          "best_rank": 10,
-          "source_count": 5
-        },
-        {
-          "captured_at": "2026-12-02T03:10:38+01:00",
-          "best_rank": 36,
-          "source_count": 4
-        },
-        {
-          "captured_at": "2026-12-02T03:20:39+01:00",
-          "best_rank": 36,
-          "source_count": 4
-        },
-        {
-          "captured_at": "2026-12-02T03:30:52+01:00",
-          "best_rank": 36,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-12-02T03:40:41+01:00",
-          "best_rank": 36,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-12-02T03:50:36+01:00",
-          "best_rank": 36,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-12-02T04:01:07+01:00",
-          "best_rank": 24,
-          "source_count": 4
-        }
-      ],
-      "first_detected_at": "2026-12-01T14:01:22+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00",
-      "inside_top30": true,
-      "radar_qualified": true
-    },
-    "dimision ya": {
+  "upcoming": [
+    {
       "name": "DIMISIÓN YA",
+      "social_source_count": 6,
+      "social_sources": [
+        "fowtools",
+        "getdaytrends",
+        "superx",
+        "trends24",
+        "whatstrends",
+        "xtrendsiamrohit"
+      ],
       "best_observed_rank": 32,
-      "social_source_count": 4,
+      "mean_observed_rank": 34.3,
+      "movement": "up",
       "rank_history": [
-        {
-          "captured_at": "2026-12-02T12:50:42+01:00",
-          "best_rank": 48,
-          "source_count": 1
-        },
         {
           "captured_at": "2026-12-02T13:01:15+01:00",
           "best_rank": 48,
@@ -9032,10 +9070,1196 @@
           "captured_at": "2026-12-02T18:01:09+01:00",
           "best_rank": 32,
           "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 32,
+          "source_count": 6
+        }
+      ],
+      "observations": 8,
+      "first_detected_at": "2026-12-01T19:01:11+01:00",
+      "news_source_count": 8,
+      "news_event_id": "176cb4150a24-r2",
+      "news_title": "El PP se felicita por la dimisión de Pedro Sánchez mientras Feijóo pide “respeto”: “España pasa página”",
+      "news_status": "ELIGIBLE_UPDATE",
+      "news_first_seen": "2026-11-29T21:01:19.580028Z"
+    },
+    {
+      "name": "Michelin",
+      "social_source_count": 6,
+      "social_sources": [
+        "fowtools",
+        "getdaytrends",
+        "superx",
+        "trends24",
+        "whatstrends",
+        "xtrendsiamrohit"
+      ],
+      "best_observed_rank": 37,
+      "mean_observed_rank": 39.5,
+      "movement": "up",
+      "rank_history": [
+        {
+          "captured_at": "2026-12-02T17:01:07+01:00",
+          "best_rank": 35,
+          "source_count": 3
+        },
+        {
+          "captured_at": "2026-12-02T17:10:44+01:00",
+          "best_rank": 35,
+          "source_count": 5
+        },
+        {
+          "captured_at": "2026-12-02T17:20:45+01:00",
+          "best_rank": 35,
+          "source_count": 5
+        },
+        {
+          "captured_at": "2026-12-02T17:31:00+01:00",
+          "best_rank": 35,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T17:40:52+01:00",
+          "best_rank": 37,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T17:50:41+01:00",
+          "best_rank": 37,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T18:01:09+01:00",
+          "best_rank": 37,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 37,
+          "source_count": 6
+        }
+      ],
+      "observations": 8,
+      "first_detected_at": "2026-12-02T03:10:38+01:00",
+      "news_source_count": 10,
+      "news_event_id": "8535bd9311f5",
+      "news_title": "Voro, el nuevo tres estrellas Michelin: qué se come y cuánto cuesta el restaurante de Álvaro Salazar - Telecinco",
+      "news_status": "ELIGIBLE",
+      "news_first_seen": "2026-12-01T04:10:57.141430Z"
+    },
+    {
+      "name": "Otegi",
+      "social_source_count": 6,
+      "social_sources": [
+        "fowtools",
+        "getdaytrends",
+        "superx",
+        "trends24",
+        "whatstrends",
+        "xtrendsiamrohit"
+      ],
+      "best_observed_rank": 32,
+      "mean_observed_rank": 34.7,
+      "movement": "up",
+      "rank_history": [
+        {
+          "captured_at": "2026-12-02T17:01:07+01:00",
+          "best_rank": 32,
+          "source_count": 3
+        },
+        {
+          "captured_at": "2026-12-02T17:10:44+01:00",
+          "best_rank": 32,
+          "source_count": 5
+        },
+        {
+          "captured_at": "2026-12-02T17:20:45+01:00",
+          "best_rank": 32,
+          "source_count": 5
+        },
+        {
+          "captured_at": "2026-12-02T17:31:00+01:00",
+          "best_rank": 32,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T17:40:52+01:00",
+          "best_rank": 32,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T17:50:41+01:00",
+          "best_rank": 32,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T18:01:09+01:00",
+          "best_rank": 32,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 32,
+          "source_count": 6
+        }
+      ],
+      "observations": 8,
+      "first_detected_at": "2026-12-01T00:01:04+01:00",
+      "news_source_count": 6,
+      "news_event_id": "93dd9438af97",
+      "news_title": "Adelante Andalucía y Chunta Aragonesista no acudirán a Gernika al encuentro promovido por Otegi",
+      "news_status": "ELIGIBLE",
+      "news_first_seen": "2026-12-02T10:21:04.320510Z"
+    },
+    {
+      "name": "Audiencia Nacional",
+      "social_source_count": 6,
+      "social_sources": [
+        "fowtools",
+        "getdaytrends",
+        "superx",
+        "trends24",
+        "whatstrends",
+        "xtrendsiamrohit"
+      ],
+      "best_observed_rank": 35,
+      "mean_observed_rank": 37.3,
+      "movement": "up",
+      "rank_history": [
+        {
+          "captured_at": "2026-12-02T17:01:07+01:00",
+          "best_rank": 37,
+          "source_count": 3
+        },
+        {
+          "captured_at": "2026-12-02T17:10:44+01:00",
+          "best_rank": 35,
+          "source_count": 5
+        },
+        {
+          "captured_at": "2026-12-02T17:20:45+01:00",
+          "best_rank": 35,
+          "source_count": 5
+        },
+        {
+          "captured_at": "2026-12-02T17:31:00+01:00",
+          "best_rank": 35,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T17:40:52+01:00",
+          "best_rank": 35,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T17:50:41+01:00",
+          "best_rank": 35,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T18:01:09+01:00",
+          "best_rank": 35,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 35,
+          "source_count": 6
+        }
+      ],
+      "observations": 8,
+      "first_detected_at": "2026-11-30T15:10:42+01:00",
+      "news_source_count": 0,
+      "news_event_id": null,
+      "news_title": null,
+      "news_status": null,
+      "news_first_seen": null
+    },
+    {
+      "name": "Abby",
+      "social_source_count": 6,
+      "social_sources": [
+        "fowtools",
+        "getdaytrends",
+        "superx",
+        "trends24",
+        "whatstrends",
+        "xtrendsiamrohit"
+      ],
+      "best_observed_rank": 36,
+      "mean_observed_rank": 36.8,
+      "movement": "up",
+      "rank_history": [
+        {
+          "captured_at": "2026-12-02T17:01:07+01:00",
+          "best_rank": 34,
+          "source_count": 3
+        },
+        {
+          "captured_at": "2026-12-02T17:10:44+01:00",
+          "best_rank": 34,
+          "source_count": 5
+        },
+        {
+          "captured_at": "2026-12-02T17:20:45+01:00",
+          "best_rank": 34,
+          "source_count": 5
+        },
+        {
+          "captured_at": "2026-12-02T17:31:00+01:00",
+          "best_rank": 34,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T17:40:52+01:00",
+          "best_rank": 36,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T17:50:41+01:00",
+          "best_rank": 36,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T18:01:09+01:00",
+          "best_rank": 36,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 36,
+          "source_count": 6
+        }
+      ],
+      "observations": 8,
+      "first_detected_at": "2026-12-01T15:40:39+01:00",
+      "news_source_count": 0,
+      "news_event_id": null,
+      "news_title": null,
+      "news_status": null,
+      "news_first_seen": null
+    },
+    {
+      "name": "Sabrina",
+      "social_source_count": 6,
+      "social_sources": [
+        "fowtools",
+        "getdaytrends",
+        "superx",
+        "trends24",
+        "whatstrends",
+        "xtrendsiamrohit"
+      ],
+      "best_observed_rank": 37,
+      "mean_observed_rank": 41.0,
+      "movement": "up",
+      "rank_history": [
+        {
+          "captured_at": "2026-12-02T17:01:07+01:00",
+          "best_rank": 32,
+          "source_count": 3
+        },
+        {
+          "captured_at": "2026-12-02T17:10:44+01:00",
+          "best_rank": 32,
+          "source_count": 5
+        },
+        {
+          "captured_at": "2026-12-02T17:20:45+01:00",
+          "best_rank": 32,
+          "source_count": 5
+        },
+        {
+          "captured_at": "2026-12-02T17:31:00+01:00",
+          "best_rank": 37,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T17:40:52+01:00",
+          "best_rank": 37,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T17:50:41+01:00",
+          "best_rank": 37,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T18:01:09+01:00",
+          "best_rank": 37,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 37,
+          "source_count": 6
+        }
+      ],
+      "observations": 8,
+      "first_detected_at": "2026-12-02T16:10:46+01:00",
+      "news_source_count": 0,
+      "news_event_id": null,
+      "news_title": null,
+      "news_status": null,
+      "news_first_seen": null
+    },
+    {
+      "name": "Participo",
+      "social_source_count": 6,
+      "social_sources": [
+        "fowtools",
+        "getdaytrends",
+        "superx",
+        "trends24",
+        "whatstrends",
+        "xtrendsiamrohit"
+      ],
+      "best_observed_rank": 38,
+      "mean_observed_rank": 41.3,
+      "movement": "up",
+      "rank_history": [
+        {
+          "captured_at": "2026-12-02T17:01:07+01:00",
+          "best_rank": 36,
+          "source_count": 1
+        },
+        {
+          "captured_at": "2026-12-02T17:10:44+01:00",
+          "best_rank": 36,
+          "source_count": 3
+        },
+        {
+          "captured_at": "2026-12-02T17:20:45+01:00",
+          "best_rank": 36,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T17:31:00+01:00",
+          "best_rank": 36,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T17:40:52+01:00",
+          "best_rank": 38,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T17:50:41+01:00",
+          "best_rank": 38,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T18:01:09+01:00",
+          "best_rank": 38,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 38,
+          "source_count": 6
+        }
+      ],
+      "observations": 8,
+      "first_detected_at": "2026-12-02T16:10:46+01:00",
+      "news_source_count": 0,
+      "news_event_id": null,
+      "news_title": null,
+      "news_status": null,
+      "news_first_seen": null
+    },
+    {
+      "name": "Sant Boi de Llobregat",
+      "social_source_count": 5,
+      "social_sources": [
+        "fowtools",
+        "superx",
+        "trends24",
+        "whatstrends",
+        "xtrendsiamrohit"
+      ],
+      "best_observed_rank": 43,
+      "mean_observed_rank": 44.2,
+      "movement": "up",
+      "rank_history": [
+        {
+          "captured_at": "2026-12-02T17:01:07+01:00",
+          "best_rank": 44,
+          "source_count": 1
+        },
+        {
+          "captured_at": "2026-12-02T17:10:44+01:00",
+          "best_rank": 43,
+          "source_count": 3
+        },
+        {
+          "captured_at": "2026-12-02T17:20:45+01:00",
+          "best_rank": 43,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T17:31:00+01:00",
+          "best_rank": 43,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T17:40:52+01:00",
+          "best_rank": 43,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T17:50:41+01:00",
+          "best_rank": 43,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T18:01:09+01:00",
+          "best_rank": 43,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 43,
+          "source_count": 5
+        }
+      ],
+      "observations": 8,
+      "first_detected_at": "2026-12-02T15:10:43+01:00",
+      "news_source_count": 9,
+      "news_event_id": "d53b5ae517dd",
+      "news_title": "Cuatro muertos y 17 heridos en el incendio de un piso en Sant Boi de Llobregat (Barcelona)",
+      "news_status": "ELIGIBLE",
+      "news_first_seen": "2026-12-01T13:31:43.376053Z"
+    },
+    {
+      "name": "El Burgo de Ebro",
+      "social_source_count": 5,
+      "social_sources": [
+        "fowtools",
+        "superx",
+        "trends24",
+        "whatstrends",
+        "xtrendsiamrohit"
+      ],
+      "best_observed_rank": 39,
+      "mean_observed_rank": 41.0,
+      "movement": "up",
+      "rank_history": [
+        {
+          "captured_at": "2026-12-02T17:01:07+01:00",
+          "best_rank": 33,
+          "source_count": 3
+        },
+        {
+          "captured_at": "2026-12-02T17:10:44+01:00",
+          "best_rank": 33,
+          "source_count": 5
+        },
+        {
+          "captured_at": "2026-12-02T17:20:45+01:00",
+          "best_rank": 33,
+          "source_count": 5
+        },
+        {
+          "captured_at": "2026-12-02T17:31:00+01:00",
+          "best_rank": 39,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T17:40:52+01:00",
+          "best_rank": 39,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T17:50:41+01:00",
+          "best_rank": 39,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T18:01:09+01:00",
+          "best_rank": 39,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 39,
+          "source_count": 5
+        }
+      ],
+      "observations": 8,
+      "first_detected_at": "2026-12-02T11:40:39+01:00",
+      "news_source_count": 6,
+      "news_event_id": "e7693a647c28",
+      "news_title": "Muere la conductora de un camión tras ser arrollado por un tren Renfe en Burgo de Ebro, Zaragoza - Telecinco",
+      "news_status": "ELIGIBLE",
+      "news_first_seen": "2026-12-02T09:51:15.060895Z"
+    },
+    {
+      "name": "García",
+      "social_source_count": 5,
+      "social_sources": [
+        "fowtools",
+        "superx",
+        "trends24",
+        "whatstrends",
+        "xtrendsiamrohit"
+      ],
+      "best_observed_rank": 39,
+      "mean_observed_rank": 40.2,
+      "movement": "up",
+      "rank_history": [
+        {
+          "captured_at": "2026-12-02T17:01:07+01:00",
+          "best_rank": 37,
+          "source_count": 3
+        },
+        {
+          "captured_at": "2026-12-02T17:10:44+01:00",
+          "best_rank": 37,
+          "source_count": 5
+        },
+        {
+          "captured_at": "2026-12-02T17:20:45+01:00",
+          "best_rank": 37,
+          "source_count": 5
+        },
+        {
+          "captured_at": "2026-12-02T17:31:00+01:00",
+          "best_rank": 37,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T17:40:52+01:00",
+          "best_rank": 39,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T17:50:41+01:00",
+          "best_rank": 39,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T18:01:09+01:00",
+          "best_rank": 39,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 39,
+          "source_count": 5
+        }
+      ],
+      "observations": 8,
+      "first_detected_at": "2026-12-02T13:10:39+01:00",
+      "news_source_count": 3,
+      "news_event_id": "66ea8c52f25e",
+      "news_title": "Casi 900.000 pacientes en lista de espera tras las huelgas médicas contra Mónica García",
+      "news_status": "WAITING",
+      "news_first_seen": "2026-12-02T15:41:16.383107Z"
+    },
+    {
+      "name": "Zelenski",
+      "social_source_count": 5,
+      "social_sources": [
+        "fowtools",
+        "superx",
+        "trends24",
+        "whatstrends",
+        "xtrendsiamrohit"
+      ],
+      "best_observed_rank": 45,
+      "mean_observed_rank": 46.6,
+      "movement": "up",
+      "rank_history": [
+        {
+          "captured_at": "2026-12-02T17:01:07+01:00",
+          "best_rank": 40,
+          "source_count": 2
+        },
+        {
+          "captured_at": "2026-12-02T17:10:44+01:00",
+          "best_rank": 40,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T17:20:45+01:00",
+          "best_rank": 40,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T17:31:00+01:00",
+          "best_rank": 45,
+          "source_count": 3
+        },
+        {
+          "captured_at": "2026-12-02T17:40:52+01:00",
+          "best_rank": 45,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T17:50:41+01:00",
+          "best_rank": 45,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T18:01:09+01:00",
+          "best_rank": 45,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 45,
+          "source_count": 5
+        }
+      ],
+      "observations": 8,
+      "first_detected_at": "2026-12-02T16:10:46+01:00",
+      "news_source_count": 7,
+      "news_event_id": "69a025cb0c30",
+      "news_title": "Alberto Núñez Feijóo visitará Ucrania en las primeras semanas del próximo año, tras conversar con Volodímir Zelenski - Telecinco",
+      "news_status": "ELIGIBLE",
+      "news_first_seen": "2026-12-01T18:11:03.123284Z"
+    },
+    {
+      "name": "Día 2",
+      "social_source_count": 5,
+      "social_sources": [
+        "fowtools",
+        "superx",
+        "trends24",
+        "whatstrends",
+        "xtrendsiamrohit"
+      ],
+      "best_observed_rank": 44,
+      "mean_observed_rank": 46.4,
+      "movement": "up",
+      "rank_history": [
+        {
+          "captured_at": "2026-12-02T17:01:07+01:00",
+          "best_rank": 45,
+          "source_count": 1
+        },
+        {
+          "captured_at": "2026-12-02T17:10:44+01:00",
+          "best_rank": 44,
+          "source_count": 3
+        },
+        {
+          "captured_at": "2026-12-02T17:20:45+01:00",
+          "best_rank": 44,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T17:31:00+01:00",
+          "best_rank": 44,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T17:40:52+01:00",
+          "best_rank": 44,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T17:50:41+01:00",
+          "best_rank": 44,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T18:01:09+01:00",
+          "best_rank": 44,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 44,
+          "source_count": 5
+        }
+      ],
+      "observations": 8,
+      "first_detected_at": "2026-12-01T11:10:38+01:00",
+      "news_source_count": 4,
+      "news_event_id": "495e3b1776f4",
+      "news_title": "Vox anuncia que participará en los actos del Día de la Constitución “tras lograr echar a Sánchez”",
+      "news_status": "ELIGIBLE",
+      "news_first_seen": "2026-12-02T15:50:57.211410Z"
+    },
+    {
+      "name": "Personas con Discapacidad",
+      "social_source_count": 5,
+      "social_sources": [
+        "fowtools",
+        "superx",
+        "trends24",
+        "whatstrends",
+        "xtrendsiamrohit"
+      ],
+      "best_observed_rank": 42,
+      "mean_observed_rank": 42.0,
+      "movement": "up",
+      "rank_history": [
+        {
+          "captured_at": "2026-12-02T17:01:07+01:00",
+          "best_rank": 43,
+          "source_count": 3
+        },
+        {
+          "captured_at": "2026-12-02T17:10:44+01:00",
+          "best_rank": 42,
+          "source_count": 5
+        },
+        {
+          "captured_at": "2026-12-02T17:20:45+01:00",
+          "best_rank": 42,
+          "source_count": 5
+        },
+        {
+          "captured_at": "2026-12-02T17:31:00+01:00",
+          "best_rank": 42,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T17:40:52+01:00",
+          "best_rank": 42,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T17:50:41+01:00",
+          "best_rank": 42,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T18:01:09+01:00",
+          "best_rank": 42,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 42,
+          "source_count": 5
+        }
+      ],
+      "observations": 8,
+      "first_detected_at": "2026-12-02T16:10:46+01:00",
+      "news_source_count": 1,
+      "news_event_id": "76984569dd0a",
+      "news_title": "Un centro de atención a personas con discapacidad “pide” a Nadal su “¡Vamos, Rafa!”",
+      "news_status": "WAITING",
+      "news_first_seen": "2026-12-02T16:21:06.181276Z"
+    },
+    {
+      "name": "Buffett",
+      "social_source_count": 3,
+      "social_sources": [
+        "getdaytrends",
+        "trends24",
+        "whatstrends"
+      ],
+      "best_observed_rank": 45,
+      "mean_observed_rank": 46.7,
+      "movement": "up",
+      "rank_history": [
+        {
+          "captured_at": "2026-12-02T17:40:52+01:00",
+          "best_rank": 45,
+          "source_count": 1
+        },
+        {
+          "captured_at": "2026-12-02T17:50:41+01:00",
+          "best_rank": 45,
+          "source_count": 1
+        },
+        {
+          "captured_at": "2026-12-02T18:01:09+01:00",
+          "best_rank": 45,
+          "source_count": 1
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 45,
+          "source_count": 3
+        }
+      ],
+      "observations": 4,
+      "first_detected_at": "2026-12-02T17:40:52+01:00",
+      "news_source_count": 13,
+      "news_event_id": "e872fbd7c324",
+      "news_title": "Muere Warren Buffett a los 96 años, el legendario inversor que convirtió Berkshire Hathaway en un imperio empresarial",
+      "news_status": "ELIGIBLE",
+      "news_first_seen": "2026-12-01T23:31:16.078151Z"
+    },
+    {
+      "name": "SEPE",
+      "social_source_count": 5,
+      "social_sources": [
+        "fowtools",
+        "superx",
+        "trends24",
+        "whatstrends",
+        "xtrendsiamrohit"
+      ],
+      "best_observed_rank": 48,
+      "mean_observed_rank": 48.8,
+      "movement": "up",
+      "rank_history": [
+        {
+          "captured_at": "2026-12-02T17:01:07+01:00",
+          "best_rank": 48,
+          "source_count": 1
+        },
+        {
+          "captured_at": "2026-12-02T17:10:44+01:00",
+          "best_rank": 48,
+          "source_count": 3
+        },
+        {
+          "captured_at": "2026-12-02T17:20:45+01:00",
+          "best_rank": 48,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T17:31:00+01:00",
+          "best_rank": 48,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T17:40:52+01:00",
+          "best_rank": 48,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T17:50:41+01:00",
+          "best_rank": 48,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T18:01:09+01:00",
+          "best_rank": 48,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 48,
+          "source_count": 5
+        }
+      ],
+      "observations": 8,
+      "first_detected_at": "2026-12-02T15:10:43+01:00",
+      "news_source_count": 0,
+      "news_event_id": null,
+      "news_title": null,
+      "news_status": null,
+      "news_first_seen": null
+    },
+    {
+      "name": "Kiev",
+      "social_source_count": 3,
+      "social_sources": [
+        "getdaytrends",
+        "trends24",
+        "whatstrends"
+      ],
+      "best_observed_rank": 36,
+      "mean_observed_rank": 36.7,
+      "movement": "up",
+      "rank_history": [
+        {
+          "captured_at": "2026-12-02T17:40:52+01:00",
+          "best_rank": 36,
+          "source_count": 1
+        },
+        {
+          "captured_at": "2026-12-02T17:50:41+01:00",
+          "best_rank": 36,
+          "source_count": 1
+        },
+        {
+          "captured_at": "2026-12-02T18:01:09+01:00",
+          "best_rank": 36,
+          "source_count": 1
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 36,
+          "source_count": 3
+        }
+      ],
+      "observations": 4,
+      "first_detected_at": "2026-12-02T17:40:52+01:00",
+      "news_source_count": 2,
+      "news_event_id": "fda7acfec493",
+      "news_title": "Rusia lanza un dron junto al edificio de la pera de Kiev y provoca una matanza en la estacin de autobuses de Jrkiv",
+      "news_status": "WAITING",
+      "news_first_seen": "2026-12-02T16:21:06.181276Z"
+    },
+    {
+      "name": "Juanjo Bona",
+      "social_source_count": 3,
+      "social_sources": [
+        "getdaytrends",
+        "trends24",
+        "whatstrends"
+      ],
+      "best_observed_rank": 34,
+      "mean_observed_rank": 36.0,
+      "movement": "up",
+      "rank_history": [
+        {
+          "captured_at": "2026-12-02T17:40:52+01:00",
+          "best_rank": 34,
+          "source_count": 1
+        },
+        {
+          "captured_at": "2026-12-02T17:50:41+01:00",
+          "best_rank": 34,
+          "source_count": 1
+        },
+        {
+          "captured_at": "2026-12-02T18:01:09+01:00",
+          "best_rank": 34,
+          "source_count": 1
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 34,
+          "source_count": 3
+        }
+      ],
+      "observations": 4,
+      "first_detected_at": "2026-12-02T17:40:52+01:00",
+      "news_source_count": 0,
+      "news_event_id": null,
+      "news_title": null,
+      "news_status": null,
+      "news_first_seen": null
+    },
+    {
+      "name": "Fuera Cristina",
+      "social_source_count": 4,
+      "social_sources": [
+        "fowtools",
+        "getdaytrends",
+        "superx",
+        "xtrendsiamrohit"
+      ],
+      "best_observed_rank": 46,
+      "mean_observed_rank": 46.5,
+      "movement": "up",
+      "rank_history": [
+        {
+          "captured_at": "2026-12-02T17:01:07+01:00",
+          "best_rank": 47,
+          "source_count": 1
+        },
+        {
+          "captured_at": "2026-12-02T17:10:44+01:00",
+          "best_rank": 46,
+          "source_count": 3
+        },
+        {
+          "captured_at": "2026-12-02T17:20:45+01:00",
+          "best_rank": 46,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T17:31:00+01:00",
+          "best_rank": 46,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T17:40:52+01:00",
+          "best_rank": 46,
+          "source_count": 3
+        },
+        {
+          "captured_at": "2026-12-02T17:50:41+01:00",
+          "best_rank": 46,
+          "source_count": 3
+        },
+        {
+          "captured_at": "2026-12-02T18:01:09+01:00",
+          "best_rank": 46,
+          "source_count": 3
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 46,
+          "source_count": 4
+        }
+      ],
+      "observations": 8,
+      "first_detected_at": "2026-12-02T14:10:40+01:00",
+      "news_source_count": 0,
+      "news_event_id": null,
+      "news_title": null,
+      "news_status": null,
+      "news_first_seen": null
+    },
+    {
+      "name": "Warren",
+      "social_source_count": 2,
+      "social_sources": [
+        "trends24",
+        "whatstrends"
+      ],
+      "best_observed_rank": 47,
+      "mean_observed_rank": 47.0,
+      "movement": "up",
+      "rank_history": [
+        {
+          "captured_at": "2026-12-02T17:40:52+01:00",
+          "best_rank": 47,
+          "source_count": 1
+        },
+        {
+          "captured_at": "2026-12-02T17:50:41+01:00",
+          "best_rank": 47,
+          "source_count": 1
+        },
+        {
+          "captured_at": "2026-12-02T18:01:09+01:00",
+          "best_rank": 47,
+          "source_count": 1
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 47,
+          "source_count": 2
+        }
+      ],
+      "observations": 4,
+      "first_detected_at": "2026-12-02T17:40:52+01:00",
+      "news_source_count": 13,
+      "news_event_id": "e872fbd7c324",
+      "news_title": "Muere Warren Buffett a los 96 años, el legendario inversor que convirtió Berkshire Hathaway en un imperio empresarial",
+      "news_status": "ELIGIBLE",
+      "news_first_seen": "2026-12-01T23:31:16.078151Z"
+    },
+    {
+      "name": "Dimite Tezanos",
+      "social_source_count": 1,
+      "social_sources": [
+        "getdaytrends"
+      ],
+      "best_observed_rank": 35,
+      "mean_observed_rank": 35.0,
+      "movement": "new",
+      "rank_history": [
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 35,
+          "source_count": 1
+        }
+      ],
+      "observations": 1,
+      "first_detected_at": "2026-12-02T18:10:41+01:00",
+      "news_source_count": 10,
+      "news_event_id": "b2cc9f413d15",
+      "news_title": "José Félix Tezanos dimite como presidente del CIS",
+      "news_status": "ELIGIBLE",
+      "news_first_seen": "2026-12-01T15:01:37.183025Z"
+    }
+  ],
+  "radar_history": {
+    "garamendi": {
+      "name": "Garamendi",
+      "best_observed_rank": 27,
+      "social_source_count": 6,
+      "rank_history": [
+        {
+          "captured_at": "2026-12-02T03:01:09+01:00",
+          "best_rank": 10,
+          "source_count": 5
+        },
+        {
+          "captured_at": "2026-12-02T03:10:38+01:00",
+          "best_rank": 36,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T03:20:39+01:00",
+          "best_rank": 36,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T03:30:52+01:00",
+          "best_rank": 36,
+          "source_count": 3
+        },
+        {
+          "captured_at": "2026-12-02T03:40:41+01:00",
+          "best_rank": 36,
+          "source_count": 3
+        },
+        {
+          "captured_at": "2026-12-02T03:50:36+01:00",
+          "best_rank": 36,
+          "source_count": 3
+        },
+        {
+          "captured_at": "2026-12-02T04:01:07+01:00",
+          "best_rank": 24,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 27,
+          "source_count": 6
+        }
+      ],
+      "first_detected_at": "2026-12-01T14:01:22+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
+      "inside_top30": false,
+      "radar_qualified": true
+    },
+    "dimision ya": {
+      "name": "DIMISIÓN YA",
+      "best_observed_rank": 32,
+      "social_source_count": 6,
+      "rank_history": [
+        {
+          "captured_at": "2026-12-02T13:01:15+01:00",
+          "best_rank": 48,
+          "source_count": 1
+        },
+        {
+          "captured_at": "2026-12-02T17:10:44+01:00",
+          "best_rank": 27,
+          "source_count": 5
+        },
+        {
+          "captured_at": "2026-12-02T17:20:45+01:00",
+          "best_rank": 27,
+          "source_count": 5
+        },
+        {
+          "captured_at": "2026-12-02T17:31:00+01:00",
+          "best_rank": 32,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T17:40:52+01:00",
+          "best_rank": 32,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T17:50:41+01:00",
+          "best_rank": 32,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T18:01:09+01:00",
+          "best_rank": 32,
+          "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 32,
+          "source_count": 6
         }
       ],
       "first_detected_at": "2026-12-01T19:01:11+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
       "inside_top30": false,
       "radar_qualified": true
     },
@@ -9073,10 +10297,15 @@
           "captured_at": "2026-12-02T18:01:09+01:00",
           "best_rank": 31,
           "source_count": 3
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 31,
+          "source_count": 3
         }
       ],
       "first_detected_at": "2026-12-02T17:10:44+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
       "inside_top30": false,
       "radar_qualified": true
     },
@@ -9086,11 +10315,6 @@
       "social_source_count": 3,
       "rank_history": [
         {
-          "captured_at": "2026-12-02T16:50:40+01:00",
-          "best_rank": 43,
-          "source_count": 3
-        },
-        {
           "captured_at": "2026-12-02T17:01:07+01:00",
           "best_rank": 43,
           "source_count": 3
@@ -9124,23 +10348,23 @@
           "captured_at": "2026-12-02T18:01:09+01:00",
           "best_rank": 46,
           "source_count": 3
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 46,
+          "source_count": 3
         }
       ],
       "first_detected_at": "2026-12-02T04:10:39+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
       "inside_top30": false,
       "radar_qualified": true
     },
     "michelin": {
       "name": "Michelin",
       "best_observed_rank": 37,
-      "social_source_count": 4,
+      "social_source_count": 6,
       "rank_history": [
-        {
-          "captured_at": "2026-12-02T16:50:40+01:00",
-          "best_rank": 35,
-          "source_count": 3
-        },
         {
           "captured_at": "2026-12-02T17:01:07+01:00",
           "best_rank": 35,
@@ -9175,23 +10399,23 @@
           "captured_at": "2026-12-02T18:01:09+01:00",
           "best_rank": 37,
           "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 37,
+          "source_count": 6
         }
       ],
       "first_detected_at": "2026-12-02T03:10:38+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
       "inside_top30": false,
       "radar_qualified": true
     },
     "junior": {
       "name": "Junior",
-      "best_observed_rank": 23,
-      "social_source_count": 3,
+      "best_observed_rank": 29,
+      "social_source_count": 6,
       "rank_history": [
-        {
-          "captured_at": "2026-12-02T09:01:09+01:00",
-          "best_rank": 26,
-          "source_count": 1
-        },
         {
           "captured_at": "2026-12-02T09:10:40+01:00",
           "best_rank": 26,
@@ -9226,11 +10450,16 @@
           "captured_at": "2026-12-02T11:50:39+01:00",
           "best_rank": 23,
           "source_count": 3
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 29,
+          "source_count": 6
         }
       ],
       "first_detected_at": "2026-12-02T04:10:39+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00",
-      "inside_top30": true,
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
+      "inside_top30": false,
       "radar_qualified": true
     },
     "premios3djuegoslenovo2026": {
@@ -9250,20 +10479,15 @@
         }
       ],
       "first_detected_at": "2026-12-02T11:40:39+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
       "inside_top30": true,
       "radar_qualified": false
     },
     "el burgo de ebro": {
       "name": "El Burgo de Ebro",
       "best_observed_rank": 39,
-      "social_source_count": 4,
+      "social_source_count": 5,
       "rank_history": [
-        {
-          "captured_at": "2026-12-02T16:50:40+01:00",
-          "best_rank": 33,
-          "source_count": 3
-        },
         {
           "captured_at": "2026-12-02T17:01:07+01:00",
           "best_rank": 33,
@@ -9298,10 +10522,15 @@
           "captured_at": "2026-12-02T18:01:09+01:00",
           "best_rank": 39,
           "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 39,
+          "source_count": 5
         }
       ],
       "first_detected_at": "2026-12-02T11:40:39+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
       "inside_top30": false,
       "radar_qualified": true
     },
@@ -9352,7 +10581,7 @@
         }
       ],
       "first_detected_at": "2026-12-02T11:40:39+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
       "inside_top30": true,
       "radar_qualified": false
     },
@@ -9403,20 +10632,15 @@
         }
       ],
       "first_detected_at": "2026-12-02T04:10:39+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
       "inside_top30": true,
       "radar_qualified": false
     },
     "dia 2": {
       "name": "Día 2",
       "best_observed_rank": 44,
-      "social_source_count": 4,
+      "social_source_count": 5,
       "rank_history": [
-        {
-          "captured_at": "2026-12-02T16:50:40+01:00",
-          "best_rank": 45,
-          "source_count": 1
-        },
         {
           "captured_at": "2026-12-02T17:01:07+01:00",
           "best_rank": 45,
@@ -9451,23 +10675,23 @@
           "captured_at": "2026-12-02T18:01:09+01:00",
           "best_rank": 44,
           "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 44,
+          "source_count": 5
         }
       ],
       "first_detected_at": "2026-12-01T11:10:38+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
       "inside_top30": false,
       "radar_qualified": true
     },
     "personas con discapacidad": {
       "name": "Personas con Discapacidad",
       "best_observed_rank": 42,
-      "social_source_count": 4,
+      "social_source_count": 5,
       "rank_history": [
-        {
-          "captured_at": "2026-12-02T16:50:40+01:00",
-          "best_rank": 43,
-          "source_count": 3
-        },
         {
           "captured_at": "2026-12-02T17:01:07+01:00",
           "best_rank": 43,
@@ -9502,23 +10726,23 @@
           "captured_at": "2026-12-02T18:01:09+01:00",
           "best_rank": 42,
           "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 42,
+          "source_count": 5
         }
       ],
       "first_detected_at": "2026-12-02T16:10:46+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
       "inside_top30": false,
       "radar_qualified": true
     },
     "garcia": {
       "name": "García",
       "best_observed_rank": 39,
-      "social_source_count": 4,
+      "social_source_count": 5,
       "rank_history": [
-        {
-          "captured_at": "2026-12-02T16:50:40+01:00",
-          "best_rank": 37,
-          "source_count": 3
-        },
         {
           "captured_at": "2026-12-02T17:01:07+01:00",
           "best_rank": 37,
@@ -9553,17 +10777,22 @@
           "captured_at": "2026-12-02T18:01:09+01:00",
           "best_rank": 39,
           "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 39,
+          "source_count": 5
         }
       ],
       "first_detected_at": "2026-12-02T13:10:39+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
       "inside_top30": false,
       "radar_qualified": true
     },
     "pesame": {
       "name": "Pésame",
-      "best_observed_rank": 37,
-      "social_source_count": 1,
+      "best_observed_rank": 28,
+      "social_source_count": 6,
       "rank_history": [
         {
           "captured_at": "2026-12-02T11:40:39+01:00",
@@ -9584,23 +10813,23 @@
           "captured_at": "2026-12-02T12:10:45+01:00",
           "best_rank": 37,
           "source_count": 1
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 28,
+          "source_count": 6
         }
       ],
       "first_detected_at": "2026-12-02T11:40:39+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00",
-      "inside_top30": true,
-      "radar_qualified": false
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
+      "inside_top30": false,
+      "radar_qualified": true
     },
     "abby": {
       "name": "Abby",
       "best_observed_rank": 36,
-      "social_source_count": 4,
+      "social_source_count": 6,
       "rank_history": [
-        {
-          "captured_at": "2026-12-02T16:50:40+01:00",
-          "best_rank": 34,
-          "source_count": 3
-        },
         {
           "captured_at": "2026-12-02T17:01:07+01:00",
           "best_rank": 34,
@@ -9635,22 +10864,27 @@
           "captured_at": "2026-12-02T18:01:09+01:00",
           "best_rank": 36,
           "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 36,
+          "source_count": 6
         }
       ],
       "first_detected_at": "2026-12-01T15:40:39+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
       "inside_top30": false,
       "radar_qualified": true
     },
     "la uco": {
       "name": "La UCO",
       "inside_top30": true,
-      "last_seen_at": "2026-12-02T18:01:09+01:00"
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
     },
     "spotifywrapped": {
       "name": "#SpotifyWrapped",
       "inside_top30": true,
-      "last_seen_at": "2026-12-02T18:01:09+01:00"
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
     },
     "seguridad social": {
       "name": "Seguridad Social",
@@ -9658,11 +10892,6 @@
       "social_source_count": 3,
       "rank_history": [
         {
-          "captured_at": "2026-12-02T16:50:40+01:00",
-          "best_rank": 46,
-          "source_count": 3
-        },
-        {
           "captured_at": "2026-12-02T17:01:07+01:00",
           "best_rank": 46,
           "source_count": 3
@@ -9696,10 +10925,15 @@
           "captured_at": "2026-12-02T18:01:09+01:00",
           "best_rank": 49,
           "source_count": 3
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 49,
+          "source_count": 3
         }
       ],
       "first_detected_at": "2026-12-02T14:10:40+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
       "inside_top30": false,
       "radar_qualified": true
     },
@@ -9725,45 +10959,51 @@
         }
       ],
       "first_detected_at": "2026-12-02T14:40:41+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
       "inside_top30": true,
       "radar_qualified": false
     },
     "leire": {
       "name": "Leire",
       "inside_top30": true,
-      "last_seen_at": "2026-12-02T18:01:09+01:00"
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
     },
     "pedraz": {
       "name": "Pedraz",
       "inside_top30": true,
-      "last_seen_at": "2026-12-02T18:01:09+01:00"
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
     },
     "taylor": {
       "name": "Taylor",
       "inside_top30": true,
-      "last_seen_at": "2026-12-02T18:01:09+01:00"
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
     },
     "calama": {
       "name": "Calama",
-      "inside_top30": true,
-      "last_seen_at": "2026-12-02T18:01:09+01:00"
+      "best_observed_rank": 24,
+      "social_source_count": 5,
+      "rank_history": [
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 24,
+          "source_count": 5
+        }
+      ],
+      "first_detected_at": "2026-12-02T18:10:41+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
+      "inside_top30": false,
+      "radar_qualified": true
     },
     "olivia rodrigo": {
       "name": "olivia rodrigo",
       "inside_top30": true,
-      "last_seen_at": "2026-12-02T18:01:09+01:00"
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
     },
     "zelenski": {
       "name": "Zelenski",
       "best_observed_rank": 45,
-      "social_source_count": 4,
+      "social_source_count": 5,
       "rank_history": [
-        {
-          "captured_at": "2026-12-02T16:50:40+01:00",
-          "best_rank": 40,
-          "source_count": 2
-        },
         {
           "captured_at": "2026-12-02T17:01:07+01:00",
           "best_rank": 40,
@@ -9798,23 +11038,23 @@
           "captured_at": "2026-12-02T18:01:09+01:00",
           "best_rank": 45,
           "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 45,
+          "source_count": 5
         }
       ],
       "first_detected_at": "2026-12-02T16:10:46+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
       "inside_top30": false,
       "radar_qualified": true
     },
     "audiencia nacional": {
       "name": "Audiencia Nacional",
       "best_observed_rank": 35,
-      "social_source_count": 4,
+      "social_source_count": 6,
       "rank_history": [
-        {
-          "captured_at": "2026-12-02T16:50:40+01:00",
-          "best_rank": 37,
-          "source_count": 3
-        },
         {
           "captured_at": "2026-12-02T17:01:07+01:00",
           "best_rank": 37,
@@ -9849,10 +11089,15 @@
           "captured_at": "2026-12-02T18:01:09+01:00",
           "best_rank": 35,
           "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 35,
+          "source_count": 6
         }
       ],
       "first_detected_at": "2026-11-30T15:10:42+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
       "inside_top30": false,
       "radar_qualified": true
     },
@@ -9883,7 +11128,7 @@
         }
       ],
       "first_detected_at": "2026-12-02T15:31:00+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
       "inside_top30": true,
       "radar_qualified": false
     },
@@ -9914,20 +11159,15 @@
         }
       ],
       "first_detected_at": "2026-12-02T15:31:00+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
       "inside_top30": true,
       "radar_qualified": false
     },
     "supercopa": {
       "name": "Supercopa",
-      "best_observed_rank": 27,
-      "social_source_count": 3,
+      "best_observed_rank": 23,
+      "social_source_count": 6,
       "rank_history": [
-        {
-          "captured_at": "2026-12-02T15:50:39+01:00",
-          "best_rank": 29,
-          "source_count": 1
-        },
         {
           "captured_at": "2026-12-02T16:01:11+01:00",
           "best_rank": 29,
@@ -9962,23 +11202,23 @@
           "captured_at": "2026-12-02T17:01:07+01:00",
           "best_rank": 27,
           "source_count": 3
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 23,
+          "source_count": 6
         }
       ],
       "first_detected_at": "2026-12-02T15:31:00+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00",
-      "inside_top30": true,
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
+      "inside_top30": false,
       "radar_qualified": true
     },
     "goty": {
-      "name": "goty",
-      "best_observed_rank": 46,
-      "social_source_count": 1,
+      "name": "GOTY",
+      "best_observed_rank": 20,
+      "social_source_count": 6,
       "rank_history": [
-        {
-          "captured_at": "2026-12-02T13:20:40+01:00",
-          "best_rank": 8,
-          "source_count": 3
-        },
         {
           "captured_at": "2026-12-02T13:31:10+01:00",
           "best_rank": 43,
@@ -10013,23 +11253,23 @@
           "captured_at": "2026-12-02T14:30:57+01:00",
           "best_rank": 46,
           "source_count": 1
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 20,
+          "source_count": 6
         }
       ],
       "first_detected_at": "2026-12-02T13:10:39+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00",
-      "inside_top30": true,
-      "radar_qualified": false
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
+      "inside_top30": false,
+      "radar_qualified": true
     },
     "otegi": {
       "name": "Otegi",
       "best_observed_rank": 32,
-      "social_source_count": 4,
+      "social_source_count": 6,
       "rank_history": [
-        {
-          "captured_at": "2026-12-02T16:50:40+01:00",
-          "best_rank": 32,
-          "source_count": 3
-        },
         {
           "captured_at": "2026-12-02T17:01:07+01:00",
           "best_rank": 32,
@@ -10064,58 +11304,58 @@
           "captured_at": "2026-12-02T18:01:09+01:00",
           "best_rank": 32,
           "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 32,
+          "source_count": 6
         }
       ],
       "first_detected_at": "2026-12-01T00:01:04+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
       "inside_top30": false,
       "radar_qualified": true
     },
     "la fiscalia": {
       "name": "La Fiscalía",
       "inside_top30": true,
-      "last_seen_at": "2026-12-02T18:01:09+01:00"
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
     },
     "m.rajoy": {
       "name": "M.Rajoy",
       "inside_top30": true,
-      "last_seen_at": "2026-12-02T18:01:09+01:00"
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
     },
     "bolanos": {
       "name": "Bolaños",
       "inside_top30": true,
-      "last_seen_at": "2026-12-02T18:01:09+01:00"
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
     },
     "ayusofachaputisimaborracha": {
       "name": "#AyusoFachaPutisimaBorracha",
       "inside_top30": true,
-      "last_seen_at": "2026-12-02T18:01:09+01:00"
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
     },
     "quevedo": {
       "name": "Quevedo",
       "inside_top30": true,
-      "last_seen_at": "2026-12-02T18:01:09+01:00"
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
     },
     "montoro": {
       "name": "Montoro",
       "inside_top30": true,
-      "last_seen_at": "2026-12-02T18:01:09+01:00"
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
     },
     "kitchen": {
       "name": "Kitchen",
       "inside_top30": true,
-      "last_seen_at": "2026-12-02T18:01:09+01:00"
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
     },
     "participo": {
       "name": "Participo",
       "best_observed_rank": 38,
-      "social_source_count": 4,
+      "social_source_count": 6,
       "rank_history": [
-        {
-          "captured_at": "2026-12-02T16:50:40+01:00",
-          "best_rank": 36,
-          "source_count": 1
-        },
         {
           "captured_at": "2026-12-02T17:01:07+01:00",
           "best_rank": 36,
@@ -10150,23 +11390,23 @@
           "captured_at": "2026-12-02T18:01:09+01:00",
           "best_rank": 38,
           "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 38,
+          "source_count": 6
         }
       ],
       "first_detected_at": "2026-12-02T16:10:46+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
       "inside_top30": false,
       "radar_qualified": true
     },
     "sabrina": {
       "name": "Sabrina",
       "best_observed_rank": 37,
-      "social_source_count": 4,
+      "social_source_count": 6,
       "rank_history": [
-        {
-          "captured_at": "2026-12-02T16:50:40+01:00",
-          "best_rank": 32,
-          "source_count": 3
-        },
         {
           "captured_at": "2026-12-02T17:01:07+01:00",
           "best_rank": 32,
@@ -10201,10 +11441,15 @@
           "captured_at": "2026-12-02T18:01:09+01:00",
           "best_rank": 37,
           "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 37,
+          "source_count": 6
         }
       ],
       "first_detected_at": "2026-12-02T16:10:46+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
       "inside_top30": false,
       "radar_qualified": true
     },
@@ -10255,20 +11500,15 @@
         }
       ],
       "first_detected_at": "2026-12-02T16:10:46+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00",
-      "inside_top30": false,
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
+      "inside_top30": true,
       "radar_qualified": true
     },
     "la unesco": {
-      "name": "La UNESCO",
-      "best_observed_rank": 28,
-      "social_source_count": 1,
+      "name": "La Unesco",
+      "best_observed_rank": 27,
+      "social_source_count": 6,
       "rank_history": [
-        {
-          "captured_at": "2026-12-02T10:40:42+01:00",
-          "best_rank": 34,
-          "source_count": 4
-        },
         {
           "captured_at": "2026-12-02T10:50:48+01:00",
           "best_rank": 33,
@@ -10303,23 +11543,23 @@
           "captured_at": "2026-12-02T17:01:07+01:00",
           "best_rank": 28,
           "source_count": 1
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 27,
+          "source_count": 6
         }
       ],
       "first_detected_at": "2026-12-02T10:10:43+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00",
-      "inside_top30": true,
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
+      "inside_top30": false,
       "radar_qualified": true
     },
     "fuera cristina": {
       "name": "Fuera Cristina",
       "best_observed_rank": 46,
-      "social_source_count": 3,
+      "social_source_count": 4,
       "rank_history": [
-        {
-          "captured_at": "2026-12-02T16:50:40+01:00",
-          "best_rank": 47,
-          "source_count": 1
-        },
         {
           "captured_at": "2026-12-02T17:01:07+01:00",
           "best_rank": 47,
@@ -10354,23 +11594,23 @@
           "captured_at": "2026-12-02T18:01:09+01:00",
           "best_rank": 46,
           "source_count": 3
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 46,
+          "source_count": 4
         }
       ],
       "first_detected_at": "2026-12-02T14:10:40+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
       "inside_top30": false,
       "radar_qualified": true
     },
     "sepe": {
       "name": "SEPE",
       "best_observed_rank": 48,
-      "social_source_count": 4,
+      "social_source_count": 5,
       "rank_history": [
-        {
-          "captured_at": "2026-12-02T16:50:40+01:00",
-          "best_rank": 48,
-          "source_count": 1
-        },
         {
           "captured_at": "2026-12-02T17:01:07+01:00",
           "best_rank": 48,
@@ -10405,23 +11645,23 @@
           "captured_at": "2026-12-02T18:01:09+01:00",
           "best_rank": 48,
           "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 48,
+          "source_count": 5
         }
       ],
       "first_detected_at": "2026-12-02T15:10:43+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
       "inside_top30": false,
       "radar_qualified": true
     },
     "sant boi de llobregat": {
       "name": "Sant Boi de Llobregat",
       "best_observed_rank": 43,
-      "social_source_count": 4,
+      "social_source_count": 5,
       "rank_history": [
-        {
-          "captured_at": "2026-12-02T16:50:40+01:00",
-          "best_rank": 44,
-          "source_count": 1
-        },
         {
           "captured_at": "2026-12-02T17:01:07+01:00",
           "best_rank": 44,
@@ -10456,23 +11696,23 @@
           "captured_at": "2026-12-02T18:01:09+01:00",
           "best_rank": 43,
           "source_count": 4
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 43,
+          "source_count": 5
         }
       ],
       "first_detected_at": "2026-12-02T15:10:43+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
       "inside_top30": false,
       "radar_qualified": true
     },
     "tezanos": {
       "name": "Tezanos",
-      "best_observed_rank": 23,
-      "social_source_count": 1,
+      "best_observed_rank": 22,
+      "social_source_count": 5,
       "rank_history": [
-        {
-          "captured_at": "2026-12-01T20:10:40+01:00",
-          "best_rank": 26,
-          "source_count": 1
-        },
         {
           "captured_at": "2026-12-01T20:20:44+01:00",
           "best_rank": 26,
@@ -10507,11 +11747,16 @@
           "captured_at": "2026-12-02T17:01:07+01:00",
           "best_rank": 23,
           "source_count": 1
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 22,
+          "source_count": 5
         }
       ],
       "first_detected_at": "2026-11-29T22:50:48+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00",
-      "inside_top30": true,
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
+      "inside_top30": false,
       "radar_qualified": true
     },
     "tem2d": {
@@ -10531,7 +11776,7 @@
         }
       ],
       "first_detected_at": "2026-12-02T16:50:40+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
       "inside_top30": true,
       "radar_qualified": false
     },
@@ -10552,7 +11797,7 @@
         }
       ],
       "first_detected_at": "2026-12-02T16:50:40+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
       "inside_top30": true,
       "radar_qualified": true
     },
@@ -10573,7 +11818,7 @@
         }
       ],
       "first_detected_at": "2026-12-02T16:50:40+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
       "inside_top30": true,
       "radar_qualified": false
     },
@@ -10611,10 +11856,15 @@
           "captured_at": "2026-12-02T18:01:09+01:00",
           "best_rank": 48,
           "source_count": 3
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 48,
+          "source_count": 3
         }
       ],
       "first_detected_at": "2026-12-02T17:10:44+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
       "inside_top30": false,
       "radar_qualified": true
     },
@@ -10640,14 +11890,14 @@
         }
       ],
       "first_detected_at": "2026-12-02T17:40:52+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00",
-      "inside_top30": false,
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
+      "inside_top30": true,
       "radar_qualified": false
     },
     "juanjo bona": {
       "name": "Juanjo Bona",
       "best_observed_rank": 34,
-      "social_source_count": 1,
+      "social_source_count": 3,
       "rank_history": [
         {
           "captured_at": "2026-12-02T17:40:52+01:00",
@@ -10663,17 +11913,22 @@
           "captured_at": "2026-12-02T18:01:09+01:00",
           "best_rank": 34,
           "source_count": 1
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 34,
+          "source_count": 3
         }
       ],
       "first_detected_at": "2026-12-02T17:40:52+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
       "inside_top30": false,
-      "radar_qualified": false
+      "radar_qualified": true
     },
     "kiev": {
       "name": "Kiev",
       "best_observed_rank": 36,
-      "social_source_count": 1,
+      "social_source_count": 3,
       "rank_history": [
         {
           "captured_at": "2026-12-02T17:40:52+01:00",
@@ -10689,17 +11944,22 @@
           "captured_at": "2026-12-02T18:01:09+01:00",
           "best_rank": 36,
           "source_count": 1
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 36,
+          "source_count": 3
         }
       ],
       "first_detected_at": "2026-12-02T17:40:52+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
       "inside_top30": false,
-      "radar_qualified": false
+      "radar_qualified": true
     },
     "buffett": {
       "name": "Buffett",
       "best_observed_rank": 45,
-      "social_source_count": 1,
+      "social_source_count": 3,
       "rank_history": [
         {
           "captured_at": "2026-12-02T17:40:52+01:00",
@@ -10715,17 +11975,22 @@
           "captured_at": "2026-12-02T18:01:09+01:00",
           "best_rank": 45,
           "source_count": 1
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 45,
+          "source_count": 3
         }
       ],
       "first_detected_at": "2026-12-02T17:40:52+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
       "inside_top30": false,
       "radar_qualified": true
     },
     "warren": {
       "name": "Warren",
       "best_observed_rank": 47,
-      "social_source_count": 1,
+      "social_source_count": 2,
       "rank_history": [
         {
           "captured_at": "2026-12-02T17:40:52+01:00",
@@ -10741,12 +12006,95 @@
           "captured_at": "2026-12-02T18:01:09+01:00",
           "best_rank": 47,
           "source_count": 1
+        },
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 47,
+          "source_count": 2
         }
       ],
       "first_detected_at": "2026-12-02T17:40:52+01:00",
-      "last_seen_at": "2026-12-02T18:01:09+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
       "inside_top30": false,
       "radar_qualified": true
+    },
+    "camavinga": {
+      "name": "Camavinga",
+      "inside_top30": true,
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
+    },
+    "dolset": {
+      "name": "Dolset",
+      "inside_top30": true,
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
+    },
+    "luffy": {
+      "name": "Luffy",
+      "inside_top30": true,
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
+    },
+    "mnac": {
+      "name": "MNAC",
+      "inside_top30": true,
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
+    },
+    "barcenas": {
+      "name": "bárcenas",
+      "inside_top30": true,
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
+    },
+    "bad bunny": {
+      "name": "Bad Bunny",
+      "inside_top30": true,
+      "last_seen_at": "2026-12-02T18:10:41+01:00"
+    },
+    "dimite tezanos": {
+      "name": "Dimite Tezanos",
+      "best_observed_rank": 35,
+      "social_source_count": 1,
+      "rank_history": [
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 35,
+          "source_count": 1
+        }
+      ],
+      "first_detected_at": "2026-12-02T18:10:41+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
+      "inside_top30": false,
+      "radar_qualified": true
+    },
+    "real sociedad": {
+      "name": "Real Sociedad",
+      "best_observed_rank": 36,
+      "social_source_count": 1,
+      "rank_history": [
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 36,
+          "source_count": 1
+        }
+      ],
+      "first_detected_at": "2026-12-02T18:10:41+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
+      "inside_top30": false,
+      "radar_qualified": true
+    },
+    "anoeta": {
+      "name": "Anoeta",
+      "best_observed_rank": 45,
+      "social_source_count": 1,
+      "rank_history": [
+        {
+          "captured_at": "2026-12-02T18:10:41+01:00",
+          "best_rank": 45,
+          "source_count": 1
+        }
+      ],
+      "first_detected_at": "2026-12-02T18:10:41+01:00",
+      "last_seen_at": "2026-12-02T18:10:41+01:00",
+      "inside_top30": false,
+      "radar_qualified": false
     },
     "zelensky": {
       "name": "Zelensky",
@@ -22368,430 +23716,6 @@
       "last_seen_at": "2026-12-01T17:20:42+01:00",
       "inside_top30": false,
       "radar_qualified": true
-    },
-    "democracia": {
-      "name": "Democracia",
-      "best_observed_rank": 43,
-      "social_source_count": 2,
-      "rank_history": [
-        {
-          "captured_at": "2026-12-01T16:10:54+01:00",
-          "best_rank": 39,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-12-01T16:20:40+01:00",
-          "best_rank": 39,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-12-01T16:30:58+01:00",
-          "best_rank": 43,
-          "source_count": 2
-        },
-        {
-          "captured_at": "2026-12-01T16:40:39+01:00",
-          "best_rank": 43,
-          "source_count": 2
-        },
-        {
-          "captured_at": "2026-12-01T16:50:41+01:00",
-          "best_rank": 43,
-          "source_count": 2
-        },
-        {
-          "captured_at": "2026-12-01T17:01:10+01:00",
-          "best_rank": 43,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-12-01T17:10:41+01:00",
-          "best_rank": 43,
-          "source_count": 2
-        },
-        {
-          "captured_at": "2026-12-01T17:20:42+01:00",
-          "best_rank": 43,
-          "source_count": 2
-        }
-      ],
-      "first_detected_at": "2026-12-01T04:20:40+01:00",
-      "last_seen_at": "2026-12-01T17:20:42+01:00",
-      "inside_top30": false,
-      "radar_qualified": true
-    },
-    "pedro pascal": {
-      "name": "Pedro Pascal",
-      "best_observed_rank": 48,
-      "social_source_count": 2,
-      "rank_history": [
-        {
-          "captured_at": "2026-12-01T16:10:54+01:00",
-          "best_rank": 40,
-          "source_count": 4
-        },
-        {
-          "captured_at": "2026-12-01T16:20:40+01:00",
-          "best_rank": 40,
-          "source_count": 4
-        },
-        {
-          "captured_at": "2026-12-01T16:30:58+01:00",
-          "best_rank": 40,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-12-01T16:40:39+01:00",
-          "best_rank": 48,
-          "source_count": 2
-        },
-        {
-          "captured_at": "2026-12-01T16:50:41+01:00",
-          "best_rank": 48,
-          "source_count": 2
-        },
-        {
-          "captured_at": "2026-12-01T17:01:10+01:00",
-          "best_rank": 48,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-12-01T17:10:41+01:00",
-          "best_rank": 48,
-          "source_count": 2
-        },
-        {
-          "captured_at": "2026-12-01T17:20:42+01:00",
-          "best_rank": 48,
-          "source_count": 2
-        }
-      ],
-      "first_detected_at": "2026-12-01T00:01:04+01:00",
-      "last_seen_at": "2026-12-01T17:20:42+01:00",
-      "inside_top30": false,
-      "radar_qualified": true
-    },
-    "taybeh": {
-      "name": "Taybeh",
-      "best_observed_rank": 49,
-      "social_source_count": 1,
-      "rank_history": [
-        {
-          "captured_at": "2026-12-01T16:01:13+01:00",
-          "best_rank": 18,
-          "source_count": 1
-        },
-        {
-          "captured_at": "2026-12-01T16:10:54+01:00",
-          "best_rank": 18,
-          "source_count": 1
-        },
-        {
-          "captured_at": "2026-12-01T16:20:40+01:00",
-          "best_rank": 18,
-          "source_count": 1
-        },
-        {
-          "captured_at": "2026-12-01T16:30:58+01:00",
-          "best_rank": 18,
-          "source_count": 1
-        },
-        {
-          "captured_at": "2026-12-01T16:40:39+01:00",
-          "best_rank": 49,
-          "source_count": 1
-        },
-        {
-          "captured_at": "2026-12-01T16:50:41+01:00",
-          "best_rank": 49,
-          "source_count": 1
-        },
-        {
-          "captured_at": "2026-12-01T17:01:10+01:00",
-          "best_rank": 49,
-          "source_count": 1
-        },
-        {
-          "captured_at": "2026-12-01T17:10:41+01:00",
-          "best_rank": 49,
-          "source_count": 1
-        }
-      ],
-      "first_detected_at": "2026-12-01T11:10:38+01:00",
-      "last_seen_at": "2026-12-01T17:10:41+01:00",
-      "inside_top30": false,
-      "radar_qualified": true
-    },
-    "el boe": {
-      "name": "El BOE",
-      "best_observed_rank": 30,
-      "social_source_count": 1,
-      "rank_history": [
-        {
-          "captured_at": "2026-12-01T15:40:39+01:00",
-          "best_rank": 30,
-          "source_count": 1
-        },
-        {
-          "captured_at": "2026-12-01T15:50:49+01:00",
-          "best_rank": 30,
-          "source_count": 1
-        },
-        {
-          "captured_at": "2026-12-01T16:01:13+01:00",
-          "best_rank": 30,
-          "source_count": 1
-        },
-        {
-          "captured_at": "2026-12-01T16:10:54+01:00",
-          "best_rank": 30,
-          "source_count": 1
-        },
-        {
-          "captured_at": "2026-12-01T16:20:40+01:00",
-          "best_rank": 30,
-          "source_count": 1
-        },
-        {
-          "captured_at": "2026-12-01T16:30:58+01:00",
-          "best_rank": 30,
-          "source_count": 1
-        }
-      ],
-      "first_detected_at": "2026-12-01T15:40:39+01:00",
-      "last_seen_at": "2026-12-01T16:30:58+01:00",
-      "inside_top30": false,
-      "radar_qualified": false
-    },
-    "feliz navidad": {
-      "name": "Feliz Navidad",
-      "best_observed_rank": 41,
-      "social_source_count": 1,
-      "rank_history": [
-        {
-          "captured_at": "2026-12-01T15:40:39+01:00",
-          "best_rank": 41,
-          "source_count": 1
-        },
-        {
-          "captured_at": "2026-12-01T15:50:49+01:00",
-          "best_rank": 41,
-          "source_count": 1
-        },
-        {
-          "captured_at": "2026-12-01T16:01:13+01:00",
-          "best_rank": 41,
-          "source_count": 1
-        },
-        {
-          "captured_at": "2026-12-01T16:10:54+01:00",
-          "best_rank": 41,
-          "source_count": 1
-        },
-        {
-          "captured_at": "2026-12-01T16:20:40+01:00",
-          "best_rank": 41,
-          "source_count": 1
-        },
-        {
-          "captured_at": "2026-12-01T16:30:58+01:00",
-          "best_rank": 41,
-          "source_count": 1
-        }
-      ],
-      "first_detected_at": "2026-12-01T15:40:39+01:00",
-      "last_seen_at": "2026-12-01T16:30:58+01:00",
-      "inside_top30": false,
-      "radar_qualified": false
-    },
-    "madina": {
-      "name": "Madina",
-      "best_observed_rank": 46,
-      "social_source_count": 2,
-      "rank_history": [
-        {
-          "captured_at": "2026-12-01T15:10:40+01:00",
-          "best_rank": 46,
-          "source_count": 4
-        },
-        {
-          "captured_at": "2026-12-01T15:20:47+01:00",
-          "best_rank": 46,
-          "source_count": 4
-        },
-        {
-          "captured_at": "2026-12-01T15:31:02+01:00",
-          "best_rank": 46,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-12-01T15:40:39+01:00",
-          "best_rank": 46,
-          "source_count": 2
-        },
-        {
-          "captured_at": "2026-12-01T15:50:49+01:00",
-          "best_rank": 46,
-          "source_count": 2
-        },
-        {
-          "captured_at": "2026-12-01T16:01:13+01:00",
-          "best_rank": 46,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-12-01T16:10:54+01:00",
-          "best_rank": 46,
-          "source_count": 2
-        },
-        {
-          "captured_at": "2026-12-01T16:20:40+01:00",
-          "best_rank": 46,
-          "source_count": 2
-        }
-      ],
-      "first_detected_at": "2026-11-30T16:01:18+01:00",
-      "last_seen_at": "2026-12-01T16:20:40+01:00",
-      "inside_top30": false,
-      "radar_qualified": true
-    },
-    "moncloa": {
-      "name": "Moncloa",
-      "best_observed_rank": 50,
-      "social_source_count": 2,
-      "rank_history": [
-        {
-          "captured_at": "2026-12-01T15:10:40+01:00",
-          "best_rank": 50,
-          "source_count": 2
-        },
-        {
-          "captured_at": "2026-12-01T15:20:47+01:00",
-          "best_rank": 50,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-12-01T15:31:02+01:00",
-          "best_rank": 50,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-12-01T15:40:39+01:00",
-          "best_rank": 50,
-          "source_count": 2
-        },
-        {
-          "captured_at": "2026-12-01T15:50:49+01:00",
-          "best_rank": 50,
-          "source_count": 2
-        },
-        {
-          "captured_at": "2026-12-01T16:01:13+01:00",
-          "best_rank": 50,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-12-01T16:10:54+01:00",
-          "best_rank": 50,
-          "source_count": 2
-        },
-        {
-          "captured_at": "2026-12-01T16:20:40+01:00",
-          "best_rank": 50,
-          "source_count": 2
-        }
-      ],
-      "first_detected_at": "2026-12-01T13:10:47+01:00",
-      "last_seen_at": "2026-12-01T16:20:40+01:00",
-      "inside_top30": false,
-      "radar_qualified": true
-    },
-    "adios": {
-      "name": "Adiós",
-      "best_observed_rank": 48,
-      "social_source_count": 1,
-      "rank_history": [
-        {
-          "captured_at": "2026-12-01T14:20:39+01:00",
-          "best_rank": 21,
-          "source_count": 5
-        },
-        {
-          "captured_at": "2026-12-01T14:31:00+01:00",
-          "best_rank": 21,
-          "source_count": 4
-        },
-        {
-          "captured_at": "2026-12-01T14:40:43+01:00",
-          "best_rank": 21,
-          "source_count": 4
-        },
-        {
-          "captured_at": "2026-12-01T14:50:39+01:00",
-          "best_rank": 21,
-          "source_count": 4
-        },
-        {
-          "captured_at": "2026-12-01T15:01:18+01:00",
-          "best_rank": 41,
-          "source_count": 4
-        },
-        {
-          "captured_at": "2026-12-01T15:10:40+01:00",
-          "best_rank": 41,
-          "source_count": 3
-        },
-        {
-          "captured_at": "2026-12-01T15:20:47+01:00",
-          "best_rank": 41,
-          "source_count": 2
-        },
-        {
-          "captured_at": "2026-12-01T15:31:02+01:00",
-          "best_rank": 48,
-          "source_count": 1
-        }
-      ],
-      "first_detected_at": "2026-11-29T22:50:48+01:00",
-      "last_seen_at": "2026-12-01T15:31:02+01:00",
-      "inside_top30": false,
-      "radar_qualified": false
-    },
-    "felipe gonzalez": {
-      "name": "Felipe González",
-      "best_observed_rank": 49,
-      "social_source_count": 1,
-      "rank_history": [
-        {
-          "captured_at": "2026-12-01T14:50:39+01:00",
-          "best_rank": 49,
-          "source_count": 1
-        },
-        {
-          "captured_at": "2026-12-01T15:01:18+01:00",
-          "best_rank": 49,
-          "source_count": 1
-        },
-        {
-          "captured_at": "2026-12-01T15:10:40+01:00",
-          "best_rank": 49,
-          "source_count": 1
-        },
-        {
-          "captured_at": "2026-12-01T15:20:47+01:00",
-          "best_rank": 49,
-          "source_count": 1
-        },
-        {
-          "captured_at": "2026-12-01T15:31:02+01:00",
-          "best_rank": 49,
-          "source_count": 1
-        }
-      ],
-      "first_detected_at": "2026-12-01T14:50:39+01:00",
-      "last_seen_at": "2026-12-01T15:31:02+01:00",
-      "inside_top30": false,
-      "radar_qualified": true
     }
   },
   "anticipated_entries": [],
@@ -22855,10 +23779,10 @@
       "update_hint": null,
       "age_minutes": null,
       "freshness": "unknown",
-      "fetched_at": "2026-12-02T18:01:09+01:00",
+      "fetched_at": "2026-12-02T18:10:41+01:00",
       "last_list_change_at": "2026-12-02T17:40:52+01:00",
-      "list_unchanged_minutes": 20.3,
-      "relative_hint_unchanged_since": "2026-12-02T18:01:09+01:00"
+      "list_unchanged_minutes": 29.8,
+      "relative_hint_unchanged_since": "2026-12-02T18:10:41+01:00"
     },
     "getdaytrends": {
       "ok": true,
@@ -22867,61 +23791,65 @@
         "#SpotifyWrapped",
         "Leire",
         "#AyusoFachaPutisimaBorracha",
-        "#Premios3DJuegosLenovo2026",
         "#GHVIP2D",
-        "Pedraz",
         "Bolaños",
         "#TEM2D",
+        "#Premios3DJuegosLenovo2026",
         "Castilla",
-        "La Fiscalía",
-        "Manolito",
-        "Balas",
-        "Taylor",
+        "Pedraz",
+        "Camavinga",
         "M.Rajoy",
+        "Dolset",
+        "La Fiscalía",
+        "Balas",
+        "Manolito",
         "Cospedal",
-        "Cloacas",
+        "Luffy",
+        "Taylor",
         "Rafael Delgado",
+        "Cloacas",
+        "Aina Calvo",
+        "Montoro",
         "olivia rodrigo",
+        "MNAC",
         "Kitchen",
         "Quevedo",
-        "goty",
-        "Tezanos",
-        "Montoro",
-        "Supercopa",
-        "Calama",
-        "La UNESCO",
-        "Pésame",
-        "Junior",
+        "bárcenas",
+        "Gernika",
+        "Bad Bunny",
         "Garamendi",
-        "Warren Buffett",
+        "goty",
+        "Supercopa",
+        "La UNESCO",
+        "Dimite Tezanos",
+        "Real Sociedad",
+        "Pésame",
+        "Kiev",
+        "Abby",
+        "Juanjo Bona",
         "Otegi",
         "DIMISIÓN YA",
-        "Gernika",
         "Audiencia Nacional",
-        "Abby",
         "Sabrina",
+        "Anoeta",
         "Michelin",
-        "Garcia",
-        "El Burgo de Ebro",
-        "Participo",
-        "Personas con Discapacidad",
-        "Sant Boi de Llobregat",
-        "Día 2",
-        "Zelenski",
         "Fuera Cristina",
-        "Ester Expósito",
-        "Peinado",
-        "Seguridad Social",
-        "Sepe"
+        "Participo",
+        "Junior",
+        "Buffett"
       ],
       "error": null,
       "update_hint": null,
       "age_minutes": null,
-      "freshness": "unknown",
-      "fetched_at": "2026-12-02T18:01:09+01:00",
-      "last_list_change_at": "2026-12-02T17:10:44+01:00",
-      "list_unchanged_minutes": 50.4,
-      "relative_hint_unchanged_since": "2026-12-02T18:01:09+01:00"
+      "freshness": "corroborated-change",
+      "fetched_at": "2026-12-02T18:10:41+01:00",
+      "last_list_change_at": "2026-12-02T18:10:41+01:00",
+      "list_unchanged_minutes": 0.0,
+      "relative_hint_unchanged_since": "2026-12-02T18:10:41+01:00",
+      "corroborating_sources": [
+        "whatstrends",
+        "xtrendsiamrohit"
+      ]
     },
     "tweets24": {
       "ok": false,
@@ -22930,7 +23858,7 @@
       "update_hint": "Updated 1 Oct 2026, 12:29 am IST (63 days ago) Nothing is trending on Twitter (X) in Spa",
       "age_minutes": null,
       "freshness": "invalid",
-      "fetched_at": "2026-12-02T18:01:09+01:00"
+      "fetched_at": "2026-12-02T18:10:41+01:00"
     },
     "superx": {
       "ok": true,
@@ -22990,10 +23918,10 @@
       "update_hint": null,
       "age_minutes": null,
       "freshness": "unknown",
-      "fetched_at": "2026-12-02T18:01:09+01:00",
+      "fetched_at": "2026-12-02T18:10:41+01:00",
       "last_list_change_at": "2026-12-02T17:10:44+01:00",
-      "list_unchanged_minutes": 50.4,
-      "relative_hint_unchanged_since": "2026-12-02T18:01:09+01:00"
+      "list_unchanged_minutes": 60.0,
+      "relative_hint_unchanged_since": "2026-12-02T18:10:41+01:00"
     },
     "twtdata": {
       "ok": false,
@@ -23002,7 +23930,7 @@
       "update_hint": null,
       "age_minutes": null,
       "freshness": "error",
-      "fetched_at": "2026-12-02T18:01:09+01:00"
+      "fetched_at": "2026-12-02T18:10:41+01:00"
     },
     "snaplytics": {
       "ok": false,
@@ -23011,74 +23939,79 @@
       "error": "Cuarentena: contenido no perteneciente al Top 30 de España",
       "age_minutes": null,
       "freshness": "invalid",
-      "fetched_at": "2026-12-02T18:01:09+01:00"
+      "fetched_at": "2026-12-02T18:10:41+01:00"
     },
     "whatstrends": {
       "ok": true,
       "trends": [
+        "La UCO",
+        "#SpotifyWrapped",
+        "Leire",
+        "#AyusoFachaPutisimaBorracha",
         "#Premios3DJuegosLenovo2026",
-        "#Mañaneros2D",
-        "José Félix Tezanos",
-        "Manolito",
         "#GHVIP2D",
-        "Warren Buffett",
-        "Mi GOTY",
-        "Junior",
-        "El Burgo de Ebro",
-        "#EnBocaDeTodos",
-        "#AyusoBorracha",
-        "Spotify",
-        "Xokas",
-        "La Unesco",
-        "Zelensky",
-        "DIMISIÓN YA",
+        "Bolaños",
+        "Pedraz",
+        "Castilla",
+        "#TEM2D",
+        "La Fiscalía",
+        "M.Rajoy",
+        "Balas",
+        "Manolito",
+        "Cospedal",
+        "Taylor",
+        "Cloacas",
+        "Aina Calvo",
+        "Rafael Delgado",
+        "Montoro",
+        "Kitchen",
+        "olivia rodrigo",
+        "Quevedo",
+        "Supercopa",
+        "Calama",
+        "Tezanos",
+        "GOTY",
         "Garamendi",
-        "Sant Boi de Llobregat",
+        "Gernika",
+        "Pésame",
+        "Junior",
+        "La Unesco",
+        "DIMISIÓN YA",
+        "Juanjo Bona",
+        "Otegi",
+        "Kiev",
+        "Abby",
+        "Audiencia Nacional",
         "Michelin",
-        "Personas con Discapacidad",
-        "Jota",
-        "Armengol",
-        "Inditex",
-        "Mbappé",
-        "Ester Expósito",
-        "Vaticano",
-        "Día 2",
-        "Pedrerol",
-        "Oráculo de Omaha",
-        "Ingreso Mínimo Vital",
-        "Esta Navidad",
+        "Participo",
         "García",
-        "CEOE",
-        "Monedero",
-        "Berkshire Hathaway",
-        "Empezamos",
-        "Dominicana",
-        "Samantha Hudson",
-        "Mauritania",
-        "Iker Jiménez",
-        "#paro",
-        "#ZurdosUnidos",
-        "#FelizMiercoles",
-        "#LaHora2D"
+        "Personas con Discapacidad",
+        "El Burgo de Ebro",
+        "Sabrina",
+        "Buffett",
+        "Sant Boi de Llobregat",
+        "Warren",
+        "SEPE",
+        "Zelenski",
+        "Día 2"
       ],
       "error": null,
-      "update_hint": "Last updated: 1 minutes ago # Tweets 1 #Premios3DJuegosLenovo2026 <10K posts 2 #Mañaneros2D <1",
+      "update_hint": "Last updated: 1 minutes ago # Tweets 1 La UCO 57.1K posts 2 #SpotifyWrapped 123.4K posts 3 Lei",
       "age_minutes": 1.0,
-      "freshness": "stale",
-      "fetched_at": "2026-12-02T18:01:09+01:00",
-      "last_list_change_at": "2026-12-02T14:10:40+01:00",
-      "list_unchanged_minutes": 230.5,
-      "relative_hint_unchanged_since": "2026-12-02T14:10:40+01:00",
-      "freshness_note": "frozen-relative-update-label"
+      "freshness": "fresh",
+      "fetched_at": "2026-12-02T18:10:41+01:00",
+      "last_list_change_at": "2026-12-02T18:10:41+01:00",
+      "list_unchanged_minutes": 0.0,
+      "relative_hint_unchanged_since": "2026-12-02T18:10:41+01:00"
     },
     "cyberkendra": {
       "ok": false,
       "trends": [],
       "error": "Lista no válida (5 elementos parseados)",
-      "update_hint": "Last updated 2 December 2026, 10:31 PM IST · refreshes every 30 minutes · verified by Cyber K",
+      "update_hint": "Last updated 2 December 2026, 10:40 PM IST · refreshes every 30 minutes · verified by Cyber K",
       "age_minutes": null,
       "freshness": "invalid",
-      "fetched_at": "2026-12-02T18:01:09+01:00"
+      "fetched_at": "2026-12-02T18:10:41+01:00"
     },
     "xtrendsiamrohit": {
       "ok": true,
@@ -23135,13 +24068,13 @@
         "Sepe"
       ],
       "error": null,
-      "update_hint": "updated 10 minutes ago",
-      "age_minutes": 10.0,
+      "update_hint": "updated 20 minutes ago",
+      "age_minutes": 20.0,
       "freshness": "fresh",
-      "fetched_at": "2026-12-02T18:01:09+01:00",
+      "fetched_at": "2026-12-02T18:10:41+01:00",
       "last_list_change_at": "2026-12-02T17:20:45+01:00",
-      "list_unchanged_minutes": 40.4,
-      "relative_hint_unchanged_since": "2026-12-02T18:01:09+01:00"
+      "list_unchanged_minutes": 49.9,
+      "relative_hint_unchanged_since": "2026-12-02T18:10:41+01:00"
     },
     "trendswe": {
       "ok": false,
@@ -23150,7 +24083,7 @@
       "update_hint": null,
       "age_minutes": null,
       "freshness": "error",
-      "fetched_at": "2026-12-02T18:01:10+01:00"
+      "fetched_at": "2026-12-02T18:10:42+01:00"
     },
     "xtrendssaroj": {
       "ok": true,
@@ -23210,11 +24143,11 @@
       "update_hint": "Last updated just now # Trending Topic Volume Copy 1 Franganillo 1K tweets 1K 2 James Bond 1K",
       "age_minutes": null,
       "freshness": "stale",
-      "fetched_at": "2026-12-02T18:01:11+01:00",
+      "fetched_at": "2026-12-02T18:10:42+01:00",
       "last_list_change_at": "2026-12-02T12:40:39+01:00",
-      "list_unchanged_minutes": 320.5,
+      "list_unchanged_minutes": 330.0,
       "freshness_note": "undated-ranking-unchanged-90m",
-      "relative_hint_unchanged_since": "2026-12-02T18:01:09+01:00"
+      "relative_hint_unchanged_since": "2026-12-02T18:10:41+01:00"
     },
     "playersells": {
       "ok": true,
@@ -23254,82 +24187,82 @@
       "update_hint": "Actualizado hace 4 horas",
       "age_minutes": 240.0,
       "freshness": "stale",
-      "fetched_at": "2026-12-02T18:01:11+01:00",
+      "fetched_at": "2026-12-02T18:10:43+01:00",
       "last_list_change_at": "2026-12-02T13:31:10+01:00",
-      "list_unchanged_minutes": 270.0,
-      "relative_hint_unchanged_since": "2026-12-02T18:01:09+01:00"
+      "list_unchanged_minutes": 279.5,
+      "relative_hint_unchanged_since": "2026-12-02T18:10:41+01:00"
     },
     "fowtools": {
       "ok": true,
       "trends": [
         "La UCO",
         "#SpotifyWrapped",
-        "#Premios3DJuegosLenovo2026",
         "Leire",
-        "Pedraz",
+        "#AyusoFachaPutisimaBorracha",
+        "#Premios3DJuegosLenovo2026",
         "#GHVIP2D",
-        "Manolito",
-        "Taylor",
+        "Pedraz",
+        "Bolaños",
+        "#TEM2D",
+        "Castilla",
         "La Fiscalía",
-        "Rafael Delgado",
+        "Manolito",
+        "Balas",
+        "Taylor",
         "M.Rajoy",
         "Cospedal",
         "Cloacas",
-        "Bolaños",
-        "#Mañaneros2D",
-        "goty",
-        "#AyusoFachaPutisimaBorracha",
-        "Bolivia",
-        "José Félix Tezanos",
+        "Rafael Delgado",
         "olivia rodrigo",
-        "Quevedo",
-        "Pésame",
-        "Calama",
-        "Junior",
-        "Montoro",
-        "Warren Buffett",
-        "DIMISIÓN YA",
         "Kitchen",
-        "Garamendi",
-        "UNESCO",
+        "Quevedo",
+        "goty",
+        "Tezanos",
+        "Montoro",
         "Supercopa",
-        "Sabrina",
-        "El Burgo de Ebro",
-        "Abby",
-        "Michelin",
+        "Calama",
+        "La UNESCO",
+        "Pésame",
+        "Junior",
+        "Garamendi",
+        "Warren Buffett",
         "Otegi",
-        "Audiencia Nacional",
-        "Garcia",
-        "Sant Boi",
-        "Zelenski",
+        "DIMISIÓN YA",
         "Gernika",
-        "Nacho Abad",
-        "Ester Expósito",
-        "Castilla la Mancha",
+        "Audiencia Nacional",
+        "Abby",
+        "Sabrina",
+        "Michelin",
+        "Garcia",
+        "El Burgo de Ebro",
+        "Participo",
         "Personas con Discapacidad",
+        "Sant Boi de Llobregat",
+        "Día 2",
+        "Zelenski",
+        "Fuera Cristina",
+        "Ester Expósito",
+        "Peinado",
         "Seguridad Social",
-        "Vaticano",
-        "CEOE",
-        "Monedero",
-        "Empezamos"
+        "Sepe"
       ],
       "error": null,
-      "update_hint": "Updated: December 02, 2026 at 04:01 PM",
-      "age_minutes": 120.2,
-      "freshness": "stale",
-      "fetched_at": "2026-12-02T18:01:11+01:00",
-      "last_list_change_at": "2026-12-02T17:10:44+01:00",
-      "list_unchanged_minutes": 50.4,
-      "relative_hint_unchanged_since": "2026-12-02T18:01:09+01:00"
+      "update_hint": "Updated: December 02, 2026 at 05:01 PM",
+      "age_minutes": 69.7,
+      "freshness": "aging",
+      "fetched_at": "2026-12-02T18:10:43+01:00",
+      "last_list_change_at": "2026-12-02T18:10:41+01:00",
+      "list_unchanged_minutes": 0.0,
+      "relative_hint_unchanged_since": "2026-12-02T18:10:41+01:00"
     },
     "gosocialsuite": {
       "ok": false,
       "trends": [],
       "error": "Lista no válida (0 elementos parseados)",
-      "update_hint": "actualizado hace 1 minuto",
-      "age_minutes": 1.0,
+      "update_hint": null,
+      "age_minutes": null,
       "freshness": "invalid",
-      "fetched_at": "2026-12-02T18:01:11+01:00"
+      "fetched_at": "2026-12-02T18:10:43+01:00"
     }
   }
 }
