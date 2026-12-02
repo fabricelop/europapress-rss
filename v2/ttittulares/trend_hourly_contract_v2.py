@@ -547,12 +547,25 @@ def build_evolution_prompt(run_id, command_id, trends, history, radar_titles, *,
                            forced_keys=(), orders=()):
     """Keep the proven bare JSON/identity protocol. Extend only the editorial rules."""
     base = build_prompt(run_id, command_id, trends, history, radar_titles, now=now, manual=True)
+    # Expose only the exact current origins accepted by the update validator.
+    # History identities alone cannot authorize an update to another event.
+    selected_ids = {row["trend_id"] for row in trends}
+    update_origins = {}
+    for row in history:
+        overlap = sorted(selected_ids.intersection(row.get("trend_ids", [])))
+        if overlap:
+            update_origins[row["story_key"]] = overlap
     rules = (
         "\nREGLAS DE EVOLUCIÓN (prevalecen sobre las reglas anteriores de deduplicación): "
         "Devuelve hasta cuatro propuestas en total, nuevas o actualizaciones. "
         "Para actualizar una noticia existente, usa exactamente su story_key, "
         "action: update, y describe en new_fact el avance verificable frente a su versión previa. "
         "Conserva el mismo acontecimiento, no reutilices una clave para otro hecho. "
+        "Para un update ordinario incluye al menos un ID exacto de ORIGENES_ACTUALIZABLES "
+        "asociado a esa story_key. Si la clave no aparece, no propongas actualizarla, "
+        "salvo una orden pendiente explícita indicada abajo. Tampoco crees otra clave "
+        "para el mismo hecho solo para evitar esta condición: omite la propuesta. "
+        "ORIGENES_ACTUALIZABLES: " + json.dumps(update_origins, ensure_ascii=False, separators=(",", ":")) + "\n"
         "Una crónica final contrastada puede actualizar una previa o un marcador parcial. "
         "Sin hechos nuevos, omite la noticia; solo las claves explícitamente autorizadas "
         "para REHACER admiten nueva redacción sin avance factual. "

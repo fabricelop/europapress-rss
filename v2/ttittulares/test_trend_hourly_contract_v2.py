@@ -736,6 +736,26 @@ class BolEvolutionTests(unittest.TestCase):
             trends=self.trends if trends is None else trends, existing=self.feed["items"],
             radar_titles=[], now=self.later, forced_keys=forced)
 
+    def test_prompt_exposes_only_exact_eligible_update_origins(self):
+        from .trend_hourly_contract_v2 import build_evolution_prompt
+        key = self.original["story_key"]
+        other_id = "trv2-" + "f"*24
+        unrelated = {**self.original, "story_key": "unrelated-history-story",
+                     "trend_ids": [other_id]}
+        history = [self.original, unrelated]
+        prompt = build_evolution_prompt(self.run_id, self.command, self.trends,
+                                        history, [], now=self.later)
+        origins = json.loads(prompt.split("ORIGENES_ACTUALIZABLES: ", 1)[1].split("\n", 1)[0])
+        self.assertEqual(origins, {key: [ID]})
+        other = [{**self.trends[0], "trend_id": "trv2-"+"e"*24}]
+        prompt = build_evolution_prompt(self.run_id, self.command, other,
+                                        history, [], now=self.later)
+        origins = json.loads(prompt.split("ORIGENES_ACTUALIZABLES: ", 1)[1].split("\n", 1)[0])
+        self.assertEqual(origins, {})
+        proposals, errors = self.parse([self.update], trends=other)
+        self.assertFalse(proposals)
+        self.assertEqual(errors[0]["code"], "BOL_UPDATE_ORIGIN_MISMATCH")
+
     def test_update_preserves_identity_creation_and_metadata(self):
         proposals, errors = self.parse([self.update])
         self.assertFalse(errors)
