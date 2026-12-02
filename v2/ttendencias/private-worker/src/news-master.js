@@ -1,6 +1,7 @@
 // The radar master remains independent and unchanged. A second, isolated
 // hourly feed may add researched trend-derived articles; no legacy jobs.
 import {evolutionEnabled,bolOrderProjection,readBolOrders,queueBolOrder} from "./bol-news-controls.js";
+import {relatePage} from "./news-related.js";
 const MASTER_URL="https://raw.githubusercontent.com/fabricelop/europapress-rss/ttactualidad-v2-radar-live/v2/ttittulares/state/radar/master-news.json";
 const HOURLY_URL="https://raw.githubusercontent.com/fabricelop/europapress-rss/feature/ttactualidad-v2-clean/v2/ttittulares/state/trend-hourly-news.json";
 const IMAGE_PREFIX="https://raw.githubusercontent.com/fabricelop/europapress-rss/feature/ttactualidad-v2-clean/v2/ttendencias/generated-images/";
@@ -216,8 +217,19 @@ export function projectMaster(master,flags,params=new URLSearchParams(),{orders=
  const items=newestFirst.filter(row=>(!withoutR||!row.marked_red)&&(!q||`${row.title} ${row.sources.map(s=>s.source).join(" ")}`.toLocaleLowerCase("es").includes(q)));
  const pageRaw=Number(params.get("page")||"1");
  const pages=Math.max(1,Math.ceil(items.length/40));
- const page=Math.min(pages,Number.isSafeInteger(pageRaw)&&pageRaw>0?pageRaw:1);
- return {...master,total:items.length,pages,page,unmarked_since_last_red,items:items.slice((page-1)*40,page*40),...(privateView?{bol_controls_enabled:controlsEnabled}: {})};
+ const focusId=privateView?params.get("focus_id"):null;
+ const focusAt=privateView?params.get("focus_at"):null;
+ const focusIndex=focusId&&ID.test(focusId)?items.findIndex(row=>row.id===focusId&&row.verified_at===focusAt):-1;
+ const page=focusIndex>=0?Math.floor(focusIndex/40)+1:Math.min(pages,Number.isSafeInteger(pageRaw)&&pageRaw>0?pageRaw:1);
+ let pageItems=items.slice((page-1)*40,page*40);
+ const extra=privateView?{bol_controls_enabled:controlsEnabled}:{};
+ if(privateView&&focusId)extra.related_focus_found=focusIndex>=0;
+ if(privateView&&params.get("related")==="1"){
+  try{pageItems=relatePage(newestFirst,pageItems);extra.related_state="READY";}
+  catch{extra.related_state="UNAVAILABLE";}
+  extra.related_verified_same_event=false;
+ }
+ return {...master,total:items.length,pages,page,unmarked_since_last_red,items:pageItems,...extra};
 }
 
 

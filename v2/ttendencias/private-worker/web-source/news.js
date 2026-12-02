@@ -14,7 +14,7 @@
  $("radar-time").textContent="Noticias · cargando…";
  $("refresh").title="Actualizar noticias";
  const initial=new URLSearchParams(location.search);
- const state={query:(initial.get("q")||"").slice(0,100),page:1,withoutR:false,loading:false,controller:null};
+ const state={query:(initial.get("q")||"").slice(0,100),page:1,withoutR:false,loading:false,controller:null,focus:null};
  $("news-search").value=state.query;
  const node=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=String(text);return n;};
  const date=value=>{const d=new Date(value);return Number.isFinite(d.getTime())?new Intl.DateTimeFormat("es-ES",{timeZone:"Europe/Madrid",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}).format(d):"Sin fecha";};
@@ -51,6 +51,7 @@
   $("radar-time").textContent="Último barrido · "+date(data.observed_at);
   if(Number.isSafeInteger(data.unmarked_since_last_red))dispatchEvent(new CustomEvent("ttv2:news-master-refreshed",{detail:{count:data.unmarked_since_last_red}}));
   const list=$("news-list");list.replaceChildren();
+  if(data.related_state==="UNAVAILABLE")list.append(node("p","news-meta","Relaciones temporalmente no disponibles."));
   $("news-count").textContent=data.total+" "+(data.total===1?"noticia":"noticias")+(state.query?" · coincidencias":"")+(state.withoutR?" · sin R":"");
   if(!data.items.length)list.append(node("p","news-empty",state.withoutR?(state.query?"No hay coincidencias sin marca roja.":"No hay noticias sin marca roja."):(state.query?"No hay coincidencias.":"Todavía no hay noticias que cumplan el filtro de fuentes.")));
   for(const item of data.items){
@@ -64,6 +65,31 @@
    if(item.marked_red)heading.append(node("span","news-marked-label","🔴 Marcada"));
    summary.append(heading);
    card.append(summary);
+   card.dataset.newsId=item.id;
+   card.dataset.newsVerifiedAt=item.verified_at;
+   if(Array.isArray(item.related)&&item.related.length){
+    const related=node("details","news-derived-details");
+    related.append(node("summary","news-derived-open","Posiblemente relacionada · "+item.related_count));
+    for(const other of item.related.slice(0,5)){
+     if(!/^ttn2-[a-f0-9]{24}$/.test(other.id||"")||!["BOL","RADAR"].includes(other.kind)||typeof other.verified_at!=="string")continue;
+     const link=node("button","publish-action",(other.kind==="BOL"?"BOL":"Radar")+" · "+other.title+(other.published?" · PU":""));
+     link.type="button";link.title="Abrir ficha relacionada; coincidencia no confirmada";
+     link.style.whiteSpace="normal";link.style.textAlign="left";
+     link.addEventListener("click",()=>{
+      const current=Array.from(list.children).find(c=>c.dataset.newsId===other.id&&c.dataset.newsVerifiedAt===other.verified_at);
+      if(current){current.scrollIntoView({block:"start"});return;}
+      state.query="";state.withoutR=false;state.page=1;state.focus={id:other.id,at:other.verified_at};
+      $("news-search").value="";
+      const filter=$("red-filter");
+      if(filter){filter.setAttribute("aria-pressed","false");filter.textContent="Solo sin R";filter.title="Mostrar únicamente noticias sin marca roja";}
+      list.classList.remove("without-r");
+      void refreshNews();
+     });
+     related.append(link);
+    }
+    if(item.related_count>5)related.append(node("span","news-meta","Se muestran cinco coincidencias posibles."));
+    card.append(related);
+   }
    if(item.origin==="trend_hourly"){
     card.append(node("p","news-derived-summary",item.summary));
     const details=node("details","news-derived-details");
@@ -174,7 +200,9 @@
   $("news-list").setAttribute("aria-busy","true");
   const timeout=setTimeout(()=>controller.abort(),20000);
   try{
-   const qs=new URLSearchParams({q:state.query,page:String(state.page)});
+   const focus=state.focus;state.focus=null;
+   const qs=new URLSearchParams({q:state.query,page:String(state.page),related:"1"});
+   if(focus){qs.set("focus_id",focus.id);qs.set("focus_at",focus.at);}
    if(state.withoutR)qs.set("without_r","1");
    const response=await fetch("/api/news-master?"+qs,{credentials:"same-origin",cache:"no-store",signal:controller.signal});
    if(!response.ok)throw Error("No se pudo cargar la lista de noticias. Inténtalo de nuevo.");
@@ -182,6 +210,11 @@
    if(data.project!=="ttittulares-v2"||data.kind!=="master_news"||!Array.isArray(data.items))throw Error("La lista de noticias no está disponible.");
    if(state.controller!==controller)return;
    render(data);$("news-error").hidden=true;
+   if(focus){
+    const target=Array.from($("news-list").children).find(c=>c.dataset.newsId===focus.id&&c.dataset.newsVerifiedAt===focus.at);
+    if(data.related_focus_found===true&&target)target.scrollIntoView({block:"start"});
+    else{$("news-error").textContent="La ficha relacionada ha cambiado o ya no está disponible."; $("news-error").hidden=false;}
+   }
   }catch(error){
    if(state.controller!==controller)return;
    $("news-error").textContent=error.name==="AbortError"?"La consulta ha tardado demasiado. Inténtalo de nuevo.":error.message;
