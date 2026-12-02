@@ -116,14 +116,14 @@ test("R remains clickable in collapsed card without toggling its disclosure",()=
  assert.match(built,/head\.append\(el\("span","rank","T"\+item\.rank\),title,controls\)/);
 });
 
-test("REI-T requested has visible pending state and hides previous explanation and image",()=>{
+test("REI-T hides old revision except the explicit DELAY preservation path",()=>{
  assert.match(app,/function reResetPending\(item\)/);
- assert.match(app,/const reset=reResetPending\(item\)/);
+ assert.match(app,/const reset=!delayed&&reResetPending\(item\)&&!prior/);
  assert.match(app,/REI-T solicitada · reinicio pendiente/);
  assert.match(app,/En revisión · nueva explicación en preparación/);
  assert.match(app,/const time=reset\?null:explanationTime\(item\)/);
  assert.match(app,/if\(!reset&&\(imageReady\(item\)\|\|item\.image_suppressed===true\)\)/);
- assert.match(app,/if\(!reset\|\|item\.status!==\"explicada\"\)makePublishButtons\(card,item\)/);
+ assert.match(app,/if\(!delayed&&\(!reset\|\|item\.status!==\"explicada\"\)\)makePublishButtons\(card,item\)/);
  assert.match(app,/if\(!reset\)attachGeneratedImage\(card,item\)/);
  assert.match(css,/\.review-state/);
 });
