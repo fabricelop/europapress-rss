@@ -38818,13 +38818,13 @@
     "trv2-7c83a39433339984dc50503f": {
       "trend_id": "trv2-7c83a39433339984dc50503f",
       "name": "Atleti",
-      "revision": 6,
-      "status": "in_progress",
-      "reason": "user_reset",
+      "revision": 7,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "2d66d3827b3c7df1",
-      "requested_at": "2026-12-02T22:44:59.191036+00:00",
-      "updated_at": "2026-12-02T22:51:23.075839+00:00",
-      "attempts": 1,
+      "requested_at": "2026-12-02T22:53:58.592018+00:00",
+      "updated_at": "2026-12-02T22:53:58.592018+00:00",
+      "attempts": 0,
       "previous_attempts": [
         {
           "revision": 1,
@@ -38843,20 +38843,20 @@
           "sent_at": null,
           "reset_at": "2026-12-02T22:44:59.191036+00:00",
           "reason": "explicit_RE_reset"
+        },
+        {
+          "revision": 6,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-12-02T22:50:04.955339+00:00",
+          "send_intent_at": "2026-12-02T22:51:23.075796+00:00",
+          "incident_reason": "worker_or_capture_failed",
+          "archived_at": "2026-12-02T22:53:58.592018+00:00"
         }
       ],
-      "incident_retries": 0,
-      "review_mode": "standard",
-      "lease": {
-        "token": "453a395876d9508994a6a86eb85d93d9e9f90db05fd0144c",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-12-02T22:50:04.955339+00:00",
-        "expires_at": "2026-12-02T23:30:04.955339+00:00"
-      },
-      "send_intent": {
-        "token": "453a395876d9508994a6a86eb85d93d9e9f90db05fd0144c",
-        "at": "2026-12-02T22:51:23.075796+00:00"
-      }
+      "incident_retries": 1,
+      "review_mode": "standard"
     },
     "trv2-3c9d83edae6d1f58c20bf31f": {
       "trend_id": "trv2-3c9d83edae6d1f58c20bf31f",
@@ -72715,10 +72715,10 @@
     "trv2-dc92e643d04aa30267c8b5fe",
     "trv2-97af12d3558124db36fb5d35",
     "trv2-46d09544ed8ff283e6ca2727",
-    "trv2-7c83a39433339984dc50503f",
     "trv2-93c8c5cc3511e93096314fe6",
     "trv2-b0bff2d267c29207bc629d9f",
-    "trv2-f997634957fdd09f1ec08166"
+    "trv2-f997634957fdd09f1ec08166",
+    "trv2-7c83a39433339984dc50503f"
   ],
   "effects_enabled": false
 }
