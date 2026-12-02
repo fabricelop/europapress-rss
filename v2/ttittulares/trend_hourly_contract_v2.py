@@ -116,7 +116,10 @@ def _bol_specific(value):
 
 def _bol_source_keys(row):
     result = set()
-    for evidence in row.get("source_evidence") or []:
+    sources = row.get("source_evidence")
+    if not isinstance(sources, list):
+        return result
+    for evidence in sources:
         if not isinstance(evidence, dict):
             continue
         key = comparable_url(evidence.get("url"))
@@ -140,9 +143,11 @@ def same_bol_new_fact(candidate, prior):
     try:
         if abs(stamp(candidate.get("verified_at")) - stamp(prior.get("verified_at"))) > _BOL_DUPLICATE_WINDOW:
             return False
-    except HourlyContractError:
+    except (HourlyContractError, OverflowError):
         return False
-    title, old_title = candidate.get("title", ""), prior.get("title", "")
+    title, old_title = candidate.get("title"), prior.get("title")
+    if not isinstance(title, str) or not isinstance(old_title, str):
+        return False
     if len(_bol_specific(title) & _bol_specific(old_title)) < 2:
         return False
     nums = lambda value: set(re.findall(r"\b\d+(?:[.,]\d+)*\b", value))

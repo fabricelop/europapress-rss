@@ -216,7 +216,9 @@ class HourlyContractTests(unittest.TestCase):
                 {"source_evidence": [{**sources()[0], "url": sources()[0]["url"]+"?id=9"}, sources()[1]]},
                 {"title": "Una empresa presenta otro proyecto en Andalucía"},
                 {"title": "El Consorcio del Ebro rechaza el proyecto ferroviario en Zaragoza", "new_fact": "El proyecto fue rechazado."},
-                {"verified_at": None}):
+                {"verified_at": None},
+                {"title": None},
+                {"source_evidence": 1}):
             self.assertFalse(same_bol_new_fact(a, {**b, **change}), change)
         generic = "Se han confirmado nuevos datos sobre este acontecimiento reciente."
         self.assertFalse(same_bol_new_fact({**a, "new_fact": generic}, {**b, "new_fact": generic}))
@@ -674,6 +676,37 @@ class BolEvolutionTests(unittest.TestCase):
         changed, report = self.merge_evolution(self.feed, proposals)
         self.assertEqual(report["updated"], 1)
         self.assertEqual(changed["items"][0]["id"], self.original["id"])
+
+    def test_new_guard_applies_to_evolution_create_but_not_forced_update(self):
+        fact = "El Consorcio del Ebro adjudica el contrato ferroviario de Zaragoza por 42 millones."
+        first = article(story_key="consorcio-ebro-contrato-zaragoza",
+                        title="El Consorcio del Ebro adjudica un contrato ferroviario en Zaragoza",
+                        new_fact=fact)
+        second = article(story_key="zaragoza-ferrocarril-contrato-alternativo",
+                         title="Zaragoza: contrato ferroviario del Consorcio del Ebro por 42 millones",
+                         new_fact=fact)
+        self.feed = merge_feed(empty_feed(), parse_answer(response([first]),
+            run_id=self.run_id, command_id=self.command, trends=self.trends,
+            existing=[], radar_titles=[], now=self.now))
+        proposals, errors = self.parse([second])
+        self.assertEqual(proposals, [])
+        self.assertFalse(errors)
+        # A forced rewrite keeps its exact existing key; it is not a new identity.
+        proposals, errors = self.parse([{**second, "story_key": first["story_key"], "action": "update"}],
+                                       forced=[first["story_key"]])
+        self.assertFalse(errors)
+        changed, report = self.merge_evolution(self.feed, proposals)
+        self.assertEqual(report["updated"], 1)
+        self.assertEqual(len(changed["items"]), 1)
+        self.assertEqual(changed["items"][0]["id"], self.feed["items"][0]["id"])
+        # A concrete advance using the existing key remains admissible.
+        proposals, errors = self.parse([{**second, "story_key": first["story_key"], "action": "update",
+            "title": "Zaragoza: comienza la obra ferroviaria adjudicada al Consorcio del Ebro",
+            "new_fact": "El Consorcio del Ebro inicia las obras ferroviarias tras adjudicarse el contrato."}])
+        self.assertFalse(errors)
+        self.assertEqual(len(proposals), 1)
+        changed, report = self.merge_evolution(self.feed, proposals)
+        self.assertEqual(report["updated"], 1)
 
     def test_invalid_article_does_not_discard_valid_article(self):
         new = article(story_key="nuevo-hecho-distinto-20261122",
