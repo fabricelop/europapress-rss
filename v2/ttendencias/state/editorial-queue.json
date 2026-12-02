@@ -69394,12 +69394,12 @@
       "trend_id": "trv2-42b3872ce1f778b706fe4967",
       "name": "La Fiscalía",
       "revision": 3,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "1056e780375c2689",
       "requested_at": "2026-12-02T15:36:29.508731+00:00",
       "updated_at": "2026-12-02T15:36:29.508731+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -69422,7 +69422,13 @@
         }
       ],
       "incident_retries": 0,
-      "review_mode": "standard"
+      "review_mode": "standard",
+      "lease": {
+        "token": "d9739ce4b2818fc04ca695bfe5320b66ba072eb475b59dfb",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-12-02T15:39:40.465197+00:00",
+        "expires_at": "2026-12-02T16:19:40.465197+00:00"
+      }
     },
     "trv2-37f10d3b41f2dffbf4b500e9": {
       "trend_id": "trv2-37f10d3b41f2dffbf4b500e9",
