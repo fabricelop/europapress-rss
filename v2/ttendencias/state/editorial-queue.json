@@ -63965,12 +63965,12 @@
       "trend_id": "trv2-53c333c54a4dc45def8de39d",
       "name": "#ELCOMITE4",
       "revision": 2,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "c9baad9a3d51ab73",
       "requested_at": "2026-12-02T06:19:47.945878+00:00",
       "updated_at": "2026-12-02T06:19:47.945878+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -63983,7 +63983,13 @@
         }
       ],
       "review_mode": "standard",
-      "incident_retries": 0
+      "incident_retries": 0,
+      "lease": {
+        "token": "53667d757d899a78906a24f447cee26bb11b914937b5578a",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-12-02T06:23:48.660522+00:00",
+        "expires_at": "2026-12-02T07:03:48.660522+00:00"
+      }
     },
     "trv2-e902ac9382f87ab278e9d667": {
       "trend_id": "trv2-e902ac9382f87ab278e9d667",
