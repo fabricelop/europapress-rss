@@ -61097,12 +61097,12 @@
       "trend_id": "trv2-2b26df3c9001a9b124049c0c",
       "name": "PSOE",
       "revision": 2,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "99ea7a2a23ae0eea",
       "requested_at": "2026-12-02T06:16:33.992860+00:00",
       "updated_at": "2026-12-02T06:16:33.992860+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -61115,7 +61115,13 @@
         }
       ],
       "review_mode": "standard",
-      "incident_retries": 0
+      "incident_retries": 0,
+      "lease": {
+        "token": "22118db7f1be383e4d1184e69dc1c26aeda760a3d4878284",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-12-02T06:17:56.349006+00:00",
+        "expires_at": "2026-12-02T06:57:56.349006+00:00"
+      }
     },
     "trv2-e1ea9f77ce14115cc77299c9": {
       "trend_id": "trv2-e1ea9f77ce14115cc77299c9",
