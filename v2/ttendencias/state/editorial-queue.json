@@ -69503,24 +69503,27 @@
     "trv2-d9a80dee77e7838bf4220ccc": {
       "trend_id": "trv2-d9a80dee77e7838bf4220ccc",
       "name": "Montoro",
-      "revision": 1,
-      "status": "in_progress",
-      "reason": "first_explanation",
+      "revision": 2,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "4d4929cc99403831",
-      "requested_at": "2026-12-02T15:05:57.088562+00:00",
-      "updated_at": "2026-12-02T15:22:09.555612+00:00",
+      "requested_at": "2026-12-02T15:24:53.643901+00:00",
+      "updated_at": "2026-12-02T15:24:53.643901+00:00",
       "previous_explanation": null,
-      "attempts": 1,
-      "lease": {
-        "token": "7595b2b590c6d69cba902ad210a215c6b7d9a37f74da1efd",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-12-02T15:20:47.491424+00:00",
-        "expires_at": "2026-12-02T16:00:47.491424+00:00"
-      },
-      "send_intent": {
-        "token": "7595b2b590c6d69cba902ad210a215c6b7d9a37f74da1efd",
-        "at": "2026-12-02T15:22:09.555588+00:00"
-      }
+      "attempts": 0,
+      "previous_attempts": [
+        {
+          "revision": 1,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-12-02T15:20:47.491424+00:00",
+          "send_intent_at": "2026-12-02T15:22:09.555588+00:00",
+          "incident_reason": "worker_or_capture_failed",
+          "archived_at": "2026-12-02T15:24:53.643901+00:00"
+        }
+      ],
+      "incident_retries": 1
     },
     "trv2-cb6acde644754680027ec5b9": {
       "trend_id": "trv2-cb6acde644754680027ec5b9",
@@ -71159,9 +71162,9 @@
     "trv2-748194d08309b20629994a76",
     "trv2-c7c0a7eee015f6cbdb5a91b0",
     "trv2-cb6acde644754680027ec5b9",
-    "trv2-d9a80dee77e7838bf4220ccc",
     "trv2-42b3872ce1f778b706fe4967",
-    "trv2-73240e51f24e8a820925cc39"
+    "trv2-73240e51f24e8a820925cc39",
+    "trv2-d9a80dee77e7838bf4220ccc"
   ],
   "effects_enabled": false
 }
