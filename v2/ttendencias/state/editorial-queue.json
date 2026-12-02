@@ -6143,25 +6143,15 @@
     "trv2-70944ec3e819521716244293": {
       "trend_id": "trv2-70944ec3e819521716244293",
       "name": "Pedri",
-      "revision": 117,
-      "status": "in_progress",
-      "reason": "stale_reentry_48h",
+      "revision": 118,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "3b6a064edfe58243",
-      "requested_at": "2026-12-02T23:05:03.216872+00:00",
-      "updated_at": "2026-12-02T23:05:03.216872+00:00",
-      "attempts": 1,
-      "incident_retries": 0,
+      "requested_at": "2026-12-02T23:19:56.270215+00:00",
+      "updated_at": "2026-12-02T23:19:56.270215+00:00",
+      "attempts": 0,
+      "incident_retries": 1,
       "previous_attempts": [
-        {
-          "revision": 106,
-          "status": "in_progress",
-          "attempts": 1,
-          "chat_url": null,
-          "started_at": "2026-11-22T19:04:43.584282+00:00",
-          "send_intent_at": "2026-11-22T19:05:06.423460+00:00",
-          "incident_reason": "worker_or_capture_failed",
-          "archived_at": "2026-11-22T19:05:36.097445+00:00"
-        },
         {
           "revision": 107,
           "status": "in_progress",
@@ -6251,6 +6241,16 @@
           "sent_at": null,
           "reset_at": "2026-11-25T19:24:49.583Z",
           "reason": "explicit_RE_reset"
+        },
+        {
+          "revision": 117,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-12-02T23:18:21.791589+00:00",
+          "send_intent_at": null,
+          "incident_reason": "worker_or_capture_failed",
+          "archived_at": "2026-12-02T23:19:56.270215+00:00"
         }
       ],
       "previous_explanation": {
@@ -6258,12 +6258,6 @@
         "status": "captured_review",
         "completed_at": "2026-11-25T20:40:21.388728+00:00",
         "text": "Pedri\n\n25 de noviembre de 2026 · España · Deportes / Fútbol\n\nESTADO_CAUSA: CONFIRMADA\nESTADO_X: NO_NECESARIO\n\nExplicación principal para X\nWriting\n\nPedri cumple 24 años este miércoles y celebra su cumpleaños como titular del FC Barcelona ante el Sabah en la Champions League.\n\nHashtags complementarios: #Pedri #FCBarcelona #ChampionsLeague\n\nRemate opcional: Un cumpleaños de Champions.\n\nInvestigación y fuentes contrastadas\n\nFC Barcelona: su ficha oficial confirma que nació el 25 de noviembre de 2002. \nCanal Oficial FC Barcelona\n\nEl Nacional (25/11/2026): informa de su cumpleaños, las felicitaciones recibidas y su presencia en Bakú. \nElNacional.cat\n\nCadena SER (25/11/2026): confirma su titularidad frente al Sabah. \nCadena SER\n\nUEFA: confirma el encuentro correspondiente a la Champions League. \nUEFA.com\n\nURLs de las fuentes\n\nhttps://www.fcbarcelona.es/es/football/first-team/players/70486/pedri\n\nhttps://www.elnacional.cat/enblau/es/television/pedri-cumple-24-anos-dedicatoria-mas-romantica-alejandra-su-pareja-mi-persona-favorita_1731041_102.html\n\nhttps://cadenaser.com/nacional/2026/11/25/sabah-fk-fc-barcelona-en-directo-el-partido-de-la-jornada-5-de-la-champions-league-en-vivo-cadena-ser/\n\nhttps://www.uefa.com/uefachampionsleague/clubs/players/250143693--pedri/\n\nConclusión: el cumpleaños y la titularidad están acreditados mediante fuentes independientes y oficiales. Constituyen una explicación razonable de la tendencia, aunque su causalidad exacta en X no se ha verificado directamente.\n\nNo se ha publicado nada ni modificado GitHub."
-      },
-      "lease": {
-        "token": "4a60a9b4324f10f1f44ad1c9d43900b79a5dc5e3b9dac618",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-12-02T23:18:21.791589+00:00",
-        "expires_at": "2026-12-02T23:58:21.791589+00:00"
       }
     },
     "trv2-de5739c9dd6a3ee18ff24a3e": {
@@ -72744,7 +72738,6 @@
     "trv2-3927dfd97eb5f470ba472920",
     "trv2-3c9d83edae6d1f58c20bf31f",
     "trv2-6013f55d138dc3bc863de734",
-    "trv2-70944ec3e819521716244293",
     "trv2-73a6d197ee2d060a389a6f04",
     "trv2-8d692b54b521581c56423899",
     "trv2-96a2e601abbfd43974adf389",
@@ -72753,7 +72746,8 @@
     "trv2-b30dc618bdf28d5210eda303",
     "trv2-bada52f81061429219f97495",
     "trv2-c4899d2c13ac81824a93f317",
-    "trv2-e7185f4a59f1878b004a94c7"
+    "trv2-e7185f4a59f1878b004a94c7",
+    "trv2-70944ec3e819521716244293"
   ],
   "effects_enabled": false
 }
