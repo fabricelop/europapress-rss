@@ -76,7 +76,9 @@ def run_forever(*, poll_seconds=90, max_jobs=0, workers=2):
                 try:
                     queue, _ = editorial.queue_read(api, auth)
                     history = worker.read_history(auth)
-                    candidates = worker.ranked_candidates(queue, history)
+                    import delay_guard_v2
+                    blocked=delay_guard_v2.blocked_keys(delay_guard_v2.poll(auth))
+                    candidates = [r for r in worker.ranked_candidates(queue, history) if (r["trend_id"],r["revision"]) not in blocked]
                 except Exception as exc:
                     report("WAIT_TOP30", completed=completed,
                            active_workers=len(pool.active), reason=str(exc)[:150])

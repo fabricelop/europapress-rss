@@ -50,6 +50,24 @@ def plan_requested_reviews(queue, history, requests, *, now=None):
         existing = (updated.get("items") or {}).get(trend_id)
         if not existing or existing.get("revision", 0) > base:
             continue
+        if req.get("purpose") == "delay_refresh":
+            # The cloud poll has verified the exact stay; the local capture
+            # must still contain the active ID and the same base revision.
+            topic = next((t for t in (history.get("topics") or {}).values()
+                          if t.get("trend_id")==trend_id and t.get("active") is True),None)
+            if not topic or existing.get("revision")!=base or existing.get("status") in ("in_progress","capture_recovery"):
+                continue
+            try:
+                result, action = request_reexplanation(updated, history,trend_id=trend_id,
+                    base_revision=base,entered_top30_at=req["entered_top30_at"],requested_at=timestamp,
+                    mode="delay",hints=req.get("hints",""))
+            except (ValueError,KeyError):
+                ignored += 1
+                continue
+            if action=="ENQUEUED":
+                updated=result
+                applied.append(trend_id)
+            continue
         if req.get("purpose") == "incident_manual_retry":
             instructions = req.get("instructions", "")
             if (not isinstance(instructions, str) or len(instructions) > 1200 or
@@ -148,6 +166,11 @@ def plan_requested_reviews(queue, history, requests, *, now=None):
 def synchronize_requests(core, api, auth):
     """Commit all new RE items in one CAS write (one polling call per cycle)."""
     requests = fetch_requests()
+    import delay_guard_v2
+    delays = delay_guard_v2.poll(auth)
+    blocked = delay_guard_v2.blocked_keys(delays)
+    requests = [r for r in requests if (r.get("trend_id"),r.get("base_revision")) not in blocked]
+    requests += [{**r,"purpose":"delay_refresh"} for r in delays if r.get("state")=="DUE"]
     if not requests:
         return 0
     queue, sha = core.queue_read(api, auth)

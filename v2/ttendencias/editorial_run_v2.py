@@ -256,6 +256,10 @@ def legacy_prompt_for(item):
             "independientemente y no repitas acusaciones sin pruebas. "
             "PISTAS: «" + hints.strip() + "». "
         )
+    if item.get("review_mode")=="delay":
+        fresh += ("ACTUALIZACIÓN DELAY. Investiga desde cero y comprueba especialmente los hechos nuevos posteriores a la explicación anterior. "
+                  "Consulta fuentes primarias y prensa actual; verifica si terminó el partido, sorteo, decisión o evento. "
+                  "Incluye resultado oficial solo si confirmado; distingue hechos provisionales y definitivos. No inventes novedades. ")
     return (
         # Long prompts are collapsed by ChatGPT ("Mostrar más"). Put the
         # identity FIRST so the visible user turn can be verified without
@@ -379,6 +383,11 @@ def update_image_receipt(api, auth, trend_id, revision, expected_hash, image):
 
 
 def run_one(api, state, transcript, auth, item):
+    import delay_guard_v2
+    with delay_guard_v2.lease(auth,item["trend_id"],item["revision"],"text"):
+        return _run_one(api,state,transcript,auth,item)
+
+def _run_one(api, state, transcript, auth, item):
     job_started_monotonic = time.monotonic()
     trend_id, revision = item["trend_id"], item["revision"]
     journal = DIAG_DIR / ("run-" + trend_id + "-r" + str(revision) + ".json")

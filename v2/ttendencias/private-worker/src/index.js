@@ -1,3 +1,4 @@
+import {delayEnabled,trendDelayBlocks,trendDelayUser,trendDelayMachine,projectTrendDelays,reconcileTrendDelays} from "./trend-delay.js";
 // TTActualidad V2, private single-password frontend.
 // NO V1 changes. Signed sessions; V2 D1 stores red marks and 15-minute radar.
 import {captureRadar,loadRadar,mergeEditorialRadar,radarAgeMinutes} from "./radar.js";
@@ -431,6 +432,7 @@ async function reRequests(request,env) {
     if(!current||current.revision!==revision||
         !["explicada","pendiente","en_elaboracion","incidencia"].includes(current.status))
       return json({error:"trend_not_current"},409);
+    if(await trendDelayBlocks(env,trend_id,revision))return json({error:"trend_delayed"},409);
     if(mode==="x"&&current.re_in_progress===true)
       return json({error:"re_already_processing"},409);
     if(mode==="x"){
@@ -687,7 +689,7 @@ async function imageRead(request,env,trendId) {
     if(queue?.step!=="04_editorial_queue"||queue.effects_enabled!==false)
       return json({error:"editorial_not_isolated"},503);
     const row=queue.items?.[trendId];
-    const previous=RE_PROCESSING.has(row?.status)&&row?.previous_revision===revision&&
+    const previous=(RE_PROCESSING.has(row?.status)||(row?.reason==="delay_refresh"&&row?.capture?.image?.status!=="saved"))&&row?.previous_revision===revision&&
       row?.revision===revision+1&&RE_DISPLAYED.has(row?.previous_status);
     const cap=previous?(row.previous_capture||{}):(row?.capture||{});
     const img=cap.image||{};
@@ -775,6 +777,7 @@ export default {
     if(url.pathname==="/api/news-worker-controls")return newsWorkerControls(request,env,{json});
     // The PC watches only for explicit BOL requests. No hourly editorial cron.
     if(url.pathname==="/api/trend-bulletin-machine")return machineBulletin(request,env,{json});
+    if(url.pathname==="/api/trend-delay-machine")return trendDelayMachine(request,env,{json,authorized:ownerMachineAuthorized,ranking:()=>currentRanking(env)});
     if(url.pathname==="/api/radar-inv-machine"){
       return radarInvMachine(request,env,{json,authorized:ownerMachineAuthorized,readRadar:async id=>{await newsMasterTable(env.MARKS_DB);return currentRadarArticle(id);}});
     }
@@ -844,6 +847,7 @@ export default {
       if(request.method==="POST"&&response.ok)await clearEditorialOverridesCache(env.MARKS_DB);
       return response;
     }
+    if(url.pathname==="/api/trend-delay")return trendDelayUser(request,env,{json,sameOrigin,ranking:()=>currentRanking(env)});
     if(url.pathname==="/api/radar-inv")return radarInvUser(request,env,{json,sameOrigin,readRadar:async id=>{await newsMasterTable(env.MARKS_DB);return currentRadarArticle(id);}});
     if(url.pathname==="/api/news-master-action")return actOnMaster(request,env,{json,sameOrigin});
     if(url.pathname==="/api/news-master-publications")return newsMasterPublicationCount(env,{json});
@@ -923,6 +927,7 @@ export default {
         if(ctx?.waitUntil&&view.radar_source!=="cloudflare_cron_15m"){
           ctx.waitUntil(expireTrendMarksOnce(env.MARKS_DB,view).catch(error=>console.warn("TT_V2_R_MARK_EXPIRY_PENDING",String(error))));
         }
+        try{await projectTrendDelays(env,view);}catch{view.delay_enabled=false;view.delay_unavailable=true;}
         return json(view);
       }
       return result(body,200,{"Content-Type":"application/json; charset=utf-8"});

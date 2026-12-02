@@ -268,7 +268,15 @@ def build(history, queue):
             # Nunca proyectar texto/imagen de una revisión anterior.
             category, label = ("en_elaboracion", "En revisión · nueva explicación") if tech == "in_progress" else ("pendiente", "En revisión · reinicio editorial")
             image_available = False
+        delay_previous = None
+        if item.get("reason")=="delay_refresh" and previous.get("revision")==displayed_revision-1:
+            old_capture=item.get("previous_capture") or {}
+            old_image=old_capture.get("image") or {}
+            if not answer or not image_available:
+                delay_previous={"revision":previous["revision"],"explanation":previous.get("text") or "",
+                    "image_available":old_capture.get("revision")==previous["revision"] and old_image.get("revision")==previous["revision"] and old_image.get("status")=="saved"}
         result.append({
+            "delay_previous": delay_previous,
             "rank": rank,
             "name": topic["name"],
             "entered_top30_at": topic.get("entered_top30_at") or topic.get("first_seen_at") or "",

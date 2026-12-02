@@ -57,8 +57,10 @@ def report(state, **kwargs):
 def check(api, auth, *, directory=core.DIAG_DIR, now=None, active_keys=()):
     queue, _ = core.queue_read(api, auth)
     history = read_history(auth)
+    import delay_guard_v2
+    blocked=delay_guard_v2.blocked_keys(delay_guard_v2.poll(auth))
     return eligible_plan(queue, history, directory=directory, now=now,
-                         active_keys=active_keys)
+                         active_keys=set(active_keys)|blocked)
 
 
 def retry_web_projection(auth):
