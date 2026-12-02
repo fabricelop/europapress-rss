@@ -69990,13 +69990,13 @@
       "trend_id": "trv2-f42c06a75ac79aaf741d9e0e",
       "name": "Luffy",
       "revision": 2,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "615853e8f8ffa59c",
       "requested_at": "2026-12-02T17:18:50.520838+00:00",
       "updated_at": "2026-12-02T17:18:50.520838+00:00",
       "previous_explanation": null,
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -70009,7 +70009,13 @@
           "archived_at": "2026-12-02T17:18:50.520838+00:00"
         }
       ],
-      "incident_retries": 1
+      "incident_retries": 1,
+      "lease": {
+        "token": "81bb5074f4bec186ca8deef2bdfb7bbd4e2cb23f8d1f072d",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-12-02T17:29:32.809136+00:00",
+        "expires_at": "2026-12-02T18:09:32.809136+00:00"
+      }
     },
     "trv2-d4f18cb0f2f1f291e26ce3da": {
       "trend_id": "trv2-d4f18cb0f2f1f291e26ce3da",
