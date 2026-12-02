@@ -177,6 +177,50 @@ class HourlyContractTests(unittest.TestCase):
         changed_key = article(story_key="otro-identificador-para-el-mismo-hecho")
         self.assertEqual(self.parse([changed_key, new], existing=already)[0]["story_key"], new["story_key"])
 
+    def test_specific_same_fact_and_two_shared_sources_block_new_bol_identity(self):
+        fact = "El Consorcio del Ebro adjudica el contrato ferroviario de Zaragoza por 42 millones."
+        first = article(story_key="consorcio-ebro-contrato-zaragoza",
+                        title="El Consorcio del Ebro adjudica un contrato ferroviario en Zaragoza",
+                        new_fact=fact)
+        second = article(story_key="zaragoza-ferrocarril-contrato-alternativo",
+                         title="Zaragoza: contrato ferroviario del Consorcio del Ebro por 42 millones",
+                         new_fact=fact)
+        third = article(story_key="novedad-distinta-al-contrato",
+                        title="Un hospital abre la nueva unidad de cuidados intensivos",
+                        new_fact="El Hospital Regional abre veinte nuevas plazas de cuidados intensivos.")
+        old = self.parse([first])
+        self.assertEqual(len(old), 1)
+        self.assertEqual([x["story_key"] for x in self.parse([second, third], existing=old)],
+                         [third["story_key"]])
+        self.assertEqual([x["story_key"] for x in self.parse([first, second, third])],
+                         [first["story_key"], third["story_key"]])
+        # A concurrent write is covered again at the actual merge boundary.
+        separate = self.parse([second])
+        feed = merge_feed(empty_feed(), old)
+        self.assertEqual(merge_feed(feed, separate), feed)
+
+    def test_fact_guard_is_conservative(self):
+        from .trend_hourly_contract_v2 import same_bol_new_fact
+        fact = "El Consorcio del Ebro adjudica el contrato ferroviario de Zaragoza por 42 millones."
+        a = self.parse([article(title="El Consorcio del Ebro adjudica un contrato ferroviario en Zaragoza",
+                                new_fact=fact)])[0]
+        b = {**a, "title": "Zaragoza: contrato ferroviario del Consorcio del Ebro por 42 millones"}
+        self.assertTrue(same_bol_new_fact(a, b))
+        self.assertTrue(same_bol_new_fact(a, {**b, "source_evidence": [
+            {**x, "url": x["url"]+"?utm_source=feed"} for x in sources()]}))
+        for change in (
+                {"origin": "radar"},
+                {"verified_at": "2026-11-01T14:00:00Z"},
+                {"new_fact": fact.replace("42", "43")},
+                {"source_evidence": sources()[:1]},
+                {"source_evidence": [{**sources()[0], "url": sources()[0]["url"]+"?id=9"}, sources()[1]]},
+                {"title": "Una empresa presenta otro proyecto en Andalucía"},
+                {"title": "El Consorcio del Ebro rechaza el proyecto ferroviario en Zaragoza", "new_fact": "El proyecto fue rechazado."},
+                {"verified_at": None}):
+            self.assertFalse(same_bol_new_fact(a, {**b, **change}), change)
+        generic = "Se han confirmado nuevos datos sobre este acontecimiento reciente."
+        self.assertFalse(same_bol_new_fact({**a, "new_fact": generic}, {**b, "new_fact": generic}))
+
     def test_bol_prompt_distinguishes_existing_bol_from_radar(self):
         prompt = build_prompt(self.run_id, self.command, self.trends(),
                               [{"story_key": "previa", "title": "Anterior BOL"}],
