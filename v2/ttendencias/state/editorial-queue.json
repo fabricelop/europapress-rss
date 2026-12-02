@@ -60293,12 +60293,12 @@
       "trend_id": "trv2-3543ca169bb447aeeb127358",
       "name": "Pedro Sánchez",
       "revision": 3,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "8f57cf8a134c9fe6",
       "requested_at": "2026-12-02T08:23:11.183007+00:00",
       "updated_at": "2026-12-02T08:23:11.183007+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "review_mode": "standard",
       "incident_retries": 0,
       "previous_attempts": [
@@ -60311,7 +60311,13 @@
           "reset_at": "2026-12-02T08:23:11.183007+00:00",
           "reason": "explicit_RE_reset"
         }
-      ]
+      ],
+      "lease": {
+        "token": "71900e78b21a344049d79eca62cf75bd7d39e60bbdee900d",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-12-02T08:24:31.640952+00:00",
+        "expires_at": "2026-12-02T09:04:31.640952+00:00"
+      }
     },
     "trv2-e64b0cd65dbbfdf035937271": {
       "trend_id": "trv2-e64b0cd65dbbfdf035937271",
