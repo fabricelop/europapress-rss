@@ -72698,14 +72698,14 @@
     "trv2-f27d4ac2693bb3a470bdf3e6": {
       "trend_id": "trv2-f27d4ac2693bb3a470bdf3e6",
       "name": "San Sebastián",
-      "revision": 3,
-      "status": "in_progress",
+      "revision": 4,
+      "status": "pending",
       "reason": "retry_after_incident",
       "episode_token": "75016d0cdc01065e",
-      "requested_at": "2026-12-03T12:25:03.857366+00:00",
-      "updated_at": "2026-12-03T12:25:03.857366+00:00",
+      "requested_at": "2026-12-03T12:31:59.928067+00:00",
+      "updated_at": "2026-12-03T12:31:59.928067+00:00",
       "previous_explanation": null,
-      "attempts": 1,
+      "attempts": 0,
       "previous_attempts": [
         {
           "revision": 1,
@@ -72726,15 +72726,19 @@
           "send_intent_at": null,
           "incident_reason": "chat_not_ready",
           "archived_at": "2026-12-03T12:25:03.857366+00:00"
+        },
+        {
+          "revision": 3,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-12-03T12:29:33.653878+00:00",
+          "send_intent_at": null,
+          "incident_reason": "chat_not_ready",
+          "archived_at": "2026-12-03T12:31:59.928067+00:00"
         }
       ],
-      "incident_retries": 2,
-      "lease": {
-        "token": "cab0577d047f2cfa759b1cc85f5009aa75190fab6ed6a48f",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-12-03T12:29:33.653878+00:00",
-        "expires_at": "2026-12-03T13:09:33.653878+00:00"
-      }
+      "incident_retries": 3
     }
   },
   "pending_count": 1685,
@@ -74419,11 +74423,11 @@
     "trv2-a6932a914a276403716e4877",
     "trv2-e5a2291327571a761a52f7ff",
     "trv2-f624356e8319841058d3c76f",
-    "trv2-f27d4ac2693bb3a470bdf3e6",
     "trv2-374988bc8b9310805442fcdf",
     "trv2-72c7fd19b04dc8a474c37eca",
     "trv2-c46dedb15d97a783cafbc070",
-    "trv2-fbecd2e56e28d3cf36acf5e5"
+    "trv2-fbecd2e56e28d3cf36acf5e5",
+    "trv2-f27d4ac2693bb3a470bdf3e6"
   ],
   "effects_enabled": false
 }
