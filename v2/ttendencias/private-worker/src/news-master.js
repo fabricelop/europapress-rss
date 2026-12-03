@@ -1,3 +1,4 @@
+import {radarInvEnabled,attachRadarInv} from "./radar-inv.js";
 // The radar master remains independent and unchanged. A second, isolated
 // hourly feed may add researched trend-derived articles; no legacy jobs.
 import {evolutionEnabled,bolOrderProjection,readBolOrders,queueBolOrder} from "./bol-news-controls.js";
@@ -202,6 +203,12 @@ export function mergeHourly(master,hourly){
  return {...master,items:[...master.items,...additions].sort(newestArrivalFirst)};
 }
 
+export async function currentRadarArticle(id,fetcher=fetch){
+ const response=await fetcher(MASTER_URL+"?inv_verify="+Date.now(),{headers:{Accept:"application/json"},cf:{cacheTtl:0}});
+ if(!response.ok)throw Error("RADAR_ACTION_SOURCE_UNAVAILABLE");
+ const raw=await response.text();if(raw.length>8000000)throw Error("RADAR_ACTION_SOURCE_TOO_LARGE");
+ return validateMaster(JSON.parse(raw)).items.find(x=>x.id===id)||null;
+}
 export async function fetchCombined(fetcher=fetch){
  const master=await fetchMaster(fetcher);
  let additional=[];
@@ -340,7 +347,12 @@ export async function readNewsMaster(env,params=new URLSearchParams(),{fetcher=f
  const flags=await readNewsFlags(env.MARKS_DB);
  const enabled=evolutionEnabled(env);
  const orders=enabled?await readBolOrders(env.MARKS_DB):[];
- return projectMaster(master,flags,params,{orders,privateView,controlsEnabled:enabled});
+ const view=projectMaster(master,flags,params,{orders,privateView,controlsEnabled:enabled});
+ if(privateView&&radarInvEnabled(env)){
+  try{view.items=await attachRadarInv(env.MARKS_DB,view.items);view.radar_inv_enabled=true;}
+  catch{view.radar_inv_enabled=false;view.radar_inv_unavailable=true;}
+ }
+ return view;
 }
 
 export async function actOnMaster(request,env,{json,sameOrigin}){

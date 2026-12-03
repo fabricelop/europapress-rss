@@ -158,6 +158,17 @@ jobs:
                   if bindings[key].get("type")!="plain_text" or bindings[key].get("text") not in ("YES","NO"):
                       raise SystemExit("BOL_FLAG_NOT_VERIFIED")
                   expected[key]="plain_text"
+          # DELAY/INV must remain OFF on the first deployment; preserve later
+          # verified settings on routine deploys rather than enabling them here.
+          delay_flags={}
+          for key in ("TREND_DELAY_ENABLED","RADAR_INV_ENABLED"):
+              if key in bindings:
+                  if bindings[key].get("type")!="plain_text" or bindings[key].get("text") not in ("YES","NO"):
+                      raise SystemExit("DELAY_INV_FLAG_NOT_VERIFIED")
+                  expected[key]="plain_text"
+                  delay_flags[key]=bindings[key]["text"]
+              else:
+                  delay_flags[key]="NO"
           if {k:v.get("type") for k,v in bindings.items()}!=expected:
               raise SystemExit("CLOUDFLARE_BINDINGS_CHANGED_NO_DEPLOY")
           db=bindings["MARKS_DB"]
@@ -181,7 +192,7 @@ jobs:
               "ratelimits":[{"name":"LOGIN_LIMITER","namespace_id":namespace,
                  "simple":{"limit":cfg_limit["limit"],"period":cfg_limit["period"]}}],
               "vars":{"REELABORATION_ENABLED":bindings["REELABORATION_ENABLED"].get("text"),
-                      "SESSION_HOURS":bindings["SESSION_HOURS"].get("text"),**bol_flags},
+                      "SESSION_HOURS":bindings["SESSION_HOURS"].get("text"),**bol_flags,**delay_flags},
               "triggers":{"crons":crons}}
           if any(not isinstance(x,str) or len(x)>100 for x in config["vars"].values()):
               raise SystemExit("CLOUDFLARE_VARS_NOT_VERIFIED")
@@ -234,6 +245,8 @@ jobs:
                           raise SystemExit("NEWS_V2_PUBLIC_FEED_NOT_VERIFIED")
                       print("TT_V2_NEWS_PUBLIC_FEED_VERIFIED="+str(len(feed["items"])))
                       print("TT_V2_NEWS_PRIVATE_ROUTE_PROTECTED=YES")
+                      if health.get("delay_inv_build")!="20261203-1":raise SystemExit("DELAY_INV_BUILD_NOT_VERIFIED")
+                      print("TT_V2_DELAY_INV_BUILD_VERIFIED=YES")
                       print("TT_V2_PRIVATE_RE_X_LIVE=YES")
                       break
               except Exception as exc:

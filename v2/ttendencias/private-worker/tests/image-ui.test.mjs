@@ -24,7 +24,7 @@ test("collapsed card shows image indicator only when exact revision is bound",()
  assert.match(src,/item\.image_available===true/);
  assert.match(src,/Number\.isSafeInteger\(item\.revision\)/);
  assert.match(src,/if\(!reset&&\(imageReady\(item\)\|\|item\.image_suppressed===true\)\)\{\s*const photo=el\("span","image-ready-icon"/);
- assert.match(src,/if\(!reset\|\|item\.status!==\"explicada\"\)makePublishButtons\(card,item\)/);
+ assert.match(src,/if\(!delayed&&\(!reset\|\|item\.status!==\"explicada\"\)\)makePublishButtons\(card,item\)/);
  assert.match(src,/if\(!reset\)attachGeneratedImage\(card,item\)/);
 });
 

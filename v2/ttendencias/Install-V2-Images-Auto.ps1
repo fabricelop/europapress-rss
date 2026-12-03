@@ -47,6 +47,7 @@ $files = @(
     'parallel_dispatch_v2.py',
     'test_parallel_dispatch_v2.py',
     'auto_editorial_policy_v2.py',
+    'delay_guard_v2.py',
     'image_intake_v2.py',
     'image_job_v2.py',
     'image_same_chat_v2.py',

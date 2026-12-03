@@ -1,3 +1,4 @@
+import {delayEnabled,trendDelayBlocks,trendDelayUser,trendDelayMachine,projectTrendDelays,reconcileTrendDelays} from "./trend-delay.js";
 // TTActualidad V2, private single-password frontend.
 // NO V1 changes. Signed sessions; V2 D1 stores red marks and 15-minute radar.
 import {captureRadar,loadRadar,mergeEditorialRadar,radarAgeMinutes} from "./radar.js";
@@ -7,7 +8,9 @@ import {newsControls,newsView,newsAction,newsPublicationCount,newsManualImage,ne
 import {readImageIncident} from "./image-incidents.js";
 import {publicTrendImageRetries,trendImageRetry} from "./trend-image-retry.js";
 import {clearlySameTrendTopic} from "./trend-topic-links.js";
-import {userBulletin,machineBulletin} from "./trend-manual-bulletin.js";
+import {userBulletin,machineBulletin,ownerMachineAuthorized} from "./trend-manual-bulletin.js";
+import {radarInvUser,radarInvMachine} from "./radar-inv.js";
+import {currentRadarArticle,newsMasterTable} from "./news-master.js";
 import {ensureReadBudgetIndexes,readRecentReRequests} from "./d1-read-indexes.js";
 // Private application and API assets require a session; only fixed public branding files are exempt.
 const COOKIE = "__Host-ttv2";
@@ -264,7 +267,7 @@ async function imageVisibility(request,env) {
     return json({ok:true,trend_id,revision,scope,hidden:scope==="both"?hidden:undefined,visible:scope==="public"?visible:undefined});
   }catch{return json({error:"image_visibility_unavailable"},503);}
 }
-async function currentRanking(env) {
+async function currentRanking(env,{requireFresh=false}={}) {
   const upstream=await fetch(SOURCE+"web-top30.json",{headers:{"Accept":"application/json"},cf:{cacheTtl:15,cacheEverything:true}});
   if(!upstream.ok) throw Error("RANKING_UNAVAILABLE");
   const data=await upstream.json();
@@ -273,7 +276,9 @@ async function currentRanking(env) {
   // Editorial explanations still come from the separate, read-only GitHub V2 ledger.
   let live=null;
   try{live=await loadRadar(env?.MARKS_DB);}catch(error){console.warn("TT_V2_RADAR_READ_FALLBACK",String(error));}
-  return (await mergeEditorialRadar(data,live)).items;
+  const view=await mergeEditorialRadar(data,live);
+  if(requireFresh){const captured=Date.parse(view.captured_at||view.observed_at||'');if(!Number.isFinite(captured)||Date.now()-captured>25*60000||captured>Date.now()+60000||view.items.length!==30)throw Error('RANKING_STALE');}
+  return view.items;
 }
 // Marks are valid only for the current Top30 stay. The stored timestamp is
 // the time of the owner's R/PU (legacy rows stored the entry timestamp).
@@ -429,6 +434,7 @@ async function reRequests(request,env) {
     if(!current||current.revision!==revision||
         !["explicada","pendiente","en_elaboracion","incidencia"].includes(current.status))
       return json({error:"trend_not_current"},409);
+    if(await trendDelayBlocks(env,trend_id,revision))return json({error:"trend_delayed"},409);
     if(mode==="x"&&current.re_in_progress===true)
       return json({error:"re_already_processing"},409);
     if(mode==="x"){
@@ -685,7 +691,7 @@ async function imageRead(request,env,trendId) {
     if(queue?.step!=="04_editorial_queue"||queue.effects_enabled!==false)
       return json({error:"editorial_not_isolated"},503);
     const row=queue.items?.[trendId];
-    const previous=RE_PROCESSING.has(row?.status)&&row?.previous_revision===revision&&
+    const previous=(RE_PROCESSING.has(row?.status)||(row?.reason==="delay_refresh"&&row?.capture?.image?.status!=="saved"))&&row?.previous_revision===revision&&
       row?.revision===revision+1&&RE_DISPLAYED.has(row?.previous_status);
     const cap=previous?(row.previous_capture||{}):(row?.capture||{});
     const img=cap.image||{};
@@ -755,7 +761,7 @@ export default {
   },
   async fetch(request,env,ctx) {
     const url = new URL(request.url);
-    if (url.pathname === "/health") return json({ok:true,service:"ttactualidad-v2-private",configured:configured(env),image_storage:"github",image_flow:"same-chat",build:"v2-re-x-20261115",news_view:"v2-news-inbox-20261116",news_layout:"compact-ready-20261116",news_radar_interval_minutes:15,image_incidents:"v2-image-incidents-20261116",news_actions:"news-workflow-20261116"});
+    if (url.pathname === "/health") return json({ok:true,service:"ttactualidad-v2-private",configured:configured(env),image_storage:"github",image_flow:"same-chat",build:"v2-re-x-20261115",delay_inv_build:"20261203-1",trend_delay_enabled:delayEnabled(env),radar_inv_enabled:env.RADAR_INV_ENABLED==="YES",news_view:"v2-news-inbox-20261116",news_layout:"compact-ready-20261116",news_radar_interval_minutes:15,image_incidents:"v2-image-incidents-20261116",news_actions:"news-workflow-20261116"});
     // El sistema puede solicitar iconos sin cookie al crear el acceso directo en iOS.
     // Solo estos nombres fijos son públicos; nunca se sirven otros recursos sin sesión.
     if (PUBLIC_BRAND_ASSETS.has(url.pathname)) {
@@ -773,6 +779,10 @@ export default {
     if(url.pathname==="/api/news-worker-controls")return newsWorkerControls(request,env,{json});
     // The PC watches only for explicit BOL requests. No hourly editorial cron.
     if(url.pathname==="/api/trend-bulletin-machine")return machineBulletin(request,env,{json});
+    if(url.pathname==="/api/trend-delay-machine")return trendDelayMachine(request,env,{json,authorized:ownerMachineAuthorized,ranking:()=>currentRanking(env,{requireFresh:true})});
+    if(url.pathname==="/api/radar-inv-machine"){
+      return radarInvMachine(request,env,{json,authorized:ownerMachineAuthorized,readRadar:async id=>{await newsMasterTable(env.MARKS_DB);return currentRadarArticle(id);}});
+    }
     if(url.pathname==="/api/public-news-controls"){
       if(request.method!=="GET")return json({error:"method_not_allowed"},405);
       try{return json({schema_version:1,project:"ttittulares-v2",actions:[]});}catch{return json({error:"news_controls_unavailable"},503);}
@@ -839,6 +849,8 @@ export default {
       if(request.method==="POST"&&response.ok)await clearEditorialOverridesCache(env.MARKS_DB);
       return response;
     }
+    if(url.pathname==="/api/trend-delay")return trendDelayUser(request,env,{json,sameOrigin,ranking:()=>currentRanking(env,{requireFresh:true})});
+    if(url.pathname==="/api/radar-inv")return radarInvUser(request,env,{json,sameOrigin,readRadar:async id=>{await newsMasterTable(env.MARKS_DB);return currentRadarArticle(id);}});
     if(url.pathname==="/api/news-master-action")return actOnMaster(request,env,{json,sameOrigin});
     if(url.pathname==="/api/news-master-publications")return newsMasterPublicationCount(env,{json});
     if(url.pathname.startsWith("/api/news-master-image/"))return readBolImage(request);
@@ -917,6 +929,7 @@ export default {
         if(ctx?.waitUntil&&view.radar_source!=="cloudflare_cron_15m"){
           ctx.waitUntil(expireTrendMarksOnce(env.MARKS_DB,view).catch(error=>console.warn("TT_V2_R_MARK_EXPIRY_PENDING",String(error))));
         }
+        try{await projectTrendDelays(env,view);}catch{view.delay_enabled=false;view.delay_unavailable=true;}
         return json(view);
       }
       return result(body,200,{"Content-Type":"application/json; charset=utf-8"});

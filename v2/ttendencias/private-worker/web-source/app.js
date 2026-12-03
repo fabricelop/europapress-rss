@@ -469,6 +469,7 @@ async function toggleRedMark(item,card,button){
   if(!res.ok)throw Error("HTTP "+res.status);
   const saved=await res.json();
   if(next)redMarks[item.trend_id]=saved.marked_at||markStamp(item);else delete redMarks[item.trend_id];
+  if(next&&item.delay){await refresh();return;}
   // Another tab/device can change the same R; reload server truth on refresh.
   card.classList.toggle("marked-red",next);
   button.setAttribute("aria-pressed",String(next));
@@ -1080,10 +1081,49 @@ function makePublishButtons(card,item){
  }
  card.append(actions);
 }
+function addDelayControls(card,item){
+ if(state.delayEnabled!==true||isMarked(item)||item.status==="desestimada")return;
+ const delay=item.delay;
+ const group=el("div","news-action-group news-action-editing");
+ group.append(el("span","news-action-caption","Actualización diferida"));
+ const submit=async(action,until)=>{
+  const response=await fetch("/api/trend-delay",{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json","x-ttv2-action":"1"},body:JSON.stringify({trend_id:item.trend_id,revision:item.revision,entered_top30_at:markStamp(item),action,request_id:delay?.request_id,until})});
+  const result=await response.json();
+  if(!response.ok||result.trend_id!==item.trend_id||result.base_revision!==item.revision||result.state!==({set:"WAITING",cancel:"CANCELLED",finish:"DUE"})[action])throw Error("No se pudo confirmar DELAY: "+(result.error||response.status));
+  await refresh();
+ };
+ if(delay?.state==="DUE"){group.append(el("span","review-state","DELAY finalizado · nueva investigación pendiente"));card.append(group);return;}
+ const schedule=el("button","publish-action",delay?"Cambiar hora":"DELAY");schedule.type="button";
+ schedule.disabled=item.status==="en_elaboracion"||item.re_in_progress===true||item.image_in_progress===true;
+ schedule.addEventListener("click",()=>{
+  const dialog=el("dialog","publish-dialog"),heading=el("h3","","DELAY · "+item.name);
+  const label=el("label","","Actualizar a las (hora local del dispositivo)");
+  const input=el("input");input.type="datetime-local";input.required=true;
+  const initial=new Date(delay?.until||Date.now()+3600000);
+  input.value=new Date(initial.getTime()-initial.getTimezoneOffset()*60000).toISOString().slice(0,16);
+  label.append(input);
+  const message=el("p","review-state","Conserva la explicación y la imagen. Se investigarán de nuevo las novedades a la hora indicada.");
+  const cancel=el("button","publish-action","Cerrar"),save=el("button","publish-action","Guardar DELAY");
+  cancel.type=save.type="button";cancel.addEventListener("click",()=>dialog.close());
+  save.addEventListener("click",async()=>{const t=new Date(input.value);if(!Number.isFinite(t.getTime())||t.getTime()<=Date.now()){message.textContent="Indica una fecha y hora futuras.";return;}save.disabled=true;try{await submit("set",t.toISOString());dialog.close();}catch(e){message.textContent=e.message;save.disabled=false;}});
+  dialog.append(heading,label,message,cancel,save);dialog.addEventListener("close",()=>dialog.remove(),{once:true});document.body.append(dialog);dialog.showModal();
+ });
+ group.append(schedule);
+ if(delay?.state==="WAITING"){
+  group.append(el("span","review-state","DELAY hasta "+spanishStamp(delay.until)));
+  for(const [action,label] of [["cancel","Cancelar DELAY"],["finish","Finalizar DELAY"]]){
+   const b=el("button","publish-action",label);b.type="button";
+   b.addEventListener("click",async()=>{b.disabled=true;try{await submit(action);}catch(e){publishNotice(e.message);b.disabled=false;}});group.append(b);
+  }
+ }
+ card.append(group);
+}
 function render(){
  const root=$("results");root.replaceChildren();
  for(const item of state.items){
-  const reset=reResetPending(item);
+  const delayed=["WAITING","DUE"].includes(item.delay?.state);
+  const prior=item.delay_previous;
+  const reset=!delayed&&reResetPending(item)&&!prior;
   const imagePending=!reset&&!imageReady(item)&&imageRetryRequested(item);
   const card=el("details","trend");
   card.dataset.trendId=item.trend_id;
@@ -1107,6 +1147,8 @@ function render(){
    warning.title=failure.guidance||"Incidencia editorial";
    title.append(warning);
   }
+  if(delayed)title.append(el("span","review-state",item.delay.state==="WAITING"?"DELAY hasta "+spanishStamp(item.delay.until):"DELAY · actualizando"));
+  else if(prior&&item.status!=="explicada")title.append(el("span","review-state","Actualizando · explicación anterior conservada"));
   if(reset){
    const note=el("span","review-state",item.automatic_reexplanation?"Reelaboración automática · explicación anterior de más de 48 horas":item.re_in_progress?"En revisión · nueva explicación en preparación":"REI-T solicitada · reinicio pendiente");
    note.setAttribute("role","status");
@@ -1180,6 +1222,15 @@ function render(){
   }
   const body=el("div","explanation",reset?(item.status==="explicada"?"Revisión editorial solicitada. Se preparará una nueva explicación e imagen.":item.status==="en_elaboracion"?"REI-T solicitada. El chat actual continúa; el próximo usará la nueva solicitud.":"REI-T solicitada. La nueva investigación está pendiente."):item.status==="explicada"?explanationText(item.explanation,item):({en_elaboracion:"En elaboración.",incidencia:"Incidencia en la elaboración.",desestimada:"Desestimada."})[item.status]||"Explicación pendiente.");
   card.append(body);
+  if(prior&&item.status!=="explicada"&&prior.explanation){
+   card.append(el("p","review-state","Explicación anterior (hasta confirmar la actualización)"));
+   card.append(el("div","explanation",explanationText(prior.explanation,{...item,revision:prior.revision})));
+  }
+  if(prior?.image_available&&!imageReady(item)){
+   const old=el("img","trend-generated-image");old.src="/api/image/"+encodeURIComponent(item.trend_id)+"?revision="+prior.revision;
+   old.alt="Imagen anterior · revisión "+prior.revision;old.loading="lazy";old.onerror=()=>old.remove();
+   card.append(el("p","review-state","Imagen de la revisión anterior"),old);
+  }
   if(failure&&typeof failure.guidance==="string"){
    const diagnostic=el("p","editorial-failure-detail",failure.guidance);
    diagnostic.setAttribute("role","status");
@@ -1188,8 +1239,9 @@ function render(){
   if(!reset){const hint=imageRetryHint(item);if(hint)card.append(hint);}
   if(!reset&&!imagePending&&!imageReady(item)&&item.image_suppressed!==true&&item.image_in_progress!==true)
    TTImageIncidents.attach({card,head:imageRow,project:"ttendencias-v2",id:item.trend_id,revision:item.revision,available:item.image_incident_available===true});
-  if(!reset||item.status!=="explicada")makePublishButtons(card,item);
+  if(!delayed&&(!reset||item.status!=="explicada"))makePublishButtons(card,item);
   if(!reset)attachGeneratedImage(card,item);
+  addDelayControls(card,item);
   root.append(card);
  }
  updateTopicIcons();
@@ -1251,6 +1303,7 @@ async function refresh(){
   const previousItems=state.items;
   const incomingItems=data.items.slice().sort((a,b)=>a.rank-b.rank);
   state.captured=data.captured_at;
+  state.delayEnabled=data.delay_enabled===true;
   state.rankingUnchanged=data.ranking_unchanged===true;
   state.rankingChangeAt=typeof data.ranking_change_at==="string"?data.ranking_change_at:null;
   await loadSharedMarks();

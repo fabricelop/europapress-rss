@@ -582,6 +582,11 @@ def submit_image_prompt(page, composer, prompt, command_id, *, before_click=None
 
 
 def run_one(row, attempt, *, api, auth, manual_request=None):
+    import delay_guard_v2
+    with delay_guard_v2.lease(auth,row["trend_id"],row["revision"],"image"):
+        return _run_one(row,attempt,api=api,auth=auth,manual_request=manual_request)
+
+def _run_one(row, attempt, *, api, auth, manual_request=None):
     """Isolated lifecycle, safe even while editorial Chrome is running."""
     tid, rev = row["trend_id"], row["revision"]
     # The job is immutable for this attempt. Its destination chat URL will be

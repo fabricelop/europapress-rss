@@ -17,9 +17,9 @@ def request_reexplanation(queue, history, *, trend_id, base_revision, entered_to
     RE-X preserves the existing in-flight chat and stages search hints. A stale
     worker is fenced by the new revision and can no longer persist into it.
     """
-    if mode not in {"standard", "x"}:
+    if mode not in {"standard", "x", "delay"}:
         raise ValueError("Modalidad RE incorrecta")
-    if mode == "x":
+    if mode in {"x","delay"}:
         if not isinstance(hints, str) or not 10 <= len(hints.strip()) <= 1200:
             raise ValueError("RE-X necesita pistas de 10 a 1200 caracteres")
         hints = hints.strip()
@@ -79,6 +79,8 @@ def request_reexplanation(queue, history, *, trend_id, base_revision, entered_to
     allowed = DISPLAYED | NOT_STARTED
     if mode == "standard":
         allowed |= IN_FLIGHT | {"cancelled"}
+    elif mode == "delay":
+        allowed |= {"cancelled"}
     elif allow_cancelled_incident:
         allowed |= {"cancelled"}
     if old.get("status") not in allowed:
@@ -106,6 +108,10 @@ def request_reexplanation(queue, history, *, trend_id, base_revision, entered_to
         item.pop(key, None)
     if previous_editorial:
         item["previous_explanation"] = deepcopy(previous_editorial)
+    if mode=="delay" and previous_editorial and old.get("status") in DISPLAYED:
+        item["previous_revision"]=base_revision
+        item["previous_status"]=old["status"]
+        item["previous_capture"]=deepcopy(capture)
     if mode == "standard":
         # A deliberate RESET is allowed to duplicate an earlier chat, but
         # never destroys the evidence needed to trace what was superseded.
@@ -123,9 +129,9 @@ def request_reexplanation(queue, history, *, trend_id, base_revision, entered_to
         item["previous_attempts"] = attempts[-10:]
     item["revision"] = base_revision + 1
     item["status"] = "review_pending"
-    item["reason"] = "user_reset" if mode == "standard" else "user_reexplanation"
+    item["reason"] = "delay_refresh" if mode=="delay" else "user_reset" if mode == "standard" else "user_reexplanation"
     item["review_mode"] = mode
-    if mode == "x":
+    if mode in {"x","delay"}:
         item["review_hints"] = hints
     else:
         item.pop("review_hints", None)

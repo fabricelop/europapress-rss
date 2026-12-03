@@ -46,6 +46,7 @@ $files = @(
     'test_editorial_daemon_pilot_v2.py',
     'test_listas_v2.py',
     'auto_editorial_policy_v2.py',
+    'delay_guard_v2.py',
     're_request_v2.py',
     'sync_private_re_v2.py',
     'test_sync_private_re_v2.py',

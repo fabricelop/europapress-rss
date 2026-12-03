@@ -118,6 +118,18 @@ if($job.state -eq 'RUNNING' -and $job.started_at){
  }
  return
 }
+# Only explicit INV requests, or retrying a stored receipt. Reuse this tick
+# and the existing BOL process lock; do not activate legacy News daemons.
+$invReceipt=Join-Path $root 'radar-inv-receipt.json'
+if($job.radar_inv_pending -eq $true -or (Test-Path -LiteralPath $invReceipt)){
+ $python=(Get-Command py.exe -ErrorAction Stop).Source
+ Push-Location -LiteralPath $code
+ try{
+  & $python -3 -m v2.ttittulares.radar_inv_runner_v2 --root $root
+  if($LASTEXITCODE -ne 0){throw 'RADAR_INV_RUNNER_FAILED'}
+ }finally{Pop-Location}
+ return
+}
 if($job.state -ne 'QUEUED' -or -not $job.request_id -or -not $job.selected){return}
 if(-not (Test-Path -LiteralPath (Join-Path $code 'v2\ttittulares\trend_hourly_runner_v2.py'))){throw 'BOL_RUNNER_NOT_INSTALLED'}
 # One atomic claim per user's click. Other tabs or pollers cannot relaunch it.
