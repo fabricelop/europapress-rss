@@ -90,6 +90,7 @@ jobs:
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      TT_DELAY_INV_ACTIVATE: ${{ github.event_name == 'push' && github.event.head_commit.message == 'Activate verified DELAY and Radar INV V2 (coordinated 2026-12-03)' && 'YES' || 'NO' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -158,8 +159,10 @@ jobs:
                   if bindings[key].get("type")!="plain_text" or bindings[key].get("text") not in ("YES","NO"):
                       raise SystemExit("BOL_FLAG_NOT_VERIFIED")
                   expected[key]="plain_text"
-          # DELAY/INV must remain OFF on the first deployment; preserve later
-          # verified settings on routine deploys rather than enabling them here.
+          # Coordinated owner-authorized activation: Windows installation and
+          # local interlock verified; active jobs drained on 2026-12-03.
+          # Explicit activation is scoped to this push, future deploys preserve
+          # remote flags (including an emergency disable).
           delay_flags={}
           for key in ("TREND_DELAY_ENABLED","RADAR_INV_ENABLED"):
               if key in bindings:
@@ -171,6 +174,8 @@ jobs:
                   delay_flags[key]="NO"
           if {k:v.get("type") for k,v in bindings.items()}!=expected:
               raise SystemExit("CLOUDFLARE_BINDINGS_CHANGED_NO_DEPLOY")
+          if os.environ.get("TT_DELAY_INV_ACTIVATE")=="YES":
+              delay_flags={key:"YES" for key in delay_flags}
           db=bindings["MARKS_DB"]
           dbid=db.get("id") or db.get("database_id")
           if not isinstance(dbid,str) or not re.fullmatch("[a-f0-9-]{36}",dbid):
@@ -219,6 +224,10 @@ jobs:
           for key in ("BOL_EVOLUTION_ENABLED","BOL_NEWS_CONTROLS_ENABLED","BOL_AUTO_ENABLED"):
               if bindings.get(key,{}).get("type")!="plain_text" or bindings[key].get("text")!="YES": raise SystemExit("BOL_FLAG_NOT_ACTIVE: "+key)
           print("TT_BOL_SERVER_FLAGS_VERIFIED=YES")
+          if os.environ.get("TT_DELAY_INV_ACTIVATE")=="YES":
+              for key in ("TREND_DELAY_ENABLED","RADAR_INV_ENABLED"):
+                  if bindings.get(key,{}).get("type")!="plain_text" or bindings[key].get("text")!="YES": raise SystemExit("DELAY_INV_FLAG_NOT_ACTIVE: "+key)
+              print("TT_V2_DELAY_INV_FLAGS_VERIFIED=YES")
           PY
       - name: Verificar version y rutas del Worker publicado
         run: |
@@ -246,6 +255,8 @@ jobs:
                       print("TT_V2_NEWS_PUBLIC_FEED_VERIFIED="+str(len(feed["items"])))
                       print("TT_V2_NEWS_PRIVATE_ROUTE_PROTECTED=YES")
                       if health.get("delay_inv_build")!="20261203-1":raise SystemExit("DELAY_INV_BUILD_NOT_VERIFIED")
+                      import os
+                      if os.environ.get("TT_DELAY_INV_ACTIVATE")=="YES" and (health.get("trend_delay_enabled") is not True or health.get("radar_inv_enabled") is not True):raise SystemExit("DELAY_INV_HEALTH_NOT_ACTIVE")
                       print("TT_V2_DELAY_INV_BUILD_VERIFIED=YES")
                       print("TT_V2_PRIVATE_RE_X_LIVE=YES")
                       break
