@@ -72519,13 +72519,13 @@
       "trend_id": "trv2-374988bc8b9310805442fcdf",
       "name": "#SorteoXC3Switch2",
       "revision": 6,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "9e960a125aa744e4",
       "requested_at": "2026-12-03T12:42:33.164777+00:00",
       "updated_at": "2026-12-03T12:42:33.164777+00:00",
       "previous_explanation": null,
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -72578,7 +72578,13 @@
           "archived_at": "2026-12-03T12:42:33.164777+00:00"
         }
       ],
-      "incident_retries": 5
+      "incident_retries": 5,
+      "lease": {
+        "token": "05dac33b735e6d745692bff3bec6886ec378ef93694e42da",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-12-03T12:51:09.133638+00:00",
+        "expires_at": "2026-12-03T13:31:09.133638+00:00"
+      }
     },
     "trv2-72c7fd19b04dc8a474c37eca": {
       "trend_id": "trv2-72c7fd19b04dc8a474c37eca",
