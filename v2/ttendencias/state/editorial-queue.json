@@ -72554,13 +72554,13 @@
       "trend_id": "trv2-72c7fd19b04dc8a474c37eca",
       "name": "#Mañaneros3D",
       "revision": 3,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "6fd493d7726014e8",
       "requested_at": "2026-12-03T12:19:15.598878+00:00",
       "updated_at": "2026-12-03T12:19:15.598878+00:00",
       "previous_explanation": null,
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -72583,7 +72583,13 @@
           "archived_at": "2026-12-03T12:19:15.598878+00:00"
         }
       ],
-      "incident_retries": 2
+      "incident_retries": 2,
+      "lease": {
+        "token": "47a7b6fb11c6d6dbf132356c1b84bd8a53ecfe30173c4593",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-12-03T12:24:23.728649+00:00",
+        "expires_at": "2026-12-03T13:04:23.728649+00:00"
+      }
     },
     "trv2-c46dedb15d97a783cafbc070": {
       "trend_id": "trv2-c46dedb15d97a783cafbc070",
