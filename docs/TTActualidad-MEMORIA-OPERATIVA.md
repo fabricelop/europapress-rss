@@ -25,6 +25,15 @@ Incorporar en **cada noticia BOL y RADAR de V3** un control **Mostrar imagen**, 
 - Aplicar el mismo criterio a la imagen IA individual y, cuando proceda, a las fotografías relacionadas que BOL ya permite seleccionar. La visibilidad de una noticia nunca debe modificar el check o la imagen de su tendencia asociada, ni la de otra noticia.
 - El cambio tiene que reflejarse también en el suministro público que consume V1, no solo en el Site privado. No exponer claves de servicio, tickets, originales privados ni datos editoriales no autorizados.
 
+### Validación en iPhone de V3 v54.1 / Site 78 (03/12/2026, 17:05 Madrid)
+
+- Confirmado por el editor y su captura: la imagen RADAR de Lamine Yamal, revisión 2, aparece directamente en la ficha cerrada sin pulsar «Leer noticia completa». El editor confirma además que el check «Mostrar imagen» de noticias mantiene su estado. No extrapolar esta prueba a todas las noticias BOL ni a V1.
+- Backend de visibilidad de noticias ya desplegado: migración `ttv3_news_image_public_visibility`, RPC `public.ttv3_news_image_visibility`, Edge Function `ttactualidad-v3-news-image-visibility`. Pruebas SQL ON/OFF BOL y RADAR revertidas tras verificar. La autorización se vincula a la revisión y al original exacto; una regeneración requiere autorización nueva. El check no oculta la imagen privada de V3.
+- **Pendiente para el siguiente cambio conjunto (no urgente):** las horas RADAR y BOL no se muestran en iPhone junto a «81 de 81 noticias visibles · 81 vigentes», pese a que Work comunicó la implementación. Ya existe la Edge Function autenticada `ttactualidad-v3-news-execution-status`, POST `{"op":"status"}`, con `result.radar.last_success.finished_at` y `result.bol.last_success.finished_at`. Comprobar respuesta real, adaptación móvil, renderizado y gestión de errores; mostrar hora Madrid, fecha si no es hoy y avisos diferenciados de fallo/retraso. No usar la hora de refresco. No recrear el backend por defecto.
+- **Pendiente para el siguiente cambio conjunto:** en tendencias V3 el editor informa que no puede ni seleccionar el check «Mostrar imagen». Investigar por qué está deshabilitado o no responde, contrastar identidad/revisión y disponibilidad de la imagen, permisos, estado del control y persistencia real. Para tendencias con imagen válida debe permitir marcar/desmarcar y conservar la decisión tras recarga. No cambiar el check de noticias que funciona ni el circuito de generación, recuperación y almacenamiento. No se ha establecido todavía la causa.
+- BOL automático: se detectó una ejecución incompleta que acababa tras comprobaciones previas sin reservar ni investigar. Se intentó corregir el prompt para iniciar reserva atómica y recuperar la selección congelada en bloques; comprobar la definición activa y una nueva ejecución con recibo PERSISTED antes de certificar la recuperación.
+- No realizar un despliegue exclusivo por estas dos incidencias de interfaz: agrupar las correcciones en el próximo cambio que autorice el editor. V1 aún no cambia de fuente.
+
 ### Plan de transición V1 ← V3
 
 1. Confirmar generación, recepción y visualización real de una imagen BOL y una RADAR; comprobar que tendencias sigue funcionando.
@@ -35,7 +44,7 @@ Incorporar en **cada noticia BOL y RADAR de V3** un control **Mostrar imagen**, 
 
 **Reparto de trabajo confirmado por el editor:** chat normal para V2 y la parte Supabase de V3; Work únicamente para las modificaciones del Site que no pueden hacerse en chat normal. No utilizar Work para la generación de imágenes en funcionamiento normal.
 
-**Estado de esta anotación:** transición de V1 y control Mostrar imagen de noticias V3 pendientes de implementación y validación. Esta actualización es documental; no cambia ninguna fuente, aplicación, base de datos o automatización de producción.
+**Estado actualizado:** backend y Site del control Mostrar imagen de noticias desplegados; imagen RADAR en ficha cerrada y persistencia del check confirmadas por el editor en iPhone. Horas RADAR/BOL y check de tendencias pendientes para el próximo cambio conjunto. Transición de V1 todavía pendiente. Esta anotación documental no cambia ninguna aplicación, fuente, base de datos o automatización.
 
 ## 1. Objetivo y reglas del sistema
 
