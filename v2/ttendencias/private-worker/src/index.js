@@ -761,7 +761,7 @@ export default {
   },
   async fetch(request,env,ctx) {
     const url = new URL(request.url);
-    if (url.pathname === "/health") return json({ok:true,service:"ttactualidad-v2-private",configured:configured(env),image_storage:"github",image_flow:"same-chat",build:"v2-re-x-20261115",news_view:"v2-news-inbox-20261116",news_layout:"compact-ready-20261116",news_radar_interval_minutes:15,image_incidents:"v2-image-incidents-20261116",news_actions:"news-workflow-20261116"});
+    if (url.pathname === "/health") return json({ok:true,service:"ttactualidad-v2-private",configured:configured(env),image_storage:"github",image_flow:"same-chat",build:"v2-re-x-20261115",delay_inv_build:"20261203-1",trend_delay_enabled:delayEnabled(env),radar_inv_enabled:env.RADAR_INV_ENABLED==="YES",news_view:"v2-news-inbox-20261116",news_layout:"compact-ready-20261116",news_radar_interval_minutes:15,image_incidents:"v2-image-incidents-20261116",news_actions:"news-workflow-20261116"});
     // El sistema puede solicitar iconos sin cookie al crear el acceso directo en iOS.
     // Solo estos nombres fijos son públicos; nunca se sirven otros recursos sin sesión.
     if (PUBLIC_BRAND_ASSETS.has(url.pathname)) {

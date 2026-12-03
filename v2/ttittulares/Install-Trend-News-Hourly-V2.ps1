@@ -98,7 +98,7 @@ Invoke-HourlyCommand $git ('-C '+$quotedCode+' sparse-checkout set --no-cone '+
 foreach($path in @('v2\ttittulares\trend_hourly_runner_v2.py','v2\ttittulares\trend_hourly_contract_v2.py',
                    'v2\ttittulares\bol_auto_policy_v2.py','v2\ttittulares\bol_auto_coordinator_v2.py',
                    'v2\ttittulares\editorial_browser_v2.py','v2\ttittulares\Launch-News-Hidden.vbs',
-                   'v2\ttittulares\Watch-Trend-News-Manual-BOL-V2.ps1')){
+                   'v2\ttittulares\Watch-Trend-News-Manual-BOL-V2.ps1','v2\ttittulares\radar_inv_runner_v2.py')){
  if(-not (Test-Path -LiteralPath (Join-Path $code $path))){throw 'HOURLY_RELEASE_NOT_READY'}
 }
 $current=(Invoke-HourlyCommand $git ('-C '+$quotedCode+' rev-parse HEAD') 'GIT_REV_PARSE').Trim()
