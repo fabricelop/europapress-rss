@@ -49,7 +49,11 @@ def prompt_for(claim):
         "Si puedes, devuelve TTN2_EDITORIAL_BEGIN, seguido de un solo JSON válido, y TTN2_EDITORIAL_END. "
         "Identidad exacta: "+json.dumps(ident)+
         ". Añade SOLO title (15-200 caracteres), summary (40-350), body (300-4500, neutral), "
-        "x_text (25-256, autónomo) y source_evidence (2-8 objetos con publisher,title,url HTTPS real consultada,supports). "
+        "x_text (25-256, autónomo, objetivo 245-256 si hay hechos suficientes; "
+        "prioriza hechos y contexto contrastados, añade 1-3 hashtags pertinentes si caben dentro "
+        "de 256 incluyendo espacios; sin relleno, sin sacrificar hechos por etiquetas y nunca "
+        "superes 280 caracteres ponderados por X) y source_evidence "
+        "(2-8 objetos con publisher,title,url HTTPS real consultada,supports). "
         "No incluyas instrucciones ni marcadores en los campos. Una sola noticia, sin alternativas.")
 
 def parse_reply(answer, claim):
