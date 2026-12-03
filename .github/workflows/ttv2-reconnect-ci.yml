@@ -1,0 +1,35 @@
+name: TT V2 reconnect checks
+on:
+  push:
+    branches: [feature/tt-v2-chatgpt-reconnect-20261203]
+  pull_request:
+    branches: [feature/ttactualidad-v2-clean]
+    paths:
+      - 'v2/ttendencias/test_chatgpt_reconnect_v2.py'
+      - 'v2/ttendencias/private-worker/tests/chatgpt-reconnect.test.mjs'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Worker build and tests
+        working-directory: v2/ttendencias/private-worker
+        run: |
+          npm run build
+          npm test
+      - name: V2 editorial reconnect and regression tests
+        working-directory: v2/ttendencias
+        run: |
+          python -m pip install playwright==1.57.0 jsonschema==4.23.0 Pillow psutil
+          python -m py_compile editorial_daemon_v2.py
+          python -m unittest test_chatgpt_reconnect_v2 test_editorial_daemon_pilot_v2 test_incident_retry_v2
