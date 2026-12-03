@@ -25,6 +25,7 @@ ROOT = core.ROOT
 LOCK = ROOT / "editorial_batch_v2.lock"
 ENABLED = ROOT / "auto-editorial-v2.enabled"
 STATUS = ROOT / "daemon-status.json"
+RECONNECT_REQUIRED = ROOT / "editorial-reconnect.required.json"
 SENTINEL = "TT_V2_AUTO_EDITORIAL_ENABLED=YES"
 WEB_RETRY_SECONDS = 300
 ORPHAN_RETRY_SECONDS = 150
@@ -38,6 +39,23 @@ def flag_is_enabled(path=ENABLED):
         return enabled_text(pathlib.Path(path).read_text(encoding="utf-8-sig"))
     except FileNotFoundError:
         return False
+
+
+def reconnect_required_by_journal(trend_id, revision, *, directory=None):
+    """Only explicit pre-send composer failures pause the editor."""
+    directory = core.DIAG_DIR if directory is None else pathlib.Path(directory)
+    try:
+        record = json.loads((directory / ("run-%s-r%d.json" % (trend_id, revision))).read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        return False
+    if not isinstance(record, dict):
+        return False
+    return (record.get("trend_id") == trend_id and record.get("revision") == revision
+            and record.get("message_sent") is False
+            and record.get("reply_captured") is False
+            and record.get("activity_kind") == "chrome_ready"
+            and record.get("status") == "error_needs_review"
+            and record.get("error") in ("ChatGPT no está listo; no enviar", "ChatGPT not ready"))
 
 
 def report(state, **kwargs):
@@ -256,10 +274,17 @@ def run_forever(poll_seconds=90, max_jobs=0, workers=4):
         last_web_sync = time.monotonic()
         last_orphan_scan = 0.0
         unsettled = {}
+        reconnect_paused = False
         try:
             while flag_is_enabled():
                 for done in pool.reap():
                     tid, rev = done["trend_id"], done["revision"]
+                    if reconnect_required_by_journal(tid, rev):
+                        reconnect_paused = True
+                        try:
+                            core.store(RECONNECT_REQUIRED, {"state": "NEEDS_SESSION_CHECK", "at": core.utcnow()})
+                        except OSError:
+                            print("TT_V2_RECONNECT_MARKER_WRITE_FAILED", flush=True)
                     if (done.get("timed_out") or done.get("profile_cleanup_error")
                             or done["exit_code"]):
                         unsettled[(tid, rev)] = done
@@ -304,6 +329,13 @@ def run_forever(poll_seconds=90, max_jobs=0, workers=4):
                     except Exception as exc:
                         report("JOB_SETTLEMENT_RETRY", trend_id=tid, revision=rev,
                                active_workers=len(pool.active), last_error=str(exc)[:180])
+                # Let already launched work settle; never launch another wave while paused.
+                if reconnect_paused or RECONNECT_REQUIRED.exists():
+                    report("WAIT_CHATGPT_RECONNECT", completed=completed, active_workers=len(pool.active))
+                    time.sleep(12 if pool.active else 30)
+                    continue
+                if not flag_is_enabled():
+                    break
                 # Reserve the last GitHub API calls for the CAS/readbacks of
                 # chats already running. Do not start more chats, refresh web
                 # projections or poll optional controls during this window.
