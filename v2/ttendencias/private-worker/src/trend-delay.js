@@ -102,8 +102,14 @@ export async function trendDelayMachine(request,env,{json,authorized,ranking,now
    // No extra GitHub request when there is no DELAY. Revalidate exact current
    // stay before any due request is exported to the Windows consumer.
    if(rows.length){
-    const items=await ranking();
-    if(!Array.isArray(items)||items.length!==30)return json({error:"ranking_unavailable"},503);
+    // The D1 delay list is authoritative for blocking jobs. A temporarily
+    // unavailable ranking must not stop unrelated editorial/image workers.
+    // Do NOT export a due refresh until the exact Top30 stay is revalidated.
+    let items;
+    try{items=await ranking();}catch{items=null;}
+    if(!Array.isArray(items)||items.length!==30||new Set(items.map(x=>x.trend_id)).size!==30||items.some(x=>!ID.test(x.trend_id||"")||!iso(x.entered_top30_at))){
+      return json({state:"READY",ranking_state:"UNAVAILABLE",delays:rows.map(r=>({...r,state:"WAITING"}))});
+    }
     rows=await reconcileTrendDelays(env,items,{now,advance:true});
    }
    return json({state:"READY",delays:rows.map(r=>({...r,...(r.state==="DUE"?{hints:DELAY_EDITORIAL_HINT}:{})}))});

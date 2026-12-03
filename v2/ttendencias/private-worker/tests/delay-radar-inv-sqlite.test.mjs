@@ -89,3 +89,24 @@ test("INV D1: source failure and stale identity are distinct, no order saved",as
  const forbidden=await radarInvUser(request(body),env,{...options,sameOrigin:()=>false,readRadar:async()=>radar});
  assert.equal(forbidden.status,405);sql.close();
 });
+
+test("DELAY poll: unavailable ranking blocks delayed row only, never exports unverified due refresh",async()=>{
+ const {sql,db}=database(),env={MARKS_DB:db,TREND_DELAY_ENABLED:"YES"};
+ const first=await (await trendDelayUser(request({...base,action:"set",until:new Date(now+60000).toISOString()}),env,{json,sameOrigin:()=>true,ranking:async()=>ranking(),now})).json();
+ assert.equal(first.state,"WAITING");
+ const options={json,authorized:async()=>true,ranking:async()=>{throw Error("RANKING_STALE");},now:now+61000};
+ const fallback=await (await trendDelayMachine(request({action:"poll"}),env,options)).json();
+ assert.equal(fallback.state,"READY");assert.equal(fallback.ranking_state,"UNAVAILABLE");assert.equal(fallback.delays.length,1);assert.equal(fallback.delays[0].state,"WAITING");
+ assert.equal(sql.prepare("SELECT state FROM trend_delay_v1").get().state,"WAITING");
+ const blocked=await (await trendDelayMachine(request({action:"lease",...base,kind:"text"}),env,options)).json();
+ assert.equal(blocked.state,"BLOCKED");
+ const other=ranking()[1];
+ const allowed=await (await trendDelayMachine(request({action:"lease",trend_id:other.trend_id,revision:1,kind:"text"}),env,options)).json();
+ assert.equal(allowed.state,"LEASED");
+ const fresh=await (await trendDelayMachine(request({action:"poll"}),env,{...options,ranking:async()=>ranking()})).json();
+ assert.equal(fresh.delays[0].state,"DUE");
+ const dueFallback=await (await trendDelayMachine(request({action:"poll"}),env,options)).json();
+ assert.equal(dueFallback.delays[0].state,"WAITING");assert.equal(dueFallback.delays[0].hints,undefined);
+ assert.equal(sql.prepare("SELECT state FROM trend_delay_v1").get().state,"DUE");
+ sql.close();
+});
