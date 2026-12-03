@@ -72397,25 +72397,15 @@
     "trv2-f624356e8319841058d3c76f": {
       "trend_id": "trv2-f624356e8319841058d3c76f",
       "name": "Chema",
-      "revision": 15,
-      "status": "in_progress",
+      "revision": 16,
+      "status": "pending",
       "reason": "retry_after_incident",
       "episode_token": "d48b660a132a0752",
-      "requested_at": "2026-12-03T12:04:26.772497+00:00",
-      "updated_at": "2026-12-03T12:04:26.772497+00:00",
+      "requested_at": "2026-12-03T12:07:38.978345+00:00",
+      "updated_at": "2026-12-03T12:07:38.978345+00:00",
       "previous_explanation": null,
-      "attempts": 1,
+      "attempts": 0,
       "previous_attempts": [
-        {
-          "revision": 5,
-          "status": "in_progress",
-          "attempts": 1,
-          "chat_url": null,
-          "started_at": "2026-12-03T11:31:03.072701+00:00",
-          "send_intent_at": null,
-          "incident_reason": "chat_not_ready",
-          "archived_at": "2026-12-03T11:33:34.980878+00:00"
-        },
         {
           "revision": 6,
           "status": "in_progress",
@@ -72505,15 +72495,19 @@
           "send_intent_at": null,
           "incident_reason": "chat_not_ready",
           "archived_at": "2026-12-03T12:04:26.772497+00:00"
+        },
+        {
+          "revision": 15,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-12-03T12:05:20.276971+00:00",
+          "send_intent_at": null,
+          "incident_reason": "chat_not_ready",
+          "archived_at": "2026-12-03T12:07:38.978345+00:00"
         }
       ],
-      "incident_retries": 14,
-      "lease": {
-        "token": "9e990a05e27c330374a3e565a5cb4de3f055917ae7786bba",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-12-03T12:05:20.276971+00:00",
-        "expires_at": "2026-12-03T12:45:20.276971+00:00"
-      }
+      "incident_retries": 15
     },
     "trv2-374988bc8b9310805442fcdf": {
       "trend_id": "trv2-374988bc8b9310805442fcdf",
@@ -74252,12 +74246,12 @@
     "trv2-961d93624e9ea16729ecb996",
     "trv2-a6932a914a276403716e4877",
     "trv2-e5a2291327571a761a52f7ff",
-    "trv2-f624356e8319841058d3c76f",
     "trv2-374988bc8b9310805442fcdf",
     "trv2-72c7fd19b04dc8a474c37eca",
     "trv2-c46dedb15d97a783cafbc070",
     "trv2-f27d4ac2693bb3a470bdf3e6",
-    "trv2-fbecd2e56e28d3cf36acf5e5"
+    "trv2-fbecd2e56e28d3cf36acf5e5",
+    "trv2-f624356e8319841058d3c76f"
   ],
   "effects_enabled": false
 }
