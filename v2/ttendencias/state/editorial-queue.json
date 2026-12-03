@@ -72685,13 +72685,13 @@
       "trend_id": "trv2-f27d4ac2693bb3a470bdf3e6",
       "name": "San Sebastián",
       "revision": 3,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "75016d0cdc01065e",
       "requested_at": "2026-12-03T12:25:03.857366+00:00",
       "updated_at": "2026-12-03T12:25:03.857366+00:00",
       "previous_explanation": null,
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -72714,7 +72714,13 @@
           "archived_at": "2026-12-03T12:25:03.857366+00:00"
         }
       ],
-      "incident_retries": 2
+      "incident_retries": 2,
+      "lease": {
+        "token": "cab0577d047f2cfa759b1cc85f5009aa75190fab6ed6a48f",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-12-03T12:29:33.653878+00:00",
+        "expires_at": "2026-12-03T13:09:33.653878+00:00"
+      }
     }
   },
   "pending_count": 1685,
