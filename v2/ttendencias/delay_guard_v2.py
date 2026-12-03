@@ -18,7 +18,7 @@ def enabled():
 
 def call(auth,data):
     request=Request(URL,data=json.dumps(data).encode(),headers={"Authorization":"Bearer "+auth,
-        "Content-Type":"application/json","Accept":"application/json"},method="POST")
+        "Content-Type":"application/json","Accept":"application/json","User-Agent":"TTActualidadV2-RE-Poll"},method="POST")
     with urlopen(request,timeout=20) as response:
         return json.loads(response.read(100000))
 

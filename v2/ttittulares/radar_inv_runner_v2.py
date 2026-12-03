@@ -18,7 +18,7 @@ EVENT = re.compile(r"^ttn2-[0-9a-f]{24}$")
 def call(token, data):
     raw = json.dumps(data, ensure_ascii=False).encode("utf-8")
     request = Request(ENDPOINT, data=raw, headers={"Authorization":"Bearer "+token,
-        "Content-Type":"application/json", "Accept":"application/json"}, method="POST")
+        "Content-Type":"application/json", "Accept":"application/json", "User-Agent":"TTActualidadV2-RE-Poll"}, method="POST")
     try:
         with urlopen(request, timeout=30) as response:
             return json.loads(response.read(100000))
