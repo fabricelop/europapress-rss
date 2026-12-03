@@ -74701,13 +74701,13 @@
       "trend_id": "trv2-9057060460fdea1f1b7abef5",
       "name": "Burgos",
       "revision": 2,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "141b3a1d4c00ddd9",
       "requested_at": "2026-12-03T22:33:57.939819+00:00",
       "updated_at": "2026-12-03T22:33:57.939819+00:00",
       "previous_explanation": null,
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -74720,7 +74720,13 @@
           "archived_at": "2026-12-03T22:33:57.939819+00:00"
         }
       ],
-      "incident_retries": 1
+      "incident_retries": 1,
+      "lease": {
+        "token": "39332a5449c6076376adc3a6716ff3e1b51af3b4612fa27d",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-12-03T22:34:30.376037+00:00",
+        "expires_at": "2026-12-03T23:14:30.376037+00:00"
+      }
     }
   },
   "pending_count": 1722,
