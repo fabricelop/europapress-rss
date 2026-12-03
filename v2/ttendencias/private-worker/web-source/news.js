@@ -182,7 +182,11 @@
      try{
       const response=await fetch("/api/radar-inv",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","x-ttv2-action":"1"},body:JSON.stringify({event_id:item.id,base_verified_at:item.verified_at})});
       const result=await response.json();
-      if(!response.ok||result.state!=="QUEUED"||result.event_id!==item.id||result.base_verified_at!==item.verified_at)throw Error("No se pudo confirmar INV. Actualiza la lista.");
+      if(!response.ok){
+       const errors={radar_inv_stale:"El Radar ha actualizado esta noticia. Actualiza la lista y pulsa INV de nuevo.",radar_inv_busy_or_blocked:"Ya hay un INV pendiente o la noticia está bloqueada.",radar_inv_source_unavailable:"No se puede comprobar la noticia actual del Radar. Inténtalo más tarde.",radar_inv_storage_unavailable:"No se ha podido guardar INV en el servidor.",radar_inv_disabled:"INV está desactivado.",invalid_identity:"La identificación de la noticia no es válida.",invalid_payload:"La solicitud INV no es válida.",method_not_allowed:"Solicitud INV rechazada por seguridad.",unauthorized:"Sesión caducada. Accede de nuevo."};
+       throw Error((errors[result.error]||"No se pudo guardar INV.")+" ["+response.status+"]");
+      }
+      if(result.state!=="QUEUED"||result.event_id!==item.id||result.base_verified_at!==item.verified_at||typeof result.request_id!=="string")throw Error("No se pudo confirmar el recibo exacto de INV. Actualiza la lista antes de reintentar.");
       await refreshNews();
      }catch(error){$("news-error").textContent=error.message;$("news-error").hidden=false;button.disabled=false;}
     });

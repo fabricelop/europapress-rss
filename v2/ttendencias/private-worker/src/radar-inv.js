@@ -38,7 +38,10 @@ export async function radarInvUser(request,env,{json,sameOrigin,readRadar,now=Da
  let data;try{const raw=await request.text();if(raw.length>1500)return json({error:"invalid_payload"},413);data=JSON.parse(raw);}catch{return json({error:"invalid_payload"},400);}
  if(!ID.test(data?.event_id||"")||typeof data.base_verified_at!=="string")return json({error:"invalid_identity"},400);
  try{
-  const row=await readRadar(data.event_id),identity=radarInvIdentity(row);
+  let row;
+  try{row=await readRadar(data.event_id);}
+  catch{console.warn("TT_V2_INV_SOURCE_UNAVAILABLE");return json({error:"radar_inv_source_unavailable"},503);}
+  const identity=radarInvIdentity(row);
   if(!identity||identity.base_verified_at!==data.base_verified_at)return json({error:"radar_inv_stale"},409);
   const db=env.MARKS_DB;await table(db);
   const snapshot=JSON.stringify({title:row.title,url:row.url,sources:row.sources.slice(0,12).map(s=>({source:String(s.source||"").slice(0,100),family:String(s.family||"").slice(0,100),title:String(s.title||"").slice(0,500),url:String(s.url||"").slice(0,1500)}))});
@@ -48,7 +51,7 @@ export async function radarInvUser(request,env,{json,sameOrigin,readRadar,now=Da
   // Prune old finished records only on explicit user operations, not a cron.
   await db.prepare("DELETE FROM radar_inv_orders WHERE requested_at<? AND state IN ('PERSISTED','FAILED','EXPIRED')").bind(new Date(now-31*86400000).toISOString()).run().catch(()=>{});
   return json({ok:true,...receipt(saved)},202);
- }catch{return json({error:"radar_inv_unavailable"},503);}
+ }catch{console.warn("TT_V2_INV_STORAGE_UNAVAILABLE");return json({error:"radar_inv_storage_unavailable"},503);}
 }
 export async function radarInvMachine(request,env,{json,authorized,readRadar,now=Date.now()}){
  if(!radarInvEnabled(env))return json({error:"radar_inv_disabled"},403);

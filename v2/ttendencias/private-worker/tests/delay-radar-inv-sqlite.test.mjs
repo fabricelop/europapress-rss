@@ -76,3 +76,16 @@ test("INV D1: exact claim, one running job, receipt and private overlay; no publ
  assert.equal(sql.prepare("SELECT count(*) n FROM news_master_flags").get().n,0);
  sql.close();
 });
+
+test("INV D1: source failure and stale identity are distinct, no order saved",async()=>{
+ const {sql,db}=database(),env={MARKS_DB:db,RADAR_INV_ENABLED:"YES"};
+ const options={json,sameOrigin:()=>true,now};
+ const body={event_id:radarId,base_verified_at:entry};
+ const unavailable=await radarInvUser(request(body),env,{...options,readRadar:async()=>{throw Error("test");}});
+ assert.equal(unavailable.status,503);assert.equal((await unavailable.json()).error,"radar_inv_source_unavailable");
+ const stale=await radarInvUser(request(body),env,{...options,readRadar:async()=>({...radar,verified_at:new Date(now).toISOString()})});
+ assert.equal(stale.status,409);assert.equal((await stale.json()).error,"radar_inv_stale");
+ assert.equal(sql.prepare("SELECT count(*) n FROM sqlite_master WHERE name='radar_inv_orders'").get().n,0);
+ const forbidden=await radarInvUser(request(body),env,{...options,sameOrigin:()=>false,readRadar:async()=>radar});
+ assert.equal(forbidden.status,405);sql.close();
+});
