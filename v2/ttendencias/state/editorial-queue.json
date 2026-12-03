@@ -72512,20 +72512,27 @@
     "trv2-374988bc8b9310805442fcdf": {
       "trend_id": "trv2-374988bc8b9310805442fcdf",
       "name": "#SorteoXC3Switch2",
-      "revision": 1,
-      "status": "in_progress",
-      "reason": "first_explanation",
+      "revision": 2,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "9e960a125aa744e4",
-      "requested_at": "2026-12-03T12:05:11.555731+00:00",
-      "updated_at": "2026-12-03T12:05:11.555731+00:00",
+      "requested_at": "2026-12-03T12:11:13.443113+00:00",
+      "updated_at": "2026-12-03T12:11:13.443113+00:00",
       "previous_explanation": null,
-      "attempts": 1,
-      "lease": {
-        "token": "125c0e8608977ff72f5b71e1d737ddca22240e68f6226aa9",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-12-03T12:08:43.385626+00:00",
-        "expires_at": "2026-12-03T12:48:43.385626+00:00"
-      }
+      "attempts": 0,
+      "previous_attempts": [
+        {
+          "revision": 1,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-12-03T12:08:43.385626+00:00",
+          "send_intent_at": null,
+          "incident_reason": "chat_not_ready",
+          "archived_at": "2026-12-03T12:11:13.443113+00:00"
+        }
+      ],
+      "incident_retries": 1
     },
     "trv2-72c7fd19b04dc8a474c37eca": {
       "trend_id": "trv2-72c7fd19b04dc8a474c37eca",
@@ -74274,12 +74281,12 @@
     "trv2-961d93624e9ea16729ecb996",
     "trv2-a6932a914a276403716e4877",
     "trv2-e5a2291327571a761a52f7ff",
-    "trv2-374988bc8b9310805442fcdf",
     "trv2-72c7fd19b04dc8a474c37eca",
     "trv2-c46dedb15d97a783cafbc070",
     "trv2-f27d4ac2693bb3a470bdf3e6",
     "trv2-fbecd2e56e28d3cf36acf5e5",
-    "trv2-f624356e8319841058d3c76f"
+    "trv2-f624356e8319841058d3c76f",
+    "trv2-374988bc8b9310805442fcdf"
   ],
   "effects_enabled": false
 }
