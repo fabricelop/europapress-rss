@@ -66957,12 +66957,12 @@
       "trend_id": "trv2-9acdbe00872c8e13acf82dc3",
       "name": "Copa",
       "revision": 2,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "user_reset",
       "episode_token": "04ff9a101675d17b",
       "requested_at": "2026-12-03T06:43:18.078059+00:00",
       "updated_at": "2026-12-03T06:43:18.078059+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -66975,7 +66975,13 @@
         }
       ],
       "review_mode": "standard",
-      "incident_retries": 0
+      "incident_retries": 0,
+      "lease": {
+        "token": "1b6f9041d6d6844a321571540e0e585af6a42e091be39f7a",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-12-03T06:44:12.914524+00:00",
+        "expires_at": "2026-12-03T07:24:12.914524+00:00"
+      }
     },
     "trv2-8620ab36184ac10bbd243fe7": {
       "trend_id": "trv2-8620ab36184ac10bbd243fe7",
