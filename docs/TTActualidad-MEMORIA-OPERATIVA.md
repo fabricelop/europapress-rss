@@ -1,8 +1,41 @@
 # TTActualidad — memoria operativa completa
 
-**Estado funcional de referencia: 30/10/2026.** Repositorio `fabricelop/europapress-rss`. Este manual describe un único funcionamiento vigente, integrado por procesos. El historial de cambios e incidentes se conserva por separado en `docs/TTActualidad-INCIDENTES-Y-DECISIONES.md`.
+**Memoria actualizada: 03/12/2026.** Nueva fase V1 ← V3 en el apartado 0; referencia histórica del manual: 30/10/2026. Repositorio `fabricelop/europapress-rss`. Este manual describe un único funcionamiento vigente, integrado por procesos. El historial de cambios e incidentes se conserva por separado en `docs/TTActualidad-INCIDENTES-Y-DECISIONES.md`.
 
 El manual permite localizar cada eslabón y los datos que prueban su resultado. No es un informe de salud en tiempo real: antes de reparar hay que releer el estado remoto y comprobar qué versión está instalada.
+
+## 0. Nueva fase de TTActualidad: V3 como fuente de V1 (03/12/2026)
+
+**Decisión del editor:** V3 es la candidata a fuente de tendencias y noticias de V1. Preparar la transición para que V1 consuma las tendencias de V3 y las noticias V3 de tipo BOL y RADAR. Esta decisión define la siguiente fase; no acredita que el cambio de origen de V1 ya esté desplegado. Hasta comprobarlo, conservar la fuente pública vigente y V2 como alternativa. Los apartados históricos que siguen describen la arquitectura anterior; no utilizarlos para deducir que V3 depende de Windows o de los antiguos listeners.
+
+### Estado de partida de V3
+
+- Site privado existente: https://ttactualidad-v3.rainyraven22.chatgpt.site/ . Work comunicó el despliegue de la versión 76 con Generar IA individual en noticias BOL y RADAR, estados individuales, visualización del original y regeneración conservando la imagen previa hasta verificar la nueva.
+- Backend Supabase del proyecto `gafyvotjwnzwspacnfap`: migración `ttv3_independent_news_image_reservations`, tabla `ttv2_planb_pilot.v3_news_image_jobs`, RPCs `public.ttv3_news_image` y `public.ttv3_news_image_intake`; Edge Functions `ttactualidad-v3-news-images` y `ttactualidad-v3-news-image-intake`. Circuito de noticias separado del de tendencias, con reserva por noticia/tipo/revisión/SHA editorial y comprobación de SHA-256 del PNG. ChatGPT normal realiza la generación, no Work ni Windows.
+- El complemento privado TTActualidad V3 expone `guardar_imagen_original_noticia_v3` independientemente de `guardar_imagen_original_v3`. La disponibilidad de ambas herramientas fue comprobada desde ChatGPT normal. Las pruebas SQL aisladas de reserva, identidad, duplicados y permisos pasaron; Work informó pruebas aisladas de interfaz y transporte. En la última consulta de esta conversación aún no había encargos reales de imagen de noticias. Verificar el ciclo completo con una noticia real antes de certificarlo.
+- Mantener la dirección artística GAG 3D detallada vigente, sin tocar el lanzamiento, recuperación, asociación o almacenamiento de imágenes de tendencias. No regenerar imágenes existentes como consecuencia del cambio de fuente.
+
+### Requisito imprescindible previo al cambio de fuente pública
+
+Incorporar en **cada noticia BOL y RADAR de V3** un control **Mostrar imagen**, con la misma semántica pública que el check existente en tendencias y en V2. No es un botón general.
+
+- Marcado: autoriza que V1 muestre la imagen vigente seleccionada de esa noticia, si existe y está íntegra.
+- Desmarcado: V1 no muestra la imagen de esa noticia, aunque el original siga guardado y disponible en la interfaz privada de V3. No eliminar, regenerar, desasociar ni publicar automáticamente nada en redes.
+- Separar existencia de una imagen, selección privada y autorización para mostrarla públicamente. Persistir la decisión en servidor, vinculada al propietario, tipo BOL/RADAR, ID y revisión de la noticia. Aplicar una política conservadora de ocultación sin autorización explícita, como en V2; verificar la semántica exacta del check vigente antes de copiarla. Impedir que caché, reintentos o resultados de una revisión anterior reactiven imágenes ocultadas.
+- Aplicar el mismo criterio a la imagen IA individual y, cuando proceda, a las fotografías relacionadas que BOL ya permite seleccionar. La visibilidad de una noticia nunca debe modificar el check o la imagen de su tendencia asociada, ni la de otra noticia.
+- El cambio tiene que reflejarse también en el suministro público que consume V1, no solo en el Site privado. No exponer claves de servicio, tickets, originales privados ni datos editoriales no autorizados.
+
+### Plan de transición V1 ← V3
+
+1. Confirmar generación, recepción y visualización real de una imagen BOL y una RADAR; comprobar que tendencias sigue funcionando.
+2. Implementar y validar Mostrar imagen por noticia en Supabase y Site V3. Hacer pruebas ON/OFF, persistencia tras recarga, revisión obsoleta, ausencia de original y aislamiento de otras noticias/tendencias.
+3. Preparar el suministro público de solo lectura de V3 para tendencias, BOL y RADAR, con IDs, revisiones, fechas, explicaciones y enlaces estables. Revisar qué consume realmente V1 y mantener compatibilidad de rutas y formato; evitar duplicados, mezcla de fuentes y exposición de imágenes no autorizadas.
+4. Verificar en una vista de prueba que V1 presenta los mismos contenidos y estados de imagen que V3 permite publicar, incluido ocultar y volver a mostrar. Validar enlaces, carga, frescura y caché en PC/móvil. Preparar una reversión al origen anterior sin destruir datos.
+5. Con el cambio validado, conectar V1 a V3 como fuente de tendencias y noticias. Confirmar en V1 real el resultado de ambos tipos de noticias y tendencias, y distinguir esta lectura pública de cualquier publicación en X. No desactivar V2, sus automatizaciones ni otros sistemas por defecto.
+
+**Reparto de trabajo confirmado por el editor:** chat normal para V2 y la parte Supabase de V3; Work únicamente para las modificaciones del Site que no pueden hacerse en chat normal. No utilizar Work para la generación de imágenes en funcionamiento normal.
+
+**Estado de esta anotación:** transición de V1 y control Mostrar imagen de noticias V3 pendientes de implementación y validación. Esta actualización es documental; no cambia ninguna fuente, aplicación, base de datos o automatización de producción.
 
 ## 1. Objetivo y reglas del sistema
 
