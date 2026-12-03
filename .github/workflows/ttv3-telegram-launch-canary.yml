@@ -14,6 +14,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: trends/telegram-bot-state.json
+          sparse-checkout-cone-mode: false
       - name: Send one private TTendencias launch test
         env:
           BOT: ${{ secrets.TTENDENCIAS_BOT_TOKEN }}
@@ -23,7 +28,10 @@ jobs:
           import json, os, sys, urllib.request, urllib.parse, urllib.error
           token = os.environ.get("BOT", "").strip()
           chat = os.environ.get("CHAT", "").strip()
-          if not token or not chat:
+          if not chat:
+              with open("trends/telegram-bot-state.json",encoding="utf-8") as state_file:
+                  chat=str(json.load(state_file).get("chat_id") or "").strip()
+          if not token or not chat or not chat.lstrip("-").isdigit():
               sys.exit("CANARY_NOT_CONFIGURED")
           prompt = "Responde únicamente CANARIO_OK. No ejecutes tareas ni modifiques datos."
           url = "https://chatgpt.com/?q=" + urllib.parse.quote(prompt, safe="")
