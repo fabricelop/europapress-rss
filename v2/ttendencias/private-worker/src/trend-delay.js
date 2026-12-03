@@ -6,7 +6,7 @@ export const delayEnabled=env=>env.TREND_DELAY_ENABLED==="YES";
 const iso=v=>{const d=Date.parse(v);return Number.isFinite(d)?new Date(d).toISOString():null;};
 const columns="trend_id,base_revision,entered_top30_at,until_at,state,request_id";
 const active="state IN ('WAITING','DUE')";
-const exact=(row,item)=>!!item&&row.trend_id===item.trend_id&&row.base_revision===item.revision&&iso(row.entered_top30_at)===iso(item.entered_top30_at);
+const exact=(row,item)=>!!row&&!!item&&row.trend_id===item.trend_id&&row.base_revision===item.revision&&iso(row.entered_top30_at)===iso(item.entered_top30_at);
 async function table(db){
  if(ready.has(db))return;
  await db.prepare("CREATE TABLE IF NOT EXISTS trend_delay_v1(trend_id TEXT PRIMARY KEY,base_revision INTEGER NOT NULL,entered_top30_at TEXT NOT NULL,until_at TEXT NOT NULL,state TEXT NOT NULL,request_id TEXT NOT NULL UNIQUE,updated_at TEXT NOT NULL)").run();
