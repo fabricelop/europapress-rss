@@ -1,0 +1,45 @@
+name: V2 DELAY and INV read-only verification
+on:
+  push:
+    branches: [feature/ttactualidad-v2-clean]
+    paths: ['.github/workflows/tt-v2-delay-inv-readonly-20261203.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.event.head_commit.message == 'Check DELAY and INV state without mutations'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Read only state counts, no IDs, news content, tokens or secrets
+        run: |
+          python3 - <<'PY'
+          import json,os,urllib.request,urllib.error
+          base="https://api.cloudflare.com/client/v4/accounts/"+os.environ["CLOUDFLARE_ACCOUNT_ID"]
+          headers={"Authorization":"Bearer "+os.environ["CLOUDFLARE_API_TOKEN"],"Content-Type":"application/json"}
+          def call(path,body=None):
+              req=urllib.request.Request(base+path,data=None if body is None else json.dumps(body).encode(),headers=headers)
+              with urllib.request.urlopen(req,timeout=20) as r: v=json.load(r)
+              if v.get("success") is not True: raise RuntimeError("CLOUDFLARE_READ_FAILED")
+              return v["result"]
+          settings=call("/workers/scripts/ttactualidad-v2-private-test/settings")
+          bindings={b.get("name"):b for b in settings["bindings"]}
+          db=bindings["MARKS_DB"]
+          dbid=db.get("id") or db.get("database_id")
+          assert db.get("type")=="d1"
+          print("FLAGS",json.dumps({k:bindings[k].get("text") for k in ("TREND_DELAY_ENABLED","RADAR_INV_ENABLED")}))
+          for name,query in [
+              ("DELAY","SELECT state, COUNT(*) AS n FROM trend_delay_v1 GROUP BY state"),
+              ("INV","SELECT state, COUNT(*) AS n FROM radar_inv_orders GROUP BY state"),
+              ("LEASES","SELECT kind, COUNT(*) AS n FROM trend_delay_leases_v1 WHERE expires_at>strftime('%Y-%m-%dT%H:%M:%fZ','now') GROUP BY kind"),
+              ("INV_RECENT_ERRORS","SELECT error_code, COUNT(*) AS n FROM radar_inv_orders WHERE error_code IS NOT NULL GROUP BY error_code")
+          ]:
+              try:
+                  v=call("/d1/database/"+dbid+"/query",{"sql":query})
+                  print(name,json.dumps(v[0]["results"]))
+              except Exception as e:
+                  print(name+"_UNAVAILABLE",type(e).__name__,getattr(e,"code",""))
+          PY
