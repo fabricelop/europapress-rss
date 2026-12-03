@@ -72397,14 +72397,14 @@
     "trv2-f624356e8319841058d3c76f": {
       "trend_id": "trv2-f624356e8319841058d3c76f",
       "name": "Chema",
-      "revision": 6,
-      "status": "in_progress",
+      "revision": 7,
+      "status": "pending",
       "reason": "retry_after_incident",
       "episode_token": "d48b660a132a0752",
-      "requested_at": "2026-12-03T11:33:34.980878+00:00",
-      "updated_at": "2026-12-03T11:33:34.980878+00:00",
+      "requested_at": "2026-12-03T11:37:31.320901+00:00",
+      "updated_at": "2026-12-03T11:37:31.320901+00:00",
       "previous_explanation": null,
-      "attempts": 1,
+      "attempts": 0,
       "previous_attempts": [
         {
           "revision": 1,
@@ -72455,15 +72455,19 @@
           "send_intent_at": null,
           "incident_reason": "chat_not_ready",
           "archived_at": "2026-12-03T11:33:34.980878+00:00"
+        },
+        {
+          "revision": 6,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-12-03T11:35:00.300666+00:00",
+          "send_intent_at": null,
+          "incident_reason": "chat_not_ready",
+          "archived_at": "2026-12-03T11:37:31.320901+00:00"
         }
       ],
-      "incident_retries": 5,
-      "lease": {
-        "token": "b4d7311f7edec40bb4ad7e43cc20c3a6f0e9e476e0932690",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-12-03T11:35:00.300666+00:00",
-        "expires_at": "2026-12-03T12:15:00.300666+00:00"
-      }
+      "incident_retries": 6
     }
   },
   "pending_count": 1680,
