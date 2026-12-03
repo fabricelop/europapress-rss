@@ -1,0 +1,42 @@
+name: TTV3 Telegram launch canary
+on:
+  push:
+    branches: [pilot/ttv3-telegram-launch-canary-20261203]
+    paths: ['.github/workflows/ttv3-telegram-launch-canary.yml']
+permissions:
+  contents: read
+concurrency:
+  group: ttv3-telegram-launch-canary-20261203
+  cancel-in-progress: false
+jobs:
+  canary:
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Send one private TTendencias launch test
+        env:
+          BOT: ${{ secrets.TTENDENCIAS_BOT_TOKEN }}
+          CHAT: ${{ secrets.TTENDENCIAS_CHAT_ID }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys, urllib.request, urllib.parse, urllib.error
+          token = os.environ.get("BOT", "").strip()
+          chat = os.environ.get("CHAT", "").strip()
+          if not token or not chat:
+              sys.exit("CANARY_NOT_CONFIGURED")
+          prompt = "Responde únicamente CANARIO_OK. No ejecutes tareas ni modifiques datos."
+          url = "https://chatgpt.com/?q=" + urllib.parse.quote(prompt, safe="")
+          payload = {"chat_id":chat,"text":"TTActualidad V3 | Prueba del lanzador editorial\n\nPulsa el botón para abrir ChatGPT con un mensaje de prueba. Pulsa Enviar. Debe responder CANARIO_OK. No se explicarán tendencias ni se publicará nada.","reply_markup":{"inline_keyboard":[[{"text":"Probar lanzador V3","url":url}]]},"link_preview_options":{"is_disabled":True}}
+          req = urllib.request.Request("https://api.telegram.org/bot"+token+"/sendMessage", data=json.dumps(payload,ensure_ascii=False).encode(),headers={"Content-Type":"application/json"},method="POST")
+          try:
+              with urllib.request.urlopen(req,timeout=15) as response:
+                  result=json.load(response)
+          except urllib.error.HTTPError as error:
+              sys.exit("CANARY_HTTP_ERROR_"+str(error.code))
+          except Exception as error:
+              sys.exit("CANARY_TRANSPORT_ERROR_"+type(error).__name__)
+          if not result.get("ok") or not result.get("result",{}).get("message_id"):
+              sys.exit("CANARY_NOT_CONFIRMED")
+          print("TTV3_TELEGRAM_CANARY_SENT message_id="+str(result["result"]["message_id"]))
+          PY
