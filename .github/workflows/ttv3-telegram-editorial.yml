@@ -53,6 +53,7 @@ jobs:
                       if e.code!=401: sys.exit("AUTH_NEGATIVE_TEST_FAILED_"+str(e.code))
                   else: sys.exit("AUTH_NEGATIVE_TEST_FAILED")
               print("TTV3_SYNC_AUTH_NEGATIVE_TESTS_PASS")
+              # Direct sync Edge v2 rejects random nonces even before provisioning.
               current=edge_call("status")
               if current.get("state")=="NOT_CONFIGURED":
                   result=edge_call("provision",bot_token=bot,chat_id=chat)
