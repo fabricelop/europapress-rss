@@ -71486,12 +71486,19 @@
       "trend_id": "trv2-e687adee88570bb009fe43f1",
       "name": "San Francisco Javier",
       "revision": 1,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "first_explanation",
       "episode_token": "db1c2e26e01cdc56",
       "requested_at": "2026-12-03T07:28:31.955213+00:00",
       "updated_at": "2026-12-03T07:28:31.955213+00:00",
-      "previous_explanation": null
+      "previous_explanation": null,
+      "attempts": 1,
+      "lease": {
+        "token": "c6eeece42fcde1138ad5576464d0387bda3215d3ec4d4c2e",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-12-03T07:30:28.364472+00:00",
+        "expires_at": "2026-12-03T08:10:28.364472+00:00"
+      }
     }
   },
   "pending_count": 1659,
