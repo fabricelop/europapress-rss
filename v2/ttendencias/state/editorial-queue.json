@@ -72670,13 +72670,13 @@
       "trend_id": "trv2-fbecd2e56e28d3cf36acf5e5",
       "name": "Donostia",
       "revision": 4,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "328e734a05bc0e43",
       "requested_at": "2026-12-03T12:31:13.921826+00:00",
       "updated_at": "2026-12-03T12:31:13.921826+00:00",
       "previous_explanation": null,
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -72709,7 +72709,13 @@
           "archived_at": "2026-12-03T12:31:13.921826+00:00"
         }
       ],
-      "incident_retries": 3
+      "incident_retries": 3,
+      "lease": {
+        "token": "7d6977902c48bb98e7d2728184b11da0e369149e46025190",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-12-03T12:35:27.773878+00:00",
+        "expires_at": "2026-12-03T13:15:27.773878+00:00"
+      }
     },
     "trv2-f27d4ac2693bb3a470bdf3e6": {
       "trend_id": "trv2-f27d4ac2693bb3a470bdf3e6",
