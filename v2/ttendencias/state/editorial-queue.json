@@ -72398,13 +72398,13 @@
       "trend_id": "trv2-f624356e8319841058d3c76f",
       "name": "Chema",
       "revision": 15,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "d48b660a132a0752",
       "requested_at": "2026-12-03T12:04:26.772497+00:00",
       "updated_at": "2026-12-03T12:04:26.772497+00:00",
       "previous_explanation": null,
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 5,
@@ -72507,7 +72507,13 @@
           "archived_at": "2026-12-03T12:04:26.772497+00:00"
         }
       ],
-      "incident_retries": 14
+      "incident_retries": 14,
+      "lease": {
+        "token": "9e990a05e27c330374a3e565a5cb4de3f055917ae7786bba",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-12-03T12:05:20.276971+00:00",
+        "expires_at": "2026-12-03T12:45:20.276971+00:00"
+      }
     },
     "trv2-374988bc8b9310805442fcdf": {
       "trend_id": "trv2-374988bc8b9310805442fcdf",
