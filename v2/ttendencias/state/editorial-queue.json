@@ -72639,13 +72639,13 @@
       "trend_id": "trv2-c46dedb15d97a783cafbc070",
       "name": "Sánchez y Bolaños",
       "revision": 5,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "db4234c212b67657",
       "requested_at": "2026-12-03T12:37:06.530921+00:00",
       "updated_at": "2026-12-03T12:37:06.530921+00:00",
       "previous_explanation": null,
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -72688,7 +72688,13 @@
           "archived_at": "2026-12-03T12:37:06.530921+00:00"
         }
       ],
-      "incident_retries": 4
+      "incident_retries": 4,
+      "lease": {
+        "token": "595816243d750b97033a0583ea6e058516ad1e364bd2b029",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-12-03T12:45:43.059801+00:00",
+        "expires_at": "2026-12-03T13:25:43.059801+00:00"
+      }
     },
     "trv2-fbecd2e56e28d3cf36acf5e5": {
       "trend_id": "trv2-fbecd2e56e28d3cf36acf5e5",
