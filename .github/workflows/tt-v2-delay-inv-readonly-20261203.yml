@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   verify:
-    if: github.event.head_commit.message == 'Check DELAY and INV state without mutations'
+    if: github.event.head_commit.message == 'Check DELAY expiry and INV state without mutations'
     runs-on: ubuntu-latest
     timeout-minutes: 3
     env:
@@ -32,7 +32,7 @@ jobs:
           assert db.get("type")=="d1"
           print("FLAGS",json.dumps({k:bindings[k].get("text") for k in ("TREND_DELAY_ENABLED","RADAR_INV_ENABLED")}))
           for name,query in [
-              ("DELAY","SELECT state, COUNT(*) AS n FROM trend_delay_v1 GROUP BY state"),
+              ("DELAY","SELECT state, COUNT(*) AS n, sum(CASE WHEN julianday(until_at)<=julianday('now') THEN 1 ELSE 0 END) AS due_now, max(round((julianday(until_at)-julianday('now'))*1440,1)) AS max_minutes_remaining FROM trend_delay_v1 GROUP BY state"),
               ("INV","SELECT state, COUNT(*) AS n FROM radar_inv_orders GROUP BY state"),
               ("LEASES","SELECT kind, COUNT(*) AS n FROM trend_delay_leases_v1 WHERE expires_at>strftime('%Y-%m-%dT%H:%M:%fZ','now') GROUP BY kind"),
               ("INV_RECENT_ERRORS","SELECT error_code, COUNT(*) AS n FROM radar_inv_orders WHERE error_code IS NOT NULL GROUP BY error_code")
