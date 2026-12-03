@@ -74700,19 +74700,27 @@
     "trv2-9057060460fdea1f1b7abef5": {
       "trend_id": "trv2-9057060460fdea1f1b7abef5",
       "name": "Burgos",
-      "revision": 1,
-      "status": "capture_recovery",
-      "reason": "first_explanation",
+      "revision": 2,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "141b3a1d4c00ddd9",
-      "requested_at": "2026-12-03T22:02:36.003994+00:00",
-      "updated_at": "2026-12-03T22:25:24.077567+00:00",
+      "requested_at": "2026-12-03T22:33:57.939819+00:00",
+      "updated_at": "2026-12-03T22:33:57.939819+00:00",
       "previous_explanation": null,
-      "attempts": 1,
-      "send_intent": {
-        "token": "df75703fffaca3e69d4157cd4624c67416b478fd2ac4cabf",
-        "at": "2026-12-03T22:22:35.288844+00:00"
-      },
-      "capture_recovery_reason": "chat_target_identity_not_verified"
+      "attempts": 0,
+      "previous_attempts": [
+        {
+          "revision": 1,
+          "status": "capture_recovery",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": null,
+          "send_intent_at": "2026-12-03T22:22:35.288844+00:00",
+          "incident_reason": "chat_target_identity_not_verified",
+          "archived_at": "2026-12-03T22:33:57.939819+00:00"
+        }
+      ],
+      "incident_retries": 1
     }
   },
   "pending_count": 1722,
@@ -76432,13 +76440,13 @@
     "trv2-50f1ca7b6476d9b58bcc7d56",
     "trv2-71fde29bd298b83371be6de9",
     "trv2-83146b1a59881e9030d30c05",
-    "trv2-9057060460fdea1f1b7abef5",
     "trv2-a50c6553f3ce2663544fc359",
     "trv2-add3fa1adb10adbe909202f5",
     "trv2-e7bf95ee4ef0c561a8765585",
     "trv2-eb2ff4b3097b6b84babd8931",
     "trv2-f765bc1a28e9e709ec5b1a3f",
-    "trv2-982539792bc84a6b7e4f5133"
+    "trv2-982539792bc84a6b7e4f5133",
+    "trv2-9057060460fdea1f1b7abef5"
   ],
   "effects_enabled": false
 }
