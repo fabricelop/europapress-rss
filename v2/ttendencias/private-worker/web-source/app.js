@@ -1119,6 +1119,8 @@ function addDelayControls(card,item){
  card.append(group);
 }
 function render(){
+ const reconnectStatus=$("chatgpt-reconnect-status");
+ if(reconnectStatus){const warning=state.items.some(item=>item.editorial_failure?.code==="chat_not_ready");reconnectStatus.hidden=!warning;reconnectStatus.textContent=warning?"Último fallo de acceso a ChatGPT: comprueba la sesión del PC.":"";}
  const root=$("results");root.replaceChildren();
  for(const item of state.items){
   const delayed=["WAITING","DUE"].includes(item.delay?.state);
@@ -1332,6 +1334,13 @@ $("refresh").addEventListener("click",refresh);
 $("publication-summary").addEventListener("click",()=>{$("publication-dialog").showModal();void loadPublications().catch(()=>{})});
 addEventListener("ttv2:publication-recorded",()=>void loadPublications().catch(()=>{}));
 $("publication-close").addEventListener("click",()=>$("publication-dialog").close());
+$("chatgpt-reconnect")?.addEventListener("click",()=>{
+ const windows=/Windows/i.test(navigator.userAgent);
+ $("chatgpt-reconnect-windows").hidden=!windows;
+ $("chatgpt-reconnect-mobile").hidden=windows;
+ $("chatgpt-reconnect-dialog").showModal();
+});
+$("chatgpt-reconnect-close")?.addEventListener("click",()=>$("chatgpt-reconnect-dialog").close());
 refresh();
 if(newsViewMode){
  updateTop30WithoutRCounter();
