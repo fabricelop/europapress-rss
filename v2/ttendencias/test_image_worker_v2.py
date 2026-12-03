@@ -729,8 +729,10 @@ class SplitTest(unittest.TestCase):
     def test_independent_profiles_and_loops(self):
         self.assertNotEqual(image.PROFILE, editorial.PROFILE)
         self.assertEqual(image.PROFILE.name, "ChromeProfileImages")
-        self.assertIn("image_profile_pids", inspect.getsource(image.run_one))
-        self.assertNotIn("image_same_chat_v2", inspect.getsource(editorial.run_one))
+        self.assertIn("image_profile_pids", inspect.getsource(image._run_one))
+        self.assertNotIn("image_same_chat_v2", inspect.getsource(editorial._run_one))
+        self.assertIn("delay_guard_v2.lease", inspect.getsource(image.run_one))
+        self.assertIn("delay_guard_v2.lease", inspect.getsource(editorial.run_one))
         self.assertIn("images.sort(", same_chat.probe("v2-img-test"))
         self.assertNotIn("images.length!==1", same_chat.probe("v2-img-test"))
 
