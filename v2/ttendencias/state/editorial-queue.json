@@ -2,7 +2,7 @@
   "schema_version": 1,
   "step": "04_editorial_queue",
   "country": "ES",
-  "source_observed_at": "2026-12-04T11:48:45.744217+00:00",
+  "source_observed_at": "2026-12-04T12:37:01.596641+00:00",
   "items": {
     "trv2-dd5de9a892ab6b7007ef26b6": {
       "trend_id": "trv2-dd5de9a892ab6b7007ef26b6",
@@ -290,7 +290,7 @@
       "revision": 1,
       "status": "pending",
       "reason": "first_explanation",
-      "episode_token": "bc94f736ec735665",
+      "episode_token": "44ec7034cd55f5c5",
       "requested_at": "2026-11-12T23:15:10.646468+00:00",
       "updated_at": "2026-11-12T23:15:10.646468+00:00",
       "previous_explanation": null
@@ -1462,42 +1462,20 @@
     "trv2-b8c96ab99b0ee1d12c39cf9c": {
       "trend_id": "trv2-b8c96ab99b0ee1d12c39cf9c",
       "name": "Tribunal de Cuentas",
-      "revision": 1,
-      "status": "captured_review",
-      "reason": "first_explanation",
-      "episode_token": "af3f3774c960cdb4",
-      "requested_at": "2026-11-13T11:32:22.440948+00:00",
-      "updated_at": "2026-11-18T11:04:05.418777+00:00",
-      "previous_explanation": null,
-      "attempts": 1,
-      "capture": {
+      "revision": 2,
+      "status": "review_pending",
+      "reason": "stale_reentry_48h",
+      "episode_token": "c4782c4043126c32",
+      "requested_at": "2026-12-04T12:37:01.596641+00:00",
+      "updated_at": "2026-12-04T12:37:01.596641+00:00",
+      "previous_explanation": {
         "revision": 1,
-        "chat_url": "https://chatgpt.com/c/6af768a9-9c38-83eb-b485-a49c0122db7f",
-        "sha256": "b6f38e1adbba7e708eb106711b0149b484df99712f6bcd11aaeefb3582f177dd",
-        "answer": "Ficha editorial — TTActualidad V2\n\nIdentificador: trv2-b8c96ab99b0ee1d12c39cf9c · Revisión: 1 · 13 de noviembre de 2026\n\nTendencia: Tribunal de Cuentas\n\nTitular propuesto: El Tribunal de Cuentas investiga posibles irregularidades en la compra de un ático público de Madrid mientras la UCO examina documentación del PSOE.\n\nExplicación periodística:\n\nEl Tribunal de Cuentas vuelve a protagonizar la actualidad por dos investigaciones diferentes.\n\nEste viernes 13 de noviembre ha trascendido que el organismo aprecia indicios de un posible perjuicio a los fondos públicos en la adquisición de un ático de Madrid por 6,3 millones de euros, efectuada por la empresa pública Planifica Madrid, dependiente de la Comunidad de Madrid. Ha rechazado archivar las actuaciones y ha acordado avanzar hacia una investigación de posibles responsabilidades contables. No existe todavía una declaración definitiva de responsabilidad. \nDiario Siglo XXI\n+1\n\nUn día antes, el jueves 12, agentes de la UCO acudieron al Tribunal de Cuentas para solicitar documentación sobre donaciones al PSOE. La diligencia forma parte de una investigación judicial secreta relacionada con pagos en efectivo examinados en una pieza del caso Koldo. La solicitud de documentación no acredita por sí misma financiación irregular. \nEFE Noticias\n+1\n\nAmbas noticias explican la actualidad informativa del organismo, aunque todavía no permiten atribuir con certeza a una sola de ellas la aparición del término entre las tendencias de X.\n\nHashtags: #TribunalDeCuentas #PlanificaMadrid #UCO #PSOE\n\nRemate suave: Dos investigaciones distintas, un mismo organismo bajo los focos.\n\nVerificación editorial\n\nESTADO_CAUSA: NO_CONFIRMADA\n\nHay dos noticias acreditadas y próximas en el tiempo. La investigación del ático, conocida hoy, es una explicación plausible de la conversación, mientras que la actuación de la UCO del día 12 constituye otro posible detonante. No se ha comprobado cuál predomina en X ni se ha verificado independientemente el registro de la tendencia.\n\nESTADO_X: INACCESIBLE\n\nSe intentó acceder a la búsqueda reciente de «Tribunal de Cuentas» y a un perfil de X, pero las solicitudes devolvieron un error HTTP 403. No se pudieron leer publicaciones individuales ni verificar fechas o enlaces canónicos de posts.\n\nFuentes contrastadas\n\nEuropa Press, 13/11/2026 — Investigación sobre el ático\n\nEFE, 12/11/2026 — Solicitud de documentación de la UCO\n\nEl País, 12/11/2026 — Investigación judicial sobre pagos en efectivo\n\nBOE, 05/11/2026 — Normativa de fiscalización electoral del Tribunal de Cuentas\n\nResultado: ficha apta para LISTAS, con incertidumbre causal expresamente identificada. No autoriza publicación automática. No se ha publicado contenido ni modificado GitHub.",
-        "verified_complete": true,
-        "editorial_validated": false,
-        "captured_at": "2026-11-13T19:44:12.943229+00:00",
-        "image": {
-          "sha256": "06d2f57beb93bcc61340d2e0e4abb9fb08e4ca62241a41ef674905427f10b31f",
-          "path": "v2/ttendencias/generated-images/trv2-b8c96ab99b0ee1d12c39cf9c-r1-06d2f57beb93bcc61340d2e0.png",
-          "mime": "image/png",
-          "revision": 1,
-          "backend": "github_v1_style",
-          "command_id": "v2-img-trv2-b8c96ab99b0ee1d12c39cf9c-r1-a1-0a8d1faaa37f4371b3354323",
-          "status": "saved",
-          "image_chat_url": "https://chatgpt.com/c/6afd85e0-31e8-83eb-a028-7e5b364fb155"
-        }
+        "status": "captured_review",
+        "completed_at": "2026-11-13T19:44:12.943229+00:00",
+        "text": "Ficha editorial — TTActualidad V2\n\nIdentificador: trv2-b8c96ab99b0ee1d12c39cf9c · Revisión: 1 · 13 de noviembre de 2026\n\nTendencia: Tribunal de Cuentas\n\nTitular propuesto: El Tribunal de Cuentas investiga posibles irregularidades en la compra de un ático público de Madrid mientras la UCO examina documentación del PSOE.\n\nExplicación periodística:\n\nEl Tribunal de Cuentas vuelve a protagonizar la actualidad por dos investigaciones diferentes.\n\nEste viernes 13 de noviembre ha trascendido que el organismo aprecia indicios de un posible perjuicio a los fondos públicos en la adquisición de un ático de Madrid por 6,3 millones de euros, efectuada por la empresa pública Planifica Madrid, dependiente de la Comunidad de Madrid. Ha rechazado archivar las actuaciones y ha acordado avanzar hacia una investigación de posibles responsabilidades contables. No existe todavía una declaración definitiva de responsabilidad. \nDiario Siglo XXI\n+1\n\nUn día antes, el jueves 12, agentes de la UCO acudieron al Tribunal de Cuentas para solicitar documentación sobre donaciones al PSOE. La diligencia forma parte de una investigación judicial secreta relacionada con pagos en efectivo examinados en una pieza del caso Koldo. La solicitud de documentación no acredita por sí misma financiación irregular. \nEFE Noticias\n+1\n\nAmbas noticias explican la actualidad informativa del organismo, aunque todavía no permiten atribuir con certeza a una sola de ellas la aparición del término entre las tendencias de X.\n\nHashtags: #TribunalDeCuentas #PlanificaMadrid #UCO #PSOE\n\nRemate suave: Dos investigaciones distintas, un mismo organismo bajo los focos.\n\nVerificación editorial\n\nESTADO_CAUSA: NO_CONFIRMADA\n\nHay dos noticias acreditadas y próximas en el tiempo. La investigación del ático, conocida hoy, es una explicación plausible de la conversación, mientras que la actuación de la UCO del día 12 constituye otro posible detonante. No se ha comprobado cuál predomina en X ni se ha verificado independientemente el registro de la tendencia.\n\nESTADO_X: INACCESIBLE\n\nSe intentó acceder a la búsqueda reciente de «Tribunal de Cuentas» y a un perfil de X, pero las solicitudes devolvieron un error HTTP 403. No se pudieron leer publicaciones individuales ni verificar fechas o enlaces canónicos de posts.\n\nFuentes contrastadas\n\nEuropa Press, 13/11/2026 — Investigación sobre el ático\n\nEFE, 12/11/2026 — Solicitud de documentación de la UCO\n\nEl País, 12/11/2026 — Investigación judicial sobre pagos en efectivo\n\nBOE, 05/11/2026 — Normativa de fiscalización electoral del Tribunal de Cuentas\n\nResultado: ficha apta para LISTAS, con incertidumbre causal expresamente identificada. No autoriza publicación automática. No se ha publicado contenido ni modificado GitHub."
       },
-      "image_retry_summary": {
-        "revision": 1,
-        "editorial_sha256": "b6f38e1adbba7e708eb106711b0149b484df99712f6bcd11aaeefb3582f177dd",
-        "state": "saved",
-        "send_attempts": 1,
-        "send_limit": 3,
-        "pre_send_failures": 0,
-        "pre_send_limit": 3
-      }
+      "attempts": 0,
+      "incident_retries": 0
     },
     "trv2-e310e717c4b3b67a080805fa": {
       "trend_id": "trv2-e310e717c4b3b67a080805fa",
@@ -6924,7 +6902,7 @@
       "revision": 3,
       "status": "captured_review",
       "reason": "stale_reentry_48h",
-      "episode_token": "1f4c4503ff95ecd8",
+      "episode_token": "eb20d6b50114e757",
       "requested_at": "2026-12-02T23:05:03.216872+00:00",
       "updated_at": "2026-12-02T23:33:32.971691+00:00",
       "previous_explanation": {
@@ -71432,7 +71410,7 @@
       "revision": 1,
       "status": "captured_review",
       "reason": "first_explanation",
-      "episode_token": "19031cebaddcc4ce",
+      "episode_token": "cbed074024647591",
       "requested_at": "2026-12-02T22:02:40.128654+00:00",
       "updated_at": "2026-12-02T22:51:14.653002+00:00",
       "previous_explanation": null,
@@ -75786,9 +75764,141 @@
         "pre_send_failures": 0,
         "pre_send_limit": 3
       }
+    },
+    "trv2-dbab9787f5ec062405da9f84": {
+      "trend_id": "trv2-dbab9787f5ec062405da9f84",
+      "name": "#Mañaneros4D",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "b76b7d404a9de81f",
+      "requested_at": "2026-12-04T12:37:01.596641+00:00",
+      "updated_at": "2026-12-04T12:37:01.596641+00:00",
+      "previous_explanation": null
+    },
+    "trv2-29a9e1df5de0245f6d8a175e": {
+      "trend_id": "trv2-29a9e1df5de0245f6d8a175e",
+      "name": "Fede Valverde",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "e85c528b94f87ac5",
+      "requested_at": "2026-12-04T12:37:01.596641+00:00",
+      "updated_at": "2026-12-04T12:37:01.596641+00:00",
+      "previous_explanation": null
+    },
+    "trv2-d9ff7f514b6659539c141266": {
+      "trend_id": "trv2-d9ff7f514b6659539c141266",
+      "name": "#GenshinImpact",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "209634ef913aa3a7",
+      "requested_at": "2026-12-04T12:37:01.596641+00:00",
+      "updated_at": "2026-12-04T12:37:01.596641+00:00",
+      "previous_explanation": null
+    },
+    "trv2-af030e5e9fa396b3007cd6e5": {
+      "trend_id": "trv2-af030e5e9fa396b3007cd6e5",
+      "name": "Alcasec",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "ac367d40a2bf27c6",
+      "requested_at": "2026-12-04T12:37:01.596641+00:00",
+      "updated_at": "2026-12-04T12:37:01.596641+00:00",
+      "previous_explanation": null
+    },
+    "trv2-f9e846bb6817c5b101559b8e": {
+      "trend_id": "trv2-f9e846bb6817c5b101559b8e",
+      "name": "Emiliano",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "9b9b09bba4193278",
+      "requested_at": "2026-12-04T12:37:01.596641+00:00",
+      "updated_at": "2026-12-04T12:37:01.596641+00:00",
+      "previous_explanation": null
+    },
+    "trv2-e481960ce84e5c7ba2ae118f": {
+      "trend_id": "trv2-e481960ce84e5c7ba2ae118f",
+      "name": "el hormiguero",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "b25c7be5085c3825",
+      "requested_at": "2026-12-04T12:37:01.596641+00:00",
+      "updated_at": "2026-12-04T12:37:01.596641+00:00",
+      "previous_explanation": null
+    },
+    "trv2-7f2642cc21b54fdac2fc10ff": {
+      "trend_id": "trv2-7f2642cc21b54fdac2fc10ff",
+      "name": "El 4",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "157e8db699197e4a",
+      "requested_at": "2026-12-04T12:37:01.596641+00:00",
+      "updated_at": "2026-12-04T12:37:01.596641+00:00",
+      "previous_explanation": null
+    },
+    "trv2-8d9f52b39c53d2d4e2629bf9": {
+      "trend_id": "trv2-8d9f52b39c53d2d4e2629bf9",
+      "name": "Signal",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "a5a8be404ef82c73",
+      "requested_at": "2026-12-04T12:37:01.596641+00:00",
+      "updated_at": "2026-12-04T12:37:01.596641+00:00",
+      "previous_explanation": null
+    },
+    "trv2-856779533c17e770731d0724": {
+      "trend_id": "trv2-856779533c17e770731d0724",
+      "name": "Blas Infante",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "f86a6656867191f6",
+      "requested_at": "2026-12-04T12:37:01.596641+00:00",
+      "updated_at": "2026-12-04T12:37:01.596641+00:00",
+      "previous_explanation": null
+    },
+    "trv2-768ad9ab9ad60b29bfb5c6b0": {
+      "trend_id": "trv2-768ad9ab9ad60b29bfb5c6b0",
+      "name": "Día 4",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "b3cef4c3de893d3b",
+      "requested_at": "2026-12-04T12:37:01.596641+00:00",
+      "updated_at": "2026-12-04T12:37:01.596641+00:00",
+      "previous_explanation": null
+    },
+    "trv2-05a4870a0cfd45f1c4876544": {
+      "trend_id": "trv2-05a4870a0cfd45f1c4876544",
+      "name": "anya",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "3b22ba8d0cd31eab",
+      "requested_at": "2026-12-04T12:37:01.596641+00:00",
+      "updated_at": "2026-12-04T12:37:01.596641+00:00",
+      "previous_explanation": null
+    },
+    "trv2-8dab6fadefaccf984cc3627a": {
+      "trend_id": "trv2-8dab6fadefaccf984cc3627a",
+      "name": "García Page",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "082871acae80c9b0",
+      "requested_at": "2026-12-04T12:37:01.596641+00:00",
+      "updated_at": "2026-12-04T12:37:01.596641+00:00",
+      "previous_explanation": null
     }
   },
-  "pending_count": 1744,
+  "pending_count": 1756,
   "pending_ids": [
     "trv2-22231fb59ca3c01a1a906e7a",
     "trv2-2597e98b6da6659ce2710a57",
@@ -75815,7 +75925,6 @@
     "trv2-a5e964865ede2c8b08853cb2",
     "trv2-a713e9058d9cccf93129ab3b",
     "trv2-b2892ffed3a8e7ed537c3df5",
-    "trv2-b8c96ab99b0ee1d12c39cf9c",
     "trv2-bc19a5e680121d209449b6c3",
     "trv2-dcc4a26611ad5a7474ada8d3",
     "trv2-e310e717c4b3b67a080805fa",
@@ -77533,7 +77642,20 @@
     "trv2-662bc9f954aaf622a6a1cfa2",
     "trv2-ed7790d20b3ba5d85e1d3d0e",
     "trv2-1749a536a346bf4bbe5eeedc",
-    "trv2-55dc56d9aa3c4b502793347f"
+    "trv2-55dc56d9aa3c4b502793347f",
+    "trv2-05a4870a0cfd45f1c4876544",
+    "trv2-29a9e1df5de0245f6d8a175e",
+    "trv2-768ad9ab9ad60b29bfb5c6b0",
+    "trv2-7f2642cc21b54fdac2fc10ff",
+    "trv2-856779533c17e770731d0724",
+    "trv2-8d9f52b39c53d2d4e2629bf9",
+    "trv2-8dab6fadefaccf984cc3627a",
+    "trv2-af030e5e9fa396b3007cd6e5",
+    "trv2-b8c96ab99b0ee1d12c39cf9c",
+    "trv2-d9ff7f514b6659539c141266",
+    "trv2-dbab9787f5ec062405da9f84",
+    "trv2-e481960ce84e5c7ba2ae118f",
+    "trv2-f9e846bb6817c5b101559b8e"
   ],
   "effects_enabled": false
 }
