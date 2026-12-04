@@ -64,11 +64,11 @@
       "previous_explained_at": "2026-11-26T01:05:16.736583+00:00",
       "image_available": false,
       "image_retry": {
-        "state": "unknown",
+        "state": "generating",
         "remaining": null,
         "attempts": null
       },
-      "image_in_progress": false,
+      "image_in_progress": true,
       "image_incident_available": false,
       "image_incident_at": null,
       "movement": "reentry",
@@ -338,14 +338,14 @@
       "entered_top30_at": "2026-12-04T01:18:36.636318+00:00",
       "trend_id": "trv2-9463d64bc8f511f6da8b9c31",
       "revision": 19,
-      "status": "en_elaboracion",
-      "status_label": "En revisión · nueva explicación",
-      "editorial_status": "in_progress",
+      "status": "pendiente",
+      "status_label": "En revisión · reinicio editorial",
+      "editorial_status": "capture_recovery",
       "editorial_failure": {
-        "code": "chat_not_ready",
-        "label": "ChatGPT no estaba listo",
-        "guidance": "Se intentará de nuevo en otra vuelta sin bloquear las demás tendencias.",
-        "recovery_suggested": false
+        "code": "captured_locally_needs_persist",
+        "label": "Respuesta capturada; falta guardarla",
+        "guidance": "No es necesario volver a investigar. El sistema debe recuperar el guardado.",
+        "recovery_suggested": true
       },
       "re_in_progress": true,
       "automatic_reexplanation": true,
