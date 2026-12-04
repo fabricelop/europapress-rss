@@ -75228,13 +75228,13 @@
       "trend_id": "trv2-33e7926722557907fe77db16",
       "name": "Feliz 4",
       "revision": 2,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "15cf57ffe3c92bb1",
       "requested_at": "2026-12-04T07:07:36.603301+00:00",
       "updated_at": "2026-12-04T07:07:36.603301+00:00",
       "previous_explanation": null,
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -75247,7 +75247,13 @@
           "archived_at": "2026-12-04T07:07:36.603301+00:00"
         }
       ],
-      "incident_retries": 1
+      "incident_retries": 1,
+      "lease": {
+        "token": "b035cd56f285c282c1fdab4cba5ba3839034a951c858fc63",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-12-04T07:09:47.555082+00:00",
+        "expires_at": "2026-12-04T07:49:47.555082+00:00"
+      }
     },
     "trv2-bcbff9455b3118e2df028481": {
       "trend_id": "trv2-bcbff9455b3118e2df028481",
