@@ -76679,20 +76679,27 @@
     "trv2-bf66511eff0b4aeb0cc64cb8": {
       "trend_id": "trv2-bf66511eff0b4aeb0cc64cb8",
       "name": "Día de la Bandera de Andalucía",
-      "revision": 1,
-      "status": "in_progress",
-      "reason": "first_explanation",
+      "revision": 2,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "67d276fca58db10c",
-      "requested_at": "2026-12-04T14:04:17.015233+00:00",
-      "updated_at": "2026-12-04T14:04:17.015233+00:00",
+      "requested_at": "2026-12-04T14:08:46.643619+00:00",
+      "updated_at": "2026-12-04T14:08:46.643619+00:00",
       "previous_explanation": null,
-      "attempts": 1,
-      "lease": {
-        "token": "ddc26110c4aff0ca513fe02c8ac98d2a9157dad29d90a47c",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-12-04T14:06:55.090444+00:00",
-        "expires_at": "2026-12-04T14:46:55.090444+00:00"
-      }
+      "attempts": 0,
+      "previous_attempts": [
+        {
+          "revision": 1,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-12-04T14:06:55.090444+00:00",
+          "send_intent_at": null,
+          "incident_reason": "worker_or_capture_failed",
+          "archived_at": "2026-12-04T14:08:46.643619+00:00"
+        }
+      ],
+      "incident_retries": 1
     },
     "trv2-87a4925ad5fe6d5867047eab": {
       "trend_id": "trv2-87a4925ad5fe6d5867047eab",
@@ -78482,8 +78489,8 @@
     "trv2-4d07ff1c9b16042972671c24",
     "trv2-0e0fe921d08eb3b00ed25f86",
     "trv2-87a4925ad5fe6d5867047eab",
-    "trv2-bf66511eff0b4aeb0cc64cb8",
-    "trv2-c2801f29f83b7e1538ed5988"
+    "trv2-c2801f29f83b7e1538ed5988",
+    "trv2-bf66511eff0b4aeb0cc64cb8"
   ],
   "effects_enabled": false
 }
