@@ -76429,20 +76429,27 @@
     "trv2-4d07ff1c9b16042972671c24": {
       "trend_id": "trv2-4d07ff1c9b16042972671c24",
       "name": "Día de la Constitución",
-      "revision": 1,
-      "status": "in_progress",
-      "reason": "first_explanation",
+      "revision": 2,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "012fb122786cc52a",
-      "requested_at": "2026-12-04T13:04:31.816686+00:00",
-      "updated_at": "2026-12-04T13:04:31.816686+00:00",
+      "requested_at": "2026-12-04T13:14:18.647295+00:00",
+      "updated_at": "2026-12-04T13:14:18.647295+00:00",
       "previous_explanation": null,
-      "attempts": 1,
-      "lease": {
-        "token": "9ca45b64360644546e9c488bdb1dcae09e2d0894968cec62",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-12-04T13:12:10.923068+00:00",
-        "expires_at": "2026-12-04T13:52:10.923068+00:00"
-      }
+      "attempts": 0,
+      "previous_attempts": [
+        {
+          "revision": 1,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-12-04T13:12:10.923068+00:00",
+          "send_intent_at": null,
+          "incident_reason": "worker_or_capture_failed",
+          "archived_at": "2026-12-04T13:14:18.647295+00:00"
+        }
+      ],
+      "incident_retries": 1
     }
   },
   "pending_count": 1762,
@@ -78204,11 +78211,11 @@
     "trv2-2b17b4f95fd2573c7afc3df2",
     "trv2-37346ae3287ced123f0bbbfe",
     "trv2-3804657ee0d6c963a4b50257",
-    "trv2-4d07ff1c9b16042972671c24",
     "trv2-535dd883802e457686c7cdfb",
     "trv2-7cdabf122f28eeb9c3e46cf4",
     "trv2-8d1620df7952191a3d94f6fa",
-    "trv2-eb1bc74300149ee1363a1ee5"
+    "trv2-eb1bc74300149ee1363a1ee5",
+    "trv2-4d07ff1c9b16042972671c24"
   ],
   "effects_enabled": false
 }
