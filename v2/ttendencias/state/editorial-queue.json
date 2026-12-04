@@ -2,7 +2,7 @@
   "schema_version": 1,
   "step": "04_editorial_queue",
   "country": "ES",
-  "source_observed_at": "2026-12-04T13:00:37.275249+00:00",
+  "source_observed_at": "2026-12-04T13:04:31.816686+00:00",
   "items": {
     "trv2-dd5de9a892ab6b7007ef26b6": {
       "trend_id": "trv2-dd5de9a892ab6b7007ef26b6",
@@ -40782,13 +40782,13 @@
     "trv2-7cdabf122f28eeb9c3e46cf4": {
       "trend_id": "trv2-7cdabf122f28eeb9c3e46cf4",
       "name": "Copa del Rey",
-      "revision": 4,
-      "status": "captured_review",
-      "reason": "user_reset",
+      "revision": 5,
+      "status": "review_pending",
+      "reason": "stale_reentry_48h",
       "episode_token": "ee39f4d60212e223",
-      "requested_at": "2026-12-02T06:19:47.945878+00:00",
-      "updated_at": "2026-12-02T06:29:23.623801+00:00",
-      "attempts": 1,
+      "requested_at": "2026-12-04T13:04:31.816686+00:00",
+      "updated_at": "2026-12-04T13:04:31.816686+00:00",
+      "attempts": 0,
       "incident_retries": 0,
       "previous_attempts": [
         {
@@ -40801,35 +40801,11 @@
           "reason": "explicit_RE_reset"
         }
       ],
-      "review_mode": "standard",
-      "capture": {
+      "previous_explanation": {
         "revision": 4,
-        "chat_url": "https://chatgpt.com/c/6b0fb9f3-0efc-83eb-9316-d4c1c6b7de72",
-        "sha256": "deba2064d7e704afc089ff293fa120cc313950a1afa5a55fdcb7b731207e27db",
-        "answer": "Copa del Rey — 2 de diciembre de 2026\n\nExplicación principal\n\nLa Copa del Rey arranca su segunda ronda con cuatro sorpresas: Racing, Levante, Elche y Rayo Vallecano caen eliminados ante equipos de inferior categoría.\n\nHashtags: #CopaDelRey #Reus #Antequera #Fútbol #RFEF\n\nESTADO_CAUSA: CONFIRMADA\n\nESTADO_X: NO_NECESARIO\n\nExplicación ampliada\n\nLa segunda eliminatoria de la Copa del Rey 2026-2027 comenzó el martes 1 de diciembre con la eliminación de cuatro equipos de Primera División. El Reus FC Reddis sorprendió al Racing de Santander (3-1), mientras que el Antequera derrotó al Levante (2-0). El Cartagena y el Europa también eliminaron al Elche y al Rayo Vallecano, respectivamente.\n\nLa actuación del Reus resulta especialmente destacada porque el conjunto catalán milita en Segunda Federación, tres categorías por debajo del Racing. Por su parte, el Antequera consiguió una clasificación histórica en su primer enfrentamiento en casa contra un equipo de Primera División.\n\nEstas sorpresas centran la actualidad futbolística mientras continúa la segunda eliminatoria, programada entre el 1 y el 3 de diciembre. Los 28 equipos que superen esta fase se unirán a los cuatro participantes de la Supercopa de España en los dieciseisavos de final, previstos entre el 15 y el 17 de diciembre.\n\nFuentes consultadas\n\nRFEF — 1 de diciembre de 2026. Crónica oficial y resultados de la segunda eliminatoria. https://rfef.es/es/noticias/epica-y-hazanas-para-inaugurar-la-segunda-eliminatoria-de-la-copa-del-rey-mapfre\n\nRTVE — 1 de diciembre de 2026. Eliminaciones del Racing y el Levante. https://www.rtve.es/deportes/20261201/copa-del-rey-segunda-ronda-eliminatoria-sorpresas/17340137.shtml\n\nEl País — 1 de diciembre de 2026. Confirmación de las cuatro eliminaciones. https://elpais.com/deportes/futbol/2026-12-01/el-antequera-y-el-reus-acaban-con-el-levante-y-el-racing.html\n\nReal Racing Club — 1 de diciembre de 2026. Confirmación oficial de su derrota. https://www.realracingclub.es/noticias/tropiezo-copero-en-reus-3-1\n\nRFEF — Calendario oficial. https://rfef.es/es/noticias/proximidad-y-emocion-la-espera-de-los-campeones\n\nValoración del contraste: Existe un acontecimiento reciente, concreto y suficientemente acreditado por fuentes oficiales y medios independientes. No ha sido necesario consultar X. La posición de la tendencia procede del listado facilitado; no se ha verificado independientemente su volumen de publicaciones.\n\nNo se ha publicado contenido ni modificado GitHub.",
-        "verified_complete": true,
-        "editorial_validated": false,
-        "captured_at": "2026-12-02T06:25:27.297153+00:00",
-        "image": {
-          "sha256": "054ca1b8dbc0b1612dc5aed33032618c1c8f9d61f8a0f914e513ca316dd163c7",
-          "path": "v2/ttendencias/generated-images/trv2-7cdabf122f28eeb9c3e46cf4-r4-054ca1b8dbc0b1612dc5aed3.png",
-          "mime": "image/png",
-          "revision": 4,
-          "backend": "github_v1_style",
-          "command_id": "v2-img-trv2-7cdabf122f28eeb9c3e46cf4-r4-a1-ac6e0616a3a448d2922f2adf",
-          "attempt": 1,
-          "status": "saved",
-          "image_chat_url": "https://chatgpt.com/c/6b0fba9c-f244-83ed-868e-a2b718dbe22a"
-        }
-      },
-      "image_retry_summary": {
-        "revision": 4,
-        "editorial_sha256": "deba2064d7e704afc089ff293fa120cc313950a1afa5a55fdcb7b731207e27db",
-        "state": "saved",
-        "send_attempts": 1,
-        "send_limit": 3,
-        "pre_send_failures": 0,
-        "pre_send_limit": 3
+        "status": "captured_review",
+        "completed_at": "2026-12-02T06:25:27.297153+00:00",
+        "text": "Copa del Rey — 2 de diciembre de 2026\n\nExplicación principal\n\nLa Copa del Rey arranca su segunda ronda con cuatro sorpresas: Racing, Levante, Elche y Rayo Vallecano caen eliminados ante equipos de inferior categoría.\n\nHashtags: #CopaDelRey #Reus #Antequera #Fútbol #RFEF\n\nESTADO_CAUSA: CONFIRMADA\n\nESTADO_X: NO_NECESARIO\n\nExplicación ampliada\n\nLa segunda eliminatoria de la Copa del Rey 2026-2027 comenzó el martes 1 de diciembre con la eliminación de cuatro equipos de Primera División. El Reus FC Reddis sorprendió al Racing de Santander (3-1), mientras que el Antequera derrotó al Levante (2-0). El Cartagena y el Europa también eliminaron al Elche y al Rayo Vallecano, respectivamente.\n\nLa actuación del Reus resulta especialmente destacada porque el conjunto catalán milita en Segunda Federación, tres categorías por debajo del Racing. Por su parte, el Antequera consiguió una clasificación histórica en su primer enfrentamiento en casa contra un equipo de Primera División.\n\nEstas sorpresas centran la actualidad futbolística mientras continúa la segunda eliminatoria, programada entre el 1 y el 3 de diciembre. Los 28 equipos que superen esta fase se unirán a los cuatro participantes de la Supercopa de España en los dieciseisavos de final, previstos entre el 15 y el 17 de diciembre.\n\nFuentes consultadas\n\nRFEF — 1 de diciembre de 2026. Crónica oficial y resultados de la segunda eliminatoria. https://rfef.es/es/noticias/epica-y-hazanas-para-inaugurar-la-segunda-eliminatoria-de-la-copa-del-rey-mapfre\n\nRTVE — 1 de diciembre de 2026. Eliminaciones del Racing y el Levante. https://www.rtve.es/deportes/20261201/copa-del-rey-segunda-ronda-eliminatoria-sorpresas/17340137.shtml\n\nEl País — 1 de diciembre de 2026. Confirmación de las cuatro eliminaciones. https://elpais.com/deportes/futbol/2026-12-01/el-antequera-y-el-reus-acaban-con-el-levante-y-el-racing.html\n\nReal Racing Club — 1 de diciembre de 2026. Confirmación oficial de su derrota. https://www.realracingclub.es/noticias/tropiezo-copero-en-reus-3-1\n\nRFEF — Calendario oficial. https://rfef.es/es/noticias/proximidad-y-emocion-la-espera-de-los-campeones\n\nValoración del contraste: Existe un acontecimiento reciente, concreto y suficientemente acreditado por fuentes oficiales y medios independientes. No ha sido necesario consultar X. La posición de la tendencia procede del listado facilitado; no se ha verificado independientemente su volumen de publicaciones.\n\nNo se ha publicado contenido ni modificado GitHub."
       }
     },
     "trv2-2dc1a203849f0a4b47e47d62": {
@@ -48226,54 +48202,20 @@
     "trv2-3804657ee0d6c963a4b50257": {
       "trend_id": "trv2-3804657ee0d6c963a4b50257",
       "name": "FC Barcelona",
-      "revision": 1,
-      "status": "captured_review",
-      "reason": "first_explanation",
-      "episode_token": "a0191555c2360650",
-      "requested_at": "2026-11-25T20:03:14.416415+00:00",
-      "updated_at": "2026-11-25T20:21:59.349869+00:00",
-      "previous_explanation": null,
-      "attempts": 1,
-      "capture": {
+      "revision": 2,
+      "status": "review_pending",
+      "reason": "stale_reentry_48h",
+      "episode_token": "fbd17a01993615c9",
+      "requested_at": "2026-12-04T13:04:31.816686+00:00",
+      "updated_at": "2026-12-04T13:04:31.816686+00:00",
+      "previous_explanation": {
         "revision": 1,
-        "chat_url": "https://chatgpt.com/c/6b0740f2-ae28-83ed-b334-0e2d273129bf",
-        "sha256": "3cc74ba919a4031881f49f8fd042cd5cc2e7669f93709409a3fdd533f69c21c6",
-        "answer": "FC Barcelona — Goleada en la Champions League\n\n25 de noviembre de 2026 · España · Deportes / Fútbol\n\nESTADO_CAUSA: CONFIRMADA\n\nESTADO_X: NO_NECESARIO\n\nExplicación principal para X\n\nWriting\n\nEl FC Barcelona golea por 4-1 al Sabah en Bakú, con un doblete de Anthony Gordon, en la quinta jornada de la Champions League.\n\nHashtags complementarios: #FCBarcelona #Barça #ChampionsLeague #Sabah #AnthonyGordon\n\nRemate humorístico: El Barça se marcha de Bakú con cuatro goles en la maleta.\n\nFuentes y contraste\n\nUEFA — 25/11/2026. Ficha oficial del encuentro correspondiente a la quinta jornada.\nhttps://es.uefa.com/uefachampionsleague/match/2049642--sabah-vs-barcelona/ \nUEFA.com\n\nFC Barcelona — 25/11/2026. Información oficial del partido.\nhttps://www.fcbarcelona.es/es/partidos/141532/sabah-fc-barcelona-liga-de-campeones-2026-2027 \nFC Barcelona\n\nRTVE — 25/11/2026. Cobertura del encuentro y alineaciones.\nhttps://www.rtve.es/deportes/20261125/sabah-barcelona-directo-hoy-partido-champions-resumen-resultado-goles/17328756.shtml \nRTVE.es\n\nClaro Sports — 25/11/2026. Crónica de la goleada y del doblete de Gordon.\nhttps://www.clarosports.com/futbol/champions-league/sabah-vs-barcelona-en-vivo-champions-league-2026-minuto-a-minuto-goles-y-resultado-de-la-fase-de-liga-hoy-25-de-noviembre/ \nClaroSports\n\nConclusión editorial: confianza alta. La coincidencia temporal y la amplia cobertura deportiva acreditan razonablemente el motivo predominante. No ha sido necesario consultar X, aunque no se ha verificado independientemente su clasificación de tendencias.\n\nFicha preparada para LISTAS. No publicada. GitHub sin modificaciones.",
-        "verified_complete": true,
-        "editorial_validated": false,
-        "captured_at": "2026-11-25T20:10:55.068084+00:00",
-        "image": {
-          "sha256": "6d6d03760a61cba5be66dfa82567d9955bb6c4a8411113528e73bc6fec0810bf",
-          "path": "v2/ttendencias/generated-images/trv2-3804657ee0d6c963a4b50257-r1-6d6d03760a61cba5be66dfa8.png",
-          "mime": "image/png",
-          "revision": 1,
-          "backend": "github_v1_style",
-          "command_id": "v2-img-trv2-3804657ee0d6c963a4b50257-r1-a2-aeb1885a31177296b0b4bf44",
-          "attempt": 2,
-          "status": "saved",
-          "image_chat_url": "https://chatgpt.com/c/6b07433f-61ac-83eb-924a-b19a126b5654"
-        }
+        "status": "captured_review",
+        "completed_at": "2026-11-25T20:10:55.068084+00:00",
+        "text": "FC Barcelona — Goleada en la Champions League\n\n25 de noviembre de 2026 · España · Deportes / Fútbol\n\nESTADO_CAUSA: CONFIRMADA\n\nESTADO_X: NO_NECESARIO\n\nExplicación principal para X\n\nWriting\n\nEl FC Barcelona golea por 4-1 al Sabah en Bakú, con un doblete de Anthony Gordon, en la quinta jornada de la Champions League.\n\nHashtags complementarios: #FCBarcelona #Barça #ChampionsLeague #Sabah #AnthonyGordon\n\nRemate humorístico: El Barça se marcha de Bakú con cuatro goles en la maleta.\n\nFuentes y contraste\n\nUEFA — 25/11/2026. Ficha oficial del encuentro correspondiente a la quinta jornada.\nhttps://es.uefa.com/uefachampionsleague/match/2049642--sabah-vs-barcelona/ \nUEFA.com\n\nFC Barcelona — 25/11/2026. Información oficial del partido.\nhttps://www.fcbarcelona.es/es/partidos/141532/sabah-fc-barcelona-liga-de-campeones-2026-2027 \nFC Barcelona\n\nRTVE — 25/11/2026. Cobertura del encuentro y alineaciones.\nhttps://www.rtve.es/deportes/20261125/sabah-barcelona-directo-hoy-partido-champions-resumen-resultado-goles/17328756.shtml \nRTVE.es\n\nClaro Sports — 25/11/2026. Crónica de la goleada y del doblete de Gordon.\nhttps://www.clarosports.com/futbol/champions-league/sabah-vs-barcelona-en-vivo-champions-league-2026-minuto-a-minuto-goles-y-resultado-de-la-fase-de-liga-hoy-25-de-noviembre/ \nClaroSports\n\nConclusión editorial: confianza alta. La coincidencia temporal y la amplia cobertura deportiva acreditan razonablemente el motivo predominante. No ha sido necesario consultar X, aunque no se ha verificado independientemente su clasificación de tendencias.\n\nFicha preparada para LISTAS. No publicada. GitHub sin modificaciones."
       },
-      "image_incident": {
-        "project": "ttendencias-v2",
-        "trend_id": "trv2-3804657ee0d6c963a4b50257",
-        "revision": 1,
-        "editorial_sha256": "3cc74ba919a4031881f49f8fd042cd5cc2e7669f93709409a3fdd533f69c21c6",
-        "command_id": "v2-img-trv2-3804657ee0d6c963a4b50257-r1-a1-8b71232a44d1dc508ccde4e6",
-        "at": "2026-11-25T20:16:24.047767+00:00",
-        "code": "V2_IMAGE_GITHUB_CONFLICT_NO_REPLAY",
-        "detail_safe": "El guardado coincidió con otro cambio y necesita revisión.",
-        "retry_mode": "manual_only"
-      },
-      "image_retry_summary": {
-        "revision": 1,
-        "editorial_sha256": "3cc74ba919a4031881f49f8fd042cd5cc2e7669f93709409a3fdd533f69c21c6",
-        "state": "saved",
-        "send_attempts": 2,
-        "send_limit": 3,
-        "pre_send_failures": 0,
-        "pre_send_limit": 3
-      }
+      "attempts": 0,
+      "incident_retries": 0
     },
     "trv2-8a7cc691a46e0ed61aeab2fc": {
       "trend_id": "trv2-8a7cc691a46e0ed61aeab2fc",
@@ -67125,14 +67067,13 @@
     "trv2-535dd883802e457686c7cdfb": {
       "trend_id": "trv2-535dd883802e457686c7cdfb",
       "name": "Reus",
-      "revision": 3,
-      "status": "captured_review",
-      "reason": "user_reset",
-      "episode_token": "abd6a0af5fb77efd",
-      "requested_at": "2026-12-02T06:27:28.190884+00:00",
-      "updated_at": "2026-12-02T07:01:17.941736+00:00",
-      "attempts": 1,
-      "review_mode": "standard",
+      "revision": 4,
+      "status": "review_pending",
+      "reason": "stale_reentry_48h",
+      "episode_token": "93d9df0676863c88",
+      "requested_at": "2026-12-04T13:04:31.816686+00:00",
+      "updated_at": "2026-12-04T13:04:31.816686+00:00",
+      "attempts": 0,
       "incident_retries": 0,
       "previous_attempts": [
         {
@@ -67145,14 +67086,11 @@
           "reason": "explicit_RE_reset"
         }
       ],
-      "capture": {
+      "previous_explanation": {
         "revision": 3,
-        "chat_url": "https://chatgpt.com/c/6b0fc262-ec74-83ed-b064-86ebeb9e612d",
-        "sha256": "7ff35b37cdf71016dc9a46be8907ded1688167df4588dca1b94cca598b69f48f",
-        "answer": "Reus — 2 de diciembre de 2026\n\nExplicación principal\n\nEl Reus FC Reddis sorprende al eliminar al Racing de Santander (3-1), equipo de Primera División, y alcanza los dieciseisavos de la Copa del Rey.\n\n#Reus #ReusFCReddis #CopaDelRey #RacingDeSantander #Fútbol\n\nESTADO_CAUSA: CONFIRMADA\n\nESTADO_X: NO_NECESARIO\n\nExplicación ampliada\n\nEl Reus FC Reddis protagonizó una de las grandes sorpresas de la segunda eliminatoria de la Copa del Rey el martes 1 de diciembre de 2026. El conjunto catalán, que milita en Segunda Federación, derrotó por 3-1 al Racing de Santander, equipo de Primera División, en el Estadi Municipal de Reus.\n\nRicardo Vaz encarriló la clasificación con dos goles durante la primera mitad, mientras que Andy Alarcón amplió la ventaja tras el descanso. André Almeida redujo posteriormente la diferencia para los cántabros, pero los locales conservaron su ventaja hasta el pitido final.\n\nLa victoria ha generado repercusión por la diferencia de tres categorías entre ambos equipos y por el mérito deportivo del conjunto dirigido por Edu Albacar. El Reus consigue así su clasificación para los dieciseisavos de final y se convierte en uno de los protagonistas de una jornada copera marcada por las eliminaciones inesperadas de equipos de Primera División.\n\nFuentes consultadas\n\nRFEF: confirmación oficial del resultado y balance de la jornada. \nRFEF Official\n\nhttps://rfef.es/es/noticias/epica-y-hazanas-para-inaugurar-la-segunda-eliminatoria-de-la-copa-del-rey-mapfre\n\nLaLiga: ficha oficial del encuentro del 1 de diciembre de 2026. \nLALIGA\n\nhttps://www.laliga.com/partido/temporada-2026-2027-copa-del-rey-reus-fc-reddis-r-racing-club-4\n\nDiari de Tarragona: crónica del encuentro, publicada el 1 de diciembre a las 21:01. \nDiari de Tarragona\n\nhttps://www.diaridetarragona.com/deportes/reus-fc-reddis/277177/reus-bebe-copon-historia.html\n\nMundo Deportivo: crónica actualizada el 2 de diciembre a las 00:13. \nMundo Deportivo\n\nhttps://www.mundodeportivo.com/futbol/copa-del-rey/20261201/1004258040/cronica-reus-racing.html\n\nConclusión del contraste: motivo predominante suficientemente acreditado mediante fuentes oficiales y periodísticas. La presencia en el ranking procede de los datos facilitados; no se ha verificado independientemente su posición en X. No ha sido necesario consultar publicaciones de esa plataforma.\n\nNo se ha publicado contenido ni modificado GitHub.",
-        "verified_complete": true,
-        "editorial_validated": false,
-        "captured_at": "2026-12-02T07:01:17.941736+00:00"
+        "status": "captured_review",
+        "completed_at": "2026-12-02T07:01:17.941736+00:00",
+        "text": "Reus — 2 de diciembre de 2026\n\nExplicación principal\n\nEl Reus FC Reddis sorprende al eliminar al Racing de Santander (3-1), equipo de Primera División, y alcanza los dieciseisavos de la Copa del Rey.\n\n#Reus #ReusFCReddis #CopaDelRey #RacingDeSantander #Fútbol\n\nESTADO_CAUSA: CONFIRMADA\n\nESTADO_X: NO_NECESARIO\n\nExplicación ampliada\n\nEl Reus FC Reddis protagonizó una de las grandes sorpresas de la segunda eliminatoria de la Copa del Rey el martes 1 de diciembre de 2026. El conjunto catalán, que milita en Segunda Federación, derrotó por 3-1 al Racing de Santander, equipo de Primera División, en el Estadi Municipal de Reus.\n\nRicardo Vaz encarriló la clasificación con dos goles durante la primera mitad, mientras que Andy Alarcón amplió la ventaja tras el descanso. André Almeida redujo posteriormente la diferencia para los cántabros, pero los locales conservaron su ventaja hasta el pitido final.\n\nLa victoria ha generado repercusión por la diferencia de tres categorías entre ambos equipos y por el mérito deportivo del conjunto dirigido por Edu Albacar. El Reus consigue así su clasificación para los dieciseisavos de final y se convierte en uno de los protagonistas de una jornada copera marcada por las eliminaciones inesperadas de equipos de Primera División.\n\nFuentes consultadas\n\nRFEF: confirmación oficial del resultado y balance de la jornada. \nRFEF Official\n\nhttps://rfef.es/es/noticias/epica-y-hazanas-para-inaugurar-la-segunda-eliminatoria-de-la-copa-del-rey-mapfre\n\nLaLiga: ficha oficial del encuentro del 1 de diciembre de 2026. \nLALIGA\n\nhttps://www.laliga.com/partido/temporada-2026-2027-copa-del-rey-reus-fc-reddis-r-racing-club-4\n\nDiari de Tarragona: crónica del encuentro, publicada el 1 de diciembre a las 21:01. \nDiari de Tarragona\n\nhttps://www.diaridetarragona.com/deportes/reus-fc-reddis/277177/reus-bebe-copon-historia.html\n\nMundo Deportivo: crónica actualizada el 2 de diciembre a las 00:13. \nMundo Deportivo\n\nhttps://www.mundodeportivo.com/futbol/copa-del-rey/20261201/1004258040/cronica-reus-racing.html\n\nConclusión del contraste: motivo predominante suficientemente acreditado mediante fuentes oficiales y periodísticas. La presencia en el ranking procede de los datos facilitados; no se ha verificado independientemente su posición en X. No ha sido necesario consultar publicaciones de esa plataforma.\n\nNo se ha publicado contenido ni modificado GitHub."
       }
     },
     "trv2-3959f16f11bc771bd6412df3": {
@@ -71603,7 +71541,7 @@
       "revision": 1,
       "status": "captured_review",
       "reason": "first_explanation",
-      "episode_token": "3ac649b1e629ad1f",
+      "episode_token": "21d8fb04b5469cb8",
       "requested_at": "2026-12-02T23:05:03.216872+00:00",
       "updated_at": "2026-12-02T23:25:30.876664+00:00",
       "previous_explanation": null,
@@ -76307,9 +76245,75 @@
         "pre_send_failures": 0,
         "pre_send_limit": 3
       }
+    },
+    "trv2-0a9ef369d011c8532c9ad1e1": {
+      "trend_id": "trv2-0a9ef369d011c8532c9ad1e1",
+      "name": "Ione Belarra",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "904ddd13134002cd",
+      "requested_at": "2026-12-04T13:04:31.816686+00:00",
+      "updated_at": "2026-12-04T13:04:31.816686+00:00",
+      "previous_explanation": null
+    },
+    "trv2-2b17b4f95fd2573c7afc3df2": {
+      "trend_id": "trv2-2b17b4f95fd2573c7afc3df2",
+      "name": "Andorra - Tenerife",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "0c4bbe6013ac5252",
+      "requested_at": "2026-12-04T13:04:31.816686+00:00",
+      "updated_at": "2026-12-04T13:04:31.816686+00:00",
+      "previous_explanation": null
+    },
+    "trv2-37346ae3287ced123f0bbbfe": {
+      "trend_id": "trv2-37346ae3287ced123f0bbbfe",
+      "name": "zaragoza",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "f279ba58f2e3dd6e",
+      "requested_at": "2026-12-04T13:04:31.816686+00:00",
+      "updated_at": "2026-12-04T13:04:31.816686+00:00",
+      "previous_explanation": null
+    },
+    "trv2-eb1bc74300149ee1363a1ee5": {
+      "trend_id": "trv2-eb1bc74300149ee1363a1ee5",
+      "name": "Koldo García",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "a94bb3658d2ebb83",
+      "requested_at": "2026-12-04T13:04:31.816686+00:00",
+      "updated_at": "2026-12-04T13:04:31.816686+00:00",
+      "previous_explanation": null
+    },
+    "trv2-8d1620df7952191a3d94f6fa": {
+      "trend_id": "trv2-8d1620df7952191a3d94f6fa",
+      "name": "Fernando Tejero",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "9dd9554a7d21440f",
+      "requested_at": "2026-12-04T13:04:31.816686+00:00",
+      "updated_at": "2026-12-04T13:04:31.816686+00:00",
+      "previous_explanation": null
+    },
+    "trv2-4d07ff1c9b16042972671c24": {
+      "trend_id": "trv2-4d07ff1c9b16042972671c24",
+      "name": "Día de la Constitución",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "012fb122786cc52a",
+      "requested_at": "2026-12-04T13:04:31.816686+00:00",
+      "updated_at": "2026-12-04T13:04:31.816686+00:00",
+      "previous_explanation": null
     }
   },
-  "pending_count": 1756,
+  "pending_count": 1762,
   "pending_ids": [
     "trv2-22231fb59ca3c01a1a906e7a",
     "trv2-2597e98b6da6659ce2710a57",
@@ -77225,7 +77229,6 @@
     "trv2-c6ad57e4c761cf75b1ae83af",
     "trv2-6e686c91d56a6d05cdf51d5e",
     "trv2-232088cc081eb05f24f5d1b7",
-    "trv2-3804657ee0d6c963a4b50257",
     "trv2-7ea0cbaa5a4b55cfdfe6f5e4",
     "trv2-8c579ab9a91844475c6bf58d",
     "trv2-c6dc01776dab17e1aa666ac3",
@@ -77805,8 +77808,6 @@
     "trv2-2b26df3c9001a9b124049c0c",
     "trv2-253ee6d66d03ca208210401a",
     "trv2-53c333c54a4dc45def8de39d",
-    "trv2-7cdabf122f28eeb9c3e46cf4",
-    "trv2-535dd883802e457686c7cdfb",
     "trv2-80f510feb5bfa82df76ff152",
     "trv2-e9f0d3dac552db2c04e93234",
     "trv2-444bbbda91fc44adf491514c",
@@ -78066,7 +78067,16 @@
     "trv2-d9ff7f514b6659539c141266",
     "trv2-dbab9787f5ec062405da9f84",
     "trv2-e481960ce84e5c7ba2ae118f",
-    "trv2-f9e846bb6817c5b101559b8e"
+    "trv2-f9e846bb6817c5b101559b8e",
+    "trv2-0a9ef369d011c8532c9ad1e1",
+    "trv2-2b17b4f95fd2573c7afc3df2",
+    "trv2-37346ae3287ced123f0bbbfe",
+    "trv2-3804657ee0d6c963a4b50257",
+    "trv2-4d07ff1c9b16042972671c24",
+    "trv2-535dd883802e457686c7cdfb",
+    "trv2-7cdabf122f28eeb9c3e46cf4",
+    "trv2-8d1620df7952191a3d94f6fa",
+    "trv2-eb1bc74300149ee1363a1ee5"
   ],
   "effects_enabled": false
 }
