@@ -76456,13 +76456,13 @@
       "trend_id": "trv2-4d07ff1c9b16042972671c24",
       "name": "Día de la Constitución",
       "revision": 2,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "012fb122786cc52a",
       "requested_at": "2026-12-04T13:14:18.647295+00:00",
       "updated_at": "2026-12-04T13:14:18.647295+00:00",
       "previous_explanation": null,
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -76475,7 +76475,13 @@
           "archived_at": "2026-12-04T13:14:18.647295+00:00"
         }
       ],
-      "incident_retries": 1
+      "incident_retries": 1,
+      "lease": {
+        "token": "919eef34c640a9cc15f28795df434227b28da9b75a286502",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-12-04T13:15:59.358096+00:00",
+        "expires_at": "2026-12-04T13:55:59.358096+00:00"
+      }
     }
   },
   "pending_count": 1762,
