@@ -75211,20 +75211,27 @@
     "trv2-33e7926722557907fe77db16": {
       "trend_id": "trv2-33e7926722557907fe77db16",
       "name": "Feliz 4",
-      "revision": 1,
-      "status": "in_progress",
-      "reason": "first_explanation",
+      "revision": 2,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "15cf57ffe3c92bb1",
-      "requested_at": "2026-12-04T07:03:41.601194+00:00",
-      "updated_at": "2026-12-04T07:03:41.601194+00:00",
+      "requested_at": "2026-12-04T07:07:36.603301+00:00",
+      "updated_at": "2026-12-04T07:07:36.603301+00:00",
       "previous_explanation": null,
-      "attempts": 1,
-      "lease": {
-        "token": "a050f57a25e7397c0d7dfbc5772016757aa0e4ec64d7fd94",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-12-04T07:06:26.199821+00:00",
-        "expires_at": "2026-12-04T07:46:26.199821+00:00"
-      }
+      "attempts": 0,
+      "previous_attempts": [
+        {
+          "revision": 1,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-12-04T07:06:26.199821+00:00",
+          "send_intent_at": null,
+          "incident_reason": "worker_or_capture_failed",
+          "archived_at": "2026-12-04T07:07:36.603301+00:00"
+        }
+      ],
+      "incident_retries": 1
     },
     "trv2-bcbff9455b3118e2df028481": {
       "trend_id": "trv2-bcbff9455b3118e2df028481",
@@ -76981,10 +76988,10 @@
     "trv2-ae2755e5fd87f5381bccd2ac",
     "trv2-c6a721eb89d1ce245104a7e8",
     "trv2-3a4e19bce2f120a158fcff32",
-    "trv2-33e7926722557907fe77db16",
     "trv2-98cd5c4ecd4a0915256191a3",
     "trv2-bcbff9455b3118e2df028481",
-    "trv2-e256dbb71673066b010e3d9d"
+    "trv2-e256dbb71673066b010e3d9d",
+    "trv2-33e7926722557907fe77db16"
   ],
   "effects_enabled": false
 }
