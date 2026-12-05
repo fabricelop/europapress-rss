@@ -35859,12 +35859,12 @@
       "trend_id": "trv2-e7185f4a59f1878b004a94c7",
       "name": "raphinha",
       "revision": 5,
-      "status": "review_pending",
+      "status": "in_progress",
       "reason": "stale_reentry_48h",
       "episode_token": "e47a7f2e58d9a133",
       "requested_at": "2026-12-05T22:02:02.810914+00:00",
       "updated_at": "2026-12-05T22:02:02.810914+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "previous_explanation": {
         "revision": 4,
         "status": "captured_review",
@@ -35884,7 +35884,13 @@
         }
       ],
       "incident_retries": 0,
-      "capture_recovery_reason": "captured_locally_needs_persist"
+      "capture_recovery_reason": "captured_locally_needs_persist",
+      "lease": {
+        "token": "564cee393eb1e9e2b89c3c32117aff1dae39e01f76efa0e7",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-12-05T22:42:22.493024+00:00",
+        "expires_at": "2026-12-05T23:22:22.493024+00:00"
+      }
     },
     "trv2-a9434a285b35cb6f32e197be": {
       "trend_id": "trv2-a9434a285b35cb6f32e197be",
