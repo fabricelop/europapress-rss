@@ -77585,24 +77585,27 @@
     "trv2-16e2c5e4df4d31088d9b8b41": {
       "trend_id": "trv2-16e2c5e4df4d31088d9b8b41",
       "name": "#AgropopularJotas",
-      "revision": 1,
-      "status": "in_progress",
-      "reason": "first_explanation",
+      "revision": 2,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "89b6d38b6727971a",
-      "requested_at": "2026-12-05T08:02:26.064057+00:00",
-      "updated_at": "2026-12-05T08:04:02.953299+00:00",
+      "requested_at": "2026-12-05T08:04:30.149869+00:00",
+      "updated_at": "2026-12-05T08:04:30.149869+00:00",
       "previous_explanation": null,
-      "attempts": 1,
-      "lease": {
-        "token": "23f0d9bfa543954c9d0f188d9b27a6d5f0b25bf37400aad8",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-12-05T08:03:32.394971+00:00",
-        "expires_at": "2026-12-05T08:43:32.394971+00:00"
-      },
-      "send_intent": {
-        "token": "23f0d9bfa543954c9d0f188d9b27a6d5f0b25bf37400aad8",
-        "at": "2026-12-05T08:04:02.953277+00:00"
-      }
+      "attempts": 0,
+      "previous_attempts": [
+        {
+          "revision": 1,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-12-05T08:03:32.394971+00:00",
+          "send_intent_at": "2026-12-05T08:04:02.953277+00:00",
+          "incident_reason": "worker_or_capture_failed",
+          "archived_at": "2026-12-05T08:04:30.149869+00:00"
+        }
+      ],
+      "incident_retries": 1
     },
     "trv2-94670036d432376b779f43b0": {
       "trend_id": "trv2-94670036d432376b779f43b0",
@@ -79410,8 +79413,8 @@
     "trv2-7acfc9a298beac4b9fcf411b",
     "trv2-9b764e09c7062c193c0d120f",
     "trv2-0857b82e7a297cf5e00b8cbe",
-    "trv2-16e2c5e4df4d31088d9b8b41",
-    "trv2-94670036d432376b779f43b0"
+    "trv2-94670036d432376b779f43b0",
+    "trv2-16e2c5e4df4d31088d9b8b41"
   ],
   "effects_enabled": false
 }
