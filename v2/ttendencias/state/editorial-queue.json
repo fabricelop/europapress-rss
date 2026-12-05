@@ -77586,13 +77586,13 @@
       "trend_id": "trv2-16e2c5e4df4d31088d9b8b41",
       "name": "#AgropopularJotas",
       "revision": 2,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "89b6d38b6727971a",
       "requested_at": "2026-12-05T08:04:30.149869+00:00",
       "updated_at": "2026-12-05T08:04:30.149869+00:00",
       "previous_explanation": null,
-      "attempts": 0,
+      "attempts": 1,
       "previous_attempts": [
         {
           "revision": 1,
@@ -77605,7 +77605,13 @@
           "archived_at": "2026-12-05T08:04:30.149869+00:00"
         }
       ],
-      "incident_retries": 1
+      "incident_retries": 1,
+      "lease": {
+        "token": "235c324bd28745e4ed8f3832f785208a9136bdb7bb5551f4",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-12-05T08:06:27.806790+00:00",
+        "expires_at": "2026-12-05T08:46:27.806790+00:00"
+      }
     },
     "trv2-94670036d432376b779f43b0": {
       "trend_id": "trv2-94670036d432376b779f43b0",
