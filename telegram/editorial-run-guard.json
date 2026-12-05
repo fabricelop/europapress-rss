@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "checked_at": "2026-12-05T22:46:40.993803+00:00",
+  "checked_at": "2026-12-05T22:57:06.747781+00:00",
   "projects": {
     "ttittulares": {
       "project": "ttittulares",
-      "checked_at": "2026-12-05T22:46:40.993803+00:00",
+      "checked_at": "2026-12-05T22:57:06.747781+00:00",
       "pending_count": 1065,
       "pending_ids": [
         "ed24a7af6dd5",
@@ -47,8 +47,8 @@
       "latest_run": {},
       "control_command": "tt-autoguard-1796509936",
       "last_command_at": "2026-12-05T22:32:16.299969Z",
-      "status": "dispatch_pending_ack",
-      "should_dispatch": false,
+      "status": "dispatch_requested_awaiting_run",
+      "should_dispatch": true,
       "item_execution": [
         {
           "id": "ed24a7af6dd5",
@@ -298,13 +298,19 @@
       ],
       "backlog_signature": "d20f60b23ea04b8d",
       "expected_start_by": "2026-11-16T10:10:51.249884+00:00",
-      "attempts": 1,
+      "attempts": 2,
       "previous_target_completed_or_superseded": false,
-      "last_request_at": "2026-12-05T22:32:16.299969+00:00"
+      "dispatch": {
+        "requested": true,
+        "command_id": "tt-autoguard-1796511426",
+        "requested_at": "2026-12-05T22:57:06.747781Z"
+      },
+      "last_request_at": "2026-12-05T22:57:06.747781+00:00",
+      "last_requested_command_id": "tt-autoguard-1796511426"
     },
     "ttendencias": {
       "project": "ttendencias",
-      "checked_at": "2026-12-05T22:46:40.993803+00:00",
+      "checked_at": "2026-12-05T22:57:06.747781+00:00",
       "pending_count": 1630,
       "pending_ids": [
         "red-review-f82aef2544e34c9b9690",
@@ -354,8 +360,8 @@
       },
       "control_command": "tr-autoguard-1796509936",
       "last_command_at": "2026-12-05T22:32:16.299969Z",
-      "status": "dispatch_pending_ack",
-      "should_dispatch": false,
+      "status": "dispatch_requested_awaiting_run",
+      "should_dispatch": true,
       "item_execution": [
         {
           "id": "red-review-f82aef2544e34c9b9690",
@@ -605,9 +611,15 @@
       ],
       "backlog_signature": "0d2555c2a0a9fcaf",
       "expected_start_by": "2026-11-15T20:22:32.942595+00:00",
-      "attempts": 1,
+      "attempts": 2,
       "previous_target_completed_or_superseded": false,
-      "last_request_at": "2026-12-05T22:32:16.299969+00:00"
+      "dispatch": {
+        "requested": true,
+        "command_id": "tr-autoguard-1796511426",
+        "requested_at": "2026-12-05T22:57:06.747781Z"
+      },
+      "last_request_at": "2026-12-05T22:57:06.747781+00:00",
+      "last_requested_command_id": "tr-autoguard-1796511426"
     }
   },
   "policy": {
