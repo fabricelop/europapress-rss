@@ -2,7 +2,7 @@
   "schema_version": 1,
   "step": "04_editorial_queue",
   "country": "ES",
-  "source_observed_at": "2026-12-06T20:47:16.741446+00:00",
+  "source_observed_at": "2026-12-06T21:02:23.222803+00:00",
   "items": {
     "trv2-dd5de9a892ab6b7007ef26b6": {
       "trend_id": "trv2-dd5de9a892ab6b7007ef26b6",
@@ -375,13 +375,13 @@
     "trv2-a0827ce715f881b32b37cc14": {
       "trend_id": "trv2-a0827ce715f881b32b37cc14",
       "name": "Isco",
-      "revision": 2,
-      "status": "captured_review",
-      "reason": "user_reset",
-      "episode_token": "5bf7d7c8a62f557d",
-      "requested_at": "2026-11-21T19:40:48.249Z",
-      "updated_at": "2026-11-21T20:02:19.231588+00:00",
-      "attempts": 1,
+      "revision": 3,
+      "status": "review_pending",
+      "reason": "stale_reentry_48h",
+      "episode_token": "1db5d59664af15ae",
+      "requested_at": "2026-12-06T21:02:23.222803+00:00",
+      "updated_at": "2026-12-06T21:02:23.222803+00:00",
+      "attempts": 0,
       "previous_attempts": [
         {
           "revision": 1,
@@ -393,84 +393,31 @@
           "reason": "explicit_RE_reset"
         }
       ],
-      "review_mode": "standard",
       "incident_retries": 0,
-      "capture": {
+      "previous_explanation": {
         "revision": 2,
-        "chat_url": "https://chatgpt.com/c/6b01f5c8-5294-83ed-aa64-6ef57635e76d",
-        "sha256": "a9d64a0e45dba121db02d97ea1f2da6b0bc11d5f985ea8604ffe8b5fdd2a8d54",
-        "answer": "Isco — Asistencia de gol en el derbi Sevilla-Betis (1-1)\n\nHecho deportivo confirmado Causalidad probable, no confirmada\n\n21 de noviembre de 2026 · España · Deportes · Fútbol · LaLiga EA Sports · Jornada 13\n\nExplicación principal — apta para X\nWriting\n\nIsco podría ser tendencia por su asistencia a Antony en el derbi Sevilla-Betis (1-1). El capitán verdiblanco participó en el gol del minuto 50.\n\n146 caracteres. Hashtags adicionales: #Isco #RealBetis #ElGranDerbi #SevillaFC\n\nQué ha ocurrido\n\nEl hecho informativo más relevante relacionado con Isco Alarcón es su participación directa en el gol del Betis durante el derbi sevillano disputado este sábado en el Ramón Sánchez-Pizjuán.\n\nMinuto 50: Isco asiste a Antony, que adelanta al Betis (0-1).\n\nMinuto 91: Kike Salas marca el empate para el Sevilla.\n\nResultado final: Sevilla FC 1-1 Real Betis.\n\nLaLiga confirma expresamente la asistencia de Isco en su narración oficial del partido. \nLALIGA\n+1\n\nAdemás, Isco había protagonizado declaraciones durante la semana previa sobre la importancia del derbi y la competitividad de la plantilla bética. \nEstadio Deportivo\n+1\n\nFuentes y contraste\n\nFuente\n\n\t\n\nFecha\n\n\t\n\nEvidencia\n\n\n\n\nLaLiga — Acta y minuto a minuto\n\n\t\n\n21/11/2026\n\n\t\n\nConfirma la asistencia de Isco, el gol de Antony y el empate final\n\n\n\n\nAS — Sevilla-Betis en directo\n\n\t\n\n21/11/2026\n\n\t\n\nConfirma su titularidad y el desarrollo del encuentro\n\n\n\n\nReal Betis — Convocatoria oficial\n\n\t\n\n20/11/2026\n\n\t\n\nIncluye a Isco entre los convocados\n\n\n\n\nEstadio Deportivo — Declaraciones de Isco\n\n\t\n\n17/11/2026\n\n\t\n\nRecoge su entrevista previa al derbi\n\nValoración editorial\n\nExiste una explicación predominante y sólidamente documentada: la asistencia de Isco en el gol de Antony durante uno de los partidos de mayor repercusión de la jornada.\n\nLa coincidencia temporal y deportiva hace razonable asociar las conversaciones sobre Isco con el derbi. Sin embargo, no se dispone de estadísticas verificadas de X que permitan atribuir exclusivamente a esa jugada su aparición entre las tendencias españolas.\n\nSe realizaron búsquedas de publicaciones de X, pero no fue posible acceder y leer posts concretos con fecha y autor verificables. Por tanto, no se presentan enlaces de publicaciones como si hubieran sido consultadas.\n\nLa presencia del término entre las tendencias procede del dato facilitado; no se ha verificado independientemente mediante una clasificación histórica de X.\n\nEstado de verificación\n\nESTADO_CAUSA: NO_CONFIRMADA\n\nESTADO_X: INACCESIBLE\n\nLa asistencia y el resultado están confirmados por LaLiga. La relación causal con la tendencia es muy plausible, pero no está acreditada directamente mediante datos de X.\n\nFicha apta para LISTAS y revisión editorial. No autoriza publicación automática.",
-        "verified_complete": true,
-        "editorial_validated": false,
-        "captured_at": "2026-11-21T19:48:46.352461+00:00",
-        "image": {
-          "sha256": "722dd829d932a6e76f1c629fba0bf5be628f349cf55c4397556d06244de62120",
-          "path": "v2/ttendencias/generated-images/trv2-a0827ce715f881b32b37cc14-r2-722dd829d932a6e76f1c629f.png",
-          "mime": "image/png",
-          "revision": 2,
-          "backend": "github_v1_style",
-          "command_id": "v2-img-trv2-a0827ce715f881b32b37cc14-r2-a1-fb59ecf11ca67a11edc02ad5",
-          "attempt": 1,
-          "status": "saved",
-          "image_chat_url": "https://chatgpt.com/c/6b01f867-9410-83ed-b28c-22ec21f9165f"
-        }
-      },
-      "image_retry_summary": {
-        "revision": 2,
-        "editorial_sha256": "a9d64a0e45dba121db02d97ea1f2da6b0bc11d5f985ea8604ffe8b5fdd2a8d54",
-        "state": "saved",
-        "send_attempts": 1,
-        "send_limit": 3,
-        "pre_send_failures": 0,
-        "pre_send_limit": 3
+        "status": "captured_review",
+        "completed_at": "2026-11-21T19:48:46.352461+00:00",
+        "text": "Isco — Asistencia de gol en el derbi Sevilla-Betis (1-1)\n\nHecho deportivo confirmado Causalidad probable, no confirmada\n\n21 de noviembre de 2026 · España · Deportes · Fútbol · LaLiga EA Sports · Jornada 13\n\nExplicación principal — apta para X\nWriting\n\nIsco podría ser tendencia por su asistencia a Antony en el derbi Sevilla-Betis (1-1). El capitán verdiblanco participó en el gol del minuto 50.\n\n146 caracteres. Hashtags adicionales: #Isco #RealBetis #ElGranDerbi #SevillaFC\n\nQué ha ocurrido\n\nEl hecho informativo más relevante relacionado con Isco Alarcón es su participación directa en el gol del Betis durante el derbi sevillano disputado este sábado en el Ramón Sánchez-Pizjuán.\n\nMinuto 50: Isco asiste a Antony, que adelanta al Betis (0-1).\n\nMinuto 91: Kike Salas marca el empate para el Sevilla.\n\nResultado final: Sevilla FC 1-1 Real Betis.\n\nLaLiga confirma expresamente la asistencia de Isco en su narración oficial del partido. \nLALIGA\n+1\n\nAdemás, Isco había protagonizado declaraciones durante la semana previa sobre la importancia del derbi y la competitividad de la plantilla bética. \nEstadio Deportivo\n+1\n\nFuentes y contraste\n\nFuente\n\n\t\n\nFecha\n\n\t\n\nEvidencia\n\n\n\n\nLaLiga — Acta y minuto a minuto\n\n\t\n\n21/11/2026\n\n\t\n\nConfirma la asistencia de Isco, el gol de Antony y el empate final\n\n\n\n\nAS — Sevilla-Betis en directo\n\n\t\n\n21/11/2026\n\n\t\n\nConfirma su titularidad y el desarrollo del encuentro\n\n\n\n\nReal Betis — Convocatoria oficial\n\n\t\n\n20/11/2026\n\n\t\n\nIncluye a Isco entre los convocados\n\n\n\n\nEstadio Deportivo — Declaraciones de Isco\n\n\t\n\n17/11/2026\n\n\t\n\nRecoge su entrevista previa al derbi\n\nValoración editorial\n\nExiste una explicación predominante y sólidamente documentada: la asistencia de Isco en el gol de Antony durante uno de los partidos de mayor repercusión de la jornada.\n\nLa coincidencia temporal y deportiva hace razonable asociar las conversaciones sobre Isco con el derbi. Sin embargo, no se dispone de estadísticas verificadas de X que permitan atribuir exclusivamente a esa jugada su aparición entre las tendencias españolas.\n\nSe realizaron búsquedas de publicaciones de X, pero no fue posible acceder y leer posts concretos con fecha y autor verificables. Por tanto, no se presentan enlaces de publicaciones como si hubieran sido consultadas.\n\nLa presencia del término entre las tendencias procede del dato facilitado; no se ha verificado independientemente mediante una clasificación histórica de X.\n\nEstado de verificación\n\nESTADO_CAUSA: NO_CONFIRMADA\n\nESTADO_X: INACCESIBLE\n\nLa asistencia y el resultado están confirmados por LaLiga. La relación causal con la tendencia es muy plausible, pero no está acreditada directamente mediante datos de X.\n\nFicha apta para LISTAS y revisión editorial. No autoriza publicación automática."
       }
     },
     "trv2-d4c3570ebe56f4c6dd6ceaf5": {
       "trend_id": "trv2-d4c3570ebe56f4c6dd6ceaf5",
       "name": "Pubill",
-      "revision": 2,
-      "status": "captured_review",
+      "revision": 3,
+      "status": "review_pending",
       "reason": "stale_reentry_48h",
-      "episode_token": "1f54f48acb0788b0",
-      "requested_at": "2026-11-29T03:02:30.143992+00:00",
-      "updated_at": "2026-11-29T03:27:34.214612+00:00",
+      "episode_token": "065dc39494d59b55",
+      "requested_at": "2026-12-06T21:02:23.222803+00:00",
+      "updated_at": "2026-12-06T21:02:23.222803+00:00",
       "previous_explanation": {
-        "revision": 1,
+        "revision": 2,
         "status": "captured_review",
-        "completed_at": "2026-11-15T21:56:18.958450+00:00",
-        "text": "Causa identificada y contrastada\n Solo LISTAS · Sin publicación automática\n\nPubill\n\n15 de noviembre de 2026 · España · Revisión 1\n\nESTADO_CAUSA: CONFIRMADA\n\nESTADO_X: NO_NECESARIO\n\nExplicación principal — apta para X\nWriting\n\nMarc Pubill se retira lesionado en el minuto 20 del España-Inglaterra tras sufrir molestias físicas. Su sustitución enciende las alarmas en el Atlético.\n\n139 caracteres · Sin hashtags\n\nExplicación periodística\n\nMarc Pubill, defensa del Atlético de Madrid y de la selección española, ha tenido que abandonar el encuentro ante Inglaterra de este domingo 15 de noviembre en el estadio Metropolitano.\n\nEl futbolista, que había sido una de las novedades del once inicial de Luis de la Fuente, sufrió un problema físico durante los primeros minutos y acabó solicitando el cambio. Pedro Porro entró en su lugar alrededor del minuto 20.\n\nPubill abandonó el terreno de juego por su propio pie, acompañado por el médico de la selección, Óscar Luis Celada, también vinculado al Atlético.\n\nSu retirada ha generado preocupación entre los seguidores rojiblancos. Sin embargo, todavía no hay un diagnóstico médico confirmado ni información suficiente para determinar la gravedad de la lesión.\n\nLa atención sobre el defensa también se explica por su protagonismo reciente: el 12 de noviembre marcó uno de los goles de España en la victoria por 0-2 ante República Checa.\n\nFuentes y contraste\n\nFuente\n\n\t\n\nFecha\n\n\t\n\nInformación contrastada\n\n\n\n\nMundo Deportivo\n\n\t\n\n15/11/2026\n\n\t\n\nRetirada a los 20 minutos y asistencia médica.\n\n\n\n\nHeraldo\n\n\t\n\n15/11/2026\n\n\t\n\nConfirma la sustitución por lesión.\n\n\n\n\nEsto es Atleti\n\n\t\n\n15/11/2026\n\n\t\n\nDescribe el golpe inicial y la petición de cambio.\n\n\n\n\nEFE\n\n\t\n\n13/11/2026\n\n\t\n\nConfirma el gol de Pubill ante República Checa.\n\n\n\n\nAtlético de Madrid — web oficial\n\n\t\n\nPrevia\n\n\t\n\nConfirma el encuentro y el estadio.\n\nmundodeportivo.com\n+4\nValoración de la tendencia\n\nHecho confirmado Pubill fue titular y tuvo que abandonar anticipadamente el España-Inglaterra.\n\nPendiente Naturaleza exacta de la lesión, gravedad y tiempo de recuperación.\n\nMotivo predominante identificado La sustitución prematura es una explicación sólida de la conversación sobre su nombre, aunque no se dispone de métricas que permitan demostrar qué proporción de publicaciones originó la tendencia.\n\nX: No ha sido necesario consultar publicaciones individuales porque distintas fuentes periodísticas coinciden en el acontecimiento principal.\n\nHashtags: #Pubill #MarcPubill #EspañaInglaterra #NationsLeague #Atleti\n\nRemate suave: Una noche que empezaba como una oportunidad terminó antes de lo esperado.\n\nFicha exclusivamente informativa. No autoriza ninguna publicación automática."
+        "completed_at": "2026-11-29T03:15:17.294579+00:00",
+        "text": "Pubill\n\n29 de noviembre de 2026 · España\n\nCategoría: Deportes / Fútbol\n\nESTADO_CAUSA: CONFIRMADA\nESTADO_X: NO_NECESARIO\n\nExplicación principal para X\n\nMarc Pubill se perderá el partido del Atlético de Madrid contra el Barcelona tras recibir su quinta tarjeta amarilla ante el Elche.\n\nHashtags: #Pubill #AtléticoDeMadrid #FCBarcelona #LaLiga\n\nRemate: Una amarilla que sale cara.\n\nExplicación ampliada\n\nMarc Pubill será baja para el encuentro del Atlético de Madrid frente al Barcelona del próximo miércoles, 2 de diciembre. El defensa recibió su quinta tarjeta amarilla de la temporada durante la primera mitad del partido disputado contra el Elche el sábado 28 de noviembre.\n\nLa amonestación supone un contratiempo para Diego Simeone, que deberá reorganizar su defensa de cara a la visita al Camp Nou. El Atlético consiguió imponerse por 2-3 en el Martínez Valero, aunque perdió a uno de sus efectivos defensivos para el siguiente compromiso liguero.\n\nLa ausencia de Pubill adquiere especial relevancia por la entidad del próximo rival y las dudas sobre la disponibilidad de otros integrantes de la defensa rojiblanca, como Cristian Romero. La sanción obliga al técnico argentino a buscar alternativas para un encuentro importante en la lucha por los primeros puestos de LaLiga.\n\nFuentes consultadas\n\n- LaLiga — 28/11/2026. Registro oficial del encuentro. Confirma la amonestación de Pubill en el minuto 43 y la victoria del Atlético por 2-3. \nLALIGA\n\nhttps://www.laliga.com/es-MA/partido/temporada-2026-2027-laliga-ea-sports-elche-cf-atletico-de-madrid-14\n\n- Atlético de Madrid — 28/11/2026. Fuente oficial que confirma la titularidad de Pubill frente al Elche. \nWeb oficial\n\nhttps://www.atleticodemadrid.com/noticias/descubre-las-alineaciones-titulares-del-elche-atletico-de-madrid\n\n- AS — 28/11/2026. Confirma la baja por acumulación de tarjetas y sus consecuencias para Simeone. \nDiario AS\n\nhttps://as.com/futbol/primera/pubill-baja-para-el-camp-nou-f202611-n/\n\n- ElDesmarque — 28/11/2026. Corrobora independientemente la ausencia del defensa ante el Barcelona. \nEl Desmarque\n\nhttps://www.eldesmarque.com/futbol/liga-1a-division/20261128/simeone-baja-sancion-barcelona-atletico-madrid_18_020842402.html\n\nResultado del contraste: hecho confirmado mediante fuentes oficiales y prensa independiente. Motivo predominante razonablemente acreditado por su actualidad y repercusión deportiva. La presencia en tendencias procede del listado facilitado; no se ha verificado independientemente su posición ni ha sido necesario consultar publicaciones de X."
       },
-      "attempts": 1,
-      "incident_retries": 0,
-      "capture": {
-        "revision": 2,
-        "chat_url": "https://chatgpt.com/c/6b0b98dc-2b44-83eb-a11b-4d0ff2552b69",
-        "sha256": "9ebadf0a8da674e8a243dbb9dc2ed1bf01efd273de24f8bc0272ccfaac47eaf3",
-        "answer": "Pubill\n\n29 de noviembre de 2026 · España\n\nCategoría: Deportes / Fútbol\n\nESTADO_CAUSA: CONFIRMADA\nESTADO_X: NO_NECESARIO\n\nExplicación principal para X\n\nMarc Pubill se perderá el partido del Atlético de Madrid contra el Barcelona tras recibir su quinta tarjeta amarilla ante el Elche.\n\nHashtags: #Pubill #AtléticoDeMadrid #FCBarcelona #LaLiga\n\nRemate: Una amarilla que sale cara.\n\nExplicación ampliada\n\nMarc Pubill será baja para el encuentro del Atlético de Madrid frente al Barcelona del próximo miércoles, 2 de diciembre. El defensa recibió su quinta tarjeta amarilla de la temporada durante la primera mitad del partido disputado contra el Elche el sábado 28 de noviembre.\n\nLa amonestación supone un contratiempo para Diego Simeone, que deberá reorganizar su defensa de cara a la visita al Camp Nou. El Atlético consiguió imponerse por 2-3 en el Martínez Valero, aunque perdió a uno de sus efectivos defensivos para el siguiente compromiso liguero.\n\nLa ausencia de Pubill adquiere especial relevancia por la entidad del próximo rival y las dudas sobre la disponibilidad de otros integrantes de la defensa rojiblanca, como Cristian Romero. La sanción obliga al técnico argentino a buscar alternativas para un encuentro importante en la lucha por los primeros puestos de LaLiga.\n\nFuentes consultadas\n\n- LaLiga — 28/11/2026. Registro oficial del encuentro. Confirma la amonestación de Pubill en el minuto 43 y la victoria del Atlético por 2-3. \nLALIGA\n\nhttps://www.laliga.com/es-MA/partido/temporada-2026-2027-laliga-ea-sports-elche-cf-atletico-de-madrid-14\n\n- Atlético de Madrid — 28/11/2026. Fuente oficial que confirma la titularidad de Pubill frente al Elche. \nWeb oficial\n\nhttps://www.atleticodemadrid.com/noticias/descubre-las-alineaciones-titulares-del-elche-atletico-de-madrid\n\n- AS — 28/11/2026. Confirma la baja por acumulación de tarjetas y sus consecuencias para Simeone. \nDiario AS\n\nhttps://as.com/futbol/primera/pubill-baja-para-el-camp-nou-f202611-n/\n\n- ElDesmarque — 28/11/2026. Corrobora independientemente la ausencia del defensa ante el Barcelona. \nEl Desmarque\n\nhttps://www.eldesmarque.com/futbol/liga-1a-division/20261128/simeone-baja-sancion-barcelona-atletico-madrid_18_020842402.html\n\nResultado del contraste: hecho confirmado mediante fuentes oficiales y prensa independiente. Motivo predominante razonablemente acreditado por su actualidad y repercusión deportiva. La presencia en tendencias procede del listado facilitado; no se ha verificado independientemente su posición ni ha sido necesario consultar publicaciones de X.",
-        "verified_complete": true,
-        "editorial_validated": false,
-        "captured_at": "2026-11-29T03:15:17.294579+00:00",
-        "image": {
-          "sha256": "2b0f979995236bd02a57b23624d756dc5004fb0b4473c24dce7dda72f75e9511",
-          "path": "v2/ttendencias/generated-images/trv2-d4c3570ebe56f4c6dd6ceaf5-r2-2b0f979995236bd02a57b236.png",
-          "mime": "image/png",
-          "revision": 2,
-          "backend": "github_v1_style",
-          "command_id": "v2-img-trv2-d4c3570ebe56f4c6dd6ceaf5-r2-a1-b11f87f8aad0cae2b2bdf7e2",
-          "attempt": 1,
-          "status": "saved",
-          "image_chat_url": "https://chatgpt.com/c/6b0b9b83-2220-83eb-bdf8-98b32a8a3ca6"
-        }
-      },
-      "image_retry_summary": {
-        "revision": 2,
-        "editorial_sha256": "9ebadf0a8da674e8a243dbb9dc2ed1bf01efd273de24f8bc0272ccfaac47eaf3",
-        "state": "saved",
-        "send_attempts": 1,
-        "send_limit": 3,
-        "pre_send_failures": 0,
-        "pre_send_limit": 3
-      }
+      "attempts": 0,
+      "incident_retries": 0
     },
     "trv2-14b77990bcaab7d19d7c0f1b": {
       "trend_id": "trv2-14b77990bcaab7d19d7c0f1b",
@@ -5822,44 +5769,19 @@
     "trv2-689f6c5ec9a75fbd78b636ac": {
       "trend_id": "trv2-689f6c5ec9a75fbd78b636ac",
       "name": "Metropolitano",
-      "revision": 3,
-      "status": "captured_review",
-      "reason": "user_reexplanation",
-      "episode_token": "3587642dedb6fc43",
-      "requested_at": "2026-11-27T06:26:38.289333+00:00",
-      "updated_at": "2026-11-27T07:14:30.259095+00:00",
-      "attempts": 1,
+      "revision": 4,
+      "status": "review_pending",
+      "reason": "stale_reentry_48h",
+      "episode_token": "3c44878fbc1f4a97",
+      "requested_at": "2026-12-06T21:02:23.222803+00:00",
+      "updated_at": "2026-12-06T21:02:23.222803+00:00",
+      "attempts": 0,
       "incident_retries": 0,
-      "review_mode": "x",
-      "review_hints": "Por si alguien del atlético llamaría Wanda o metropolitano al campo del atlético, como hizo Pedro Sánchez diciendo Wanda.",
-      "capture": {
+      "previous_explanation": {
         "revision": 3,
-        "chat_url": "https://chatgpt.com/c/6b09235d-8a74-83eb-a3ae-07eee7fda09b",
-        "sha256": "6bc3647d4d406b3e09191ca38189528f5c1a713a0dd05349925157134ce081b7",
-        "answer": "Metropolitano\n\n27 de noviembre de 2026 · España\n\nCategoría: Fútbol / Actualidad política y deportiva (provisional).\n\nESTADO_CAUSA: CONFIRMADA\nESTADO_X: INACCESIBLE\n\nExplicación principal para X\nWriting\n\nPedro Sánchez desata críticas entre los atléticos al llamar «Wanda» al Metropolitano durante el debate electoral sobre la final del Mundial 2030.\n\nHashtags: #Metropolitano #Atleti #PedroSánchez #Mundial2030\n\nRemate: Los nombres cambian, la memoria permanece.\n\nContexto y contraste\n\nDurante el debate electoral del 26 de noviembre, Pedro Sánchez manifestó su preferencia por que el estadio del Atlético de Madrid acogiera la final del Mundial 2030, aunque consideró que probablemente se disputaría en el Santiago Bernabéu.\n\nEl uso de la antigua denominación «Wanda» provocó críticas entre aficionados rojiblancos, según recoge expresamente Mundo Deportivo. El estadio se denomina Riyadh Air Metropolitano desde 2024 y dejó de llevar el nombre de Wanda en 2022. \nMundo Deportivo\n+2\n\nFuentes verificadas\n\nMundo Deportivo — 27/11/2026, 00:23. Confirma expresamente las reacciones de los aficionados en redes sociales.\nhttps://www.mundodeportivo.com/futbol/atletico-madrid/20261127/1004256077/frase-pedro-sanchez-debate-electoral-revolucionados-atleticos.html?facet=amp\n\nEl Independiente — 27/11/2026, 00:07. Confirma las declaraciones y el uso de la antigua denominación.\nhttps://www.elindependiente.com/espana/2026/11/27/sanchez-se-refiere-como-wanda-al-estadio-metropolitano-del-atletico-de-madrid/\n\nRTVE — 26 y 27/11/2026. Cobertura del debate electoral.\nhttps://www.rtve.es/noticias/20261126/debate-cuatro-directo-elecciones-2026-resumen/17329999.shtml\n\nComprobación en X\n\nSe realizaron búsquedas específicas combinando «Wanda», «Metropolitano», «Sánchez» y «debate». El acceso directo a X devolvió un error HTTP 403. No se pudieron verificar publicaciones individuales ni obtener sus enlaces canónicos.\n\nConclusión editorial: confianza alta en el motivo predominante, respaldado por la coincidencia temporal, las declaraciones contrastadas y la cobertura específica de las reacciones de los aficionados. No se ha podido verificar independientemente la posición de la tendencia en X.\n\nNo se ha publicado contenido ni modificado GitHub.",
-        "verified_complete": true,
-        "editorial_validated": false,
-        "captured_at": "2026-11-27T06:29:24.891142+00:00",
-        "image": {
-          "sha256": "4e035a712368dd626b73aa2f2b5452130ad4bf05ddd6cc561f5d9c3446eb6ce3",
-          "path": "v2/ttendencias/generated-images/trv2-689f6c5ec9a75fbd78b636ac-r3-4e035a712368dd626b73aa2f.png",
-          "mime": "image/png",
-          "revision": 3,
-          "backend": "github_v1_style",
-          "command_id": "v2-img-trv2-689f6c5ec9a75fbd78b636ac-r3-a1-0ff22b9a36fd6f565010f1c8",
-          "attempt": 1,
-          "status": "saved",
-          "image_chat_url": "https://chatgpt.com/c/6b092dac-ea1c-83eb-bd53-5e1b4ff4da4c"
-        }
-      },
-      "image_retry_summary": {
-        "revision": 3,
-        "editorial_sha256": "6bc3647d4d406b3e09191ca38189528f5c1a713a0dd05349925157134ce081b7",
-        "state": "saved",
-        "send_attempts": 1,
-        "send_limit": 3,
-        "pre_send_failures": 0,
-        "pre_send_limit": 3
+        "status": "captured_review",
+        "completed_at": "2026-11-27T06:29:24.891142+00:00",
+        "text": "Metropolitano\n\n27 de noviembre de 2026 · España\n\nCategoría: Fútbol / Actualidad política y deportiva (provisional).\n\nESTADO_CAUSA: CONFIRMADA\nESTADO_X: INACCESIBLE\n\nExplicación principal para X\nWriting\n\nPedro Sánchez desata críticas entre los atléticos al llamar «Wanda» al Metropolitano durante el debate electoral sobre la final del Mundial 2030.\n\nHashtags: #Metropolitano #Atleti #PedroSánchez #Mundial2030\n\nRemate: Los nombres cambian, la memoria permanece.\n\nContexto y contraste\n\nDurante el debate electoral del 26 de noviembre, Pedro Sánchez manifestó su preferencia por que el estadio del Atlético de Madrid acogiera la final del Mundial 2030, aunque consideró que probablemente se disputaría en el Santiago Bernabéu.\n\nEl uso de la antigua denominación «Wanda» provocó críticas entre aficionados rojiblancos, según recoge expresamente Mundo Deportivo. El estadio se denomina Riyadh Air Metropolitano desde 2024 y dejó de llevar el nombre de Wanda en 2022. \nMundo Deportivo\n+2\n\nFuentes verificadas\n\nMundo Deportivo — 27/11/2026, 00:23. Confirma expresamente las reacciones de los aficionados en redes sociales.\nhttps://www.mundodeportivo.com/futbol/atletico-madrid/20261127/1004256077/frase-pedro-sanchez-debate-electoral-revolucionados-atleticos.html?facet=amp\n\nEl Independiente — 27/11/2026, 00:07. Confirma las declaraciones y el uso de la antigua denominación.\nhttps://www.elindependiente.com/espana/2026/11/27/sanchez-se-refiere-como-wanda-al-estadio-metropolitano-del-atletico-de-madrid/\n\nRTVE — 26 y 27/11/2026. Cobertura del debate electoral.\nhttps://www.rtve.es/noticias/20261126/debate-cuatro-directo-elecciones-2026-resumen/17329999.shtml\n\nComprobación en X\n\nSe realizaron búsquedas específicas combinando «Wanda», «Metropolitano», «Sánchez» y «debate». El acceso directo a X devolvió un error HTTP 403. No se pudieron verificar publicaciones individuales ni obtener sus enlaces canónicos.\n\nConclusión editorial: confianza alta en el motivo predominante, respaldado por la coincidencia temporal, las declaraciones contrastadas y la cobertura específica de las reacciones de los aficionados. No se ha podido verificar independientemente la posición de la tendencia en X.\n\nNo se ha publicado contenido ni modificado GitHub."
       }
     },
     "trv2-d0395f9d6748dcfbc240ef92": {
@@ -11687,49 +11609,20 @@
     "trv2-0c900753100e5cf68991a6c4": {
       "trend_id": "trv2-0c900753100e5cf68991a6c4",
       "name": "GEMA",
-      "revision": 2,
-      "status": "captured_review",
+      "revision": 3,
+      "status": "review_pending",
       "reason": "stale_reentry_48h",
-      "episode_token": "131fa7165d3068e0",
-      "requested_at": "2026-11-24T03:02:40.011450+00:00",
-      "updated_at": "2026-11-24T03:09:43.832779+00:00",
+      "episode_token": "c818de998030e72e",
+      "requested_at": "2026-12-06T21:02:23.222803+00:00",
+      "updated_at": "2026-12-06T21:02:23.222803+00:00",
       "previous_explanation": {
-        "revision": 1,
+        "revision": 2,
         "status": "captured_review",
-        "completed_at": "2026-11-17T00:02:32.364941+00:00",
-        "text": "Gema — La isla de las tentaciones sitúa a Gema y Rubén en el centro de la conversación\n\n17 de noviembre de 2026 · España · Televisión y entretenimiento\n\nESTADO_CAUSA: NO_CONFIRMADA\n\nESTADO_X: INACCESIBLE\n\nExplicación principal — apta para X\nWriting\n\nGema protagoniza una tensa hoguera final con Rubén en La isla de las tentaciones. Su aparición como tendencia está documentada, pero no su causa actual.\n\nHashtags: #Gema #LaIslaDeLasTentaciones #Telecinco\n\nContexto informativo\n\nGema, participante de La isla de las tentaciones, protagonizó junto a Rubén una de las hogueras finales emitidas el 10 de noviembre de 2026.\n\nMediaset anunció oficialmente que ambos se reencontrarían después de una experiencia marcada por la pérdida de confianza y sus respectivos acercamientos a Javi y Nieves. La cadena anticipó reproches, explicaciones y dudas sobre la continuidad de la relación. \nMediaset Files\n\nLa relación con las tendencias está respaldada por un registro independiente: el 10 de noviembre a las 23:00 UTC, «Gema» ocupaba el quinto puesto entre las tendencias españolas, acompañada por «Rubén» y el hashtag del programa. El 11 de noviembre, «Gema» seguía figurando en los registros horarios. \nsnaplytics.io\n+1\n\nSin embargo, esos registros históricos no acreditan que el mismo episodio sea el desencadenante de una nueva aparición el 17 de noviembre.\n\nFuentes y contraste\n\nFuente primaria — Mediaset España, 10/11/2026. Comunicado oficial sobre las hogueras finales, con referencia expresa a Gema y Rubén. Consultar comunicado oficial.\n\nArchivo de tendencias, 10/11/2026. Gema aparece en el quinto puesto a las 23:00 UTC. Consultar clasificación histórica.\n\nArchivo de tendencias, 11/11/2026. Gema alcanza el tercer puesto a las 00:00 UTC y permanece entre los términos destacados durante varias horas. Consultar registros horarios.\n\nComprobación de X: se intentó acceder a las conversaciones sobre Gema y el programa, pero X devolvió un error 403. No se pudieron leer publicaciones individuales ni verificar sus fechas, por lo que no se aportan enlaces ficticios a posts.\n\nConclusión: existe una vinculación informativa sólida entre «Gema» y el reality de Telecinco, así como evidencia histórica de su presencia entre las tendencias españolas. No se ha podido confirmar un acontecimiento concreto que explique su aparición el 17 de noviembre ni verificar independientemente esa nueva presencia.\n\nLa ficha queda apta para LISTAS, sin autorización de publicación automática."
+        "completed_at": "2026-11-24T03:05:44.332400+00:00",
+        "text": "GEMA — El reencuentro con Rubén en La isla de las tentaciones\n\n24 de noviembre de 2026 · España · Televisión / Entretenimiento\n\nESTADO_CAUSA: CONFIRMADA\nESTADO_X: NO_NECESARIO\n\nExplicación principal para X\n:::writing{variant=\"social_post\" id=\"82741\"}\nGema y Rubén protagonizan un nuevo cara a cara en el debate final de La isla de las tentaciones 11, donde abordan sus cuentas pendientes.\n:::\n\nHashtags: #Gema #LaIslaDeLasTentaciones #LIDLT11\n\nRemate: La última hoguera todavía tenía brasas.\n\nInvestigación y contraste\nMediaset Infinity: confirma la emisión del debate final el 23 de noviembre, con el reencuentro de Gema y Rubén como uno de sus principales contenidos.\nVerTele (elDiario.es): publica el 24 de noviembre, a las 02:03 horas, una crónica del programa. Gema y Rubén reconocieron que habían mantenido las distancias desde su anterior encuentro. Josué también intervino, generando una discrepancia con Gema.\nEl Pespunte: corroboró el 23 de noviembre la emisión del debate y el protagonismo de Gema.\n\nLa coincidencia temática y temporal permite identificar el debate como motivo predominante razonablemente acreditado, aunque no se ha verificado independientemente la clasificación de tendencias de X.\n\nFuentes\n\nMediaset Infinity — Programa completo (23/11/2026):\nhttps://www.mediasetinfinity.es/programas-tv/la-isla-de-las-tentaciones/temporada-11/debates/programa-10-40_020741057/player/\n\nVerTele — Crónica del debate (24/11/2026):\nhttps://www.eldiario.es/vertele/noticias/isla-tentaciones-11-cerro-ultimo-debate-perdon-esperado-pareja-pie-pronto-nueva-edicion_1_13687640.html\n\nConfianza editorial: alta.\n\nDo you like this personality?"
       },
-      "attempts": 1,
-      "incident_retries": 0,
-      "capture": {
-        "revision": 2,
-        "chat_url": "https://chatgpt.com/c/6b04ff20-fe30-83eb-add6-71d21304bdd0",
-        "sha256": "9aaf20316c72f7156c92e187b86a1d238cb266d20e276a7f7ec17296d8f8a6d3",
-        "answer": "GEMA — El reencuentro con Rubén en La isla de las tentaciones\n\n24 de noviembre de 2026 · España · Televisión / Entretenimiento\n\nESTADO_CAUSA: CONFIRMADA\nESTADO_X: NO_NECESARIO\n\nExplicación principal para X\n:::writing{variant=\"social_post\" id=\"82741\"}\nGema y Rubén protagonizan un nuevo cara a cara en el debate final de La isla de las tentaciones 11, donde abordan sus cuentas pendientes.\n:::\n\nHashtags: #Gema #LaIslaDeLasTentaciones #LIDLT11\n\nRemate: La última hoguera todavía tenía brasas.\n\nInvestigación y contraste\nMediaset Infinity: confirma la emisión del debate final el 23 de noviembre, con el reencuentro de Gema y Rubén como uno de sus principales contenidos.\nVerTele (elDiario.es): publica el 24 de noviembre, a las 02:03 horas, una crónica del programa. Gema y Rubén reconocieron que habían mantenido las distancias desde su anterior encuentro. Josué también intervino, generando una discrepancia con Gema.\nEl Pespunte: corroboró el 23 de noviembre la emisión del debate y el protagonismo de Gema.\n\nLa coincidencia temática y temporal permite identificar el debate como motivo predominante razonablemente acreditado, aunque no se ha verificado independientemente la clasificación de tendencias de X.\n\nFuentes\n\nMediaset Infinity — Programa completo (23/11/2026):\nhttps://www.mediasetinfinity.es/programas-tv/la-isla-de-las-tentaciones/temporada-11/debates/programa-10-40_020741057/player/\n\nVerTele — Crónica del debate (24/11/2026):\nhttps://www.eldiario.es/vertele/noticias/isla-tentaciones-11-cerro-ultimo-debate-perdon-esperado-pareja-pie-pronto-nueva-edicion_1_13687640.html\n\nConfianza editorial: alta.\n\nDo you like this personality?",
-        "verified_complete": true,
-        "editorial_validated": false,
-        "captured_at": "2026-11-24T03:05:44.332400+00:00",
-        "image": {
-          "sha256": "89cb3e5183cad08c41e1edc5f33e480d9d4cd07b00939a57ffdd3062245bbdd4",
-          "path": "v2/ttendencias/generated-images/trv2-0c900753100e5cf68991a6c4-r2-89cb3e5183cad08c41e1edc5.png",
-          "mime": "image/png",
-          "revision": 2,
-          "backend": "github_v1_style",
-          "command_id": "v2-img-trv2-0c900753100e5cf68991a6c4-r2-a1-7eff62de00f71d206fe524eb",
-          "attempt": 1,
-          "status": "saved",
-          "image_chat_url": "https://chatgpt.com/c/6b04ffda-0da8-83ed-bc5d-02cf48dcf91a"
-        }
-      },
-      "image_retry_summary": {
-        "revision": 2,
-        "editorial_sha256": "9aaf20316c72f7156c92e187b86a1d238cb266d20e276a7f7ec17296d8f8a6d3",
-        "state": "saved",
-        "send_attempts": 1,
-        "send_limit": 3,
-        "pre_send_failures": 0,
-        "pre_send_limit": 3
-      }
+      "attempts": 0,
+      "incident_retries": 0
     },
     "trv2-13861d241ea0f666f41e8f1b": {
       "trend_id": "trv2-13861d241ea0f666f41e8f1b",
@@ -33555,60 +33448,20 @@
     "trv2-bbc061fa60033d141ad734bf": {
       "trend_id": "trv2-bbc061fa60033d141ad734bf",
       "name": "Camavinga",
-      "revision": 3,
-      "status": "captured_review",
+      "revision": 4,
+      "status": "review_pending",
       "reason": "stale_reentry_48h",
-      "episode_token": "164130d6d01d77ab",
-      "requested_at": "2026-12-02T17:04:20.231741+00:00",
-      "updated_at": "2026-12-02T17:22:25.992187+00:00",
+      "episode_token": "71282750a879a2b7",
+      "requested_at": "2026-12-06T21:02:23.222803+00:00",
+      "updated_at": "2026-12-06T21:02:23.222803+00:00",
       "previous_explanation": {
-        "revision": 2,
+        "revision": 3,
         "status": "captured_review",
-        "completed_at": "2026-11-24T22:39:11.150526+00:00",
-        "text": "Camavinga — Polémica arbitral por su entrada ante el PSV\n\n24 de noviembre de 2026 · España · Deportes / Fútbol\n\nESTADO_CAUSA: CONFIRMADA\nESTADO_X: NO_NECESARIO\n\nExplicación principal para X\nWriting\n\nEduardo Camavinga recibe una amarilla por una dura entrada sobre Mijnans ante el PSV que desata el debate sobre una posible tarjeta roja.\n\nHashtags: #Camavinga #RealMadrid #ChampionsLeague #RealMadridPSV\n\nRemate: La polémica también juega en Champions.\n\nInvestigación y contraste\n\nCamavinga protagonizó una controvertida entrada sobre Mijnans durante la victoria del Real Madrid por 5-1 ante el PSV. El árbitro sancionó la acción con amarilla, aunque varios análisis arbitrales consideran que pudo merecer la expulsión. AS y GOAL coinciden en identificar esta jugada como motivo de controversia. \nDiario AS\n+2\n\nFuentes\n\nAS — Polémicas arbitrales, 24/11/2026: https://as.com/futbol/champions/las-polemicas-de-la-jornada-5-de-la-fase-liga-de-la-champions-league-todos-los-penaltis-expulsiones-y-jugadas-controvertidas-f202611-n/\n\nGOAL — La posible expulsión de Camavinga, 24/11/2026: https://www.goal.com/en/news/controversial-moment-did-camavinga-escape-a-straight-red-card-against-psv/blt61e2741b670c3366\n\nUEFA — Ficha oficial del encuentro: https://es.uefa.com/uefachampionsleague/match/2049625--real-madrid-vs-psv/\n\nVerificación: acontecimiento contrastado mediante fuentes independientes. No se ha comprobado directamente el volumen de conversaciones ni la posición de la tendencia en X.\n\nFicha preparada para revisión, sin publicación automática.\n\nDo you like this personality?"
+        "completed_at": "2026-12-02T17:07:23.735658+00:00",
+        "text": "Camavinga — 2 de diciembre de 2026\n\nExplicación principal\n\nCamavinga podría ser tendencia por su titularidad ante la Real Sociedad, formando pareja con Tchouaméni y relegando a Bernardo Silva al banquillo.\n\nHashtags: #Camavinga #RealMadrid #LaLiga #RealSociedad\n\nESTADO_CAUSA: NO_CONFIRMADA\n\nESTADO_X: INACCESIBLE\n\nExplicación ampliada\n\nEduardo Camavinga es una de las novedades en la alineación titular del Real Madrid para enfrentarse a la Real Sociedad este miércoles 2 de diciembre en Anoeta. José Mourinho ha decidido situar al centrocampista francés junto a Aurélien Tchouaméni, dejando a Bernardo Silva entre los suplentes.\n\nLa configuración del centro del campo también está condicionada por la ausencia de Jude Bellingham, que debe cumplir una sanción. Arda Güler completa la apuesta del entrenador portugués en la medular madridista.\n\nEl encuentro, previsto para las 19:00 horas, corresponde a la jornada 23 de LaLiga y se disputa de forma anticipada debido a la Supercopa de España. La elección de Camavinga como titular frente a otras alternativas constituye un posible foco de atención en la previa de un partido importante para las aspiraciones ligueras del conjunto blanco.\n\nFuentes consultadas\n\nAS — 2 de diciembre de 2026, 18:05: confirma la titularidad de Camavinga en detrimento de Bernardo Silva. \nDiario AS\n\nhttps://as.com/futbol/alineacion-confirmada-del-real-madrid-contra-la-real-sociedad-en-laliga-ea-sports-f202612-n/\n\n365Scores — 2 de diciembre de 2026: corrobora la alineación y destaca al francés como una de las principales novedades. \n365Scores\n\nhttps://www.365scores.com/es/news/real-madrid-alineacion-lista-sociedad/\n\nReal Madrid — 1 de diciembre de 2026: convocatoria oficial y horario del encuentro. \nReal Madrid CF | Web Oficial\n\nhttps://www.realmadrid.com/es-ES/noticias/futbol/primer-equipo/convocatorias/convocatoria-del-real-madrid-ante-la-real-sociedad-01-12-2026\n\nX: publicación oficial del Real Madrid del 2 de diciembre, reproducida por AS, pero inaccesible directamente.\nhttps://x.com/realmadrid/status/2128168738436661497\n\nConclusión del contraste: titularidad acreditada por fuentes independientes y coincidencia temporal con la tendencia. No ha sido posible comprobar directamente las conversaciones recientes de X ni determinar su motivo predominante.\n\nExplicación principal: 142 caracteres.\n\nFicha elaborada sin publicar ni modificar GitHub."
       },
-      "attempts": 1,
-      "incident_retries": 0,
-      "capture": {
-        "revision": 3,
-        "chat_url": "https://chatgpt.com/c/6b1050b0-b424-83eb-9364-8c15eba1c7d9",
-        "sha256": "db03fbf36e8b10a90d7d6d393a0a760acc60a541e6a9505c4eb636717ed398fd",
-        "answer": "Camavinga — 2 de diciembre de 2026\n\nExplicación principal\n\nCamavinga podría ser tendencia por su titularidad ante la Real Sociedad, formando pareja con Tchouaméni y relegando a Bernardo Silva al banquillo.\n\nHashtags: #Camavinga #RealMadrid #LaLiga #RealSociedad\n\nESTADO_CAUSA: NO_CONFIRMADA\n\nESTADO_X: INACCESIBLE\n\nExplicación ampliada\n\nEduardo Camavinga es una de las novedades en la alineación titular del Real Madrid para enfrentarse a la Real Sociedad este miércoles 2 de diciembre en Anoeta. José Mourinho ha decidido situar al centrocampista francés junto a Aurélien Tchouaméni, dejando a Bernardo Silva entre los suplentes.\n\nLa configuración del centro del campo también está condicionada por la ausencia de Jude Bellingham, que debe cumplir una sanción. Arda Güler completa la apuesta del entrenador portugués en la medular madridista.\n\nEl encuentro, previsto para las 19:00 horas, corresponde a la jornada 23 de LaLiga y se disputa de forma anticipada debido a la Supercopa de España. La elección de Camavinga como titular frente a otras alternativas constituye un posible foco de atención en la previa de un partido importante para las aspiraciones ligueras del conjunto blanco.\n\nFuentes consultadas\n\nAS — 2 de diciembre de 2026, 18:05: confirma la titularidad de Camavinga en detrimento de Bernardo Silva. \nDiario AS\n\nhttps://as.com/futbol/alineacion-confirmada-del-real-madrid-contra-la-real-sociedad-en-laliga-ea-sports-f202612-n/\n\n365Scores — 2 de diciembre de 2026: corrobora la alineación y destaca al francés como una de las principales novedades. \n365Scores\n\nhttps://www.365scores.com/es/news/real-madrid-alineacion-lista-sociedad/\n\nReal Madrid — 1 de diciembre de 2026: convocatoria oficial y horario del encuentro. \nReal Madrid CF | Web Oficial\n\nhttps://www.realmadrid.com/es-ES/noticias/futbol/primer-equipo/convocatorias/convocatoria-del-real-madrid-ante-la-real-sociedad-01-12-2026\n\nX: publicación oficial del Real Madrid del 2 de diciembre, reproducida por AS, pero inaccesible directamente.\nhttps://x.com/realmadrid/status/2128168738436661497\n\nConclusión del contraste: titularidad acreditada por fuentes independientes y coincidencia temporal con la tendencia. No ha sido posible comprobar directamente las conversaciones recientes de X ni determinar su motivo predominante.\n\nExplicación principal: 142 caracteres.\n\nFicha elaborada sin publicar ni modificar GitHub.",
-        "verified_complete": true,
-        "editorial_validated": false,
-        "captured_at": "2026-12-02T17:07:23.735658+00:00",
-        "image": {
-          "sha256": "22d4a8abfb764ad6ecd92497f84f3d8492acb87edb56ff8ddfebced65cc3450f",
-          "path": "v2/ttendencias/generated-images/trv2-bbc061fa60033d141ad734bf-r3-22d4a8abfb764ad6ecd92497.png",
-          "mime": "image/png",
-          "revision": 3,
-          "backend": "github_v1_style",
-          "command_id": "v2-img-trv2-bbc061fa60033d141ad734bf-r3-a2-0def38eb74515b9d3beb1eeb",
-          "attempt": 2,
-          "status": "saved",
-          "image_chat_url": "https://chatgpt.com/c/6b105383-143c-83eb-95ca-45025ccab524"
-        }
-      },
-      "image_incident": {
-        "project": "ttendencias-v2",
-        "trend_id": "trv2-bbc061fa60033d141ad734bf",
-        "revision": 3,
-        "editorial_sha256": "db03fbf36e8b10a90d7d6d393a0a760acc60a541e6a9505c4eb636717ed398fd",
-        "command_id": "v2-img-trv2-bbc061fa60033d141ad734bf-r3-a1-e77f51ffd0253699009cf4a5",
-        "at": "2026-12-02T17:15:46.778212+00:00",
-        "code": "V2_IMAGE_WORKER_FAILED",
-        "detail_safe": "No se pudo completar la imagen. Revise el proceso local de imágenes.",
-        "retry_mode": "manual_only"
-      },
-      "image_retry_summary": {
-        "revision": 3,
-        "editorial_sha256": "db03fbf36e8b10a90d7d6d393a0a760acc60a541e6a9505c4eb636717ed398fd",
-        "state": "saved",
-        "send_attempts": 2,
-        "send_limit": 3,
-        "pre_send_failures": 0,
-        "pre_send_limit": 3
-      }
+      "attempts": 0,
+      "incident_retries": 0
     },
     "trv2-c858a461f3833bfb89de3207": {
       "trend_id": "trv2-c858a461f3833bfb89de3207",
@@ -36557,44 +36410,19 @@
     "trv2-a0c1c5771771a777b7fe16d3": {
       "trend_id": "trv2-a0c1c5771771a777b7fe16d3",
       "name": "Sporting",
-      "revision": 2,
-      "status": "captured_review",
-      "reason": "user_reexplanation",
-      "episode_token": "d3255593a8cc1032",
-      "requested_at": "2026-11-22T18:25:18.540463+00:00",
-      "updated_at": "2026-11-22T18:29:27.911563+00:00",
-      "attempts": 1,
-      "review_mode": "x",
-      "review_hints": "El partido ya ya acabado 0-2",
+      "revision": 3,
+      "status": "review_pending",
+      "reason": "stale_reentry_48h",
+      "episode_token": "66d42bee02429af3",
+      "requested_at": "2026-12-06T21:02:23.222803+00:00",
+      "updated_at": "2026-12-06T21:02:23.222803+00:00",
+      "attempts": 0,
       "incident_retries": 0,
-      "capture": {
+      "previous_explanation": {
         "revision": 2,
-        "chat_url": "https://chatgpt.com/c/6b0333ce-0aec-83ed-8c9f-d96980ba3d19",
-        "sha256": "b12243b69d4bc5392efce54510f02e52c04350f539759b6a73cd472f369195ce",
-        "answer": "Sporting — Derrota por 0-2 ante Las Palmas en El Molinón\n\nResultado final confirmado Causa de la tendencia probable\n\n22 de noviembre de 2026 · España · Deportes · Fútbol · LaLiga Hypermotion\n\nESTADO_CAUSA: NO_CONFIRMADA\n\nESTADO_X: INACCESIBLE\n\nExplicación principal — apta para X\nWriting\n\nEl Sporting podría ser tendencia por su derrota 0-2 ante Las Palmas en El Molinón, con goles de Loiodice y Miyashiro.\n\nQué ha ocurrido\n\nEl Real Sporting de Gijón ha perdido este domingo 22 de noviembre por 0-2 frente a la UD Las Palmas, en un encuentro correspondiente a la jornada 15 de LaLiga Hypermotion.\n\nEl resultado está confirmado por LaLiga y por dos medios deportivos independientes. \nLALIGA\n+2\n\nLos goles fueron:\n\nMinuto 35: Enzo Loiodice adelantó a Las Palmas.\n\nMinuto 81: Taisei Miyashiro sentenció el encuentro tras una asistencia de Iván Jaime.\n\nEl Sporting encajó así su cuarta derrota de la temporada en El Molinón, ante 20.906 espectadores.\n\nLa derrota supone un nuevo tropiezo en casa para el equipo dirigido por Nicolás Larcamón, que sigue cerca de los puestos de promoción de ascenso, aunque con dificultades para obtener buenos resultados como local. \nKiller Asturias\n+1\n\nInvestigación de la tendencia y contraste en X\nHecho deportivo acreditado\n\nEl encuentro terminó 0-2. LaLiga confirma expresamente que está finalizado, así como los goleadores y sus minutos.\n\nRelación con la tendencia no acreditada directamente\n\nLa coincidencia temporal entre el partido del Sporting, su derrota y la aparición del término entre las tendencias españolas hace razonable considerar este encuentro como su posible desencadenante.\n\nSin embargo, no existe evidencia directa suficiente para afirmar que sea el motivo predominante.\n\nComprobación obligatoria de X:\n\nSe buscaron publicaciones recientes con los términos «Sporting», «Las Palmas», «0-2», «Loiodice» y «Miyashiro».\n\nSe intentó acceder a la búsqueda de X correspondiente al 22 de noviembre.\n\nSe intentó abrir las cuentas oficiales @RealSporting y @UDLP_Oficial.\n\nX devolvió errores de acceso 403 y no permitió recuperar conversaciones verificables.\n\nLas búsquedas externas no proporcionaron publicaciones recientes con contenido y fecha comprobables.\n\nResultado: no se han podido leer publicaciones individuales de X. Por tanto, no se atribuyen comentarios, críticas ni reacciones concretas a usuarios de esa plataforma.\n\nTampoco se ha podido verificar de forma independiente la posición, el volumen o la duración de «Sporting» entre las tendencias españolas.\n\nFuentes verificadas\n\n1. LaLiga — Fuente oficial\n\nSporting 0-2 UD Las Palmas — Acta y estadísticas\n\nConfirma el marcador final, la fecha, los goleadores y los minutos. \nLALIGA\n\n2. La Voz de Asturias — 22/11/2026, 18:11\n\nCrónica: Descalabro sportinguista en El Molinón\n\nAnaliza la derrota, el juego del Sporting y sus dificultades como local. \nlavozdeasturias.es\n\n3. Killer Asturias — 22/11/2026, 18:26\n\nOtra pesadilla del Sporting en El Molinón\n\nCorrobora el resultado, los autores de los goles y la asistencia al estadio. \nKiller Asturias\n\nHashtags\n\n#Sporting #RealSporting #SportingGijón #LasPalmas #LaLigaHypermotion\n\nRemate suave: Una tarde complicada para el sportinguismo en El Molinón.\n\nConclusión editorial: El 0-2 frente a Las Palmas es un hecho confirmado y una hipótesis informativa sólida para contextualizar «Sporting». La relación causal con su aparición en tendencias sigue sin estar demostrada. La ficha es apta para LISTAS con ese matiz y no implica autorización para publicarla automáticamente.",
-        "verified_complete": true,
-        "editorial_validated": false,
-        "captured_at": "2026-11-22T18:25:59.139332+00:00",
-        "image": {
-          "sha256": "f7081ed3a2f25ddfc07dfd3a3e332b6400668adef17e388ea9bcb52c183dd50f",
-          "path": "v2/ttendencias/generated-images/trv2-a0c1c5771771a777b7fe16d3-r2-f7081ed3a2f25ddfc07dfd3a.png",
-          "mime": "image/png",
-          "revision": 2,
-          "backend": "github_v1_style",
-          "command_id": "v2-img-trv2-a0c1c5771771a777b7fe16d3-r2-a1-4328bca4eff6892c65a14bd4",
-          "attempt": 1,
-          "status": "saved",
-          "image_chat_url": "https://chatgpt.com/c/6b033451-1bec-83eb-b325-88ed96c83842"
-        }
-      },
-      "image_retry_summary": {
-        "revision": 2,
-        "editorial_sha256": "b12243b69d4bc5392efce54510f02e52c04350f539759b6a73cd472f369195ce",
-        "state": "saved",
-        "send_attempts": 1,
-        "send_limit": 3,
-        "pre_send_failures": 0,
-        "pre_send_limit": 3
+        "status": "captured_review",
+        "completed_at": "2026-11-22T18:25:59.139332+00:00",
+        "text": "Sporting — Derrota por 0-2 ante Las Palmas en El Molinón\n\nResultado final confirmado Causa de la tendencia probable\n\n22 de noviembre de 2026 · España · Deportes · Fútbol · LaLiga Hypermotion\n\nESTADO_CAUSA: NO_CONFIRMADA\n\nESTADO_X: INACCESIBLE\n\nExplicación principal — apta para X\nWriting\n\nEl Sporting podría ser tendencia por su derrota 0-2 ante Las Palmas en El Molinón, con goles de Loiodice y Miyashiro.\n\nQué ha ocurrido\n\nEl Real Sporting de Gijón ha perdido este domingo 22 de noviembre por 0-2 frente a la UD Las Palmas, en un encuentro correspondiente a la jornada 15 de LaLiga Hypermotion.\n\nEl resultado está confirmado por LaLiga y por dos medios deportivos independientes. \nLALIGA\n+2\n\nLos goles fueron:\n\nMinuto 35: Enzo Loiodice adelantó a Las Palmas.\n\nMinuto 81: Taisei Miyashiro sentenció el encuentro tras una asistencia de Iván Jaime.\n\nEl Sporting encajó así su cuarta derrota de la temporada en El Molinón, ante 20.906 espectadores.\n\nLa derrota supone un nuevo tropiezo en casa para el equipo dirigido por Nicolás Larcamón, que sigue cerca de los puestos de promoción de ascenso, aunque con dificultades para obtener buenos resultados como local. \nKiller Asturias\n+1\n\nInvestigación de la tendencia y contraste en X\nHecho deportivo acreditado\n\nEl encuentro terminó 0-2. LaLiga confirma expresamente que está finalizado, así como los goleadores y sus minutos.\n\nRelación con la tendencia no acreditada directamente\n\nLa coincidencia temporal entre el partido del Sporting, su derrota y la aparición del término entre las tendencias españolas hace razonable considerar este encuentro como su posible desencadenante.\n\nSin embargo, no existe evidencia directa suficiente para afirmar que sea el motivo predominante.\n\nComprobación obligatoria de X:\n\nSe buscaron publicaciones recientes con los términos «Sporting», «Las Palmas», «0-2», «Loiodice» y «Miyashiro».\n\nSe intentó acceder a la búsqueda de X correspondiente al 22 de noviembre.\n\nSe intentó abrir las cuentas oficiales @RealSporting y @UDLP_Oficial.\n\nX devolvió errores de acceso 403 y no permitió recuperar conversaciones verificables.\n\nLas búsquedas externas no proporcionaron publicaciones recientes con contenido y fecha comprobables.\n\nResultado: no se han podido leer publicaciones individuales de X. Por tanto, no se atribuyen comentarios, críticas ni reacciones concretas a usuarios de esa plataforma.\n\nTampoco se ha podido verificar de forma independiente la posición, el volumen o la duración de «Sporting» entre las tendencias españolas.\n\nFuentes verificadas\n\n1. LaLiga — Fuente oficial\n\nSporting 0-2 UD Las Palmas — Acta y estadísticas\n\nConfirma el marcador final, la fecha, los goleadores y los minutos. \nLALIGA\n\n2. La Voz de Asturias — 22/11/2026, 18:11\n\nCrónica: Descalabro sportinguista en El Molinón\n\nAnaliza la derrota, el juego del Sporting y sus dificultades como local. \nlavozdeasturias.es\n\n3. Killer Asturias — 22/11/2026, 18:26\n\nOtra pesadilla del Sporting en El Molinón\n\nCorrobora el resultado, los autores de los goles y la asistencia al estadio. \nKiller Asturias\n\nHashtags\n\n#Sporting #RealSporting #SportingGijón #LasPalmas #LaLigaHypermotion\n\nRemate suave: Una tarde complicada para el sportinguismo en El Molinón.\n\nConclusión editorial: El 0-2 frente a Las Palmas es un hecho confirmado y una hipótesis informativa sólida para contextualizar «Sporting». La relación causal con su aparición en tendencias sigue sin estar demostrada. La ficha es apta para LISTAS con ese matiz y no implica autorización para publicarla automáticamente."
       }
     },
     "trv2-0d1b36402148dd80963af4f7": {
@@ -38016,49 +37844,20 @@
     "trv2-3c9d83edae6d1f58c20bf31f": {
       "trend_id": "trv2-3c9d83edae6d1f58c20bf31f",
       "name": "Jonathan David",
-      "revision": 2,
-      "status": "captured_review",
+      "revision": 3,
+      "status": "review_pending",
       "reason": "stale_reentry_48h",
-      "episode_token": "cc12ebc2b0eaca4a",
-      "requested_at": "2026-12-02T23:05:03.216872+00:00",
-      "updated_at": "2026-12-02T23:16:53.230968+00:00",
+      "episode_token": "4c03902a04f896aa",
+      "requested_at": "2026-12-06T21:02:23.222803+00:00",
+      "updated_at": "2026-12-06T21:02:23.222803+00:00",
       "previous_explanation": {
-        "revision": 1,
+        "revision": 2,
         "status": "captured_review",
-        "completed_at": "2026-11-22T22:10:30.367213+00:00",
-        "text": "Jonathan David — Su suplencia ante el Getafe pone el foco en el delantero del Atlético\n\n(Causa probable, no confirmada)\n\n22 de noviembre de 2026 · España · Deportes · Fútbol · LaLiga EA Sports\n\nESTADO_CAUSA: NO_CONFIRMADA\n\nESTADO_X: INACCESIBLE\n\nExplicación principal — apta para X\n:::writing{variant=\"social_post\" id=\"58321\"}\nJonathan David podría ser tendencia por su suplencia ante el Getafe. Simeone apuesta por Julián Álvarez como titular y deja al canadiense en el banquillo.\n:::\nContexto informativo\n\nJonathan David, delantero canadiense del Atlético de Madrid, comienza como suplente el encuentro de este domingo 22 de noviembre frente al Getafe, correspondiente a la jornada 13 de LaLiga.\n\nEl once anunciado oficialmente por el Atlético confirma que Diego Simeone apuesta por Julián Álvarez como referencia ofensiva, acompañado en ataque por Giuliano Simeone y Álex Baena.\n\nJonathan David figura entre los suplentes, junto a Alexander Sørloth y Kang-in Lee.\n\nLa decisión llega tras el parón internacional, durante el cual David estuvo convocado con Canadá.\n\nEl debate sobre las alternativas ofensivas del Atlético constituye una explicación plausible de su presencia entre las tendencias españolas.\n\nInvestigación y contraste\n\nHechos acreditados\n\n22 de noviembre: el Atlético confirma oficialmente la suplencia de Jonathan David frente al Getafe.\n21 de noviembre: AS ya anticipaba que el canadiense podía comenzar en el banquillo.\n22 de noviembre, 20:11: Mundo Deportivo confirma la decisión de Simeone en su información sobre las alineaciones.\n\nLímites de la investigación\n\nLa coincidencia temporal entre las alineaciones y la aparición del nombre como tendencia respalda la hipótesis deportiva, pero no permite establecer una relación causal definitiva.\n\nSe realizaron búsquedas de publicaciones recientes en X utilizando «Jonathan David», «Getafe», «Atleti» y «Sorloth». No se recuperaron publicaciones individuales verificables con texto, autor, fecha e identificador. Por tanto, X se considera inaccesible a efectos de esta comprobación y no se atribuyen conversaciones ni opiniones a usuarios concretos.\n\nLa presencia efectiva del término en el listado español procede del dato facilitado; no se ha verificado independientemente mediante un registro público de tendencias.\n\nFuentes\nAtlético de Madrid — 22/11/2026. Alineación oficial frente al Getafe. Confirma que David empieza como suplente.\nMundo Deportivo — 22/11/2026. Simeone sale con el once esperado en Getafe. Confirma las decisiones del entrenador.\nAS — 21/11/2026. Posible once del Atlético ante el Getafe. Anticipa la posible suplencia del delantero canadiense.\nLaLiga — 22/11/2026. Ficha oficial del Getafe-Atlético de Madrid. Confirma la jornada y el encuentro.\nHashtags\n\n#JonathanDavid #Atleti #GetafeAtleti #LaLiga\n\nConclusión editorial: ficha apta para LISTAS. La suplencia es un hecho confirmado y constituye una explicación razonable de la tendencia, aunque no está demostrado que sea el motivo predominante.\n\nNo se ha realizado ninguna publicación ni modificación de repositorios."
+        "completed_at": "2026-12-02T23:10:02.483429+00:00",
+        "text": "Jonathan David\nExplicación principal\n\nJonathan David marca el gol del Atlético de Madrid en la derrota por 2-1 ante el Barça en el Camp Nou. #JonathanDavid #Atleti #LaLiga\n\nESTADO_CAUSA: CONFIRMADA\nESTADO_X: NO_NECESARIO\n\nExplicación ampliada\n\nJonathan David fue el autor del único gol del Atlético de Madrid en su derrota frente al FC Barcelona (2-1), disputada el miércoles 2 de diciembre de 2026 en el Spotify Camp Nou, en el encuentro adelantado correspondiente a la jornada 23 de LaLiga.\n\nEl delantero canadiense redujo la ventaja azulgrana en los últimos minutos del encuentro, después de que Raphinha y Lamine Yamal hubieran situado el 2-0 en el marcador. Su tanto devolvió la emoción al partido y permitió al conjunto dirigido por Diego Simeone aspirar al empate hasta el tiempo añadido, aunque finalmente no consiguió sumar ningún punto.\n\nLa actuación de David centra parte de la atención sobre el ataque rojiblanco. El delantero, incorporado esta temporada como cedido por la Juventus, reivindicó su capacidad goleadora en un encuentro de máxima exigencia. Tras la derrota, el Atlético queda a ocho puntos del liderato.\n\nFuentes consultadas\n\n- Reuters — 2 de diciembre de 2026. Confirma el resultado y el gol de Jonathan David. \nReuters\n\nhttps://www.reuters.com/sports/soccer/real-madrid-bounce-back-with-4-0-win-sociedad-2026-12-02/\n\n- El País — 3 de diciembre de 2026, hora española. Crónica del encuentro y consecuencias clasificatorias. \nEl País\n\nhttps://elpais.com/deportes/futbol/2026-12-02/lamine-hace-buena-a-la-defensa-del-barca.html\n\n- Cadena SER — 2 de diciembre de 2026. Resultado, goles y resumen. \nCadena SER\n\nhttps://cadenaser.com/nacional/2026/12/02/fc-barcelona-2-1-atletico-de-madrid-resumen-resultado-y-goles-del-partido-de-la-jornada-23-de-laliga-ea-sports-cadena-ser/\n\n- Atlético de Madrid — fuente oficial. Confirmación de la cesión del delantero para la temporada 2026/27. \nWeb oficial\n\nhttps://www.atleticodemadrid.com/noticias/bienvenido-jonathan-david\n\nContraste: motivo predominante suficientemente acreditado por fuentes independientes y coincidencia temporal con el encuentro. No ha sido necesario consultar X, aunque no se ha verificado independientemente su posición exacta entre las tendencias.\n\nNo se ha publicado contenido ni modificado GitHub."
       },
-      "attempts": 1,
-      "incident_retries": 0,
-      "capture": {
-        "revision": 2,
-        "chat_url": "https://chatgpt.com/c/6b10a58e-d6a8-83eb-9771-2be28fe177fe",
-        "sha256": "c77b0663462a3eb7228799d7016faaa011fc96386b74b372191c79031ac9db42",
-        "answer": "Jonathan David\nExplicación principal\n\nJonathan David marca el gol del Atlético de Madrid en la derrota por 2-1 ante el Barça en el Camp Nou. #JonathanDavid #Atleti #LaLiga\n\nESTADO_CAUSA: CONFIRMADA\nESTADO_X: NO_NECESARIO\n\nExplicación ampliada\n\nJonathan David fue el autor del único gol del Atlético de Madrid en su derrota frente al FC Barcelona (2-1), disputada el miércoles 2 de diciembre de 2026 en el Spotify Camp Nou, en el encuentro adelantado correspondiente a la jornada 23 de LaLiga.\n\nEl delantero canadiense redujo la ventaja azulgrana en los últimos minutos del encuentro, después de que Raphinha y Lamine Yamal hubieran situado el 2-0 en el marcador. Su tanto devolvió la emoción al partido y permitió al conjunto dirigido por Diego Simeone aspirar al empate hasta el tiempo añadido, aunque finalmente no consiguió sumar ningún punto.\n\nLa actuación de David centra parte de la atención sobre el ataque rojiblanco. El delantero, incorporado esta temporada como cedido por la Juventus, reivindicó su capacidad goleadora en un encuentro de máxima exigencia. Tras la derrota, el Atlético queda a ocho puntos del liderato.\n\nFuentes consultadas\n\n- Reuters — 2 de diciembre de 2026. Confirma el resultado y el gol de Jonathan David. \nReuters\n\nhttps://www.reuters.com/sports/soccer/real-madrid-bounce-back-with-4-0-win-sociedad-2026-12-02/\n\n- El País — 3 de diciembre de 2026, hora española. Crónica del encuentro y consecuencias clasificatorias. \nEl País\n\nhttps://elpais.com/deportes/futbol/2026-12-02/lamine-hace-buena-a-la-defensa-del-barca.html\n\n- Cadena SER — 2 de diciembre de 2026. Resultado, goles y resumen. \nCadena SER\n\nhttps://cadenaser.com/nacional/2026/12/02/fc-barcelona-2-1-atletico-de-madrid-resumen-resultado-y-goles-del-partido-de-la-jornada-23-de-laliga-ea-sports-cadena-ser/\n\n- Atlético de Madrid — fuente oficial. Confirmación de la cesión del delantero para la temporada 2026/27. \nWeb oficial\n\nhttps://www.atleticodemadrid.com/noticias/bienvenido-jonathan-david\n\nContraste: motivo predominante suficientemente acreditado por fuentes independientes y coincidencia temporal con el encuentro. No ha sido necesario consultar X, aunque no se ha verificado independientemente su posición exacta entre las tendencias.\n\nNo se ha publicado contenido ni modificado GitHub.",
-        "verified_complete": true,
-        "editorial_validated": false,
-        "captured_at": "2026-12-02T23:10:02.483429+00:00",
-        "image": {
-          "sha256": "f511cee9b06d91fb5ec5837a6fe2f9083eafe9e87dc8e49ec814a6870bf0ef8b",
-          "path": "v2/ttendencias/generated-images/trv2-3c9d83edae6d1f58c20bf31f-r2-f511cee9b06d91fb5ec5837a.png",
-          "mime": "image/png",
-          "revision": 2,
-          "backend": "github_v1_style",
-          "command_id": "v2-img-trv2-3c9d83edae6d1f58c20bf31f-r2-a1-0d76a95182096f7bce48fb9e",
-          "attempt": 1,
-          "status": "saved",
-          "image_chat_url": "https://chatgpt.com/c/6b10a68e-5f90-83eb-bea7-984246910a92"
-        }
-      },
-      "image_retry_summary": {
-        "revision": 2,
-        "editorial_sha256": "c77b0663462a3eb7228799d7016faaa011fc96386b74b372191c79031ac9db42",
-        "state": "saved",
-        "send_attempts": 1,
-        "send_limit": 3,
-        "pre_send_failures": 0,
-        "pre_send_limit": 3
-      }
+      "attempts": 0,
+      "incident_retries": 0
     },
     "trv2-b48e6fa73701a452a1f27534": {
       "trend_id": "trv2-b48e6fa73701a452a1f27534",
@@ -47249,49 +47048,20 @@
     "trv2-dc92e643d04aa30267c8b5fe": {
       "trend_id": "trv2-dc92e643d04aa30267c8b5fe",
       "name": "Giuliano",
-      "revision": 2,
-      "status": "captured_review",
+      "revision": 3,
+      "status": "review_pending",
       "reason": "stale_reentry_48h",
-      "episode_token": "630645f718b3dd80",
-      "requested_at": "2026-12-02T22:02:40.128654+00:00",
-      "updated_at": "2026-12-02T22:23:54.562476+00:00",
+      "episode_token": "2d1612d050de5aaa",
+      "requested_at": "2026-12-06T21:02:23.222803+00:00",
+      "updated_at": "2026-12-06T21:02:23.222803+00:00",
       "previous_explanation": {
-        "revision": 1,
+        "revision": 2,
         "status": "captured_review",
-        "completed_at": "2026-11-25T22:09:58.094621+00:00",
-        "text": "Giuliano — Suplencia y participación en la Champions League\n\n25 de noviembre de 2026 · España · Deportes / Fútbol\n\nESTADO_CAUSA: CONFIRMADA\nESTADO_X: NO_NECESARIO\n\nExplicación principal para X\n\nWriting\n\nGiuliano Simeone comienza como suplente y entra en la segunda parte de la victoria del Atlético de Madrid ante el Viking (2-0) en Champions.\n\nHashtags complementarios: #Giuliano #Atleti #ChampionsLeague\n\nRemate: Esta vez, el partido empezó desde el banquillo.\n\nFuentes y contraste\n\nAtlético de Madrid — 25/11/2026. Fuente oficial de las alineaciones del encuentro.\nhttps://www.atleticodemadrid.com/noticias/descubre-las-alineaciones-titulares-del-atletico-de-madrid-viking\n\nAS — 25/11/2026. Destaca la suplencia de Giuliano y recoge su incorporación al partido en la segunda mitad. \nDiario AS\n\nhttps://as.com/futbol/champions/atletico-viking-en-directo-ultima-hora-de-la-fase-liga-de-la-champions-league-hoy-en-vivo-f202611-d/\n\nEuropa Press / Notimérica — 25/11/2026. Confirma la victoria rojiblanca por 2-0. \nnotimerica.com\n\nhttps://www.notimerica.com/deportes/noticia-atletico-resuelve-aplomo-cita-viking-20261125225810.html\n\nConfianza editorial: Alta. La actualidad deportiva está suficientemente acreditada. No se ha verificado independientemente la posición de la tendencia en X. Se omite el nombre del jugador sustituido debido a discrepancias entre las crónicas.\n\nEstado editorial: Lista para revisión manual. Sin publicación ni modificaciones en GitHub."
+        "completed_at": "2026-12-02T22:19:13.629174+00:00",
+        "text": "Giuliano\n\nGiuliano Simeone protagoniza una polémica arbitral en el Barça-Atlético tras un contacto de Pedri que los rojiblancos reclamaron como penalti.\n\n#Giuliano #BarçaAtleti #Atleti #LaLiga\n\nESTADO_CAUSA: CONFIRMADA\n\nESTADO_X: NO_NECESARIO\n\nExplicación ampliada\n\nGiuliano Simeone ha protagonizado una de las acciones polémicas del encuentro entre el FC Barcelona y el Atlético de Madrid, disputado este miércoles 2 de diciembre de 2026 en el Camp Nou, correspondiente a la jornada 23 de LaLiga.\n\nEn el minuto 20, un contacto de Pedri con el futbolista argentino provocó las protestas de los jugadores rojiblancos, que reclamaron un penalti. El árbitro no señaló la infracción. Poco después, una falta de Koke sobre Lamine Yamal dentro del área sí fue castigada con un penalti que Raphinha transformó.\n\nLa diferencia entre ambas decisiones arbitrales alimentó la controversia durante el encuentro. Giuliano volvió a ser protagonista al comienzo de la segunda mitad, cuando recibió una entrada de Gerard Martín que le costó una tarjeta amarilla al defensor azulgrana.\n\nFuentes consultadas\n\nAS — 2 de diciembre de 2026, 22:41 h. Recoge las reclamaciones de penalti y las decisiones arbitrales de la primera parte. https://as.com/futbol/primera/son-penalti-de-pedri-a-giuliano-y-el-de-koke-a-lamine-f202612-n/\n\nCadena SER — 2 de diciembre de 2026, 22:34 h. Análisis de la acción entre Pedri y Giuliano por el exárbitro Iturralde González. https://cadenaser.com/nacional/2026/12/02/era-penalti-de-pedri-sobre-giuliano-iturralde-gonzalez-resuelve-la-polemica-cadena-ser/\n\nEl País — 2 de diciembre de 2026. Seguimiento del encuentro y de las acciones protagonizadas por Giuliano. https://elpais.com/deportes/futbol/2026-12-02/barcelona-atletico-de-madrid-en-vivo-el-partido-de-laliga-en-directo.html\n\nAtlético de Madrid — fuente oficial. Confirmación de la fecha y contexto del encuentro. https://www.atleticodemadrid.com/prepartidos/fc-barcelona-atletico-de-madrid-07-02-2027-21-51\n\nConclusión: motivo predominante razonablemente acreditado por la cobertura contemporánea de la polémica arbitral. No ha sido necesario consultar X. El resultado definitivo del encuentro no se ha incorporado al no disponer de confirmación suficiente.\n\nFicha elaborada sin publicar ni modificar GitHub."
       },
-      "attempts": 1,
-      "incident_retries": 0,
-      "capture": {
-        "revision": 2,
-        "chat_url": "https://chatgpt.com/c/6b109992-c798-83eb-a765-d68e47d7af63",
-        "sha256": "711804b8f436940c29b4aa8aae2fefeffbf8b513bfcbd1f49cf245330b23b40c",
-        "answer": "Giuliano\n\nGiuliano Simeone protagoniza una polémica arbitral en el Barça-Atlético tras un contacto de Pedri que los rojiblancos reclamaron como penalti.\n\n#Giuliano #BarçaAtleti #Atleti #LaLiga\n\nESTADO_CAUSA: CONFIRMADA\n\nESTADO_X: NO_NECESARIO\n\nExplicación ampliada\n\nGiuliano Simeone ha protagonizado una de las acciones polémicas del encuentro entre el FC Barcelona y el Atlético de Madrid, disputado este miércoles 2 de diciembre de 2026 en el Camp Nou, correspondiente a la jornada 23 de LaLiga.\n\nEn el minuto 20, un contacto de Pedri con el futbolista argentino provocó las protestas de los jugadores rojiblancos, que reclamaron un penalti. El árbitro no señaló la infracción. Poco después, una falta de Koke sobre Lamine Yamal dentro del área sí fue castigada con un penalti que Raphinha transformó.\n\nLa diferencia entre ambas decisiones arbitrales alimentó la controversia durante el encuentro. Giuliano volvió a ser protagonista al comienzo de la segunda mitad, cuando recibió una entrada de Gerard Martín que le costó una tarjeta amarilla al defensor azulgrana.\n\nFuentes consultadas\n\nAS — 2 de diciembre de 2026, 22:41 h. Recoge las reclamaciones de penalti y las decisiones arbitrales de la primera parte. https://as.com/futbol/primera/son-penalti-de-pedri-a-giuliano-y-el-de-koke-a-lamine-f202612-n/\n\nCadena SER — 2 de diciembre de 2026, 22:34 h. Análisis de la acción entre Pedri y Giuliano por el exárbitro Iturralde González. https://cadenaser.com/nacional/2026/12/02/era-penalti-de-pedri-sobre-giuliano-iturralde-gonzalez-resuelve-la-polemica-cadena-ser/\n\nEl País — 2 de diciembre de 2026. Seguimiento del encuentro y de las acciones protagonizadas por Giuliano. https://elpais.com/deportes/futbol/2026-12-02/barcelona-atletico-de-madrid-en-vivo-el-partido-de-laliga-en-directo.html\n\nAtlético de Madrid — fuente oficial. Confirmación de la fecha y contexto del encuentro. https://www.atleticodemadrid.com/prepartidos/fc-barcelona-atletico-de-madrid-07-02-2027-21-51\n\nConclusión: motivo predominante razonablemente acreditado por la cobertura contemporánea de la polémica arbitral. No ha sido necesario consultar X. El resultado definitivo del encuentro no se ha incorporado al no disponer de confirmación suficiente.\n\nFicha elaborada sin publicar ni modificar GitHub.",
-        "verified_complete": true,
-        "editorial_validated": false,
-        "captured_at": "2026-12-02T22:19:13.629174+00:00",
-        "image": {
-          "sha256": "f90fe028ddf45cda4d5140bf0132ec8db8f80ccede08e519af25f403a43134d7",
-          "path": "v2/ttendencias/generated-images/trv2-dc92e643d04aa30267c8b5fe-r2-f90fe028ddf45cda4d5140bf.png",
-          "mime": "image/png",
-          "revision": 2,
-          "backend": "github_v1_style",
-          "command_id": "v2-img-trv2-dc92e643d04aa30267c8b5fe-r2-a1-ca2ebde126b654bccc4da1d1",
-          "attempt": 1,
-          "status": "saved",
-          "image_chat_url": "https://chatgpt.com/c/6b109a53-4ec4-83ea-b21d-c941ddf72170"
-        }
-      },
-      "image_retry_summary": {
-        "revision": 2,
-        "editorial_sha256": "711804b8f436940c29b4aa8aae2fefeffbf8b513bfcbd1f49cf245330b23b40c",
-        "state": "saved",
-        "send_attempts": 1,
-        "send_limit": 3,
-        "pre_send_failures": 0,
-        "pre_send_limit": 3
-      }
+      "attempts": 0,
+      "incident_retries": 0
     },
     "trv2-5c60193505d9980d2d3b2411": {
       "trend_id": "trv2-5c60193505d9980d2d3b2411",
@@ -49442,49 +49212,20 @@
     "trv2-ebcc29b9ec04b70ee4dbddc0": {
       "trend_id": "trv2-ebcc29b9ec04b70ee4dbddc0",
       "name": "Bordalás",
-      "revision": 2,
-      "status": "captured_review",
+      "revision": 3,
+      "status": "review_pending",
       "reason": "stale_reentry_48h",
-      "episode_token": "1d062f90d91daf8b",
-      "requested_at": "2026-12-03T21:04:02.037506+00:00",
-      "updated_at": "2026-12-03T21:16:59.162282+00:00",
+      "episode_token": "874bf01b5e3a1c43",
+      "requested_at": "2026-12-06T21:02:23.222803+00:00",
+      "updated_at": "2026-12-06T21:02:23.222803+00:00",
       "previous_explanation": {
-        "revision": 1,
+        "revision": 2,
         "status": "captured_review",
-        "completed_at": "2026-11-26T21:19:31.912501+00:00",
-        "text": "Bordalás\n\n26 de noviembre de 2026 · España\n\nCategoría: Deportes / Fútbol\n\nEl Getafe de José Bordalás agrava su crisis europea tras perder ante el Iberia 1999 en Georgia y sumar un solo punto en cuatro jornadas de la Conference League.\n\nESTADO_CAUSA: CONFIRMADA\n\nESTADO_X: NO_NECESARIO\n\nExplicación principal para X\nWriting\n\nEl Getafe de Bordalás cae por 1-0 ante el Iberia 1999 en Georgia y complica seriamente sus opciones de clasificación en la Conference League.\n\nHashtags: #Bordalás #GetafeCF #ConferenceLeague\n\nRemate: Europa empieza a hacerse cuesta arriba.\n\nInvestigación y fuentes\n\nEuropa Press (26/11/2026, 20:43): confirma la derrota por 1-0, la expulsión de Mangala y el balance de un punto en cuatro jornadas. \nnotimerica.com\n\nhttps://www.notimerica.com/deportes/noticia-getafe-conference-hunde-aun-mas-tiflis-20261126204344.html\n\nMundo Deportivo (25/11/2026): recoge las declaraciones de Bordalás reconociendo que el equipo no está aprovechando el potencial de su plantilla. \nMundo Deportivo\n\nhttps://www.mundodeportivo.com/futbol/getafe/20261125/1004255557/bordalas-no-sacando-potencial.html\n\nUEFA: confirma el calendario oficial y los resultados de las jornadas anteriores. \nUEFA.com\n\nhttps://es.uefa.com/uefaconferenceleague/news/02a8-2178480b8dc8-b10b9751b7b2-1000--calendario-y-resultados-por-equipos-de-la-fase-liga-de-la-co/\n\nConclusión: existe un acontecimiento contemporáneo acreditado y un motivo predominante razonablemente identificable. La presencia exacta en el ranking de tendencias no se ha verificado independientemente en X.\n\nEstado editorial: apto para LISTAS. Sin publicación ni modificaciones en GitHub."
+        "completed_at": "2026-12-03T21:07:20.061690+00:00",
+        "text": "Bordalás\n\nExplicación principal\n\nEl Getafe de José Bordalás cae eliminado de la Copa del Rey tras perder por 1-0 ante el Real Ávila, agravando su crisis deportiva.\n\nHashtags: #Bordalás #Getafe #RealÁvila #CopaDelRey\n\nRemate: La Copa tampoco concede tregua.\n\nESTADO_CAUSA: CONFIRMADA\n\nESTADO_X: NO_NECESARIO\n\nExplicación ampliada\n\nJosé Bordalás vuelve a estar en el centro de la actualidad deportiva después de que el Getafe haya quedado eliminado de la Copa del Rey este jueves, 3 de diciembre de 2026. El conjunto madrileño perdió por 1-0 ante el Real Ávila, equipo de Segunda Federación, en el estadio Adolfo Suárez.\n\nMoha Ndiaye anotó en el minuto 53 el gol decisivo que permitió al conjunto abulense clasificarse para los dieciseisavos de final. La eliminación supone un nuevo revés para el equipo dirigido por Bordalás, que atraviesa una etapa de dificultades deportivas y falta de eficacia goleadora.\n\nEl Getafe llegaba al encuentro después de encadenar cinco partidos sin marcar. Su eliminación ante un rival de inferior categoría agrava una situación complicada, marcada también por la lucha por la permanencia en Primera División y las dificultades en la Conference League. El resultado devuelve al primer plano el debate sobre el rendimiento del conjunto azulón y la gestión deportiva de su entrenador.\n\nFuentes consultadas\n\nAS — 3 de diciembre de 2026, 21:09 h. Confirma la eliminación y los seis partidos oficiales consecutivos sin marcar.\nhttps://as.com/futbol/el-getafe-se-queda-sin-gol-f202612-n/ \nAS.com\n\nEl País — 3 de diciembre de 2026, 21:25 h. Confirma la eliminación y analiza la situación deportiva del equipo de Bordalás.\nhttps://elpais.com/deportes/futbol/2026-12-03/el-real-avila-agrava-la-crisis-del-getafe-y-lo-elimina-de-la-copa.html \nEL PAÍS\n\nEl Gol Digital — 3 de diciembre de 2026. Confirma el resultado y el gol de Ndiaye.\nhttps://www.elgoldigital.com/futbol/copa-del-rey/real-avila-getafe-copa-del-rey-ndiaye-eliminado/ \nelgoldigital\n\nGetafe CF — 1 de diciembre de 2026. Fuente oficial que confirma el encuentro, la competición y la identidad del entrenador.\nhttps://www.getafecf.com/noticias/diciembre-viene-cargado-de-partidos \nWeb Oficial\n\nContraste y límites: acontecimiento confirmado por fuentes independientes y coherente con la aparición simultánea de Getafe y Real Ávila entre las tendencias facilitadas. No se ha comprobado independientemente el ranking de X. Existe una discrepancia menor entre las crónicas sobre el minuto exacto del gol (52 o 53).\n\nConfianza causal: alta. No ha sido necesario consultar X.\n\nNo se ha publicado contenido ni modificado GitHub."
       },
-      "attempts": 1,
-      "incident_retries": 0,
-      "capture": {
-        "revision": 2,
-        "chat_url": "https://chatgpt.com/c/6b11da23-e9a0-83eb-8de9-2f3dcda1e724",
-        "sha256": "a473bd412291bd1055008306655cb65aa579af0f7f2194a36c647c4c2eee8820",
-        "answer": "Bordalás\n\nExplicación principal\n\nEl Getafe de José Bordalás cae eliminado de la Copa del Rey tras perder por 1-0 ante el Real Ávila, agravando su crisis deportiva.\n\nHashtags: #Bordalás #Getafe #RealÁvila #CopaDelRey\n\nRemate: La Copa tampoco concede tregua.\n\nESTADO_CAUSA: CONFIRMADA\n\nESTADO_X: NO_NECESARIO\n\nExplicación ampliada\n\nJosé Bordalás vuelve a estar en el centro de la actualidad deportiva después de que el Getafe haya quedado eliminado de la Copa del Rey este jueves, 3 de diciembre de 2026. El conjunto madrileño perdió por 1-0 ante el Real Ávila, equipo de Segunda Federación, en el estadio Adolfo Suárez.\n\nMoha Ndiaye anotó en el minuto 53 el gol decisivo que permitió al conjunto abulense clasificarse para los dieciseisavos de final. La eliminación supone un nuevo revés para el equipo dirigido por Bordalás, que atraviesa una etapa de dificultades deportivas y falta de eficacia goleadora.\n\nEl Getafe llegaba al encuentro después de encadenar cinco partidos sin marcar. Su eliminación ante un rival de inferior categoría agrava una situación complicada, marcada también por la lucha por la permanencia en Primera División y las dificultades en la Conference League. El resultado devuelve al primer plano el debate sobre el rendimiento del conjunto azulón y la gestión deportiva de su entrenador.\n\nFuentes consultadas\n\nAS — 3 de diciembre de 2026, 21:09 h. Confirma la eliminación y los seis partidos oficiales consecutivos sin marcar.\nhttps://as.com/futbol/el-getafe-se-queda-sin-gol-f202612-n/ \nAS.com\n\nEl País — 3 de diciembre de 2026, 21:25 h. Confirma la eliminación y analiza la situación deportiva del equipo de Bordalás.\nhttps://elpais.com/deportes/futbol/2026-12-03/el-real-avila-agrava-la-crisis-del-getafe-y-lo-elimina-de-la-copa.html \nEL PAÍS\n\nEl Gol Digital — 3 de diciembre de 2026. Confirma el resultado y el gol de Ndiaye.\nhttps://www.elgoldigital.com/futbol/copa-del-rey/real-avila-getafe-copa-del-rey-ndiaye-eliminado/ \nelgoldigital\n\nGetafe CF — 1 de diciembre de 2026. Fuente oficial que confirma el encuentro, la competición y la identidad del entrenador.\nhttps://www.getafecf.com/noticias/diciembre-viene-cargado-de-partidos \nWeb Oficial\n\nContraste y límites: acontecimiento confirmado por fuentes independientes y coherente con la aparición simultánea de Getafe y Real Ávila entre las tendencias facilitadas. No se ha comprobado independientemente el ranking de X. Existe una discrepancia menor entre las crónicas sobre el minuto exacto del gol (52 o 53).\n\nConfianza causal: alta. No ha sido necesario consultar X.\n\nNo se ha publicado contenido ni modificado GitHub.",
-        "verified_complete": true,
-        "editorial_validated": false,
-        "captured_at": "2026-12-03T21:07:20.061690+00:00",
-        "image": {
-          "sha256": "09c3db803c046dbdcb1f72aa86c4e9961b07648b52d63c73196c7cccded5b689",
-          "path": "v2/ttendencias/generated-images/trv2-ebcc29b9ec04b70ee4dbddc0-r2-09c3db803c046dbdcb1f72aa.png",
-          "mime": "image/png",
-          "revision": 2,
-          "backend": "github_v1_style",
-          "command_id": "v2-img-trv2-ebcc29b9ec04b70ee4dbddc0-r2-a1-5f68a1081068c709ce9bfee4",
-          "attempt": 1,
-          "status": "saved",
-          "image_chat_url": "https://chatgpt.com/c/6b11dc23-b204-83ed-9273-97b6dd38a161"
-        }
-      },
-      "image_retry_summary": {
-        "revision": 2,
-        "editorial_sha256": "a473bd412291bd1055008306655cb65aa579af0f7f2194a36c647c4c2eee8820",
-        "state": "saved",
-        "send_attempts": 1,
-        "send_limit": 3,
-        "pre_send_failures": 0,
-        "pre_send_limit": 3
-      }
+      "attempts": 0,
+      "incident_retries": 0
     },
     "trv2-51fd006371b1b0904834f293": {
       "trend_id": "trv2-51fd006371b1b0904834f293",
@@ -76817,9 +76558,53 @@
       "requested_at": "2026-12-06T20:02:38.021025+00:00",
       "updated_at": "2026-12-06T20:02:38.021025+00:00",
       "previous_explanation": null
+    },
+    "trv2-b0cf147b69fcdfc9063ba35d": {
+      "trend_id": "trv2-b0cf147b69fcdfc9063ba35d",
+      "name": "#EstoyConCrisPorta",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "5c892dbdb798cea0",
+      "requested_at": "2026-12-06T21:02:23.222803+00:00",
+      "updated_at": "2026-12-06T21:02:23.222803+00:00",
+      "previous_explanation": null
+    },
+    "trv2-e387aba5b9b095c9254e1472": {
+      "trend_id": "trv2-e387aba5b9b095c9254e1472",
+      "name": "Madrid",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "6f2fe0ddd39349c7",
+      "requested_at": "2026-12-06T21:02:23.222803+00:00",
+      "updated_at": "2026-12-06T21:02:23.222803+00:00",
+      "previous_explanation": null
+    },
+    "trv2-3ca4a8d4dad61a6e43416925": {
+      "trend_id": "trv2-3ca4a8d4dad61a6e43416925",
+      "name": "#GHVIPNoche3",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "09b13a1d7eaa0d1a",
+      "requested_at": "2026-12-06T21:02:23.222803+00:00",
+      "updated_at": "2026-12-06T21:02:23.222803+00:00",
+      "previous_explanation": null
+    },
+    "trv2-fe5e57823cd1f44b1dbc3f14": {
+      "trend_id": "trv2-fe5e57823cd1f44b1dbc3f14",
+      "name": "#AtletiRealBetis",
+      "revision": 1,
+      "status": "pending",
+      "reason": "first_explanation",
+      "episode_token": "02a877af39864d05",
+      "requested_at": "2026-12-06T21:02:23.222803+00:00",
+      "updated_at": "2026-12-06T21:02:23.222803+00:00",
+      "previous_explanation": null
     }
   },
-  "pending_count": 1839,
+  "pending_count": 1843,
   "pending_ids": [
     "trv2-22231fb59ca3c01a1a906e7a",
     "trv2-2597e98b6da6659ce2710a57",
@@ -77443,7 +77228,6 @@
     "trv2-81430401e2ff2c76f046fa98",
     "trv2-8466d803f5beeae9c0f7227d",
     "trv2-9743e9ff6a8440afcde1026f",
-    "trv2-a0827ce715f881b32b37cc14",
     "trv2-b1bdf44dfe5928d218772652",
     "trv2-cd9af28b88ba488a4210036d",
     "trv2-e3c5d8496663d0345eb5eca0",
@@ -77499,7 +77283,6 @@
     "trv2-1f9e67389aee831d0971a134",
     "trv2-b971f18a22756be01b40c820",
     "trv2-da2bde5d42adb765614631e9",
-    "trv2-a0c1c5771771a777b7fe16d3",
     "trv2-2d1cb1eb1a9dcb8499f87a80",
     "trv2-2e5a36e929f74852bb774091",
     "trv2-ac63374fdd137b02535f41ca",
@@ -77593,7 +77376,6 @@
     "trv2-00e0d2c69b4c84c75a6862e3",
     "trv2-095240e2ecdfa51a5ee27fd4",
     "trv2-d889af17b64bbbd71e5fe5f7",
-    "trv2-0c900753100e5cf68991a6c4",
     "trv2-6c3e23894c12f8024ac7fe34",
     "trv2-ee6303836b44fefd132076c8",
     "trv2-a502fb6a2193629830d644dd",
@@ -77826,7 +77608,6 @@
     "trv2-d8eeb4022437c69ae8114176",
     "trv2-e3c5e76b29a44b1e35c5c669",
     "trv2-104fad138a46638ef1905a44",
-    "trv2-689f6c5ec9a75fbd78b636ac",
     "trv2-64e66aef1f062ef62739668d",
     "trv2-dc85f7c09f81283f93fea092",
     "trv2-e0ec8e812cfaea0cbd105142",
@@ -77944,7 +77725,6 @@
     "trv2-7ccc6c8a8dfd4e16cf9bd022",
     "trv2-93f0080fdc8dfc76795bd396",
     "trv2-9941ea266bbb6fec0b4ac043",
-    "trv2-d4c3570ebe56f4c6dd6ceaf5",
     "trv2-45fa7fddffbc0c21011f3e2c",
     "trv2-19c64baec839954eef77700b",
     "trv2-152318d9ed417b858a43d060",
@@ -78308,7 +78088,6 @@
     "trv2-506b912262e4aad990536e0d",
     "trv2-6873b009bdce1105f0836204",
     "trv2-72fbc1b1314053eac8f02890",
-    "trv2-bbc061fa60033d141ad734bf",
     "trv2-d4f18cb0f2f1f291e26ce3da",
     "trv2-d5f9a29cb3a266e0e6fee046",
     "trv2-f094ed30e9c9f814e8ac5683",
@@ -78342,7 +78121,6 @@
     "trv2-d68f720837cdc04a5b00bd24",
     "trv2-d71dd7f53ad33628e03edf7f",
     "trv2-d848082ce817032e26b2c886",
-    "trv2-dc92e643d04aa30267c8b5fe",
     "trv2-97af12d3558124db36fb5d35",
     "trv2-46d09544ed8ff283e6ca2727",
     "trv2-93c8c5cc3511e93096314fe6",
@@ -78352,7 +78130,6 @@
     "trv2-0779f87ec6b1f1208b6ced5f",
     "trv2-22931a4fca213d00c6e41ab7",
     "trv2-3927dfd97eb5f470ba472920",
-    "trv2-3c9d83edae6d1f58c20bf31f",
     "trv2-6013f55d138dc3bc863de734",
     "trv2-73a6d197ee2d060a389a6f04",
     "trv2-8d692b54b521581c56423899",
@@ -78428,7 +78205,6 @@
     "trv2-ba8fd02769afea7a21993c03",
     "trv2-e31846dbfa603187e2d747ff",
     "trv2-e47ec305367b2f8f8635b33a",
-    "trv2-ebcc29b9ec04b70ee4dbddc0",
     "trv2-16ed2671a6865163c6e01f91",
     "trv2-2642ecce86bafc3c74fc8365",
     "trv2-50f1ca7b6476d9b58bcc7d56",
@@ -78659,7 +78435,20 @@
     "trv2-79f1557eacc6fcdca08b1c9c",
     "trv2-82321c3dbc9bc4bb97d9d1ff",
     "trv2-b9d408d4a3b27aac09393423",
-    "trv2-f269013e0398c40a230be4fa"
+    "trv2-f269013e0398c40a230be4fa",
+    "trv2-0c900753100e5cf68991a6c4",
+    "trv2-3c9d83edae6d1f58c20bf31f",
+    "trv2-3ca4a8d4dad61a6e43416925",
+    "trv2-689f6c5ec9a75fbd78b636ac",
+    "trv2-a0827ce715f881b32b37cc14",
+    "trv2-a0c1c5771771a777b7fe16d3",
+    "trv2-b0cf147b69fcdfc9063ba35d",
+    "trv2-bbc061fa60033d141ad734bf",
+    "trv2-d4c3570ebe56f4c6dd6ceaf5",
+    "trv2-dc92e643d04aa30267c8b5fe",
+    "trv2-e387aba5b9b095c9254e1472",
+    "trv2-ebcc29b9ec04b70ee4dbddc0",
+    "trv2-fe5e57823cd1f44b1dbc3f14"
   ],
   "effects_enabled": false
 }
