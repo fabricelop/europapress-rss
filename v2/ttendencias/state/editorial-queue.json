@@ -13355,19 +13355,19 @@
     "trv2-359b24760fe2aeae16f9d230": {
       "trend_id": "trv2-359b24760fe2aeae16f9d230",
       "name": "Ceballos",
-      "revision": 3,
-      "status": "in_progress",
-      "reason": "stale_reentry_48h",
+      "revision": 4,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "b8ee22b03610ab5d",
-      "requested_at": "2026-12-06T22:02:26.369245+00:00",
-      "updated_at": "2026-12-06T22:02:26.369245+00:00",
+      "requested_at": "2026-12-06T23:15:49.877577+00:00",
+      "updated_at": "2026-12-06T23:15:49.877577+00:00",
       "previous_explanation": {
         "revision": 2,
         "status": "captured_review",
         "completed_at": "2026-11-17T13:02:29.620743+00:00",
         "text": "Ceballos — preocupación por su estado físico antes del derbi sevillano\n\n(Causa probable, sin atribución causal definitiva) (17 de noviembre de 2026)\n\nExplicación principal (apta para X)\n:::writing{variant=\"social_post\" id=\"58321\"}\nDani Ceballos no se entrena con el Betis por molestias musculares y es duda para el derbi ante el Sevilla. Su estado físico genera preocupación.\n:::\n\nHashtags: #DaniCeballos #RealBetis #DerbiSevillano\n\nQué se ha confirmado\nDani Ceballos no participó en el entrenamiento colectivo del Betis del martes 17 de noviembre.\nPresenta molestias musculares, localizadas en el isquiotibial según Muchodeporte.\nSu participación en el derbi contra el Sevilla del sábado 21 de noviembre está en duda.\nNo existe todavía un diagnóstico médico definitivo ni una confirmación oficial de que vaya a perderse el encuentro.\nFuentes contrastadas\n\n1. AS — 17/11/2026, 12:01. Confirma la ausencia del entrenamiento y las dudas sobre su disponibilidad.\nhttps://as.com/futbol/ceballos-enciende-las-alarmas-para-el-derbi-f202611-n/\n\n2. Muchodeporte — 17/11/2026, actualización 13:06. Informa de molestias en el isquiotibial y de la necesidad de evaluar su evolución.\nhttps://www.muchodeporte.com/real-betis/alarma-ceballos/\n\n3. FútbolFantasy — 17/11/2026, 12:21. Corrobora las molestias musculares y su ausencia de la sesión.\nhttps://www.futbolfantasy.com/laliga/noticias/154857-ceballos-y-riquelme-se-ausentan-del-entrenamiento-del-betis-por-leves-contratiempos\n\nRelación con la tendencia\n\nLa actualidad deportiva ofrece una explicación plausible de la conversación sobre Ceballos. Sin embargo, un rastreador de tendencias registra el término durante un periodo que podría comenzar antes de publicarse estas noticias. Por tanto, no está demostrado que las molestias sean el motivo original o predominante de su aparición en X.\n\nNo se han consultado directamente publicaciones individuales de X, por lo que no se atribuyen mensajes ni reacciones concretas a usuarios.\n\nESTADO_CAUSA: NO_CONFIRMADA\n\nESTADO_X: NO_NECESARIO\n\nEl acontecimiento deportivo está contrastado; su relación causal con la tendencia sigue sin acreditarse. Ficha informativa, sin autorización de publicación automática."
       },
-      "attempts": 1,
+      "attempts": 0,
       "previous_attempts": [
         {
           "revision": 1,
@@ -13378,15 +13378,19 @@
           "send_intent_at": null,
           "incident_reason": "lease_expired_without_capture",
           "archived_at": "2026-11-17T13:01:54.182096+00:00"
+        },
+        {
+          "revision": 3,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-12-06T23:14:26.485727+00:00",
+          "send_intent_at": null,
+          "incident_reason": "worker_or_capture_failed",
+          "archived_at": "2026-12-06T23:15:49.877577+00:00"
         }
       ],
-      "incident_retries": 0,
-      "lease": {
-        "token": "dde620b1d9fab67fbbc754853a3880fad6815508d366a479",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-12-06T23:14:26.485727+00:00",
-        "expires_at": "2026-12-06T23:54:26.485727+00:00"
-      }
+      "incident_retries": 1
     },
     "trv2-26c48c1d43b6c10c40395189": {
       "trend_id": "trv2-26c48c1d43b6c10c40395189",
@@ -78279,7 +78283,6 @@
     "trv2-fe5e57823cd1f44b1dbc3f14",
     "trv2-149143849a4698f980512817",
     "trv2-277b51634b3f5bc971d060eb",
-    "trv2-359b24760fe2aeae16f9d230",
     "trv2-3927dfd97eb5f470ba472920",
     "trv2-5ca8be6396a5fd805778225f",
     "trv2-68935a7242a39bb31e008978",
@@ -78296,7 +78299,8 @@
     "trv2-97af12d3558124db36fb5d35",
     "trv2-b0bff2d267c29207bc629d9f",
     "trv2-ccfb23641265f897624c6345",
-    "trv2-7f6752557aa5b955ca1e8518"
+    "trv2-7f6752557aa5b955ca1e8518",
+    "trv2-359b24760fe2aeae16f9d230"
   ],
   "effects_enabled": false
 }
