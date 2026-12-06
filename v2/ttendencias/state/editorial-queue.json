@@ -77340,20 +77340,27 @@
     "trv2-0c6a8081c6163ee6fb0d5395": {
       "trend_id": "trv2-0c6a8081c6163ee6fb0d5395",
       "name": "Eternidad",
-      "revision": 1,
-      "status": "in_progress",
-      "reason": "first_explanation",
+      "revision": 2,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "67299832937ae9d2",
-      "requested_at": "2026-12-06T07:17:26.508831+00:00",
-      "updated_at": "2026-12-06T07:17:26.508831+00:00",
+      "requested_at": "2026-12-06T07:28:17.033793+00:00",
+      "updated_at": "2026-12-06T07:28:17.033793+00:00",
       "previous_explanation": null,
-      "attempts": 1,
-      "lease": {
-        "token": "85e67c0e6f24bc55c477c02287acb85a1949cf09ff52f225",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-12-06T07:24:01.854317+00:00",
-        "expires_at": "2026-12-06T08:04:01.854317+00:00"
-      }
+      "attempts": 0,
+      "previous_attempts": [
+        {
+          "revision": 1,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-12-06T07:24:01.854317+00:00",
+          "send_intent_at": null,
+          "incident_reason": "worker_or_capture_failed",
+          "archived_at": "2026-12-06T07:28:17.033793+00:00"
+        }
+      ],
+      "incident_retries": 1
     },
     "trv2-319c04252e91d8fa5c8c0b67": {
       "trend_id": "trv2-319c04252e91d8fa5c8c0b67",
@@ -79172,7 +79179,6 @@
     "trv2-e7185f4a59f1878b004a94c7",
     "trv2-1babf0c5b2580b6978dceeef",
     "trv2-024a0013a170319e1632a6b4",
-    "trv2-0c6a8081c6163ee6fb0d5395",
     "trv2-0f9764bdee7cd54da606841b",
     "trv2-15fbf166ba6a2f83c7a45b75",
     "trv2-186e993b6bad361f674bcef6",
@@ -79182,7 +79188,8 @@
     "trv2-a57630ab426b5f27ee6db8fc",
     "trv2-bb0dae270d41eeaa76aac702",
     "trv2-fe71d5ef5ca65051f4493bb0",
-    "trv2-81186fb3da1afdf2c9907115"
+    "trv2-81186fb3da1afdf2c9907115",
+    "trv2-0c6a8081c6163ee6fb0d5395"
   ],
   "effects_enabled": false
 }
