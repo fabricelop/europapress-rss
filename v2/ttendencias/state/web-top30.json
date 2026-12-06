@@ -274,14 +274,14 @@
       "entered_top30_at": "2026-12-06T23:02:20.198510+00:00",
       "trend_id": "trv2-97af12d3558124db36fb5d35",
       "revision": 4,
-      "status": "en_elaboracion",
-      "status_label": "En revisión · nueva explicación",
-      "editorial_status": "in_progress",
+      "status": "pendiente",
+      "status_label": "En revisión · reinicio editorial",
+      "editorial_status": "capture_recovery",
       "editorial_failure": {
-        "code": "worker_or_capture_failed",
-        "label": "Fallo técnico sin causa exacta",
-        "guidance": "Consultar el diagnóstico antes de volver a investigar.",
-        "recovery_suggested": false
+        "code": "captured_locally_needs_persist",
+        "label": "Respuesta capturada; falta guardarla",
+        "guidance": "No es necesario volver a investigar. El sistema debe recuperar el guardado.",
+        "recovery_suggested": true
       },
       "re_in_progress": true,
       "automatic_reexplanation": true,
