@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-06T12:53:51.601278+00:00",
+  "checked_at": "2026-12-06T13:04:16.525224+00:00",
   "before": [
     "elaborando_bloqueado_1070"
   ],
@@ -7,8 +7,24 @@
   "remaining": [
     "elaborando_bloqueado_1070"
   ],
-  "healthy_source_count": 19,
-  "source_failures": [],
-  "events_bytes": 3941649,
+  "healthy_source_count": 17,
+  "source_failures": [
+    {
+      "source": "Telecinco Noticias",
+      "type": "general",
+      "error": "HTTP Error 429: Too Many Requests"
+    },
+    {
+      "source": "Noticias Cuatro",
+      "type": "general",
+      "error": "HTTP Error 429: Too Many Requests"
+    },
+    {
+      "source": "Mundo Deportivo",
+      "type": "sport",
+      "error": "HTTP Error 429: Too Many Requests"
+    }
+  ],
+  "events_bytes": 3930095,
   "ok": false
 }
