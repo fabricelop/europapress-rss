@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-06T02:53:04.097090+00:00",
+  "checked_at": "2026-12-06T03:03:45.903601+00:00",
   "before": [
     "elaborando_bloqueado_1065"
   ],
@@ -7,8 +7,19 @@
   "remaining": [
     "elaborando_bloqueado_1065"
   ],
-  "healthy_source_count": 19,
-  "source_failures": [],
-  "events_bytes": 4028892,
+  "healthy_source_count": 18,
+  "source_failures": [
+    {
+      "source": "Noticias Cuatro",
+      "type": "general",
+      "error": "fallback Google aporta solo un resultado; frescura de Cuatro no verificada"
+    },
+    {
+      "source": "AS",
+      "type": "sport",
+      "error": "HTTP Error 429: Too Many Requests"
+    }
+  ],
+  "events_bytes": 4029122,
   "ok": false
 }
