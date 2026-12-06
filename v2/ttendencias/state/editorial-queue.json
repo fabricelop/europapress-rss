@@ -36272,26 +36272,32 @@
     "trv2-1babf0c5b2580b6978dceeef": {
       "trend_id": "trv2-1babf0c5b2580b6978dceeef",
       "name": "Cancelo",
-      "revision": 3,
-      "status": "in_progress",
-      "reason": "stale_reentry_48h",
+      "revision": 4,
+      "status": "pending",
+      "reason": "retry_after_incident",
       "episode_token": "85efb8485c96402b",
-      "requested_at": "2026-12-05T22:02:02.810914+00:00",
-      "updated_at": "2026-12-05T22:02:02.810914+00:00",
+      "requested_at": "2026-12-06T07:05:38.305930+00:00",
+      "updated_at": "2026-12-06T07:05:38.305930+00:00",
       "previous_explanation": {
         "revision": 2,
         "status": "captured_review",
         "completed_at": "2026-11-29T16:10:42.310021+00:00",
         "text": "Cancelo\n\n29 de noviembre de 2026 · España\n\nCategoría: Deportes / Fútbol / LaLiga\n\nESTADO_CAUSA: CONFIRMADA\n\nESTADO_X: NO_NECESARIO\n\nExplicación principal para X\n\nJoão Cancelo es titular con el Barcelona ante el Deportivo en Riazor y recibe una tarjeta amarilla a los cinco minutos de partido.\n\nHashtags: #Cancelo #FCBarcelona #LaLiga #DeporBarça\n\nExplicación ampliada\n\nJoão Cancelo protagoniza uno de los incidentes de los primeros minutos del encuentro entre el Deportivo de La Coruña y el FC Barcelona, correspondiente a la jornada 14 de LaLiga, disputado este domingo 29 de noviembre en Riazor.\n\nEl lateral portugués, incluido en el once titular de Hansi Flick, recibe una tarjeta amarilla en el minuto cinco tras cometer una falta sobre Bil Nsongo. La temprana amonestación condiciona su actuación defensiva durante el resto del encuentro.\n\nCancelo también interviene en varias acciones defensivas y prueba fortuna con un disparo desde fuera del área. Su titularidad coincide con la ausencia de Alejandro Balde, quien no pudo terminar el anterior compromiso europeo del conjunto azulgrana.\n\nEl Barcelona afronta el encuentro con el objetivo de consolidar su liderato y ampliar su ventaja sobre el Real Madrid.\n\nFuentes consultadas\nEuropa Press — 29/11/2026: confirma la amonestación de Cancelo en el minuto cinco y recoge sus intervenciones durante el encuentro.\nhttps://www.europapress.es/deportes/partidos-en-directo/noticia-deportivo-barcelona-directo-hoy-sigue-partido-laliga-ea-sports-minuto-minuto-20261129151551.html\nRTVE — 29/11/2026: confirma la titularidad del lateral portugués.\nhttps://www.rtve.es/deportes/20261129/deportivo-coruna-barcelona-directo-hoy-partido-resumen/17334874.shtml\nFC Barcelona — fuente oficial: confirma la convocatoria de Cancelo y la ausencia de Balde.\nhttps://www.fcbarcelona.es/es/futbol/primer-equipo/noticias/4615822/novedades-en-la-convocatoria-para-el-deportivo-barca/featured\n\nConclusión del contraste: el contexto deportivo y la amonestación están acreditados. No se ha comprobado independientemente que la tarjeta amarilla sea el detonante exclusivo de la tendencia. No se ha consultado X.\n\nNo se ha publicado contenido ni modificado GitHub."
       },
-      "attempts": 1,
-      "incident_retries": 0,
-      "lease": {
-        "token": "a58ad3d764e3a6141587739f6eb30eb1f83503f74e1ca2ef",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-12-05T22:46:18.993462+00:00",
-        "expires_at": "2026-12-05T23:26:18.993462+00:00"
-      }
+      "attempts": 0,
+      "incident_retries": 1,
+      "previous_attempts": [
+        {
+          "revision": 3,
+          "status": "in_progress",
+          "attempts": 1,
+          "chat_url": null,
+          "started_at": "2026-12-05T22:46:18.993462+00:00",
+          "send_intent_at": null,
+          "incident_reason": "worker_or_capture_failed",
+          "archived_at": "2026-12-06T07:05:38.305930+00:00"
+        }
+      ]
     },
     "trv2-5416adb4e721f33722d11915": {
       "trend_id": "trv2-5416adb4e721f33722d11915",
@@ -79296,7 +79302,6 @@
     "trv2-c4766a2929c21d9554286258",
     "trv2-c6ad57e4c761cf75b1ae83af",
     "trv2-e631f9cfa8084be5c0796700",
-    "trv2-1babf0c5b2580b6978dceeef",
     "trv2-1d998998cf96ea32064dba11",
     "trv2-29c79c315010e5e8bbb56e43",
     "trv2-31e8f7f43f3e5e5c10b4fc01",
@@ -79304,7 +79309,8 @@
     "trv2-6649ff5be4cf978f9506f316",
     "trv2-7bcd1813e8dc19d05e96d255",
     "trv2-ade92c05479d9023dcc3977c",
-    "trv2-e7185f4a59f1878b004a94c7"
+    "trv2-e7185f4a59f1878b004a94c7",
+    "trv2-1babf0c5b2580b6978dceeef"
   ],
   "effects_enabled": false
 }
