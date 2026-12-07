@@ -76589,12 +76589,19 @@
       "trend_id": "trv2-b7a3202d0c5e7c3c48c86931",
       "name": "Sospechar",
       "revision": 1,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "first_explanation",
       "episode_token": "4f386b3ef5826e16",
       "requested_at": "2026-12-07T16:02:48.907957+00:00",
       "updated_at": "2026-12-07T16:02:48.907957+00:00",
-      "previous_explanation": null
+      "previous_explanation": null,
+      "attempts": 1,
+      "lease": {
+        "token": "933c2482595294cda4944a1b59968ff8e5434f93d67dbdcd",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-12-07T16:04:00.972787+00:00",
+        "expires_at": "2026-12-07T16:44:00.972787+00:00"
+      }
     }
   },
   "pending_count": 1855,
