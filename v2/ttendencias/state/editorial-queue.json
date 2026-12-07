@@ -19865,11 +19865,11 @@
       "trend_id": "trv2-ae2755e5fd87f5381bccd2ac",
       "name": "karmele",
       "revision": 5,
-      "status": "in_progress",
+      "status": "capture_recovery",
       "reason": "stale_reentry_48h",
       "episode_token": "d730e951f1977964",
       "requested_at": "2026-12-07T00:02:53.781403+00:00",
-      "updated_at": "2026-12-07T00:09:24.782220+00:00",
+      "updated_at": "2026-12-07T00:10:44.124966+00:00",
       "previous_explanation": {
         "revision": 4,
         "status": "captured_review",
@@ -19878,16 +19878,11 @@
       },
       "attempts": 1,
       "incident_retries": 0,
-      "lease": {
-        "token": "29125105e0b870eb3a5ef714bb7da5661d12fe8cb4e0d6a6",
-        "worker_id": "ttv2-native-cdp",
-        "started_at": "2026-12-07T00:08:33.751130+00:00",
-        "expires_at": "2026-12-07T00:48:33.751130+00:00"
-      },
       "send_intent": {
         "token": "29125105e0b870eb3a5ef714bb7da5661d12fe8cb4e0d6a6",
         "at": "2026-12-07T00:09:24.782192+00:00"
-      }
+      },
+      "capture_recovery_reason": "captured_locally_needs_persist"
     },
     "trv2-ac9b0070d8a326691fce7c52": {
       "trend_id": "trv2-ac9b0070d8a326691fce7c52",
