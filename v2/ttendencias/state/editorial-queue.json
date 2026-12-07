@@ -25596,12 +25596,12 @@
       "trend_id": "trv2-e57bcaf84513484d733edbe2",
       "name": "Anabel",
       "revision": 5,
-      "status": "pending",
+      "status": "in_progress",
       "reason": "retry_after_incident",
       "episode_token": "95d860ed9f550c3f",
       "requested_at": "2026-12-07T01:05:14.012644+00:00",
       "updated_at": "2026-12-07T01:05:14.012644+00:00",
-      "attempts": 0,
+      "attempts": 1,
       "incident_retries": 1,
       "previous_explanation": {
         "revision": 3,
@@ -25620,7 +25620,13 @@
           "incident_reason": "worker_or_capture_failed",
           "archived_at": "2026-12-07T01:05:14.012644+00:00"
         }
-      ]
+      ],
+      "lease": {
+        "token": "707b095e94bb2a976cabb732e42583c3a371d76559d7a684",
+        "worker_id": "ttv2-native-cdp",
+        "started_at": "2026-12-07T01:07:43.510412+00:00",
+        "expires_at": "2026-12-07T01:47:43.510412+00:00"
+      }
     },
     "trv2-db129f65c0109703d57a6e6b": {
       "trend_id": "trv2-db129f65c0109703d57a6e6b",
