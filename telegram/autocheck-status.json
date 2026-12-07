@@ -1,14 +1,40 @@
 {
-  "checked_at": "2026-12-06T23:53:35.145495+00:00",
+  "checked_at": "2026-12-07T00:04:09.731967+00:00",
   "before": [
-    "elaborando_bloqueado_1094"
+    "elaborando_bloqueado_1095"
   ],
   "repair_actions": [],
   "remaining": [
-    "elaborando_bloqueado_1094"
+    "elaborando_bloqueado_1095"
   ],
-  "healthy_source_count": 19,
-  "source_failures": [],
-  "events_bytes": 3847305,
+  "healthy_source_count": 15,
+  "source_failures": [
+    {
+      "source": "Europa Press",
+      "type": "general",
+      "error": "HTTP Error 503: Service Unavailable"
+    },
+    {
+      "source": "Servimedia",
+      "type": "general",
+      "error": "HTTP Error 503: Service Unavailable"
+    },
+    {
+      "source": "Telecinco Noticias",
+      "type": "general",
+      "error": "HTTP Error 503: Service Unavailable"
+    },
+    {
+      "source": "Noticias Cuatro",
+      "type": "general",
+      "error": "HTTP Error 429: Too Many Requests"
+    },
+    {
+      "source": "AS",
+      "type": "sport",
+      "error": "HTTP Error 503: Service Unavailable"
+    }
+  ],
+  "events_bytes": 3827494,
   "ok": false
 }
