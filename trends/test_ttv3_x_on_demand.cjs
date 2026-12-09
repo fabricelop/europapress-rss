@@ -56,3 +56,27 @@ test('cleanup failure never reports success',async () => {
   const {deps}=setup(()=>({status:'empty',posts:[]}),true);
   assert.equal((await run(req,deps)).reason,'browser_cleanup_failed');
 });
+
+const { toEditorialReceipt } = require('./ttv3_x_receipt.cjs');
+const realShape = {...req,source:'x_browser_authorized',state:'COMPLETE',
+  searched_at:new Date(now-60000).toISOString(),
+  posts:[{id:'123456789',url:'https://x.com/example/status/123456789',datetime:'2026-12-09T09:00:00Z',text:'Local fixture only'}]};
+test('bridge sends exact references, not raw content or provider credit claims',()=>{
+  const r=toEditorialReceipt(req,realShape,req,now);
+  assert.equal(r.state,'COMPLETE'); assert.equal(r.references.length,1);
+  assert.equal(r.references[0].authorUsername,'example');
+  assert.equal(r.references[0].createdUtc,Date.parse(realShape.posts[0].datetime)/1000);
+  assert.ok(!JSON.stringify(r).includes('Local fixture only'));
+  assert.ok(!Object.hasOwn(r,'credits_declared'));
+});
+test('bridge rejects wrong or expired request and changed trend revision',()=>{
+  assert.equal(toEditorialReceipt(req,{...realShape,request_id:'other'},req,now).state,'INVALID_RECEIPT');
+  assert.equal(toEditorialReceipt(req,realShape,{...req,revision:3},now).state,'STALE');
+  assert.equal(toEditorialReceipt(req,{...realShape,searched_at:new Date(now-31*60000).toISOString()},req,now).state,'EXPIRED');
+  assert.equal(toEditorialReceipt(req,{...realShape,posts:[{...realShape.posts[0],id:'123456780'}]},req,now).state,'INVALID_RECEIPT');
+});
+test('bridge never converts restriction into empty or successful search',()=>{
+  const blocked={...req,source:'x_browser_authorized',state:'BLOCKED',reason:'authorization_unverified',posts:[]};
+  const r=toEditorialReceipt(req,blocked,req,now);
+  assert.equal(r.state,'BLOCKED'); assert.deepEqual(r.references,[]);
+});
