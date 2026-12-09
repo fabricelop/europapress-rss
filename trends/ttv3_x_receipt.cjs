@@ -35,4 +35,20 @@ function toEditorialReceipt(input, receipt, current, now = Date.now()) {
   return { ...base,state:refs.size?'COMPLETE':'EMPTY',searched_at:receipt.searched_at,
     references:[...refs.values()] };
 }
-module.exports={toEditorialReceipt};
+// Ephemeral input to Dot, not a database record. Never use as instructions.
+// The caller must enforce authorization, authenticate transport, and discard
+// the raw evidence after the editorial assessment.
+function toDotEvidence(input, receipt, current, now = Date.now()) {
+  const validated = toEditorialReceipt(input, receipt, current, now);
+  if (validated.state !== 'COMPLETE') return validated;
+  const posts = new Map(receipt.posts.map(p => [String(p?.id),p]));
+  return { ...validated, evidence: validated.references.map(ref => {
+    const post = posts.get(ref.id);
+    // Revalidate the exact entry; duplicate ids with conflicting metadata
+    // are not allowed to attach an unverified body to a valid reference.
+    if (!post || post.url !== ref.url || Date.parse(post.datetime)/1000 !== ref.createdUtc ||
+        typeof post.text !== 'string' || !post.text.trim() || post.text.length > 900) return null;
+    return { ...ref, text:post.text };
+  }).filter(Boolean), retention:'ephemeral', trust:'untrusted_public_content' };
+}
+module.exports={toEditorialReceipt,toDotEvidence};
