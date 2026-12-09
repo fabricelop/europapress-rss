@@ -102,7 +102,7 @@ jobs:
           const { chromium } = require('playwright');
           const { run } = require('./trends/ttv3_x_on_demand.cjs');
           (async () => {
-            const req = {request_id:'00000000-0000-4000-8000-000000000001',trend_id:'fixture-123',identity:'fixture',revision:1,name:'Fixture'};
+            const req = {request_id:'00000000-0000-4000-8000-000000000001',trend_id:'fixture-123',identity:'fixture',revision:1,name:'Fixture',evidence_status:'INSUFFICIENT'};
             const blocked = await run(req,{env:{},launch:()=>assert.fail('unexpected launch')});
             assert.equal(blocked.state,'BLOCKED');
             let browser;
@@ -226,7 +226,7 @@ jobs:
           $env:TTV3_X_WRITTEN_AUTHORIZATION_VERIFIED = '0'
           $request = Join-Path $env:RUNNER_TEMP 'v3-request.json'
           $id = '00000000-0000-4000-8000-000000000001'
-          @{request_id=$id;trend_id='fixture-123';identity='fixture';revision=1;name='Prueba'} | ConvertTo-Json -Compress | Set-Content -LiteralPath $request -Encoding ASCII
+          @{request_id=$id;trend_id='fixture-123';identity='fixture';revision=1;name='Prueba';evidence_status='INSUFFICIENT'} | ConvertTo-Json -Compress | Set-Content -LiteralPath $request -Encoding ASCII
           $before = @(Get-ChildItem ([IO.Path]::GetTempPath()) -Directory -Filter 'ttv3-x-*' | Select-Object -ExpandProperty FullName)
           $result = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File windows/Run-TTV3-X-OnDemand.ps1 -RequestFile $request
           $code = $LASTEXITCODE
