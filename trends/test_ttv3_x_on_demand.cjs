@@ -80,3 +80,15 @@ test('bridge never converts restriction into empty or successful search',()=>{
   const r=toEditorialReceipt(req,blocked,req,now);
   assert.equal(r.state,'BLOCKED'); assert.deepEqual(r.references,[]);
 });
+
+test('Dot receives text transiently while durable receipt keeps only references',()=>{
+  const { toDotEvidence } = require('./ttv3_x_receipt.cjs');
+  const transient=toDotEvidence(req,realShape,req,now);
+  assert.equal(transient.state,'COMPLETE');
+  assert.equal(transient.evidence[0].text,'Local fixture only');
+  assert.equal(transient.trust,'untrusted_public_content');
+  assert.equal(transient.retention,'ephemeral');
+  assert.ok(!JSON.stringify(toEditorialReceipt(req,realShape,req,now)).includes('Local fixture only'));
+  assert.equal(toDotEvidence(req,realShape,{...req,revision:99},now).state,'STALE');
+  assert.equal(toDotEvidence(req,{...realShape,state:'BLOCKED'},req,now).evidence,undefined);
+});
