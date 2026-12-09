@@ -1,7 +1,7 @@
 'use strict';
 // Standalone V3 pilot. No scheduled tasks, Git writes, Telegram, or paid calls.
 // Only enable live browser collection if X has expressly authorized this use.
-const { cleanName, search, validPost } = require('./x_context.js');
+const { cleanName, searchMixed, validPost } = require('./x_context.js');
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function validate(input) {
   if (!input || !UUID.test(String(input.request_id || '')) ||
@@ -32,7 +32,7 @@ async function run(input, deps = {}) {
       { name: 'auth_token', value: env.X_AUTH_TOKEN, domain: '.x.com', path: '/', httpOnly: true, secure: true, sameSite: 'None' },
       { name: 'ct0', value: env.X_CT0, domain: '.x.com', path: '/', secure: true, sameSite: 'Lax' }
     ]);
-    const found = await (deps.search || search)(context, { id: req.trend_id, revision: req.revision, name: req.name });
+    const found = await (deps.search || searchMixed)(context, { id: req.trend_id, revision: req.revision, name: req.name });
     if ([403,429].includes(found.http_status))
       result = receipt(req, 'BLOCKED', { reason: 'x_http_restriction', http_status: found.http_status, posts: [] });
     else if (found.status === 'ok' || found.status === 'empty') {
@@ -40,7 +40,7 @@ async function run(input, deps = {}) {
       const posts = [...new Map((found.posts || []).filter(p => validPost(p,now))
         .filter(p => p.url.endsWith('/status/' + String(p.id)))
         .map(p => [String(p.id), { id: String(p.id), author: String(p.author || ''), datetime: p.datetime,
-          url: p.url, text: p.text.slice(0,900) }])).values()].slice(0,8);
+          url: p.url, text: p.text.slice(0,900), ...(p.search_mode ? {search_mode:p.search_mode} : {}) }])).values()].slice(0,20);
       result = receipt(req, posts.length ? 'COMPLETE' : 'EMPTY', { searched_at: found.searched_at, posts });
     } else result = receipt(req,'FAILED',{reason: String(found.reason || 'search_failed').slice(0,80), posts: []});
   } catch (_) {
