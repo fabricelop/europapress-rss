@@ -26,7 +26,7 @@ async function run(input, deps = {}) {
     return receipt(req, 'BLOCKED', { reason: 'authentication_missing', posts: [] });
   let browser, context, result;
   try {
-    browser = await (deps.launch || (() => require('playwright').chromium.launch({ headless: true })))();
+    browser = await (deps.launch || (() => require('playwright').chromium.launch({ headless: true, ...(process.platform === 'win32' ? { channel: 'chrome' } : {}) })))();
     context = await browser.newContext({ locale: 'es-ES', timezoneId: 'Europe/Madrid' });
     await context.addCookies([
       { name: 'auth_token', value: env.X_AUTH_TOKEN, domain: '.x.com', path: '/', httpOnly: true, secure: true, sameSite: 'None' },
