@@ -74,6 +74,54 @@ jobs:
           output="$(git -c "safe.directory=$repo" -C "$repo" rev-parse --is-inside-work-tree)"
           test "$output" = true
           echo 'TT_X_GIT_DUBIOUS_OWNERSHIP_SIMULATION_OK'
+  v3-cloud-browser-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /trends/x_context.js
+            /trends/ttv3_x_on_demand.cjs
+      - name: Validate actual cloud browser lifecycle against local fixture only
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --no-save --no-package-lock playwright@1.56.1
+          export CHROME_BIN="$(command -v google-chrome || command -v chromium || true)"
+          test -n "$CHROME_BIN"
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const { chromium } = require('playwright');
+          const { run } = require('./trends/ttv3_x_on_demand.cjs');
+          (async () => {
+            const req = {request_id:'00000000-0000-4000-8000-000000000001',trend_id:'fixture-123',identity:'fixture',revision:1,name:'Fixture'};
+            const blocked = await run(req,{env:{},launch:()=>assert.fail('unexpected launch')});
+            assert.equal(blocked.state,'BLOCKED');
+            let browser;
+            const result = await run(req,{
+              env:{TTV3_X_WRITTEN_AUTHORIZATION_VERIFIED:'1',X_AUTH_TOKEN:'fixture-only',X_CT0:'fixture-only'},
+              launch:async()=> {
+                browser=await chromium.launch({executablePath:process.env.CHROME_BIN,headless:true});
+                return browser;
+              },
+              search:async(context)=>{
+                await context.route('**/*',route=>route.abort());
+                const page=await context.newPage();
+                try {
+                  await page.setContent('<article data-testid="tweet"><div data-testid="tweetText">Local fixture only</div></article>');
+                  const text=await page.locator('[data-testid="tweetText"]').innerText();
+                  assert.equal(text,'Local fixture only');
+                  return {status:'empty',posts:[]};
+                } finally { await page.close(); }
+              }
+            });
+            assert.equal(result.state,'EMPTY');
+            assert.ok(browser && !browser.isConnected());
+            console.log('TTV3_CLOUD_BROWSER_LIFECYCLE_OK_NO_X_ACCESS');
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          NODE
   windows-parser:
     runs-on: windows-latest
     timeout-minutes: 5
