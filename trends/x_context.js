@@ -117,6 +117,7 @@ async function search(context, target) {
       try {
         const response = await page.goto(base.search_url, { waitUntil: 'commit', timeout: 22000 });
         responseStatus = response ? response.status() : null;
+        if ([403, 429].includes(responseStatus)) return { ...base, reason: 'x_http_restriction', http_status: responseStatus };
         await page.locator('main, [data-testid="primaryColumn"], article[data-testid="tweet"]')
           .first().waitFor({ state: 'attached', timeout: 12000 });
         ready = true;
@@ -172,4 +173,4 @@ async function run() {
   fs.renameSync(temp, OUT);
 }
 if (require.main === module) run().catch(e => { console.error('TT_X_CONTEXT failed: ' + String(e.message || e)); process.exitCode = 1; });
-module.exports = { cleanName, makeSearchUrl, unverifiedTargets, chooseTargets, validPost, usableEvidence, assembleEvidence };
+module.exports = { cleanName, makeSearchUrl, unverifiedTargets, chooseTargets, validPost, usableEvidence, assembleEvidence, search };
