@@ -8,6 +8,7 @@ on:
       - 'trends/publish_x_context.js'
       - 'trends/test_x_context.cjs'
       - 'trends/ttv3_x_on_demand.cjs'
+      - 'windows/Run-TTV3-X-OnDemand.ps1'
       - 'trends/ttv3_x_receipt.cjs'
       - 'trends/test_ttv3_x_on_demand.cjs'
       - 'trends/test_publish_x_context.cjs'
@@ -22,6 +23,7 @@ on:
       - 'trends/publish_x_context.js'
       - 'trends/test_x_context.cjs'
       - 'trends/ttv3_x_on_demand.cjs'
+      - 'windows/Run-TTV3-X-OnDemand.ps1'
       - 'trends/ttv3_x_receipt.cjs'
       - 'trends/test_ttv3_x_on_demand.cjs'
       - 'trends/test_publish_x_context.cjs'
@@ -202,3 +204,36 @@ jobs:
           & node.exe (Join-Path $local 'check_x_playwright.cjs')
           if ($LASTEXITCODE -ne 0) { throw 'PowerShell-safe Playwright module check failed' }
           Write-Host 'TT_X_WINDOWS_PLAYWRIGHT_MODULE_OK'
+
+  v3-windows-one-shot:
+    runs-on: windows-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /windows/Run-TTV3-X-OnDemand.ps1
+            /trends/x_context.js
+            /trends/ttv3_x_on_demand.cjs
+      - name: Verify Windows one-shot launch and cleanup without X
+        shell: powershell
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile('windows/Run-TTV3-X-OnDemand.ps1',[ref]$tokens,[ref]$errors) | Out-Null
+          if ($errors.Count) { throw 'V3 Windows parser failure' }
+          $env:TTV3_X_WRITTEN_AUTHORIZATION_VERIFIED = '0'
+          $request = Join-Path $env:RUNNER_TEMP 'v3-request.json'
+          $id = '00000000-0000-4000-8000-000000000001'
+          @{request_id=$id;trend_id='fixture-123';identity='fixture';revision=1;name='Prueba'} | ConvertTo-Json -Compress | Set-Content -LiteralPath $request -Encoding ASCII
+          $before = @(Get-ChildItem ([IO.Path]::GetTempPath()) -Directory -Filter 'ttv3-x-*' | Select-Object -ExpandProperty FullName)
+          $result = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File windows/Run-TTV3-X-OnDemand.ps1 -RequestFile $request
+          $code = $LASTEXITCODE
+          $receipt = ($result -join '') | ConvertFrom-Json
+          if ($code -ne 2 -or $receipt.state -ne 'BLOCKED' -or $receipt.reason -ne 'authorization_unverified' -or $receipt.request_id -ne $id) { throw 'Unexpected one-shot receipt' }
+          $after = @(Get-ChildItem ([IO.Path]::GetTempPath()) -Directory -Filter 'ttv3-x-*' | Select-Object -ExpandProperty FullName | Where-Object { $_ -notin $before })
+          if ($after.Count) { throw 'Temporary runner files remain' }
+          if (Get-ScheduledTask -TaskName 'TTActualidadV3-X-OnDemand' -ErrorAction SilentlyContinue) { throw 'Unexpected task installation' }
+          Write-Host 'TTV3_WINDOWS_ONE_SHOT_CLEANUP_OK_NO_X_ACCESS'
+          exit 0
