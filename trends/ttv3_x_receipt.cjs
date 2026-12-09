@@ -13,7 +13,7 @@ function toEditorialReceipt(input, receipt, current, now = Date.now()) {
   if (!receipt || !exact(req,receipt) || receipt.source !== SOURCE)
     return { state:'INVALID_RECEIPT', request_id:req.request_id };
   const base = { ...req, provider:SOURCE };
-  if (['BLOCKED','FAILED'].includes(receipt.state))
+  if (['BLOCKED','FAILED','SKIPPED'].includes(receipt.state))
     return { ...base,state:receipt.state,reason:String(receipt.reason||'unknown').slice(0,80),references:[] };
   if (!['COMPLETE','EMPTY'].includes(receipt.state) || !Array.isArray(receipt.posts) || receipt.posts.length>20)
     return { ...base,state:'INVALID_RECEIPT' };
