@@ -8,6 +8,7 @@ const env = { TTV3_X_WRITTEN_AUTHORIZATION_VERIFIED:'1', X_AUTH_TOKEN:'fake', X_
 function setup(search, closeError = false) {
   const calls = [];
   return { calls, deps: { env, now:() => now,
+    verifyAccount:async()=>{calls.push('verify-account');return {account:'selorecordamos'};},
     launch:async () => { calls.push('launch'); return {
       newContext:async () => { calls.push('context'); return {
         addCookies:async () => calls.push('cookies'),
@@ -35,14 +36,14 @@ test('one search, deduplicated current posts, matching receipt, cleanup',async (
   const {calls,deps}=setup(()=>({status:'ok',searched_at:new Date(now).toISOString(),posts:[post,post,{...post,id:'123456780'},{...post,datetime:'2026-12-01T10:00:00Z'}]}));
   const result=await run(req,deps);
   assert.equal(result.state,'COMPLETE'); assert.equal(result.posts.length,1); assert.equal(result.request_id,req.request_id); assert.equal(result.revision,2);
-  assert.deepEqual(calls,['launch','context','cookies','search','context-close','browser-close']);
+  assert.deepEqual(calls,['launch','context','cookies','verify-account','search','context-close','browser-close']);
   assert.ok(!JSON.stringify(result).includes('fake'));
 });
 test('403/429 are terminal; browser closes without retry',async () => {
   for(const status of [403,429]) {
     const {calls,deps}=setup(()=>({status:'error',http_status:status}));
     const result=await run(req,deps); assert.equal(result.state,'BLOCKED'); assert.equal(result.http_status,status);
-    assert.deepEqual(calls,['launch','context','cookies','search','context-close','browser-close']);
+    assert.deepEqual(calls,['launch','context','cookies','verify-account','search','context-close','browser-close']);
   }
 });
 test('empty result distinct from failed browser',async () => {
@@ -115,4 +116,15 @@ test('mixed search caps each mode, deduplicates, and stops on restrictions', asy
   let count=0;
   const blocked=await searchMixed({},req,async()=>{count++;return {status:'error',http_status:429}});
   assert.equal(count,1);assert.equal(blocked.http_status,429);
+});
+
+test('wrong or unverified account stops before search and closes browser',async()=>{
+  for (const verified of [{account:'ttittulares'},{account:'ttendenciasesp'},{reason:'account_unverified'},{reason:'x_access_restricted'}]) {
+    const {calls,deps}=setup(()=>assert.fail('search must not run'));
+    deps.verifyAccount=async()=>verified;
+    const r=await run(req,deps);
+    assert.equal(r.state,'BLOCKED');
+    assert.equal(calls.includes('search'),false);
+    assert.deepEqual(calls.slice(-2),['context-close','browser-close']);
+  }
 });
