@@ -1,14 +1,25 @@
 {
-  "checked_at": "2026-12-09T18:53:49.794941+00:00",
+  "checked_at": "2026-12-09T19:04:21.333596+00:00",
   "before": [
-    "elaborando_bloqueado_1199"
+    "elaborando_bloqueado_1201"
   ],
   "repair_actions": [],
   "remaining": [
-    "elaborando_bloqueado_1199"
+    "elaborando_bloqueado_1201"
   ],
-  "healthy_source_count": 19,
-  "source_failures": [],
-  "events_bytes": 3868544,
+  "healthy_source_count": 18,
+  "source_failures": [
+    {
+      "source": "EFE",
+      "type": "general",
+      "error": "HTTP Error 429: Too Many Requests"
+    },
+    {
+      "source": "AS",
+      "type": "sport",
+      "error": "HTTP Error 429: Too Many Requests"
+    }
+  ],
+  "events_bytes": 3869562,
   "ok": false
 }
