@@ -1,6 +1,7 @@
 'use strict';
 // Standalone V3 pilot. No scheduled tasks, Git writes, Telegram, or paid calls.
 // Only enable live browser collection if X has expressly authorized this use.
+const fs = require('node:fs'), path = require('node:path');
 const { cleanName, searchMixed, validPost } = require('./x_context.js');
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function validate(input) {
@@ -44,16 +45,28 @@ async function run(input, deps = {}) {
   const env = deps.env || process.env;
   if (env.TTV3_X_WRITTEN_AUTHORIZATION_VERIFIED !== '1')
     return receipt(req, 'BLOCKED', { reason: 'authorization_unverified', posts: [] });
-  if (!env.X_AUTH_TOKEN || !env.X_CT0)
+  const local = (deps.platform || process.platform) === 'win32';
+  const profile = local && env.LOCALAPPDATA ? path.join(env.LOCALAPPDATA,'TTActualidadV3','XProfile') : null;
+  if (local && (!profile || !(deps.profileReady || (p => fs.existsSync(path.join(p,'Local State'))))(profile)))
+    return receipt(req,'BLOCKED',{reason:'dedicated_profile_missing',posts:[]});
+  if (!local && (!env.X_AUTH_TOKEN || !env.X_CT0))
     return receipt(req, 'BLOCKED', { reason: 'authentication_missing', posts: [] });
   let browser, context, result;
   try {
+    if (local) {
+      // Only a dedicated profile created by the user through ordinary login.
+      // No copying Chrome profiles, cookie injection, or automatic login.
+      context = await (deps.openProfile || (p => require('playwright').chromium.launchPersistentContext(p, {
+        channel:'chrome',headless:true,locale:'es-ES',timezoneId:'Europe/Madrid'
+      })))(profile);
+    } else {
     browser = await (deps.launch || (() => require('playwright').chromium.launch({ headless: true, ...(process.platform === 'win32' ? { channel: 'chrome' } : {}) })))();
     context = await browser.newContext({ locale: 'es-ES', timezoneId: 'Europe/Madrid' });
     await context.addCookies([
       { name: 'auth_token', value: env.X_AUTH_TOKEN, domain: '.x.com', path: '/', httpOnly: true, secure: true, sameSite: 'None' },
       { name: 'ct0', value: env.X_CT0, domain: '.x.com', path: '/', secure: true, sameSite: 'Lax' }
     ]);
+    }
     const verified = await (deps.verifyAccount || verifyAccount)(context);
     if (verified?.account !== ALLOWED_ACCOUNT) {
       result = receipt(req,'BLOCKED',{reason:verified?.reason || 'account_unverified',posts:[]});
@@ -73,7 +86,7 @@ async function run(input, deps = {}) {
   } catch (_) {
     result = receipt(req, 'FAILED', { reason: 'browser_failure', posts: [] });
   } finally {
-    if (context) { try { await context.close(); } catch (_) {} }
+    if (context) { try { await context.close(); } catch (_) { result = receipt(req,'FAILED',{reason:'browser_cleanup_failed',posts:[]}); } }
     if (browser) { try { await browser.close(); } catch (_) { result = receipt(req,'FAILED',{reason:'browser_cleanup_failed',posts:[]}); } }
   }
   return result;
