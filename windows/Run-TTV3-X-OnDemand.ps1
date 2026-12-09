@@ -2,12 +2,15 @@
 [CmdletBinding()]
 param(
   [Parameter(Mandatory=$true)][string]$RequestFile,
-  [string]$RepoRoot = (Split-Path -Parent $PSScriptRoot),
+  [string]$RepoRoot,
   [ValidateRange(15,120)][int]$TimeoutSeconds = 90
 )
 # One request, no scheduled task, no installed listener, no shared Chrome.
 # Real collection requires verified X authorization; never set that flag here.
 $ErrorActionPreference = 'Stop'
+if ([string]::IsNullOrWhiteSpace($RepoRoot)) {
+  $RepoRoot = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
+}
 $root = [IO.Path]::GetFullPath($RepoRoot)
 $worker = Join-Path $root 'trends\ttv3_x_on_demand.cjs'
 $node = (Get-Command node.exe -ErrorAction Stop).Source
