@@ -1,0 +1,58 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { run, validate } = require('./ttv3_x_on_demand.cjs');
+const req = { request_id:'00000000-0000-4000-8000-000000000001', trend_id:'trend-123', identity:'test-identity', revision:2, name:'Prueba' };
+const now = Date.parse('2026-12-09T10:00:00Z');
+const env = { TTV3_X_WRITTEN_AUTHORIZATION_VERIFIED:'1', X_AUTH_TOKEN:'fake', X_CT0:'fake' };
+function setup(search, closeError = false) {
+  const calls = [];
+  return { calls, deps: { env, now:() => now,
+    launch:async () => { calls.push('launch'); return {
+      newContext:async () => { calls.push('context'); return {
+        addCookies:async () => calls.push('cookies'),
+        close:async () => calls.push('context-close')
+      }; },
+      close:async () => { calls.push('browser-close'); if (closeError) throw Error('fake'); }
+    }; }, search:async (ctx,target) => { calls.push('search'); assert.deepEqual(target,{id:req.trend_id,revision:2,name:req.name}); return search(); }
+  } };
+}
+test('authorization absent: no browser or network', async () => {
+  const result = await run(req,{env:{},launch:()=>assert.fail('unexpected launch')});
+  assert.equal(result.state,'BLOCKED'); assert.equal(result.reason,'authorization_unverified');
+});
+test('credentials missing: no browser',async () => {
+  const result = await run(req,{env:{TTV3_X_WRITTEN_AUTHORIZATION_VERIFIED:'1'},launch:()=>assert.fail()});
+  assert.equal(result.reason,'authentication_missing');
+});
+test('invalid request does not execute',async () => {
+  assert.throws(()=>validate({...req,revision:-1}));
+  assert.throws(()=>validate({...req,name:'\nbad'}));
+  await assert.rejects(run({...req,request_id:'bad'},{env,launch:()=>assert.fail()}),/INVALID_REQUEST/);
+});
+test('one search, deduplicated current posts, matching receipt, cleanup',async () => {
+  const post = {id:'123456789',author:'@example',url:'https://x.com/example/status/123456789',datetime:'2026-12-09T09:00:00Z',text:'Example'};
+  const {calls,deps}=setup(()=>({status:'ok',searched_at:new Date(now).toISOString(),posts:[post,post,{...post,id:'123456780'},{...post,datetime:'2026-12-01T10:00:00Z'}]}));
+  const result=await run(req,deps);
+  assert.equal(result.state,'COMPLETE'); assert.equal(result.posts.length,1); assert.equal(result.request_id,req.request_id); assert.equal(result.revision,2);
+  assert.deepEqual(calls,['launch','context','cookies','search','context-close','browser-close']);
+  assert.ok(!JSON.stringify(result).includes('fake'));
+});
+test('403/429 are terminal; browser closes without retry',async () => {
+  for(const status of [403,429]) {
+    const {calls,deps}=setup(()=>({status:'error',http_status:status}));
+    const result=await run(req,deps); assert.equal(result.state,'BLOCKED'); assert.equal(result.http_status,status);
+    assert.deepEqual(calls,['launch','context','cookies','search','context-close','browser-close']);
+  }
+});
+test('empty result distinct from failed browser',async () => {
+  const empty=setup(()=>({status:'empty',posts:[]}));
+  assert.equal((await run(req,empty.deps)).state,'EMPTY');
+  const failed=setup(()=>{throw Error('fake secret');});
+  const result=await run(req,failed.deps); assert.equal(result.state,'FAILED'); assert.equal(result.reason,'browser_failure');
+  assert.equal(failed.calls.at(-1),'browser-close');
+});
+test('cleanup failure never reports success',async () => {
+  const {deps}=setup(()=>({status:'empty',posts:[]}),true);
+  assert.equal((await run(req,deps)).reason,'browser_cleanup_failed');
+});
