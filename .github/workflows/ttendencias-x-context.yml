@@ -8,6 +8,7 @@ on:
       - 'trends/publish_x_context.js'
       - 'trends/test_x_context.cjs'
       - 'trends/ttv3_x_on_demand.cjs'
+      - 'trends/ttv3_x_receipt.cjs'
       - 'trends/test_ttv3_x_on_demand.cjs'
       - 'trends/test_publish_x_context.cjs'
       - 'trends/check_x_playwright.cjs'
@@ -21,6 +22,7 @@ on:
       - 'trends/publish_x_context.js'
       - 'trends/test_x_context.cjs'
       - 'trends/ttv3_x_on_demand.cjs'
+      - 'trends/ttv3_x_receipt.cjs'
       - 'trends/test_ttv3_x_on_demand.cjs'
       - 'trends/test_publish_x_context.cjs'
       - 'trends/check_x_playwright.cjs'
@@ -43,6 +45,7 @@ jobs:
             /trends/publish_x_context.js
             /trends/test_x_context.cjs
             /trends/ttv3_x_on_demand.cjs
+            /trends/ttv3_x_receipt.cjs
             /trends/test_ttv3_x_on_demand.cjs
             /trends/test_publish_x_context.cjs
             /trends/check_x_playwright.cjs
@@ -84,6 +87,7 @@ jobs:
           sparse-checkout: |
             /trends/x_context.js
             /trends/ttv3_x_on_demand.cjs
+            /trends/ttv3_x_receipt.cjs
       - name: Validate actual cloud browser lifecycle against local fixture only
         shell: bash
         run: |
