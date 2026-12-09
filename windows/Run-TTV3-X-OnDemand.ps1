@@ -48,6 +48,14 @@ try {
       [Environment]::SetEnvironmentVariable($name,[Environment]::GetEnvironmentVariable($name,'User'),'Process')
     }
   }
+  # Reuse the existing isolated Playwright installation; restore NODE_PATH on exit.
+  $old['NODE_PATH'] = [Environment]::GetEnvironmentVariable('NODE_PATH','Process')
+  $existingModules = 'C:\TTiTTulares\TT-XContext\node_modules'
+  if (Test-Path -LiteralPath (Join-Path $existingModules 'playwright') -PathType Container) {
+    $paths = @($existingModules)
+    if ($old['NODE_PATH']) { $paths += $old['NODE_PATH'] }
+    [Environment]::SetEnvironmentVariable('NODE_PATH',($paths -join ';'),'Process')
+  }
   $proc = Start-Process -FilePath $node -ArgumentList ('"' + $worker + '"') -WorkingDirectory $root -WindowStyle Hidden -PassThru -RedirectStandardInput $inputFile -RedirectStandardOutput $outputFile -RedirectStandardError $errorFile
   if (-not $proc.WaitForExit($TimeoutSeconds * 1000)) {
     # Only the process tree that this invocation started; never kill Chrome by name.
