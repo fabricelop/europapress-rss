@@ -19,6 +19,8 @@ function receipt(req, state, extra = {}) {
 }
 async function run(input, deps = {}) {
   const req = validate(input);
+  if (input.evidence_status !== 'INSUFFICIENT')
+    return receipt(req, 'SKIPPED', { reason: 'evidence_not_insufficient', posts: [] });
   const env = deps.env || process.env;
   if (env.TTV3_X_WRITTEN_AUTHORIZATION_VERIFIED !== '1')
     return receipt(req, 'BLOCKED', { reason: 'authorization_unverified', posts: [] });
