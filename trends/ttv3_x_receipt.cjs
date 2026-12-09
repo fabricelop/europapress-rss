@@ -15,7 +15,7 @@ function toEditorialReceipt(input, receipt, current, now = Date.now()) {
   const base = { ...req, provider:SOURCE };
   if (['BLOCKED','FAILED'].includes(receipt.state))
     return { ...base,state:receipt.state,reason:String(receipt.reason||'unknown').slice(0,80),references:[] };
-  if (!['COMPLETE','EMPTY'].includes(receipt.state) || !Array.isArray(receipt.posts) || receipt.posts.length>8)
+  if (!['COMPLETE','EMPTY'].includes(receipt.state) || !Array.isArray(receipt.posts) || receipt.posts.length>20)
     return { ...base,state:'INVALID_RECEIPT' };
   const fetched=Date.parse(receipt.searched_at);
   if (!Number.isFinite(fetched) || fetched>now || fetched<now-30*60000)
