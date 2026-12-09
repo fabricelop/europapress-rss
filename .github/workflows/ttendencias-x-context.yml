@@ -7,6 +7,8 @@ on:
       - 'trends/x_context.js'
       - 'trends/publish_x_context.js'
       - 'trends/test_x_context.cjs'
+      - 'trends/ttv3_x_on_demand.cjs'
+      - 'trends/test_ttv3_x_on_demand.cjs'
       - 'trends/test_publish_x_context.cjs'
       - 'trends/check_x_playwright.cjs'
       - '.github/workflows/ttendencias-x-context.yml'
@@ -18,6 +20,8 @@ on:
       - 'trends/x_context.js'
       - 'trends/publish_x_context.js'
       - 'trends/test_x_context.cjs'
+      - 'trends/ttv3_x_on_demand.cjs'
+      - 'trends/test_ttv3_x_on_demand.cjs'
       - 'trends/test_publish_x_context.cjs'
       - 'trends/check_x_playwright.cjs'
       - '.github/workflows/ttendencias-x-context.yml'
@@ -38,6 +42,8 @@ jobs:
             /trends/x_context.js
             /trends/publish_x_context.js
             /trends/test_x_context.cjs
+            /trends/ttv3_x_on_demand.cjs
+            /trends/test_ttv3_x_on_demand.cjs
             /trends/test_publish_x_context.cjs
             /trends/check_x_playwright.cjs
             /selorecordamos/git_publish_lock.js
@@ -46,7 +52,8 @@ jobs:
           node --check trends/x_context.js
           node --check trends/publish_x_context.js
           node --check trends/check_x_playwright.cjs
-          node --test trends/test_x_context.cjs trends/test_publish_x_context.cjs
+          node --check trends/ttv3_x_on_demand.cjs
+          node --test trends/test_x_context.cjs trends/test_publish_x_context.cjs trends/test_ttv3_x_on_demand.cjs
       - name: Confirm protected Git safe.directory against simulated foreign owner
         shell: bash
         run: |
