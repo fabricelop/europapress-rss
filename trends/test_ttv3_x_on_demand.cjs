@@ -7,7 +7,7 @@ const now = Date.parse('2026-12-09T10:00:00Z');
 const env = { TTV3_X_WRITTEN_AUTHORIZATION_VERIFIED:'1', X_AUTH_TOKEN:'fake', X_CT0:'fake' };
 function setup(search, closeError = false) {
   const calls = [];
-  return { calls, deps: { env, now:() => now,
+  return { calls, deps: { env, platform:'linux', now:() => now,
     verifyAccount:async()=>{calls.push('verify-account');return {account:'selorecordamos'};},
     launch:async () => { calls.push('launch'); return {
       newContext:async () => { calls.push('context'); return {
@@ -23,7 +23,7 @@ test('authorization absent: no browser or network', async () => {
   assert.equal(result.state,'BLOCKED'); assert.equal(result.reason,'authorization_unverified');
 });
 test('credentials missing: no browser',async () => {
-  const result = await run(req,{env:{TTV3_X_WRITTEN_AUTHORIZATION_VERIFIED:'1'},launch:()=>assert.fail()});
+  const result = await run(req,{platform:'linux',env:{TTV3_X_WRITTEN_AUTHORIZATION_VERIFIED:'1'},launch:()=>assert.fail()});
   assert.equal(result.reason,'authentication_missing');
 });
 test('invalid request does not execute',async () => {
@@ -127,4 +127,22 @@ test('wrong or unverified account stops before search and closes browser',async(
     assert.equal(calls.includes('search'),false);
     assert.deepEqual(calls.slice(-2),['context-close','browser-close']);
   }
+});
+
+test('Windows refuses missing dedicated profile and never falls back to cookies',async()=>{
+  const result=await run(req,{platform:'win32',env:{...env,LOCALAPPDATA:'fixture-root'},profileReady:()=>false,launch:()=>assert.fail('unexpected browser'),openProfile:()=>assert.fail('unexpected profile')});
+  assert.equal(result.reason,'dedicated_profile_missing');
+});
+test('Windows uses only dedicated profile and closes it after authorized fixture search',async()=>{
+  const calls=[];
+  const result=await run(req,{
+    platform:'win32',env:{TTV3_X_WRITTEN_AUTHORIZATION_VERIFIED:'1',LOCALAPPDATA:'fixture-root'},
+    profileReady:p=>p.endsWith(require('node:path').join('TTActualidadV3','XProfile')),
+    launch:()=>assert.fail('unexpected cookie browser'),
+    openProfile:async()=>({addCookies:()=>assert.fail('unexpected cookies'),close:async()=>calls.push('closed')}),
+    verifyAccount:async()=>({account:'selorecordamos'}),
+    search:async()=>({status:'empty',searched_at:new Date(now).toISOString(),posts:[]})
+  });
+  assert.equal(result.state,'EMPTY');
+  assert.deepEqual(calls,['closed']);
 });
