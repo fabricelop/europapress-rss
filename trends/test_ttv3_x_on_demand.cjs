@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { run, validate } = require('./ttv3_x_on_demand.cjs');
-const req = { request_id:'00000000-0000-4000-8000-000000000001', trend_id:'trend-123', identity:'test-identity', revision:2, name:'Prueba' };
+const req = { request_id:'00000000-0000-4000-8000-000000000001', trend_id:'trend-123', identity:'test-identity', revision:2, name:'Prueba', evidence_status:'INSUFFICIENT' };
 const now = Date.parse('2026-12-09T10:00:00Z');
 const env = { TTV3_X_WRITTEN_AUTHORIZATION_VERIFIED:'1', X_AUTH_TOKEN:'fake', X_CT0:'fake' };
 function setup(search, closeError = false) {
@@ -91,4 +91,28 @@ test('Dot receives text transiently while durable receipt keeps only references'
   assert.ok(!JSON.stringify(toEditorialReceipt(req,realShape,req,now)).includes('Local fixture only'));
   assert.equal(toDotEvidence(req,realShape,{...req,revision:99},now).state,'STALE');
   assert.equal(toDotEvidence(req,{...realShape,state:'BLOCKED'},req,now).evidence,undefined);
+});
+
+test('sufficient or unspecified evidence cannot open Chrome', async () => {
+  for (const evidence_status of ['SUFFICIENT',undefined]) {
+    const result = await run({...req,evidence_status},{env,launch:()=>assert.fail('unexpected launch')});
+    assert.equal(result.state,'SKIPPED');
+  }
+});
+test('mixed search caps each mode, deduplicates, and stops on restrictions', async () => {
+  const {searchMixed,makeSearchUrl}=require('./x_context.js');
+  const calls=[];
+  const result=await searchMixed({},req,async(_,target,opts)=>{
+    calls.push(opts);
+    const start=opts.mode==='recent'?0:5;
+    return {status:'ok',searched_at:new Date(now).toISOString(),posts:Array.from({length:15},(_,i)=>({id:String(start+i)}))};
+  });
+  assert.deepEqual(calls.map(x=>[x.mode,x.limit,x.attempts]),[['recent',10,1],['relevant',10,1]]);
+  assert.equal(result.posts.length,15);
+  assert.equal(new Set(result.posts.map(x=>x.id)).size,15);
+  assert.equal(new URL(makeSearchUrl('Prueba','recent')).searchParams.get('f'),'live');
+  assert.equal(new URL(makeSearchUrl('Prueba','relevant')).searchParams.has('f'),false);
+  let count=0;
+  const blocked=await searchMixed({},req,async()=>{count++;return {status:'error',http_status:429}});
+  assert.equal(count,1);assert.equal(blocked.http_status,429);
 });
