@@ -12,10 +12,10 @@ function readJSON(file, fallback) { try { return JSON.parse(fs.readFileSync(file
 function cleanName(v) { return String(v || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 90); }
 function key(x) { return String(x.id || '') + ':' + String(x.revision ?? 0); }
 function recentDate(s, now, max) { const d = Date.parse(String(s || '')); return Number.isFinite(d) && d <= now + 300000 && d >= now - max; }
-function makeSearchUrl(name) {
+function makeSearchUrl(name, mode = 'recent') {
   const q = cleanName(name).replace(/["\\]/g, '');
   if (!q) throw Error('empty term');
-  return 'https://x.com/search?q=' + encodeURIComponent('"' + q + '"') + '&src=typed_query&f=live';
+  return 'https://x.com/search?q=' + encodeURIComponent('"' + q + '"') + '&src=typed_query' + (mode === 'relevant' ? '' : '&f=live');
 }
 function unverifiedTargets(top30) {
   // Only visible, still-unverified cards. Never reopen published or dismissed work.
@@ -80,7 +80,7 @@ function assembleEvidence(cache, updates, now = Date.now()) {
     provenance: 'Partial sample of public X posts, not a fact check or measure of trending volume',
     items: Array.from(entries.values()).slice(-60) };
 }
-async function extractPosts(page, now) {
+async function extractPosts(page, now, limit = POST_LIMIT) {
   const found = new Map();
   for (let round = 0; round < 3; round++) {
     const tweets = page.locator('article[data-testid="tweet"]');
@@ -98,25 +98,29 @@ async function extractPosts(page, now) {
         text: String(body).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 900) };
       if (validPost(post, now)) found.set(post.id, post);
     }
-    if (found.size >= POST_LIMIT) break;
+    if (found.size >= limit) break;
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight)).catch(() => {});
     await page.waitForTimeout(1000);
   }
-  return Array.from(found.values()).slice(0, POST_LIMIT);
+  return Array.from(found.values()).slice(0, limit);
 }
-async function search(context, target) {
+async function search(context, target, options = {}) {
+  const mode = options.mode === 'relevant' ? 'relevant' : 'recent';
+  const limit = Math.min(20, Math.max(1, Number(options.limit) || POST_LIMIT));
+  const attempts = options.attempts === 1 ? 1 : 2;
   const now = Date.now(), page = await context.newPage();
   const base = { id: target.id, revision: target.revision, name: target.name,
     searched_at: new Date(now).toISOString(), source: SOURCE,
-    search_url: makeSearchUrl(target.name), status: 'error', posts: [] };
+    search_url: makeSearchUrl(target.name, mode), status: 'error', posts: [] };
   let lastError = '', responseStatus = null;
   try {
     let ready = false;
     // Igual que SeLoRecordamos: X puede mostrar tuits aunque su navegación no termine.
-    for (let attempt = 0; attempt < 2; attempt++) {
+    for (let attempt = 0; attempt < attempts; attempt++) {
       try {
         const response = await page.goto(base.search_url, { waitUntil: 'commit', timeout: 22000 });
         responseStatus = response ? response.status() : null;
+        if ([403, 429].includes(responseStatus)) return { ...base, reason: 'x_http_restriction', http_status: responseStatus };
         await page.locator('main, [data-testid="primaryColumn"], article[data-testid="tweet"]')
           .first().waitFor({ state: 'attached', timeout: 12000 });
         ready = true;
@@ -133,10 +137,29 @@ async function search(context, target) {
     await page.waitForTimeout(1600);
     if (/\/i\/flow\/login|\/login/.test(page.url())) return { ...base, reason: 'auth_required', http_status: responseStatus };
     if (responseStatus === 403 || responseStatus === 429) return { ...base, reason: 'x_http_restriction', http_status: responseStatus };
-    const posts = await extractPosts(page, now);
+    const posts = await extractPosts(page, now, limit);
     return { ...base, status: posts.length ? 'ok' : 'empty', posts, http_status: responseStatus };
   } catch (_) { return { ...base, reason: 'unexpected_x_error', http_status: responseStatus }; }
   finally { await page.close().catch(() => {}); }
+}
+// V3 only: two normal search tabs in a single ephemeral session. No retries
+// after an access restriction; legacy search behavior remains unchanged.
+async function searchMixed(context, target, collect = search) {
+  const recent = await collect(context, target, {mode:'recent', limit:10, attempts:1});
+  if (!['ok','empty'].includes(recent.status)) return recent;
+  const relevant = await collect(context, target, {mode:'relevant', limit:10, attempts:1});
+  if ([403,429].includes(relevant.http_status) || relevant.reason === 'auth_required') return relevant;
+  const posts = new Map();
+  for (const [mode, result] of [['recent',recent],['relevant',relevant]]) {
+    if (!['ok','empty'].includes(result.status)) continue;
+    for (const post of (result.posts || []).slice(0,10)) {
+      if (!posts.has(String(post.id))) posts.set(String(post.id),{...post,search_mode:mode});
+    }
+  }
+  return {...recent, searched_at:relevant.searched_at || recent.searched_at,
+    status:posts.size?'ok':relevant.status === 'empty'?'empty':'error',
+    posts:[...posts.values()].slice(0,20),
+    search_modes:['recent', ...( ['ok','empty'].includes(relevant.status) ? ['relevant'] : [])]};
 }
 async function run() {
   const queue = readJSON(QUEUE, { items: [] }), current = readJSON(OUT, { items: [] });
@@ -172,4 +195,4 @@ async function run() {
   fs.renameSync(temp, OUT);
 }
 if (require.main === module) run().catch(e => { console.error('TT_X_CONTEXT failed: ' + String(e.message || e)); process.exitCode = 1; });
-module.exports = { cleanName, makeSearchUrl, unverifiedTargets, chooseTargets, validPost, usableEvidence, assembleEvidence };
+module.exports = { cleanName, makeSearchUrl, unverifiedTargets, chooseTargets, validPost, usableEvidence, assembleEvidence, search, searchMixed };
