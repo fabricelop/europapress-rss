@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-13T04:43:32.853307+00:00",
+  "checked_at": "2026-12-13T04:53:22.095750+00:00",
   "before": [
     "elaborando_bloqueado_1364"
   ],
@@ -7,8 +7,14 @@
   "remaining": [
     "elaborando_bloqueado_1364"
   ],
-  "healthy_source_count": 19,
-  "source_failures": [],
-  "events_bytes": 3710320,
+  "healthy_source_count": 18,
+  "source_failures": [
+    {
+      "source": "Noticias Cuatro",
+      "type": "general",
+      "error": "HTTP Error 429: Too Many Requests"
+    }
+  ],
+  "events_bytes": 3700518,
   "ok": false
 }
