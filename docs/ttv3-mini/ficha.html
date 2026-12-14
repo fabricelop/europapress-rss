@@ -26,7 +26,7 @@
 (function(){
 "use strict";
 const tg=window.Telegram&&window.Telegram.WebApp,qs=new URLSearchParams(location.search),originKind=qs.get("kind"),originCard=qs.get("card"),originMid=qs.has("message")?Number(qs.get("message")):null,uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i,valid=["d","l","q"].includes(originKind)?!originCard&&originMid===null:["p","t","n"].includes(originKind)&&uuid.test(originCard||"")&&(originMid===null||Number.isSafeInteger(originMid)&&originMid>0);
-let kind=originKind,card=originCard,mid=originMid,photoEpoch=0,listFilter="ALL",listItems=[],topKey=null,topData=null,topTab=qs.get("view")==="review"?"review":qs.get("view")==="control"?"control":"all",topFilter="all",topSession=qs.get("session"),controlLaunch="";
+let kind=originKind,card=originCard,mid=originMid,photoEpoch=0,listFilter="ALL",listItems=[],topKey=null,topData=null,topTab=qs.get("view")==="review"?"review":qs.get("view")==="control"?"control":"all",topFilter="all",topSession=qs.get("session"),controlLaunch="",topAutoTimer=null,topAutoRequest=null,topLastRead=0,topAutoExpired=false,topPageActive=true;
 const $=id=>document.getElementById(id),api="https://gafyvotjwnzwspacnfap.supabase.co/functions/v1/ttactualidad-v3-mini-card";
 let model=null,action="",busy=false,finished=false,photoBlob=null,photoUrl="",photoLoading=false,pngPromise=null,puTimer=null,armedButton=null,armedLabel="",launchUrl="";
 const captions={STALE:"La ficha ha cambiado o ya no está disponible. Abre una ficha vigente.",UNAUTHORIZED:"No se ha podido validar tu cuenta de Telegram. Abre el panel desde el botón del bot.",EXPIRED:"Sesión caducada. Cierra y vuelve a abrir la ficha.",BUSY:"Otra acción está en curso. Vuelve a abrir la ficha.",UNCONFIRMED:"Resultado no confirmado. Comprueba el chat antes de repetir la acción.",NOT_INVESTIGATED:"La noticia todavía no está explicada."};
@@ -34,10 +34,11 @@ function tell(text){$("status").textContent=text}
 function pulse(){try{tg.HapticFeedback.selectionChanged()}catch{}}
 function openLink(url){clearPu();try{if(tg&&typeof tg.openLink==="function")tg.openLink(url);else window.open(url,"_blank","noopener,noreferrer")}catch{tell("No se pudo abrir el enlace.")}}
 function original(){if(kind==="d"||kind==="p"){try{tg.close()}catch{}return}const link="https://t.me/TTendenciasES_bot?start=loc_"+(kind==="t"?"t":model.label==="RADAR"?"r":"b")+"_"+card;try{tg.openTelegramLink(link)}catch{tell("Vuelve al chat de Telegram para recuperar la ficha original.")}}
-async function topCall(op,key=null,act=null,instruction=""){
- const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),23000);
+async function topCall(op,key=null,act=null,instruction="",signal=null){
+ const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),23000),abort=()=>ac.abort();
+ if(signal?.aborted)ac.abort();else signal?.addEventListener("abort",abort,{once:true});
  try{const response=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,op:"top_"+op,kind:"q",card:key,message:null,...(["action","control"].includes(op)?{action:act,confirmed:true,instruction}:{})}),cache:"no-store",credentials:"omit",signal:ac.signal});const r=await response.json();return r&&typeof r.state==="string"?r:{state:"UNCONFIRMED"}}
- catch{return {state:"UNCONFIRMED"}}finally{clearTimeout(timer)}
+ catch{return {state:"UNCONFIRMED"}}finally{clearTimeout(timer);signal?.removeEventListener("abort",abort)}
 }
 async function call(op,act,instruction="",refresh=false){
  if(kind==="q"&&["read","action"].includes(op))return topCall(op,topKey,act,instruction);
@@ -237,8 +238,36 @@ async function openNews(item){
 function element(tag,txt,cls){const e=document.createElement(tag);if(txt!=null)e.textContent=String(txt);if(cls)e.className=cls;return e}
 function topButton(label,fn,cls=""){const b=element("button",label,cls);b.addEventListener("click",fn);return b}
 function resetTop(){
- clearPu();resetPhoto();model=null;kind="q";card=null;mid=null;topKey=null;finished=false;action="";launchUrl="";
+ stopTopAuto();clearPu();resetPhoto();model=null;kind="q";card=null;mid=null;topKey=null;finished=false;action="";launchUrl="";
  $("content").hidden=true;$("news-list").hidden=true;$("top-list").hidden=false;$("back-list").hidden=true;$("confirm").hidden=true;$("launch-panel").hidden=true;$("actions").hidden=false;
+}
+function topAutoVisible(){return originKind==="q"&&topPageActive&&!document.hidden&&tg?.isActive!==false&&!$("top-list").hidden&&$("content").hidden&&topTab!=="control"&&!topKey&&!topAutoExpired}
+function stopTopAuto(){if(topAutoTimer!==null){clearTimeout(topAutoTimer);topAutoTimer=null}if(topAutoRequest){topAutoRequest.abort();topAutoRequest=null}}
+function scheduleTopAuto(){
+ if(topAutoTimer!==null){clearTimeout(topAutoTimer);topAutoTimer=null}
+ if(!topAutoVisible()||topAutoRequest)return;
+ const elapsed=Date.now()-topLastRead;
+ topAutoTimer=setTimeout(refreshTopAuto,Math.max(1000,60000-Math.max(0,elapsed)));
+}
+async function refreshTopAuto(){
+ topAutoTimer=null;
+ if(!topAutoVisible())return;
+ if(busy||puTimer!==null){topAutoTimer=setTimeout(refreshTopAuto,5000);return}
+ const ac=new AbortController();topAutoRequest=ac;
+ const previous=topData;
+ try{
+  const r=await topCall("list",null,null,"",ac.signal);
+  if(ac.signal.aborted||topAutoRequest!==ac||!topAutoVisible()||busy||puTimer!==null||previous!==topData)return;
+  if(r.state==="EXPIRED"||r.state==="UNAUTHORIZED"){topAutoExpired=true;tell(captions[r.state]);return}
+  if(r.state==="READY"){
+   const changed=JSON.stringify(previous?.items??[])!==JSON.stringify(r.items??[]);
+   topData=r;
+   if(changed||!previous){const y=window.scrollY;drawTop();window.scrollTo(0,y)}
+   tell("Actualizado · "+new Date().toLocaleTimeString("es-ES",{timeZone:"Europe/Madrid",hour:"2-digit",minute:"2-digit"}));
+  }
+ }finally{
+  if(topAutoRequest===ac){topAutoRequest=null;topLastRead=Date.now();scheduleTopAuto()}
+ }
 }
 function drawTop(){
  const el=$("top-items");el.replaceChildren();if(!topData)return;
@@ -264,12 +293,13 @@ function drawTop(){
 }
 async function showTop(notice=""){
  if(busy)return;resetTop();busy=true;$("reload-top").disabled=true;tell("Actualizando Top 30…");
- const r=await topCall("list");busy=false;$("reload-top").disabled=false;
- if(r.state==="READY"){topData=r;drawTop();tell(notice||"Consulta privada · datos vigentes")}
- else tell(captions[r.state]||"No se pudo actualizar: "+r.state);
+ const r=await topCall("list");busy=false;$("reload-top").disabled=false;topLastRead=Date.now();
+ if(r.state==="READY"){topAutoExpired=false;topData=r;drawTop();tell(notice||"Consulta privada · actualización cada minuto")}
+ else {topAutoExpired=["EXPIRED","UNAUTHORIZED"].includes(r.state);tell(captions[r.state]||"No se pudo actualizar: "+r.state)}
+ scheduleTopAuto();
 }
 async function openTop(key){
- if(busy||!/^[a-f0-9]{32}$/.test(key))return;clearPu();resetPhoto();busy=true;kind="q";topKey=key;card=key;mid=null;finished=false;model=null;action="";tell("Abriendo ficha…");
+ if(busy||!/^[a-f0-9]{32}$/.test(key))return;stopTopAuto();clearPu();resetPhoto();busy=true;kind="q";topKey=key;card=key;mid=null;finished=false;model=null;action="";tell("Abriendo ficha…");
  const r=await topCall("read",key);busy=false;
  if(r.state==="READY"){tab("text");$("confirm").hidden=true;$("actions").hidden=false;$("launch-panel").hidden=true;render(r)}
  else {await showTop("La ficha ha cambiado. Selecciona la versión vigente.")}
@@ -328,7 +358,7 @@ function drawControl(el){
  }
  el.append(news);
 }
-document.querySelectorAll("[data-top]").forEach(b=>b.addEventListener("click",()=>{if(busy)return;clearPu();topTab=b.dataset.top;topFilter="all";drawTop()}));
+document.querySelectorAll("[data-top]").forEach(b=>b.addEventListener("click",()=>{if(busy)return;stopTopAuto();clearPu();topTab=b.dataset.top;topFilter="all";drawTop();scheduleTopAuto()}));
 document.querySelectorAll("[data-tf]").forEach(b=>b.addEventListener("click",()=>{if(busy)return;clearPu();topFilter=b.dataset.tf;drawTop()}));
 $("reload-top").addEventListener("click",()=>showTop());
 document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{listFilter=b.dataset.filter;drawNewsList()}));$("reload-news").addEventListener("click",()=>showNewsList());$("back-list").addEventListener("click",()=>originKind==="q"?showTop():showNewsList());
@@ -336,8 +366,9 @@ async function refreshCard(){if(busy||finished)return;if(originKind==="q"&&kind=
 function updateDelay(){clearPu();$("delay-value").textContent=$("delay-slider").value+" minutos"}
 $("instruction").addEventListener("input",()=>clearPu());$("delay-refresh").addEventListener("change",()=>clearPu());$("delay-slider").addEventListener("input",updateDelay);document.querySelectorAll("[data-minutes]").forEach(b=>b.addEventListener("click",()=>{$("delay-slider").value=b.dataset.minutes;updateDelay();pulse()}));$("bus").addEventListener("click",()=>{clearPu();if(model)openLink("https://x.com/search?q="+encodeURIComponent(model.title)+"&src=typed_query&f=live")});$("refresh-card").addEventListener("click",refreshCard);
 $("launch-action").addEventListener("click",()=>{if(launchUrl)openLink(launchUrl)});$("launch-close").addEventListener("click",()=>{if(!busy){$("launch-panel").hidden=true;$("actions").hidden=false;refreshCard()}});
-document.addEventListener("visibilitychange",()=>{if(document.hidden&&puTimer!==null)clearPu(true)});window.addEventListener("pagehide",()=>clearPu());
-$("copy-image").addEventListener("click",copyImage);$("save-image").addEventListener("click",saveImage);$("retry-photo").addEventListener("click",loadPhoto);$("photo-preview").addEventListener("click",()=>{$("full-image").hidden=false});$("close-full").addEventListener("click",()=>{$("full-image").hidden=true});window.addEventListener("pagehide",()=>{if(photoUrl)URL.revokeObjectURL(photoUrl)});document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>tab(b.dataset.tab)));$("close").addEventListener("click",()=>{clearPu();if(!busy)try{tg.close()}catch{}});$("copy").addEventListener("click",copy);$("explain-action").addEventListener("click",()=>{if(model?.explain_url)openLink(model.explain_url)});$("image-action").addEventListener("click",()=>{if(model?.image_url)openLink(model.image_url)});$("publish").addEventListener("click",()=>{if(model&&model.can_publish)openLink("https://x.com/intent/post?text="+encodeURIComponent(model.x_text))});$("image-open").addEventListener("click",original);$("pu").addEventListener("click",armPu);$("dismiss").addEventListener("click",()=>confirm("dismiss",$("dismiss")));$("apply").addEventListener("click",apply);$( "cancel-confirm").addEventListener("click",()=>{if(!busy){clearPu();action="";$("confirm").hidden=true;$("actions").hidden=false}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){if(puTimer!==null)clearPu(true);stopTopAuto()}else scheduleTopAuto()});window.addEventListener("pagehide",()=>{topPageActive=false;stopTopAuto();clearPu()});window.addEventListener("pageshow",()=>{topPageActive=true;scheduleTopAuto()});
+if(originKind==="q"&&typeof tg?.onEvent==="function"){try{tg.onEvent("deactivated",()=>{topPageActive=false;stopTopAuto()});tg.onEvent("activated",()=>{topPageActive=true;scheduleTopAuto()})}catch{}}
+$("copy-image").addEventListener("click",copyImage);$("save-image").addEventListener("click",saveImage);$("retry-photo").addEventListener("click",loadPhoto);$("photo-preview").addEventListener("click",()=>{$("full-image").hidden=false});$("close-full").addEventListener("click",()=>{$("full-image").hidden=true});window.addEventListener("pagehide",()=>{if(photoUrl)URL.revokeObjectURL(photoUrl)});document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>tab(b.dataset.tab)));$("close").addEventListener("click",()=>{clearPu();if(!busy){topPageActive=false;stopTopAuto();try{tg.close()}catch{topPageActive=true;scheduleTopAuto()}}});$("copy").addEventListener("click",copy);$("explain-action").addEventListener("click",()=>{if(model?.explain_url)openLink(model.explain_url)});$("image-action").addEventListener("click",()=>{if(model?.image_url)openLink(model.image_url)});$("publish").addEventListener("click",()=>{if(model&&model.can_publish)openLink("https://x.com/intent/post?text="+encodeURIComponent(model.x_text))});$("image-open").addEventListener("click",original);$("pu").addEventListener("click",armPu);$("dismiss").addEventListener("click",()=>confirm("dismiss",$("dismiss")));$("apply").addEventListener("click",apply);$( "cancel-confirm").addEventListener("click",()=>{if(!busy){clearPu();action="";$("confirm").hidden=true;$("actions").hidden=false}});
 try{tg.ready();tg.expand()}catch{}
 if(!valid||!tg||!tg.initData){tell("Abre esta ficha desde el botón Abrir ficha de Telegram.");return}
 if(originKind==="q")showTop();else if(originKind==="l")showNewsList();else call("read").then(r=>{if(r.state==="READY")render(r);else tell(captions[r.state]||"Ficha no disponible: "+r.state)});
