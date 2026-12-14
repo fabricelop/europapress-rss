@@ -6,10 +6,10 @@
 @media(prefers-color-scheme:dark){:root{--bg:var(--tg-theme-bg-color,#171719);--text:var(--tg-theme-text-color,#f5f5f7);--card:var(--tg-theme-secondary-bg-color,#29292c);--danger:var(--tg-theme-destructive-text-color,#ff6961)}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:640px;margin:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 18px calc(24px + env(safe-area-inset-bottom,0px))}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.brand{font-weight:680;letter-spacing:-.3px}.close{background:transparent;color:var(--accent);padding:8px 0}.eyebrow{font-size:11px;letter-spacing:.08em;font-weight:650;color:var(--muted);text-transform:uppercase;margin:0 0 7px}h1{font-size:24px;letter-spacing:-.55px;line-height:1.2;margin:0 0 14px;overflow-wrap:anywhere}h2{font-size:13px;font-weight:650;margin:0 0 10px;color:var(--muted)}p{line-height:1.5;margin:0 0 12px;overflow-wrap:anywhere;white-space:pre-wrap}button{font:inherit;min-height:44px;cursor:pointer;border:0;border-radius:12px;padding:12px;color:var(--text);background:var(--card);-webkit-tap-highlight-color:transparent}button:disabled{opacity:.45;cursor:default}button:focus-visible{outline:2px solid var(--accent)}.sheet{background:var(--card);border-radius:16px;padding:16px;margin:12px 0}.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;padding:4px;border-radius:13px;background:var(--card);margin:14px 0}.tabs button{background:transparent;font-size:13px;min-height:38px;padding:8px 2px}.tabs button.active{background:var(--accent);color:var(--accentText)}.primary{background:var(--accent);color:var(--accentText);font-weight:650;width:100%;margin-bottom:8px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.grid button{font-size:14px}.danger{color:var(--danger)}.full{width:100%;margin-top:8px}.secondary{font-size:13px;color:var(--muted)}.copy{width:100%;border:1px solid color-mix(in srgb,var(--muted) 30%,transparent);font-size:14px}.source{display:block;width:100%;text-align:left;background:transparent;border-radius:0;border-bottom:1px solid #8884;padding:12px 0;overflow-wrap:anywhere}.source:last-child{border-bottom:0}.source small{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}.notice{font-size:13px;line-height:1.45;color:var(--muted);padding:10px 0}.photo{font-size:15px;line-height:1.5}.confirm{background:var(--card);border-radius:18px;padding:18px;margin-top:12px}.confirm button{width:100%;margin-top:8px}[hidden]{display:none!important}.preview{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain;border-radius:12px;margin:12px 0;background:#8882;cursor:zoom-in;-webkit-touch-callout:default}.photo-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}.photo-tools button{border:1px solid #8884}.full-image{position:fixed;inset:0;z-index:20;background:#111;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:12px}.full-image img{max-width:100%;max-height:85vh;object-fit:contain}.full-image button{color:white;background:#333;margin-top:12px}
 .pu{position:relative;overflow:hidden;background:#267a50;color:#fff;font-weight:650}.pu>span{position:relative;z-index:1}.pu::before{content:"";position:absolute;inset:0 auto 0 0;width:0;background:#ffffff55}.pu.armed::before{animation:pu-progress 2s linear forwards}.armed:not(.pu){position:relative;overflow:hidden;background-image:linear-gradient(90deg,#ffffff45,#ffffff45);background-repeat:no-repeat;animation:decision-progress 2s linear forwards}@keyframes decision-progress{from{background-size:0% 100%}to{background-size:100% 100%}}@keyframes pu-progress{to{width:100%}}.prior{background:var(--card);border-left:4px solid #d59a28;border-radius:10px;padding:12px;margin:12px 0;font-weight:650;line-height:1.45}.instruction{width:100%;min-height:84px;font:inherit;resize:vertical;border:1px solid #8885;border-radius:10px;padding:10px;background:var(--bg);color:var(--text);margin:8px 0}.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}.quick button{border:1px solid #8885;padding:8px;font-size:14px}.inline-label{display:block;font-size:14px;margin:8px 0}.slider{width:100%;accent-color:var(--accent)}.action-status{font-size:13px;color:var(--muted);margin:8px 0}
-</style></head><body><main>
-<header><div class="brand">TTActualidad</div><button id="close" class="close">Cerrar</button></header>
+.news-entry{display:block;width:100%;text-align:left;background:var(--card);border-radius:14px;padding:14px;margin:9px 0}.news-entry small{display:block;color:var(--muted);font-size:12px;margin:0 0 6px}.news-entry strong{display:block;line-height:1.35;font-size:16px}.news-entry .news-state{margin:8px 0 0;font-size:12px;color:var(--muted)}.news-entry:disabled{opacity:.7}.news-entry:disabled strong{opacity:1}</style></head><body><main>
+<header><div class="brand">TTActualidad</div><div><button id="back-list" class="close" hidden>‹ Noticias</button> <button id="close" class="close">Cerrar</button></div></header>
 <p id="status" role="status" class="notice">Conectando con Telegram…</p>
-<section id="content" hidden>
+<section id="news-list" hidden><h1>Noticias nuevas</h1><p id="news-count" class="secondary"></p><nav class="tabs" style="grid-template-columns:repeat(3,1fr)" aria-label="Tipo de noticia"><button data-filter="ALL" class="active">Todas</button><button data-filter="RADAR">RADAR</button><button data-filter="BOL">BOL</button></nav><div id="news-items"></div><button id="reload-news" class="full">Actualizar noticias</button></section><section id="content" hidden>
 <p id="label" class="eyebrow"></p><h1 id="title"></h1><div id="prior-pu" class="prior" hidden></div>
 <nav class="tabs" aria-label="Detalle de la ficha"><button data-tab="text" class="active" aria-pressed="true">Explicación</button><button data-tab="image" aria-pressed="false">Imagen</button></nav>
 <section id="tab-text">
@@ -25,8 +25,8 @@
 <script>
 (function(){
 "use strict";
-const tg=window.Telegram&&window.Telegram.WebApp,qs=new URLSearchParams(location.search),originKind=qs.get("kind"),originCard=qs.get("card"),originMid=qs.has("message")?Number(qs.get("message")):null,uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i,valid=originKind==="d"?!originCard&&originMid===null:["p","t","n"].includes(originKind)&&uuid.test(originCard||"")&&(originMid===null||Number.isSafeInteger(originMid)&&originMid>0);
-let kind=originKind,card=originCard,mid=originMid;
+const tg=window.Telegram&&window.Telegram.WebApp,qs=new URLSearchParams(location.search),originKind=qs.get("kind"),originCard=qs.get("card"),originMid=qs.has("message")?Number(qs.get("message")):null,uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i,valid=["d","l"].includes(originKind)?!originCard&&originMid===null:["p","t","n"].includes(originKind)&&uuid.test(originCard||"")&&(originMid===null||Number.isSafeInteger(originMid)&&originMid>0);
+let kind=originKind,card=originCard,mid=originMid,photoEpoch=0,listFilter="ALL",listItems=[];
 const $=id=>document.getElementById(id),api="https://gafyvotjwnzwspacnfap.supabase.co/functions/v1/ttactualidad-v3-mini-card";
 let model=null,action="",busy=false,finished=false,photoBlob=null,photoUrl="",photoLoading=false,pngPromise=null,puTimer=null,armedButton=null,armedLabel="",launchUrl="";
 const captions={STALE:"La ficha ha cambiado o ya no está disponible. Abre una ficha vigente.",UNAUTHORIZED:"No se ha podido validar tu cuenta de Telegram. Abre el panel desde el botón del bot.",EXPIRED:"Sesión caducada. Cierra y vuelve a abrir la ficha.",BUSY:"Otra acción está en curso. Vuelve a abrir la ficha.",UNCONFIRMED:"Resultado no confirmado. Comprueba el chat antes de repetir la acción.",NOT_INVESTIGATED:"La noticia todavía no está explicada."};
@@ -44,19 +44,19 @@ function makeDemoPhoto(){return new Promise(resolve=>{const c=document.createEle
 function pngFromPhoto(blob,url){if(blob.type==="image/png")return Promise.resolve(blob);return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>{try{if(img.naturalWidth*img.naturalHeight>25000000)throw Error("size");const c=document.createElement("canvas");c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext("2d").drawImage(img,0,0);c.toBlob(b=>b?resolve(b):reject(Error("png")),"image/png")}catch(e){reject(e)}};img.onerror=reject;img.src=url})}
 async function loadPhoto(){
  if(!model||photoLoading||photoBlob||(!model.has_photo&&!model.demo))return;
- photoLoading=true;$("retry-photo").hidden=true;photoStatus("Cargando imagen…");
+ const epoch=photoEpoch;photoLoading=true;$("retry-photo").hidden=true;photoStatus("Cargando imagen…");
  try{
   let b,match="unknown";
   if(model.demo){b=await makeDemoPhoto();match="demo"}else{
    const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),42000);
    try{const r=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,op:"photo",kind,card,message:mid}),cache:"no-store",credentials:"omit",signal:ac.signal});if(!r.ok||!/^image\/(png|jpeg|webp)$/.test(r.headers.get("content-type")||"")){let st="PHOTO_UNAVAILABLE";try{st=(await r.json()).state||st}catch{}throw Error(st)}match=r.headers.get("X-TT-Original-Match")||"unknown";b=await r.blob()}finally{clearTimeout(timer)}
   }
-  if(!b||!b.size)throw Error("PHOTO_UNAVAILABLE");
+  if(epoch!==photoEpoch)return;if(!b||!b.size)throw Error("PHOTO_UNAVAILABLE");
   photoBlob=b;photoUrl=URL.createObjectURL(b);$("photo-preview").src=photoUrl;$("full-preview").src=photoUrl;$("photo-preview").hidden=false;$("photo-tools").hidden=false;
   pngPromise=pngFromPhoto(b,photoUrl);pngPromise.catch(()=>{});
   photoStatus(match==="demo"?"Imagen de demostración. Prueba los botones sin modificar fichas.":match==="yes"?"Archivo idéntico al original entregado.":match==="no"?"Versión conservada por Telegram; no coincide byte a byte con el original.":"Imagen conservada por Telegram; original sin verificar.");
- }catch(e){photoStatus(e.message==="EXPIRED"?"Sesión caducada. Vuelve a abrir la ficha.":"No se ha podido recuperar la imagen. Puedes seguir utilizando la imagen del chat.");$("retry-photo").hidden=false}
- finally{photoLoading=false}
+ }catch(e){if(epoch!==photoEpoch)return;photoStatus(e.message==="EXPIRED"?"Sesión caducada. Vuelve a abrir la ficha.":"No se ha podido recuperar la imagen. Intenta volver a cargarla.");$("retry-photo").hidden=false}
+ finally{if(epoch===photoEpoch)photoLoading=false}
 }
 function photoFile(){const ext=photoBlob.type==="image/png"?"png":photoBlob.type==="image/webp"?"webp":"jpg";return new File([photoBlob],"ttactualidad."+ext,{type:photoBlob.type})}
 async function copyImage(){
@@ -71,14 +71,14 @@ async function saveImage(){
 }
 function tab(name){clearPu();for(const b of document.querySelectorAll("[data-tab]")){const yes=b.dataset.tab===name;b.classList.toggle("active",yes);b.setAttribute("aria-pressed",String(yes))}for(const t of ["text","image"])$("tab-"+t).hidden=t!==name;if(name==="image")loadPhoto();pulse()}
 function render(m){
- clearPu();
+ clearPu();$("news-list").hidden=true;$("back-list").hidden=originKind!=="l";
  model=m;
  if(m.kind!=="d"&&["p","t","n"].includes(m.kind)&&uuid.test(m.card_id||"")&&Number.isSafeInteger(m.message_id)&&m.message_id>0){kind=m.kind;card=m.card_id;mid=m.message_id}
  $("explain-action").hidden=!m.explain_url;$("image-action").hidden=!m.image_url;$("image-action").textContent=m.has_photo?"Generar nueva IA":"Crear IA";
 $("label").textContent=m.label+(m.demo?" · Sin cambios reales":"");$("title").textContent=m.title||"Ficha editorial";
  $("explain").textContent=m.explanation||m.summary||"Todavía no hay explicación disponible.";$("xtext").textContent=m.x_text||"";$("x-box").hidden=!m.x_text;
- $("image-status").textContent=m.has_photo?"La imagen original está en Telegram, sin texto añadido. Abre la ficha original para copiarla.":m.demo?"Abre la pestaña para cargar una imagen de prueba.":"No consta una imagen disponible en esta ficha.";
- $("image-open").hidden=m.demo||kind==="p";$("publish").hidden=!m.can_publish;$("pu").hidden=!m.can_pu;$("dismiss").hidden=!m.can_dismiss;$("dismiss").textContent=kind==="n"?"Desestimar ficha":"Revisada · R";
+ $("image-status").textContent=m.has_photo?"La imagen se recupera aquí desde Telegram.":m.demo?"Abre la pestaña para cargar una imagen de prueba.":"No consta una imagen disponible en esta ficha.";
+ $("image-open").hidden=true;$("publish").hidden=!m.can_publish;$("pu").hidden=!m.can_pu;$("dismiss").hidden=!m.can_dismiss;$("dismiss").textContent=kind==="n"?"Desestimar ficha":"Revisada · R";
  const prior=$("prior-pu");prior.hidden=!m.last_pu_at&&!m.same_pu_at;const stamp=m.same_pu_at||m.last_pu_at;if(stamp){const d=new Date(stamp);prior.textContent=(m.same_pu_at?"PU · Esta explicación ya fue publicada":"PU ANTERIOR · "+(kind==="n"?"Esta noticia":"Esta tendencia")+" ya se publicó")+" · "+(Number.isFinite(d.getTime())?new Intl.DateTimeFormat("es-ES",{timeZone:"Europe/Madrid",dateStyle:"short",timeStyle:"short"}).format(d):stamp)}
  const controls=Array.isArray(m.controls)?m.controls:[],labels={delay:"Delay",rei:kind==="n"?"REI":"REI-X",regen:"Regenerar IA",inv:"INV · Explicar",ia:"Crear IA",invx:"INV-X",delete:"Suprimir noticia"};
  $("bus").hidden=m.demo;
@@ -143,7 +143,32 @@ async function execute(act,instruction,refresh){
  busy=false;for(const btn of $("actions").querySelectorAll("button"))btn.disabled=false;$("apply").disabled=false;$("cancel-confirm").disabled=false;
 }
 function apply(){if(!action||busy||finished)return;const input=$("instruction").value.trim(),instruction=action==="delay"?(input||"en "+$("delay-slider").value+" minutos"):input;armDecision($("apply"),action,instruction,action==="delay"&&$("delay-refresh").checked)}
-async function refreshCard(){if(busy||finished)return;clearPu();busy=true;const r=await call("read");busy=false;if(r.state==="READY"){if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl="";photoBlob=null;pngPromise=null;$("photo-preview").hidden=true;$("photo-tools").hidden=true;render(r);$("launch-panel").hidden=true;$("actions").hidden=false;if(!$("tab-image").hidden)loadPhoto()}else tell(captions[r.state]||"Ficha no disponible: "+r.state)}
+function resetPhoto(){
+ photoEpoch++;photoLoading=false;if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl="";photoBlob=null;pngPromise=null;$("photo-preview").removeAttribute("src");$("full-preview").removeAttribute("src");$("photo-preview").hidden=true;$("photo-tools").hidden=true;$("full-image").hidden=true;$("retry-photo").hidden=true;
+}
+function drawNewsList(){
+ const entries=listItems.filter(x=>listFilter==="ALL"||x.kind===listFilter),el=$("news-items");el.replaceChildren();
+ for(const button of document.querySelectorAll("[data-filter]"))button.classList.toggle("active",button.dataset.filter===listFilter);
+ if(!entries.length){const p=document.createElement("p");p.className="sheet";p.textContent="No hay noticias pendientes en esta sección.";el.append(p);return}
+ for(const item of entries){
+  if(!uuid.test(item.card_id||"")||!["RADAR","BOL"].includes(item.kind))continue;
+  const b=document.createElement("button"),label=document.createElement("small"),title=document.createElement("strong"),status=document.createElement("small");
+  b.className="news-entry";label.textContent=item.kind;title.textContent=item.title;status.className="news-state";status.textContent=item.status+(item.openable?"  ·  Abrir ›":"");b.append(label,title,status);
+  b.disabled=!item.openable;b.addEventListener("click",()=>openNews(item.card_id));el.append(b);
+ }
+}
+async function showNewsList(){
+ if(busy)return;clearPu();resetPhoto();model=null;kind="l";card=null;mid=null;finished=false;action="";launchUrl="";$("content").hidden=true;$("back-list").hidden=true;$("news-list").hidden=false;$("confirm").hidden=true;$("launch-panel").hidden=true;$("actions").hidden=false;busy=true;$("reload-news").disabled=true;tell("Cargando noticias…");
+ const r=await call("list");busy=false;$("reload-news").disabled=false;
+ if(r.state==="READY"){listItems=Array.isArray(r.items)?r.items:[];$("news-count").textContent=listItems.length+" pendientes · RADAR "+r.radar+" · BOL "+r.bol;drawNewsList();tell("Bandeja privada · datos vigentes")}else{listItems=[];drawNewsList();tell(captions[r.state]||"No se pudo cargar la lista: "+r.state)}
+}
+async function openNews(id){
+ if(busy||!uuid.test(id))return;clearPu();resetPhoto();busy=true;kind="n";card=id;mid=null;model=null;finished=false;action="";launchUrl="";tell("Abriendo noticia…");
+ const r=await call("read");busy=false;
+ if(r.state==="READY"){tab("text");$("confirm").hidden=true;$("launch-panel").hidden=true;$("actions").hidden=false;render(r)}else{kind="l";card=null;mid=null;tell(captions[r.state]||"La noticia ha cambiado. Actualiza la lista.")}
+}
+document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{listFilter=b.dataset.filter;drawNewsList()}));$("reload-news").addEventListener("click",showNewsList);$("back-list").addEventListener("click",showNewsList);
+async function refreshCard(){if(busy||finished)return;clearPu();busy=true;const r=await call("read");busy=false;if(r.state==="READY"){resetPhoto();render(r);$("launch-panel").hidden=true;$("actions").hidden=false;if(!$("tab-image").hidden)loadPhoto()}else tell(captions[r.state]||"Ficha no disponible: "+r.state)}
 function updateDelay(){clearPu();$("delay-value").textContent=$("delay-slider").value+" minutos"}
 $("instruction").addEventListener("input",()=>clearPu());$("delay-refresh").addEventListener("change",()=>clearPu());$("delay-slider").addEventListener("input",updateDelay);document.querySelectorAll("[data-minutes]").forEach(b=>b.addEventListener("click",()=>{$("delay-slider").value=b.dataset.minutes;updateDelay();pulse()}));$("bus").addEventListener("click",()=>{clearPu();if(model)openLink("https://x.com/search?q="+encodeURIComponent(model.title)+"&src=typed_query&f=live")});$("refresh-card").addEventListener("click",refreshCard);
 $("launch-action").addEventListener("click",()=>{if(launchUrl)openLink(launchUrl)});$("launch-close").addEventListener("click",()=>{if(!busy){$("launch-panel").hidden=true;$("actions").hidden=false;refreshCard()}});
@@ -151,6 +176,6 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden&&puTimer!==
 $("copy-image").addEventListener("click",copyImage);$("save-image").addEventListener("click",saveImage);$("retry-photo").addEventListener("click",loadPhoto);$("photo-preview").addEventListener("click",()=>{$("full-image").hidden=false});$("close-full").addEventListener("click",()=>{$("full-image").hidden=true});window.addEventListener("pagehide",()=>{if(photoUrl)URL.revokeObjectURL(photoUrl)});document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>tab(b.dataset.tab)));$("close").addEventListener("click",()=>{clearPu();if(!busy)try{tg.close()}catch{}});$("copy").addEventListener("click",copy);$("explain-action").addEventListener("click",()=>{if(model?.explain_url)openLink(model.explain_url)});$("image-action").addEventListener("click",()=>{if(model?.image_url)openLink(model.image_url)});$("publish").addEventListener("click",()=>{if(model&&model.can_publish)openLink("https://x.com/intent/post?text="+encodeURIComponent(model.x_text))});$("image-open").addEventListener("click",original);$("pu").addEventListener("click",armPu);$("dismiss").addEventListener("click",()=>confirm("dismiss",$("dismiss")));$("apply").addEventListener("click",apply);$( "cancel-confirm").addEventListener("click",()=>{if(!busy){clearPu();action="";$("confirm").hidden=true;$("actions").hidden=false}});
 try{tg.ready();tg.expand()}catch{}
 if(!valid||!tg||!tg.initData){tell("Abre esta ficha desde el botón Abrir ficha de Telegram.");return}
-call("read").then(r=>{if(r.state==="READY")render(r);else tell(captions[r.state]||"Ficha no disponible: "+r.state)});
+if(originKind==="l")showNewsList();else call("read").then(r=>{if(r.state==="READY")render(r);else tell(captions[r.state]||"Ficha no disponible: "+r.state)});
 })();
 </script></body></html>
