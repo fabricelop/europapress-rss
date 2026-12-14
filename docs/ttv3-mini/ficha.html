@@ -154,6 +154,9 @@ $("label").textContent=m.label+(m.demo?" · Sin cambios reales":"");$("title").t
   const options=Array.isArray(x.candidates)?x.candidates:[];
   if(["PROPOSED","INSUFFICIENT"].includes(x.state))for(const item of options)choice("Elegir · "+item.title,"xpick",x.request_id+":"+item.index,item.explanation);
   if(x.state==="PROPOSED"&&!options.length)choice("Confirmar motivo","xconfirm",x.request_id);
+  if(["PROPOSED","INSUFFICIENT","UNAVAILABLE"].includes(x.state)){
+   const other=document.createElement("button");other.className="primary full";other.textContent="Indicar otro motivo · REI-X";other.addEventListener("click",()=>armDecision(other,"xcancel",x.request_id,false,()=>execute("xcancel",x.request_id,false,true)));proposal.append(other);
+  }
   choice("Conservar explicación anterior","xcancel",x.request_id);
  }
  const grid=$("extra-actions");grid.replaceChildren();
@@ -289,7 +292,7 @@ function confirm(act,button){
  $("confirm-text").textContent=model.demo?"Prueba sin modificar datos reales.":act==="delay"?"Elige un plazo o escribe cuándo quieres recuperar esta ficha.":act==="rei"?(reixAvailable()?"Escribe el motivo, pega o añade capturas, o combina ambos. Si no aportas nada, se reexplica desde cero.":"Indica qué quieres cambiar, o deja vacío para reexplicar desde cero."):act==="regen"?"Indica los cambios visuales o deja vacío para regenerar.":act==="delete"?"Suprime la noticia de Telegram y del circuito editorial.":act==="dismiss"?(kind==="n"?"Retira solo la ficha de Telegram. Conserva la noticia en V1 sin suprimirla ni marcarla.":"Marca R y retira la ficha. No publica."):"Prepara únicamente esta solicitud editorial.";
  pulse()
 }
-async function execute(act,instruction,refresh){
+async function execute(act,instruction,refresh,openOther=false){
  if(busy||finished)return;busy=true;$("news-explain-action").disabled=true;$("news-create-image").disabled=true;$("news-dismiss").disabled=true;for(const btn of $("actions").querySelectorAll("button"))btn.disabled=true;$("apply").disabled=true;$("cancel-confirm").disabled=true;tell(act==="pu"?"Registrando PU…":"Aplicando decisión…");
  let r=act==="rei"&&reixCaptures.length&&reixAvailable()?await submitReixCaptures(instruction):await call("action",act,instruction,refresh);
  if(r.uploadFailure){
@@ -309,7 +312,11 @@ async function execute(act,instruction,refresh){
   }
  }
  const state=r.state;
- if(act==="motive_ignore"&&state==="IGNORED"){busy=false;$("confirm").hidden=true;$("actions").hidden=false;for(const btn of $("actions").querySelectorAll("button"))btn.disabled=false;$("apply").disabled=false;$("cancel-confirm").disabled=false;await refreshCard();return}
+ if((act==="motive_ignore"&&state==="IGNORED")||(act==="xcancel"&&state==="CANCELLED")){
+  const previousCard=card;busy=false;$("confirm").hidden=true;$("actions").hidden=false;for(const btn of $("actions").querySelectorAll("button"))btn.disabled=false;$("apply").disabled=false;$("cancel-confirm").disabled=false;await refreshCard();
+  if(openOther&&card===previousCard&&!model?.x_proposal&&model?.can_dismiss&&model.controls?.includes("rei"))confirm("rei",$("apply"));
+  return;
+ }
  const done=["TEST_OK","REGISTERED","DISMISSED","ALREADY_REGISTERED","DELETED","DELAYED","REEXPLAIN_QUEUED","QUEUED","SAME","ACTION_RECORDED","CONFIRMED","ALREADY_CONFIRMED","CANCELLED"].includes(state);
  if(r.launch_url&&/^https:\/\/chatgpt\.com\/\?q=/.test(r.launch_url)){
   launchUrl=r.launch_url;$("news-primary").hidden=true;$("confirm").hidden=true;$("actions").hidden=true;$("launch-panel").hidden=false;tell("Solicitud preparada. Abre ChatGPT para ejecutarla.");
