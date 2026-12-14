@@ -6,10 +6,10 @@
 @media(prefers-color-scheme:dark){:root{--bg:var(--tg-theme-bg-color,#171719);--text:var(--tg-theme-text-color,#f5f5f7);--card:var(--tg-theme-secondary-bg-color,#29292c);--danger:var(--tg-theme-destructive-text-color,#ff6961)}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:640px;margin:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 18px calc(24px + env(safe-area-inset-bottom,0px))}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.brand{font-weight:680;letter-spacing:-.3px}.close{background:transparent;color:var(--accent);padding:8px 0}.eyebrow{font-size:11px;letter-spacing:.08em;font-weight:650;color:var(--muted);text-transform:uppercase;margin:0 0 7px}h1{font-size:24px;letter-spacing:-.55px;line-height:1.2;margin:0 0 14px;overflow-wrap:anywhere}h2{font-size:13px;font-weight:650;margin:0 0 10px;color:var(--muted)}p{line-height:1.5;margin:0 0 12px;overflow-wrap:anywhere;white-space:pre-wrap}button{font:inherit;min-height:44px;cursor:pointer;border:0;border-radius:12px;padding:12px;color:var(--text);background:var(--card);-webkit-tap-highlight-color:transparent}button:disabled{opacity:.45;cursor:default}button:focus-visible{outline:2px solid var(--accent)}.sheet{background:var(--card);border-radius:16px;padding:16px;margin:12px 0}.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;padding:4px;border-radius:13px;background:var(--card);margin:14px 0}.tabs button{background:transparent;font-size:13px;min-height:38px;padding:8px 2px}.tabs button.active{background:var(--accent);color:var(--accentText)}.primary{background:var(--accent);color:var(--accentText);font-weight:650;width:100%;margin-bottom:8px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.grid button{font-size:14px}.danger{color:var(--danger)}.full{width:100%;margin-top:8px}.secondary{font-size:13px;color:var(--muted)}.copy{width:100%;border:1px solid color-mix(in srgb,var(--muted) 30%,transparent);font-size:14px}.source{display:block;width:100%;text-align:left;background:transparent;border-radius:0;border-bottom:1px solid #8884;padding:12px 0;overflow-wrap:anywhere}.source:last-child{border-bottom:0}.source small{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}.notice{font-size:13px;line-height:1.45;color:var(--muted);padding:10px 0}.photo{font-size:15px;line-height:1.5}.confirm{background:var(--card);border-radius:18px;padding:18px;margin-top:12px}.confirm button{width:100%;margin-top:8px}[hidden]{display:none!important}.preview{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain;border-radius:12px;margin:12px 0;background:#8882;cursor:zoom-in;-webkit-touch-callout:default}.photo-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}.photo-tools button{border:1px solid #8884}.full-image{position:fixed;inset:0;z-index:20;background:#111;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:12px}.full-image img{max-width:100%;max-height:85vh;object-fit:contain}.full-image button{color:white;background:#333;margin-top:12px}
 .pu{position:relative;overflow:hidden;background:#267a50;color:#fff;font-weight:650}.pu>span{position:relative;z-index:1}.pu::before{content:"";position:absolute;inset:0 auto 0 0;width:0;background:#ffffff55}.pu.armed::before{animation:pu-progress 2s linear forwards}.armed:not(.pu){position:relative;overflow:hidden;background-image:linear-gradient(90deg,#ffffff45,#ffffff45);background-repeat:no-repeat;animation:decision-progress 2s linear forwards}@keyframes decision-progress{from{background-size:0% 100%}to{background-size:100% 100%}}@keyframes pu-progress{to{width:100%}}.prior{background:var(--card);border-left:4px solid #d59a28;border-radius:10px;padding:12px;margin:12px 0;font-weight:650;line-height:1.45}.instruction{width:100%;min-height:84px;font:inherit;resize:vertical;border:1px solid #8885;border-radius:10px;padding:10px;background:var(--bg);color:var(--text);margin:8px 0}.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}.quick button{border:1px solid #8885;padding:8px;font-size:14px}.inline-label{display:block;font-size:14px;margin:8px 0}.slider{width:100%;accent-color:var(--accent)}.action-status{font-size:13px;color:var(--muted);margin:8px 0}
-.news-entry{display:block;width:100%;text-align:left;background:var(--card);border-radius:14px;padding:14px;margin:9px 0}.news-entry small{display:block;color:var(--muted);font-size:12px;margin:0 0 6px}.news-entry strong{display:block;line-height:1.35;font-size:16px}.news-entry .news-state{margin:8px 0 0;font-size:12px;color:var(--muted)}.news-entry:disabled{opacity:.7}.news-entry:disabled strong{opacity:1}</style></head><body><main>
+.news-entry{display:block;width:100%;text-align:left;background:var(--card);border-radius:14px;padding:14px;margin:9px 0}.news-entry small{display:block;color:var(--muted);font-size:12px;margin:0 0 6px}.news-entry strong{display:block;line-height:1.35;font-size:16px}.news-entry .news-state{margin:8px 0 0;font-size:12px;color:var(--muted)}.news-entry:disabled{opacity:.7}.news-entry:disabled strong{opacity:1}.top-filters{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding:2px}.top-filters button{font-size:12px;white-space:nowrap;min-height:34px;padding:7px 10px}.top-filters button.active{background:var(--accent);color:var(--accentText)}.top-row{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;background:var(--card);border-radius:13px;margin:6px 0;padding:12px}.top-rank{min-width:30px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}.top-info{flex:1;min-width:0}.top-info strong{display:block;font-size:15px;line-height:1.35;overflow-wrap:anywhere}.top-info small{display:block;font-size:12px;color:var(--muted);margin:4px 0 0;line-height:1.4}.top-info .top-summary{color:var(--text);opacity:.85;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.top-chevron{color:var(--muted);align-self:center}.control-item{border-top:1px solid #8884;padding:12px 0}.control-item:last-child{padding-bottom:0}.control-item p{font-size:14px}.control-item .grid{margin-top:8px}.control-item button,.control-sheet button{border:1px solid #8884;font-size:14px}.control-sheet .primary{border:0}</style></head><body><main>
 <header><div class="brand">TTActualidad</div><div><button id="back-list" class="close" hidden>‹ Noticias</button> <button id="close" class="close">Cerrar</button></div></header>
 <p id="status" role="status" class="notice">Conectando con Telegram…</p>
-<section id="news-list" hidden><h1>Noticias nuevas</h1><p id="news-count" class="secondary"></p><nav class="tabs" style="grid-template-columns:repeat(3,1fr)" aria-label="Tipo de noticia"><button data-filter="ALL" class="active">Todas</button><button data-filter="RADAR">RADAR</button><button data-filter="BOL">BOL</button></nav><div id="news-items"></div><button id="reload-news" class="full">Actualizar noticias</button></section><section id="content" hidden>
+<section id="top-list" hidden><h1>Top 30</h1><p id="top-count" class="secondary"></p><nav class="tabs" style="grid-template-columns:repeat(3,1fr)" aria-label="Consulta"><button data-top="all" class="active">Top 30</button><button data-top="review">Revisar</button><button data-top="control">Control</button></nav><div id="top-filter" class="top-filters"><button data-tf="all">Todas</button><button data-tf="pending">Sin explicar</button><button data-tf="explained">Explicadas</button><button data-tf="marked">R</button><button data-tf="published">PU</button></div><div id="top-items"></div><button id="reload-top" class="full">Actualizar</button></section><section id="news-list" hidden><h1>Noticias nuevas</h1><p id="news-count" class="secondary"></p><nav class="tabs" style="grid-template-columns:repeat(3,1fr)" aria-label="Tipo de noticia"><button data-filter="ALL" class="active">Todas</button><button data-filter="RADAR">RADAR</button><button data-filter="BOL">BOL</button></nav><div id="news-items"></div><button id="reload-news" class="full">Actualizar noticias</button></section><section id="content" hidden>
 <p id="label" class="eyebrow"></p><h1 id="title"></h1><div id="prior-pu" class="prior" hidden></div>
 <nav class="tabs" aria-label="Detalle de la ficha"><button data-tab="text" class="active" aria-pressed="true">Explicación</button><button data-tab="image" aria-pressed="false">Imagen</button></nav>
 <section id="tab-text">
@@ -25,8 +25,8 @@
 <script>
 (function(){
 "use strict";
-const tg=window.Telegram&&window.Telegram.WebApp,qs=new URLSearchParams(location.search),originKind=qs.get("kind"),originCard=qs.get("card"),originMid=qs.has("message")?Number(qs.get("message")):null,uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i,valid=["d","l"].includes(originKind)?!originCard&&originMid===null:["p","t","n"].includes(originKind)&&uuid.test(originCard||"")&&(originMid===null||Number.isSafeInteger(originMid)&&originMid>0);
-let kind=originKind,card=originCard,mid=originMid,photoEpoch=0,listFilter="ALL",listItems=[];
+const tg=window.Telegram&&window.Telegram.WebApp,qs=new URLSearchParams(location.search),originKind=qs.get("kind"),originCard=qs.get("card"),originMid=qs.has("message")?Number(qs.get("message")):null,uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i,valid=["d","l","q"].includes(originKind)?!originCard&&originMid===null:["p","t","n"].includes(originKind)&&uuid.test(originCard||"")&&(originMid===null||Number.isSafeInteger(originMid)&&originMid>0);
+let kind=originKind,card=originCard,mid=originMid,photoEpoch=0,listFilter="ALL",listItems=[],topKey=null,topData=null,topTab=qs.get("view")==="review"?"review":qs.get("view")==="control"?"control":"all",topFilter="all",topSession=qs.get("session"),controlLaunch="";
 const $=id=>document.getElementById(id),api="https://gafyvotjwnzwspacnfap.supabase.co/functions/v1/ttactualidad-v3-mini-card";
 let model=null,action="",busy=false,finished=false,photoBlob=null,photoUrl="",photoLoading=false,pngPromise=null,puTimer=null,armedButton=null,armedLabel="",launchUrl="";
 const captions={STALE:"La ficha ha cambiado o ya no está disponible. Abre una ficha vigente.",UNAUTHORIZED:"No se ha podido validar tu cuenta de Telegram. Abre el panel desde el botón del bot.",EXPIRED:"Sesión caducada. Cierra y vuelve a abrir la ficha.",BUSY:"Otra acción está en curso. Vuelve a abrir la ficha.",UNCONFIRMED:"Resultado no confirmado. Comprueba el chat antes de repetir la acción.",NOT_INVESTIGATED:"La noticia todavía no está explicada."};
@@ -34,7 +34,13 @@ function tell(text){$("status").textContent=text}
 function pulse(){try{tg.HapticFeedback.selectionChanged()}catch{}}
 function openLink(url){clearPu();try{if(tg&&typeof tg.openLink==="function")tg.openLink(url);else window.open(url,"_blank","noopener,noreferrer")}catch{tell("No se pudo abrir el enlace.")}}
 function original(){if(kind==="d"||kind==="p"){try{tg.close()}catch{}return}const link="https://t.me/TTendenciasES_bot?start=loc_"+(kind==="t"?"t":model.label==="RADAR"?"r":"b")+"_"+card;try{tg.openTelegramLink(link)}catch{tell("Vuelve al chat de Telegram para recuperar la ficha original.")}}
+async function topCall(op,key=null,act=null,instruction=""){
+ const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),23000);
+ try{const response=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,op:"top_"+op,kind:"q",card:key,message:null,...(["action","control"].includes(op)?{action:act,confirmed:true,instruction}:{})}),cache:"no-store",credentials:"omit",signal:ac.signal});const r=await response.json();return r&&typeof r.state==="string"?r:{state:"UNCONFIRMED"}}
+ catch{return {state:"UNCONFIRMED"}}finally{clearTimeout(timer)}
+}
 async function call(op,act,instruction="",refresh=false){
+ if(kind==="q"&&["read","action"].includes(op))return topCall(op,topKey,act,instruction);
  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),23000);
  try{const response=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,op,kind,card:kind==="d"?null:card,message:kind==="d"?null:mid,...(op==="action"?{action:act,confirmed:true,instruction,refresh}:{})}),cache:"no-store",credentials:"omit",signal:ac.signal});const r=await response.json();return r&&typeof r.state==="string"?r:{state:"UNCONFIRMED"}}
  catch{return {state:"UNCONFIRMED"}}finally{clearTimeout(timer)}
@@ -49,7 +55,7 @@ async function loadPhoto(){
   let b,match="unknown";
   if(model.demo){b=await makeDemoPhoto();match="demo"}else{
    const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),42000);
-   try{const r=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,op:"photo",kind,card,message:mid}),cache:"no-store",credentials:"omit",signal:ac.signal});if(!r.ok||!/^image\/(png|jpeg|webp)$/.test(r.headers.get("content-type")||"")){let st="PHOTO_UNAVAILABLE";try{st=(await r.json()).state||st}catch{}throw Error(st)}match=r.headers.get("X-TT-Original-Match")||"unknown";b=await r.blob()}finally{clearTimeout(timer)}
+   try{const r=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(kind==="q"?{initData:tg.initData,op:"top_photo",kind:"q",card:topKey,message:null}:{initData:tg.initData,op:"photo",kind,card,message:mid}),cache:"no-store",credentials:"omit",signal:ac.signal});if(!r.ok||!/^image\/(png|jpeg|webp)$/.test(r.headers.get("content-type")||"")){let st="PHOTO_UNAVAILABLE";try{st=(await r.json()).state||st}catch{}throw Error(st)}match=r.headers.get("X-TT-Original-Match")||"unknown";b=await r.blob()}finally{clearTimeout(timer)}
   }
   if(epoch!==photoEpoch)return;if(!b||!b.size)throw Error("PHOTO_UNAVAILABLE");
   photoBlob=b;photoUrl=URL.createObjectURL(b);$("photo-preview").src=photoUrl;$("full-preview").src=photoUrl;$("photo-preview").hidden=false;$("photo-tools").hidden=false;
@@ -71,8 +77,9 @@ async function saveImage(){
 }
 function tab(name){clearPu();for(const b of document.querySelectorAll("[data-tab]")){const yes=b.dataset.tab===name;b.classList.toggle("active",yes);b.setAttribute("aria-pressed",String(yes))}for(const t of ["text","image"])$("tab-"+t).hidden=t!==name;if(name==="image")loadPhoto();pulse()}
 function render(m){
- clearPu();$("news-list").hidden=true;$("back-list").hidden=m.kind!=="n";
+ clearPu();$("news-list").hidden=true;$("top-list").hidden=true;$("back-list").hidden=m.kind!=="n"&&originKind!=="q";$("back-list").textContent=originKind==="q"?"‹ Top 30":"‹ Noticias";
  model=m;
+ if(m.kind==="q"){kind="q";card=topKey;mid=null}
  if(m.kind!=="d"&&["p","t","n"].includes(m.kind)&&uuid.test(m.card_id||"")&&Number.isSafeInteger(m.message_id)&&m.message_id>0){kind=m.kind;card=m.card_id;mid=m.message_id}
  $("explain-action").hidden=!m.explain_url;$("image-action").hidden=!m.image_url;$("image-action").textContent=m.has_photo?"Generar nueva IA":"Crear IA";
 $("label").textContent=m.label+(m.demo?" · Sin cambios reales":"");$("title").textContent=m.title||"Ficha editorial";
@@ -80,7 +87,7 @@ $("label").textContent=m.label+(m.demo?" · Sin cambios reales":"");$("title").t
  $("image-status").textContent=m.has_photo?"La imagen se recupera aquí desde Telegram.":m.demo?"Abre la pestaña para cargar una imagen de prueba.":"No consta una imagen disponible en esta ficha.";
  $("image-open").hidden=true;$("publish").hidden=!m.can_publish;$("pu").hidden=!m.can_pu;$("dismiss").hidden=!m.can_dismiss;$("dismiss").textContent=kind==="n"?"Desestimar ficha":"Revisada · R";
  const prior=$("prior-pu");prior.hidden=!m.last_pu_at&&!m.same_pu_at;const stamp=m.same_pu_at||m.last_pu_at;if(stamp){const d=new Date(stamp);prior.textContent=(m.same_pu_at?"PU · Esta explicación ya fue publicada":"PU ANTERIOR · "+(kind==="n"?"Esta noticia":"Esta tendencia")+" ya se publicó")+" · "+(Number.isFinite(d.getTime())?new Intl.DateTimeFormat("es-ES",{timeZone:"Europe/Madrid",dateStyle:"short",timeStyle:"short"}).format(d):stamp)}
- const controls=Array.isArray(m.controls)?m.controls:[],labels={delay:"Delay",rei:kind==="n"?"REI":"REI-X",regen:"Regenerar IA",inv:"INV · Explicar",ia:"Crear IA",invx:"INV-X",delete:"Suprimir noticia"};
+ const controls=Array.isArray(m.controls)?m.controls:[],labels={explain:"Explicar",check:"Comprobar motivo",same:"Mismo motivo",delay:"Delay",rei:kind==="n"?"REI":"REI-X",regen:"Regenerar IA",inv:"INV · Explicar",ia:"Crear IA",invx:"INV-X",delete:"Suprimir noticia"};
  $("bus").hidden=m.demo;
  $("dismiss").hidden=!(m.can_dismiss||controls.includes("dismiss"));
  const resumes=$("resumes");resumes.replaceChildren();
@@ -107,13 +114,13 @@ function clearPu(cancelled=false){
  if(armedButton){armedButton.classList.remove("armed");buttonLabel(armedButton).textContent=armedLabel;armedButton=null;armedLabel=""}
  if(cancelled)tell("Acción cancelada. No se ha registrado.");
 }
-function armDecision(button,act,instruction="",refresh=false){
- if(!model||finished||busy||!button)return;
+function armDecision(button,act,instruction="",refresh=false,runner=null){
+ if((!model&&!runner)||finished||busy||!button)return;
  if(armedButton===button&&puTimer!==null){clearPu(true);pulse();return}
  clearPu();armedButton=button;armedLabel=buttonLabel(button).textContent;
  button.classList.add("armed");buttonLabel(button).textContent="Cancelar · 2 s";
  tell("Pulsa de nuevo el mismo botón para cancelar.");pulse();
- puTimer=setTimeout(()=>{clearPu();execute(act,instruction,refresh)},2000);
+ puTimer=setTimeout(()=>{clearPu();if(runner)runner();else execute(act,instruction,refresh)},2000);
 }
 function armPu(){if(model?.can_pu)armDecision($("pu"),"pu")}
 function confirm(act,button){
@@ -130,12 +137,16 @@ function confirm(act,button){
 async function execute(act,instruction,refresh){
  if(busy||finished)return;busy=true;for(const btn of $("actions").querySelectorAll("button"))btn.disabled=true;$("apply").disabled=true;$("cancel-confirm").disabled=true;tell(act==="pu"?"Registrando PU…":"Aplicando decisión…");
  const r=await call("action",act,instruction,refresh);
- const state=r.state,done=["TEST_OK","REGISTERED","DISMISSED","ALREADY_REGISTERED","DELETED","DELAYED","REEXPLAIN_QUEUED","ACTION_RECORDED","CONFIRMED","ALREADY_CONFIRMED","CANCELLED"].includes(state);
+ const state=r.state,done=["TEST_OK","REGISTERED","DISMISSED","ALREADY_REGISTERED","DELETED","DELAYED","REEXPLAIN_QUEUED","QUEUED","SAME","ACTION_RECORDED","CONFIRMED","ALREADY_CONFIRMED","CANCELLED"].includes(state);
  if(r.launch_url&&/^https:\/\/chatgpt\.com\/\?q=/.test(r.launch_url)){
   launchUrl=r.launch_url;$("confirm").hidden=true;$("actions").hidden=true;$("launch-panel").hidden=false;tell("Solicitud preparada. Abre ChatGPT para ejecutarla.");
  }else if(done){
   finished=true;$("confirm").hidden=true;$("actions").hidden=true;clearPu();tell(state==="TEST_OK"?"Prueba correcta. No se modificó ninguna ficha.":state==="DELAYED"?"Aplazada hasta "+(r.local_time||"la condición indicada"):act==="pu"?"PU registrada.":"Acción confirmada.");
   try{tg.HapticFeedback.notificationOccurred("success")}catch{}
+  if(originKind==="q"){
+   busy=false;for(const btn of $("actions").querySelectorAll("button"))btn.disabled=false;$("apply").disabled=false;$("cancel-confirm").disabled=false;
+   await showTop(act==="pu"?"PU registrada.":state==="QUEUED"?"Explicación solicitada.":"Acción confirmada.");return;
+  }
   if(kind==="n"&&["pu","dismiss","delete","delay"].includes(act)&&state!=="TEST_OK"){
    listItems=listItems.filter(x=>x.card_id!==card);
    busy=false;for(const btn of $("actions").querySelectorAll("button"))btn.disabled=false;$("apply").disabled=false;$("cancel-confirm").disabled=false;
@@ -211,8 +222,106 @@ async function openNews(item){
  }catch{resetNewsView();tell("No se pudo mostrar la ficha. Pulsa Actualizar noticias.")}
  finally{busy=false}
 }
-document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{listFilter=b.dataset.filter;drawNewsList()}));$("reload-news").addEventListener("click",()=>showNewsList());$("back-list").addEventListener("click",()=>showNewsList());
-async function refreshCard(){if(busy||finished)return;clearPu();busy=true;const r=await call("read");busy=false;if(r.state==="READY"){resetPhoto();render(r);$("launch-panel").hidden=true;$("actions").hidden=false;if(!$("tab-image").hidden)loadPhoto()}else tell(captions[r.state]||"Ficha no disponible: "+r.state)}
+
+function element(tag,txt,cls){const e=document.createElement(tag);if(txt!=null)e.textContent=String(txt);if(cls)e.className=cls;return e}
+function topButton(label,fn,cls=""){const b=element("button",label,cls);b.addEventListener("click",fn);return b}
+function resetTop(){
+ clearPu();resetPhoto();model=null;kind="q";card=null;mid=null;topKey=null;finished=false;action="";launchUrl="";
+ $("content").hidden=true;$("news-list").hidden=true;$("top-list").hidden=false;$("back-list").hidden=true;$("confirm").hidden=true;$("launch-panel").hidden=true;$("actions").hidden=false;
+}
+function drawTop(){
+ const el=$("top-items");el.replaceChildren();if(!topData)return;
+ for(const b of document.querySelectorAll("[data-top]"))b.classList.toggle("active",b.dataset.top===topTab);
+ for(const b of document.querySelectorAll("[data-tf]"))b.classList.toggle("active",b.dataset.tf===topFilter);
+ $("top-filter").hidden=topTab==="control";
+ const all=Array.isArray(topData.items)?topData.items:[],reviews=all.filter(x=>["check","changed"].includes(x.category)&&!x.marked&&!x.published);
+ $("top-count").textContent=all.length+" tendencias · "+reviews.length+" por revisar · "+all.filter(x=>x.explained).length+" explicadas";
+ if(topTab==="control"){drawControl(el);return}
+ let items=topTab==="review"?reviews:all;
+ if(topFilter==="pending")items=items.filter(x=>!x.explained);
+ if(topFilter==="explained")items=items.filter(x=>x.explained);
+ if(topFilter==="marked")items=items.filter(x=>x.marked);
+ if(topFilter==="published")items=items.filter(x=>x.published);
+ if(!items.length){el.append(element("p","No hay tendencias en esta sección.","sheet"));return}
+ for(const i of items){
+  if(!/^[a-f0-9]{32}$/.test(i.key||""))continue;
+  const row=topButton("",()=>openTop(i.key),"top-row"),info=element("div",null,"top-info");
+  info.append(element("strong",i.name),element("small",i.status));
+  if(i.summary)info.append(element("small",i.summary,"top-summary"));
+  row.append(element("span",String(i.rank).padStart(2,"0"),"top-rank"),info,element("span","›","top-chevron"));el.append(row);
+ }
+}
+async function showTop(notice=""){
+ if(busy)return;resetTop();busy=true;$("reload-top").disabled=true;tell("Actualizando Top 30…");
+ const r=await topCall("list");busy=false;$("reload-top").disabled=false;
+ if(r.state==="READY"){topData=r;drawTop();tell(notice||"Consulta privada · datos vigentes")}
+ else tell(captions[r.state]||"No se pudo actualizar: "+r.state);
+}
+async function openTop(key){
+ if(busy||!/^[a-f0-9]{32}$/.test(key))return;clearPu();resetPhoto();busy=true;kind="q";topKey=key;card=key;mid=null;finished=false;model=null;action="";tell("Abriendo ficha…");
+ const r=await topCall("read",key);busy=false;
+ if(r.state==="READY"){tab("text");$("confirm").hidden=true;$("actions").hidden=false;$("launch-panel").hidden=true;render(r)}
+ else {await showTop("La ficha ha cambiado. Selecciona la versión vigente.")}
+}
+async function controlRun(act,instr){
+ if(busy||!uuid.test(topSession||""))return;clearPu();busy=true;tell("Aplicando acción…");
+ const r=await topCall("control",topSession,act,instr);busy=false;
+ if(r.launch_url&&r.launch_url.startsWith("https://chatgpt.com/?q=")){controlLaunch=r.launch_url;drawTop();tell("Solicitud preparada. Pulsa Abrir en ChatGPT.");return}
+ await showTop(["QUEUED","DISMISSED_ALERT","APPLIED","ACK","REGISTERED","SAME","HELD","STOPPED","REQUESTED","READY","PENDING"].includes(r.state)?"Acción confirmada.":"Resultado: "+r.state);
+}
+function controlButton(label,act,instr,cls=""){
+ const b=topButton(label,()=>armDecision(b,act,instr,false,()=>controlRun(act,instr)),cls);return b;
+}
+function sheet(title){const x=element("div",null,"sheet control-sheet");x.append(element("h2",title));return x}
+function drawControl(el){
+ const bol=sheet("Boletín BOL");
+ if(controlLaunch){bol.append(topButton("Abrir en ChatGPT",()=>openLink(controlLaunch),"primary"))}
+ else bol.append(controlButton("Preparar BOL · Top 30","bol","","primary"));
+ el.append(bol);
+ const w=sheet("Avisos editoriales"),warnings=Array.isArray(topData.warnings)?topData.warnings:[];
+ if(!warnings.length)w.append(element("p","Sin avisos pendientes.","secondary"));
+ for(const i of warnings){
+  if(!uuid.test(i.editorial_job_id||"")||!/^[a-f0-9]{12}$/.test(i.issue_key||""))continue;
+  const box=element("div",null,"control-item"),g=element("div",null,"grid"),key=i.editorial_job_id+":"+i.issue_key;
+  box.append(element("strong","TT#"+i.rank+" · "+i.name),element("p",i.review_reason||i.reason_code||i.status||"Revisión pendiente"));
+  g.append(controlButton("Revisar","review",key),controlButton("Omitir aviso","omit",key));box.append(g);w.append(box);
+ }
+ el.append(w);
+ const sports=sheet("Deportes"),matches=Array.isArray(topData.sports)?topData.sports:[];
+ let n=0;
+ for(const m of matches){
+  const ts=Array.isArray(m.trends)?m.trends.filter(t=>t.top30===true):[];if(!ts.length)continue;n++;
+  const b=element("div",null,"control-item"),score=Array.isArray(m.score)&&m.score.length===2?m.score.join("–"):"vs.";
+  b.append(element("strong",m.home+" "+score+" "+m.away),element("p",({LIVE:"En juego",BREAK:"Descanso",FINAL:"Final",PREMATCH:"Previa",EXTRA_TIME:"Prórroga",UNKNOWN:"Sin confirmar"})[m.state]||m.state||"Sin confirmar"));
+  if(m.provider==="WEB"&&typeof m.fixture_id==="string"&&Date.parse(m.kickoff_at)<=Date.now()&&!["QUEUED","CHECKING"].includes(m.review_status)){
+   const check=topButton("Comprobar partido",async()=>{if(busy)return;const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(m.fixture_id)))).map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,24);armDecision(check,"sport_review",hash,false,()=>controlRun("sport_review",hash))},"full");b.append(check)
+  }
+  for(const t of ts){if(!uuid.test(t.link_id||"")||!Number.isInteger(t.revision))continue;
+   const box=element("div",null,"control-item"),g=element("div",null,"grid"),key=t.link_id+":"+t.revision;
+   box.append(element("p","TT#"+t.rank+" · "+(t.name||t.title||"Tendencia")));
+   for(const [prop,label,op] of [["explainable","Explicar","sport_explain"],["holdable","Esperar final","sport_hold"],["stoppable","Dejar seguimiento","sport_stop"]])if(t[prop]===true)g.append(controlButton(label,op,key));
+   box.append(g);b.append(box);
+  }
+  sports.append(b);
+ }
+ if(!n)sports.append(element("p","Sin partidos en seguimiento.","secondary"));el.append(sports);
+ const news=sheet("Noticias · R"),data=topData.news||{};
+ news.append(element("p","RADAR: "+(data.radar??"—")+" · BOL: "+(data.bol??"—")+" · Total: "+(data.count??"—")));
+ for(const scope of ["ALL","RADAR","BOL"]){
+  const b=topButton(scope==="ALL"?"R todas":"R "+scope,async()=>{
+   if(busy||!uuid.test(topSession||""))return;clearPu();busy=true;const r=await topCall("control",topSession,"news_preview",scope);busy=false;
+   if(r.state!=="READY"||!r.count||!r.fingerprint){tell(r.state==="READY"?"No hay noticias para marcar.":"No se pudo comprobar el recuento: "+r.state);return}
+   const previous=news.querySelector("[data-bulk-confirm]");if(previous)previous.remove();
+   const c=controlButton("R "+r.count+" noticias · confirmar","news_r",scope+":"+r.fingerprint,"full danger");c.dataset.bulkConfirm="1";news.append(c);tell("Se marcarán solo las "+r.count+" noticias comprobadas. No publica.")
+  },"full");news.append(b)
+ }
+ el.append(news);
+}
+document.querySelectorAll("[data-top]").forEach(b=>b.addEventListener("click",()=>{if(busy)return;clearPu();topTab=b.dataset.top;topFilter="all";drawTop()}));
+document.querySelectorAll("[data-tf]").forEach(b=>b.addEventListener("click",()=>{if(busy)return;clearPu();topFilter=b.dataset.tf;drawTop()}));
+$("reload-top").addEventListener("click",()=>showTop());
+document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{listFilter=b.dataset.filter;drawNewsList()}));$("reload-news").addEventListener("click",()=>showNewsList());$("back-list").addEventListener("click",()=>originKind==="q"?showTop():showNewsList());
+async function refreshCard(){if(busy||finished)return;if(originKind==="q"&&kind==="q"){await showTop();return}clearPu();busy=true;const r=await call("read");busy=false;if(r.state==="READY"){resetPhoto();render(r);$("launch-panel").hidden=true;$("actions").hidden=false;if(!$("tab-image").hidden)loadPhoto()}else tell(captions[r.state]||"Ficha no disponible: "+r.state)}
 function updateDelay(){clearPu();$("delay-value").textContent=$("delay-slider").value+" minutos"}
 $("instruction").addEventListener("input",()=>clearPu());$("delay-refresh").addEventListener("change",()=>clearPu());$("delay-slider").addEventListener("input",updateDelay);document.querySelectorAll("[data-minutes]").forEach(b=>b.addEventListener("click",()=>{$("delay-slider").value=b.dataset.minutes;updateDelay();pulse()}));$("bus").addEventListener("click",()=>{clearPu();if(model)openLink("https://x.com/search?q="+encodeURIComponent(model.title)+"&src=typed_query&f=live")});$("refresh-card").addEventListener("click",refreshCard);
 $("launch-action").addEventListener("click",()=>{if(launchUrl)openLink(launchUrl)});$("launch-close").addEventListener("click",()=>{if(!busy){$("launch-panel").hidden=true;$("actions").hidden=false;refreshCard()}});
@@ -220,6 +329,6 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden&&puTimer!==
 $("copy-image").addEventListener("click",copyImage);$("save-image").addEventListener("click",saveImage);$("retry-photo").addEventListener("click",loadPhoto);$("photo-preview").addEventListener("click",()=>{$("full-image").hidden=false});$("close-full").addEventListener("click",()=>{$("full-image").hidden=true});window.addEventListener("pagehide",()=>{if(photoUrl)URL.revokeObjectURL(photoUrl)});document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>tab(b.dataset.tab)));$("close").addEventListener("click",()=>{clearPu();if(!busy)try{tg.close()}catch{}});$("copy").addEventListener("click",copy);$("explain-action").addEventListener("click",()=>{if(model?.explain_url)openLink(model.explain_url)});$("image-action").addEventListener("click",()=>{if(model?.image_url)openLink(model.image_url)});$("publish").addEventListener("click",()=>{if(model&&model.can_publish)openLink("https://x.com/intent/post?text="+encodeURIComponent(model.x_text))});$("image-open").addEventListener("click",original);$("pu").addEventListener("click",armPu);$("dismiss").addEventListener("click",()=>confirm("dismiss",$("dismiss")));$("apply").addEventListener("click",apply);$( "cancel-confirm").addEventListener("click",()=>{if(!busy){clearPu();action="";$("confirm").hidden=true;$("actions").hidden=false}});
 try{tg.ready();tg.expand()}catch{}
 if(!valid||!tg||!tg.initData){tell("Abre esta ficha desde el botón Abrir ficha de Telegram.");return}
-if(originKind==="l")showNewsList();else call("read").then(r=>{if(r.state==="READY")render(r);else tell(captions[r.state]||"Ficha no disponible: "+r.state)});
+if(originKind==="q")showTop();else if(originKind==="l")showNewsList();else call("read").then(r=>{if(r.state==="READY")render(r);else tell(captions[r.state]||"Ficha no disponible: "+r.state)});
 })();
 </script></body></html>
