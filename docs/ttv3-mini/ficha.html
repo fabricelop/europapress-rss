@@ -18,7 +18,7 @@
 </section>
 
 <section id="tab-image" hidden class="sheet"><h2>Imagen original</h2><p id="image-status" class="photo"></p><img id="photo-preview" class="preview" alt="Imagen editorial" hidden><div id="photo-tools" class="photo-tools" hidden><button id="copy-image">Copiar imagen</button><button id="save-image">Guardar / compartir</button></div><button id="retry-photo" class="full" hidden>Volver a cargar imagen</button><button class="full" id="image-open">Ir a la ficha de Telegram</button></section>
-<div id="actions"><button id="explain-action" class="primary" hidden>Explicar</button><button id="image-action" class="primary" hidden>Crear IA</button><button id="publish" class="primary">Abrir publicación en X</button><div class="grid"><button id="pu" class="pu"><span>PU · Ya publicada</span></button><button id="bus">BUS · Buscar en X</button></div><div class="grid" id="extra-actions"></div><button id="dismiss" class="full danger">Revisada</button><button id="refresh-card" class="full">Actualizar ficha</button></div>
+<div id="actions"><div id="resumes"></div><div id="x-proposal" class="sheet" hidden></div><button id="explain-action" class="primary" hidden>Explicar</button><button id="image-action" class="primary" hidden>Crear IA</button><button id="publish" class="primary">Abrir publicación en X</button><div class="grid"><button id="pu" class="pu"><span>PU · Ya publicada</span></button><button id="bus">BUS · Buscar en X</button></div><div class="grid" id="extra-actions"></div><button id="dismiss" class="full danger">Revisada</button><button id="refresh-card" class="full">Actualizar ficha</button></div>
 <section id="confirm" class="confirm" hidden><h2 id="confirm-heading">Confirmar decisión</h2><p id="confirm-text"></p><div id="instruction-panel" hidden><div id="delay-inputs" hidden><p id="delay-value" class="action-status">30 minutos</p><input id="delay-slider" class="slider" type="range" min="5" max="180" step="5" value="30"><div class="quick"><button data-minutes="15">15 min</button><button data-minutes="30">30 min</button><button data-minutes="45">45 min</button><button data-minutes="60">1 h</button><button data-minutes="120">2 h</button><button data-minutes="180">3 h</button></div><label id="refresh-label" class="inline-label"><input id="delay-refresh" type="checkbox"> Con novedades al volver</label></div><textarea class="instruction" id="instruction" maxlength="1500" placeholder="Instrucciones opcionales"></textarea></div><button id="apply" class="primary">Confirmar</button><button id="cancel-confirm">Cancelar</button></section>
 <section id="launch-panel" class="confirm" hidden><h2>Solicitud preparada</h2><p>Abre ChatGPT para ejecutar esta solicitud exacta. No vuelvas a solicitarla.</p><button id="launch-action" class="primary">Abrir en ChatGPT</button><button id="launch-close">Volver a la ficha</button></section>
 </section><div id="full-image" class="full-image" hidden><img id="full-preview" alt="Imagen ampliada"><button id="close-full">Cerrar imagen</button></div></main>
@@ -82,6 +82,18 @@ $("label").textContent=m.label+(m.demo?" · Sin cambios reales":"");$("title").t
  const controls=Array.isArray(m.controls)?m.controls:[],labels={delay:"Delay",rei:kind==="n"?"REI":"REI-X",regen:"Regenerar IA",inv:"INV · Explicar",ia:"Crear IA",invx:"INV-X",delete:"Suprimir noticia"};
  $("bus").hidden=m.demo;
  $("dismiss").hidden=!(m.can_dismiss||controls.includes("dismiss"));
+ const resumes=$("resumes");resumes.replaceChildren();
+ for(const a of Array.isArray(m.resumes)?m.resumes:[]){if(typeof a.url!=="string"||!a.url.startsWith("https://chatgpt.com/?q="))continue;const b=document.createElement("button");b.className="primary";b.textContent=a.label;b.addEventListener("click",()=>{clearPu();openLink(a.url)});resumes.append(b)}
+ const proposal=$("x-proposal");proposal.replaceChildren();proposal.hidden=!m.x_proposal;
+ if(m.x_proposal&&uuid.test(m.x_proposal.request_id||"")){
+  const x=m.x_proposal,h=document.createElement("h2");h.textContent="INV-X · "+(x.state==="PREPARED"?"Investigación preparada":"Resultado de la investigación");proposal.append(h);
+  if(x.reason){const p=document.createElement("p");p.textContent=x.reason;proposal.append(p)}
+  const choice=(label,action,instruction,description)=>{if(description){const p=document.createElement("p");p.textContent=description;proposal.append(p)}const b=document.createElement("button");b.className="full";b.textContent=label;b.addEventListener("click",()=>{clearPu();execute(action,instruction,false)});proposal.append(b)};
+  const options=Array.isArray(x.candidates)?x.candidates:[];
+  if(["PROPOSED","INSUFFICIENT"].includes(x.state))for(const item of options)choice("Elegir · "+item.title,"xpick",x.request_id+":"+item.index,item.explanation);
+  if(x.state==="PROPOSED"&&!options.length)choice("Confirmar motivo","xconfirm",x.request_id);
+  choice("Conservar explicación anterior","xcancel",x.request_id);
+ }
  const grid=$("extra-actions");grid.replaceChildren();
  for(const a of controls){if(a==="dismiss"||!labels[a])continue;const b=document.createElement("button");b.textContent=labels[a];if(a==="delete")b.className="danger";b.addEventListener("click",()=>confirm(a));grid.append(b)}
  $("publish").textContent=kind==="n"?"Abrir X · TTiTTulares":"Abrir X · TTendencias";
@@ -109,7 +121,7 @@ function confirm(act){
 async function execute(act,instruction,refresh){
  if(busy||finished)return;busy=true;for(const btn of $("actions").querySelectorAll("button"))btn.disabled=true;$("apply").disabled=true;$("cancel-confirm").disabled=true;tell(act==="pu"?"Registrando PU…":"Aplicando decisión…");
  const r=await call("action",act,instruction,refresh);
- const state=r.state,done=["TEST_OK","REGISTERED","DISMISSED","ALREADY_REGISTERED","DELETED","DELAYED","REEXPLAIN_QUEUED","ACTION_RECORDED"].includes(state);
+ const state=r.state,done=["TEST_OK","REGISTERED","DISMISSED","ALREADY_REGISTERED","DELETED","DELAYED","REEXPLAIN_QUEUED","ACTION_RECORDED","CONFIRMED","ALREADY_CONFIRMED","CANCELLED"].includes(state);
  if(r.launch_url&&/^https:\/\/chatgpt\.com\/\?q=/.test(r.launch_url)){
   launchUrl=r.launch_url;$("confirm").hidden=true;$("actions").hidden=true;$("launch-panel").hidden=false;tell("Solicitud preparada. Abre ChatGPT para ejecutarla.");
  }else if(done){
