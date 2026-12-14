@@ -136,16 +136,27 @@ function confirm(act,button){
 }
 async function execute(act,instruction,refresh){
  if(busy||finished)return;busy=true;for(const btn of $("actions").querySelectorAll("button"))btn.disabled=true;$("apply").disabled=true;$("cancel-confirm").disabled=true;tell(act==="pu"?"Registrando PU…":"Aplicando decisión…");
- const r=await call("action",act,instruction,refresh);
+ let r=await call("action",act,instruction,refresh);
+ const queued=["QUEUED","REEXPLAIN_QUEUED"].includes(r.state)&&uuid.test(r.resume_job||"");
+ if(queued){
+  tell("Solicitud registrada. Preparando enlace a ChatGPT…");
+  for(let attempt=0;attempt<3;attempt++){
+   if(attempt)await new Promise(resolve=>setTimeout(resolve,900));
+   const next=await topCall("resume",r.resume_job);
+   if(next.state==="PREPARED"&&next.launch_url){r={...r,launch_url:next.launch_url};break}
+   if(next.state!=="QUEUED")break;
+  }
+ }
  const state=r.state,done=["TEST_OK","REGISTERED","DISMISSED","ALREADY_REGISTERED","DELETED","DELAYED","REEXPLAIN_QUEUED","QUEUED","SAME","ACTION_RECORDED","CONFIRMED","ALREADY_CONFIRMED","CANCELLED"].includes(state);
  if(r.launch_url&&/^https:\/\/chatgpt\.com\/\?q=/.test(r.launch_url)){
   launchUrl=r.launch_url;$("confirm").hidden=true;$("actions").hidden=true;$("launch-panel").hidden=false;tell("Solicitud preparada. Abre ChatGPT para ejecutarla.");
+  if(queued){openLink(launchUrl);tell("Solicitud preparada. Si ChatGPT no se abre, pulsa Abrir en ChatGPT.");}
  }else if(done){
   finished=true;$("confirm").hidden=true;$("actions").hidden=true;clearPu();tell(state==="TEST_OK"?"Prueba correcta. No se modificó ninguna ficha.":state==="DELAYED"?"Aplazada hasta "+(r.local_time||"la condición indicada"):act==="pu"?"PU registrada.":"Acción confirmada.");
   try{tg.HapticFeedback.notificationOccurred("success")}catch{}
   if(originKind==="q"){
    busy=false;for(const btn of $("actions").querySelectorAll("button"))btn.disabled=false;$("apply").disabled=false;$("cancel-confirm").disabled=false;
-   await showTop(act==="pu"?"PU registrada.":state==="QUEUED"?"Explicación solicitada.":"Acción confirmada.");return;
+   await showTop(act==="pu"?"PU registrada.":queued?"Explicación solicitada. Si aún no se ha abierto ChatGPT, vuelve a abrir la ficha para continuar.":"Acción confirmada.");return;
   }
   if(kind==="n"&&["pu","dismiss","delete","delay"].includes(act)&&state!=="TEST_OK"){
    listItems=listItems.filter(x=>x.card_id!==card);
