@@ -1,14 +1,25 @@
 {
-  "checked_at": "2026-12-14T10:54:27.104181+00:00",
+  "checked_at": "2026-12-14T11:04:04.533189+00:00",
   "before": [
-    "elaborando_bloqueado_1411"
+    "elaborando_bloqueado_1412"
   ],
   "repair_actions": [],
   "remaining": [
-    "elaborando_bloqueado_1411"
+    "elaborando_bloqueado_1412"
   ],
-  "healthy_source_count": 19,
-  "source_failures": [],
-  "events_bytes": 3737079,
+  "healthy_source_count": 17,
+  "source_failures": [
+    {
+      "source": "Europa Press",
+      "type": "general",
+      "error": "HTTP Error 429: Too Many Requests"
+    },
+    {
+      "source": "Servimedia",
+      "type": "general",
+      "error": "HTTP Error 429: Too Many Requests"
+    }
+  ],
+  "events_bytes": 3742393,
   "ok": false
 }
