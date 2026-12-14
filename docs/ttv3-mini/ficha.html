@@ -13,7 +13,7 @@
 <header><div class="brand">TTActualidad</div><div><button id="back-list" class="close" hidden>‹ Noticias</button> <button id="close" class="close">Cerrar</button></div></header>
 <p id="status" role="status" class="notice">Conectando con Telegram…</p>
 <section id="top-list" hidden><h1>Top 30</h1><p id="top-count" class="secondary"></p><nav class="tabs" style="grid-template-columns:repeat(3,1fr)" aria-label="Consulta"><button data-top="all" class="active">Top 30</button><button data-top="review">Revisar</button><button data-top="control">Control</button></nav><div id="top-filter" class="top-filters"><button data-tf="all">Todas</button><button data-tf="pending">Sin explicar</button><button data-tf="explained">Explicadas</button><button data-tf="marked">R</button><button data-tf="published">PU</button></div><div id="top-items"></div><button id="reload-top" class="full">Actualizar</button></section><section id="news-list" hidden><h1>Noticias nuevas</h1><p id="news-count" class="secondary"></p><nav class="tabs" style="grid-template-columns:repeat(3,1fr)" aria-label="Tipo de noticia"><button data-filter="ALL" class="active">Todas</button><button data-filter="RADAR">RADAR</button><button data-filter="BOL">BOL</button></nav><div id="news-items"></div><button id="reload-news" class="full">Actualizar noticias</button></section><section id="content" hidden>
-<p id="label" class="eyebrow"></p><h1 id="title"></h1><div id="editorial-status" class="editorial-state-row"></div><div id="investigation-warning" class="investigation-warning" role="status" hidden></div><div id="prior-pu" class="prior" hidden></div><div id="editorial-history" class="editorial-history" aria-label="Historial editorial" hidden></div><button id="news-explain-action" class="primary" hidden>Explicar noticia en ChatGPT</button><div id="news-primary" class="news-primary" hidden><button id="news-create-image" class="primary">Crear imagen IA</button><button id="news-dismiss" class="news-r">Desestimar · R</button></div>
+<p id="label" class="eyebrow"></p><h1 id="title"></h1><div id="editorial-status" class="editorial-state-row"></div><div id="investigation-warning" class="investigation-warning" role="status" hidden></div><div id="trend-warning" class="sheet" role="status" hidden></div><div id="prior-pu" class="prior" hidden></div><div id="editorial-history" class="editorial-history" aria-label="Historial editorial" hidden></div><button id="news-explain-action" class="primary" hidden>Explicar noticia en ChatGPT</button><div id="news-primary" class="news-primary" hidden><button id="news-create-image" class="primary">Crear imagen IA</button><button id="news-dismiss" class="news-r">Desestimar · R</button></div>
 <nav class="tabs" aria-label="Detalle de la ficha"><button data-tab="text" class="active" aria-pressed="true">Explicación</button><button data-tab="image" aria-pressed="false">Imagen</button></nav>
 <section id="tab-text">
 <div id="x-box" class="sheet"><h2>Texto para X</h2><p id="xtext"></p><button id="copy" class="copy">Copiar texto</button></div>
@@ -123,6 +123,7 @@ function setNewsPrimary(m){
 }
 function render(m){
  const invWarning=$("investigation-warning");invWarning.textContent=m.kind==="n"&&m.investigation_warning?m.investigation_warning+"\nPuedes volver a intentar la explicación.":"";invWarning.hidden=!invWarning.textContent;
+ const trendWarning=$("trend-warning");trendWarning.replaceChildren();trendWarning.hidden=true;
  clearPu();clearReixCaptures();$("news-list").hidden=true;$("top-list").hidden=true;$("back-list").hidden=m.kind!=="n"&&originKind!=="q";$("back-list").textContent=originKind==="q"?"‹ Top 30":"‹ Noticias";
  model=m;
  if(m.kind==="q"){kind="q";card=topKey;mid=null}
@@ -139,6 +140,12 @@ $("label").textContent=m.label+(m.demo?" · Sin cambios reales":"");$("title").t
  $("dismiss").hidden=m.kind==="n"||!(m.can_dismiss||controls.includes("dismiss"));
  const resumes=$("resumes");resumes.replaceChildren();
  for(const a of Array.isArray(m.resumes)?m.resumes:[]){if(typeof a.url!=="string"||!a.url.startsWith("https://chatgpt.com/?q=")||(m.kind==="n"&&a.label==="Abrir IA preparada"))continue;const b=document.createElement("button");b.className="primary";b.textContent=a.label;b.addEventListener("click",()=>{clearPu();openLink(a.url)});resumes.append(b)}
+ if(m.kind==="t"){
+  const addNotice=(heading,body)=>{const h=document.createElement("h2"),p=document.createElement("p");h.textContent=heading;p.textContent=body;trendWarning.append(h,p);trendWarning.hidden=false};
+  if(m.live_refresh_wait){addNotice("Actualización en curso","Se conserva la explicación anterior hasta recibir la nueva. Las decisiones editoriales están temporalmente desactivadas.")}
+  else if(m.motive_warning){addNotice("Posible cambio de motivo",m.motive_warning);if(m.can_dismiss&&controls.includes("rei")){const update=document.createElement("button");update.className="primary full";update.textContent="Actualizar explicación";update.addEventListener("click",()=>confirm("rei",update));trendWarning.append(update)}const ignore=document.createElement("button");ignore.className="full";ignore.textContent="Ignorar aviso";ignore.addEventListener("click",()=>armDecision(ignore,"motive_ignore"));trendWarning.append(ignore)}
+  if(m.image_uncertain){addNotice("Entrega de IA no confirmada","Conserva el chat original donde se generó la imagen y comprueba si llegó a Telegram. No generes otra hasta confirmar la entrega.")}
+ }
  const proposal=$("x-proposal");proposal.replaceChildren();proposal.hidden=!m.x_proposal;
  if(m.x_proposal&&uuid.test(m.x_proposal.request_id||"")){
   const x=m.x_proposal,h=document.createElement("h2");h.textContent="INV-X · "+(x.state==="PREPARED"?"Investigación preparada":"Resultado de la investigación");proposal.append(h);
@@ -301,7 +308,9 @@ async function execute(act,instruction,refresh){
    if(next.state!=="QUEUED")break;
   }
  }
- const state=r.state,done=["TEST_OK","REGISTERED","DISMISSED","ALREADY_REGISTERED","DELETED","DELAYED","REEXPLAIN_QUEUED","QUEUED","SAME","ACTION_RECORDED","CONFIRMED","ALREADY_CONFIRMED","CANCELLED"].includes(state);
+ const state=r.state;
+ if(act==="motive_ignore"&&state==="IGNORED"){busy=false;$("confirm").hidden=true;$("actions").hidden=false;for(const btn of $("actions").querySelectorAll("button"))btn.disabled=false;$("apply").disabled=false;$("cancel-confirm").disabled=false;await refreshCard();return}
+ const done=["TEST_OK","REGISTERED","DISMISSED","ALREADY_REGISTERED","DELETED","DELAYED","REEXPLAIN_QUEUED","QUEUED","SAME","ACTION_RECORDED","CONFIRMED","ALREADY_CONFIRMED","CANCELLED"].includes(state);
  if(r.launch_url&&/^https:\/\/chatgpt\.com\/\?q=/.test(r.launch_url)){
   launchUrl=r.launch_url;$("news-primary").hidden=true;$("confirm").hidden=true;$("actions").hidden=true;$("launch-panel").hidden=false;tell("Solicitud preparada. Abre ChatGPT para ejecutarla.");
   if(queued||["inv","ia","regen"].includes(act)){ $("news-explain-action").hidden=true;openLink(launchUrl);tell("Solicitud preparada. Si ChatGPT no se abre, pulsa Abrir en ChatGPT.");}
