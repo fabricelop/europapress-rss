@@ -10,7 +10,7 @@
 <header><div class="brand">TTActualidad</div><div><button id="back-list" class="close" hidden>‹ Noticias</button> <button id="close" class="close">Cerrar</button></div></header>
 <p id="status" role="status" class="notice">Conectando con Telegram…</p>
 <section id="top-list" hidden><h1>Top 30</h1><p id="top-count" class="secondary"></p><nav class="tabs" style="grid-template-columns:repeat(3,1fr)" aria-label="Consulta"><button data-top="all" class="active">Top 30</button><button data-top="review">Revisar</button><button data-top="control">Control</button></nav><div id="top-filter" class="top-filters"><button data-tf="all">Todas</button><button data-tf="pending">Sin explicar</button><button data-tf="explained">Explicadas</button><button data-tf="marked">R</button><button data-tf="published">PU</button></div><div id="top-items"></div><button id="reload-top" class="full">Actualizar</button></section><section id="news-list" hidden><h1>Noticias nuevas</h1><p id="news-count" class="secondary"></p><nav class="tabs" style="grid-template-columns:repeat(3,1fr)" aria-label="Tipo de noticia"><button data-filter="ALL" class="active">Todas</button><button data-filter="RADAR">RADAR</button><button data-filter="BOL">BOL</button></nav><div id="news-items"></div><button id="reload-news" class="full">Actualizar noticias</button></section><section id="content" hidden>
-<p id="label" class="eyebrow"></p><h1 id="title"></h1><div id="prior-pu" class="prior" hidden></div><div id="editorial-history" class="editorial-history" aria-label="Historial editorial" hidden></div>
+<p id="label" class="eyebrow"></p><h1 id="title"></h1><div id="prior-pu" class="prior" hidden></div><div id="editorial-history" class="editorial-history" aria-label="Historial editorial" hidden></div><button id="news-explain-action" class="primary" hidden>Explicar noticia en ChatGPT</button>
 <nav class="tabs" aria-label="Detalle de la ficha"><button data-tab="text" class="active" aria-pressed="true">Explicación</button><button data-tab="image" aria-pressed="false">Imagen</button></nav>
 <section id="tab-text">
 <div id="x-box" class="sheet"><h2>Texto para X</h2><p id="xtext"></p><button id="copy" class="copy">Copiar texto</button></div>
@@ -113,7 +113,8 @@ $("label").textContent=m.label+(m.demo?" · Sin cambios reales":"");$("title").t
  $("image-status").textContent=m.has_photo?"La imagen se recupera aquí desde Telegram.":m.demo?"Abre la pestaña para cargar una imagen de prueba.":"No consta una imagen disponible en esta ficha.";
  $("image-open").hidden=true;$("publish").hidden=!m.can_publish;$("pu").hidden=!m.can_pu;$("dismiss").hidden=!m.can_dismiss;$("dismiss").textContent=kind==="n"?"Desestimar ficha":"Revisada · R";
  renderHistory(m);
- const controls=Array.isArray(m.controls)?m.controls:[],labels={explain:"Explicar",check:"Comprobar motivo",same:"Mismo motivo",delay:"Delay",rei:kind==="n"?"REI":"REI-X",regen:"Regenerar IA",inv:"INV · Explicar",ia:"Crear IA",invx:"INV-X",delete:"Suprimir noticia"};
+ const controls=Array.isArray(m.controls)?m.controls:[];const newsExplain=$("news-explain-action");newsExplain.hidden=!(m.kind==="n"&&controls.includes("inv"));newsExplain.disabled=false;
+ const labels={explain:"Explicar",check:"Comprobar motivo",same:"Mismo motivo",delay:"Delay",rei:kind==="n"?"REI":"REI-X",regen:"Regenerar IA",inv:"INV · Explicar",ia:"Crear IA",invx:"INV-X",delete:"Suprimir noticia"};
  $("bus").hidden=m.demo;
  $("dismiss").hidden=!(m.can_dismiss||controls.includes("dismiss"));
  const resumes=$("resumes");resumes.replaceChildren();
@@ -129,7 +130,7 @@ $("label").textContent=m.label+(m.demo?" · Sin cambios reales":"");$("title").t
   choice("Conservar explicación anterior","xcancel",x.request_id);
  }
  const grid=$("extra-actions");grid.replaceChildren();
- for(const a of controls){if(a==="dismiss"||!labels[a])continue;const b=document.createElement("button");b.textContent=labels[a];if(a==="delete")b.className="danger";b.addEventListener("click",()=>confirm(a,b));grid.append(b)}
+ for(const a of controls){if(a==="dismiss"||(m.kind==="n"&&a==="inv")||!labels[a])continue;const b=document.createElement("button");b.textContent=labels[a];if(a==="delete")b.className="danger";b.addEventListener("click",()=>confirm(a,b));grid.append(b)}
  $("publish").textContent=kind==="n"?"Abrir X · TTiTTulares":"Abrir X · TTendencias";
  $("content").hidden=false;tell(m.demo?"Demostración: ninguna decisión modifica datos reales.":(m.status||"Ficha vigente")+" · conexión privada");
 }
@@ -150,7 +151,7 @@ function armDecision(button,act,instruction="",refresh=false,runner=null){
 }
 function armPu(){if(model?.can_pu)armDecision($("pu"),"pu")}
 function confirm(act,button){
- if(!model||finished||busy)return;if(!["delay","rei","regen"].includes(act)){armDecision(button,act);return}clearPu();action=act;$("confirm").hidden=false;$("actions").hidden=true;
+ if(!model||finished||busy)return;if(!["delay","rei","regen"].includes(act)){armDecision(button,act);return}clearPu();action=act;$("confirm").hidden=false;$("actions").hidden=true;$("news-explain-action").hidden=true;
  const hasInput=["delay","rei","regen"].includes(act),delay=act==="delay";
  $("instruction-panel").hidden=!hasInput;$("delay-inputs").hidden=!delay;$("refresh-label").hidden=kind!=="t";
  $("instruction").value="";$("instruction").placeholder=delay?"O escribe una hora o condición (opcional)":act==="rei"?"Qué debe cambiar en la explicación (opcional)":"Indicaciones para la nueva imagen (opcional)";
@@ -161,7 +162,7 @@ function confirm(act,button){
  pulse()
 }
 async function execute(act,instruction,refresh){
- if(busy||finished)return;busy=true;for(const btn of $("actions").querySelectorAll("button"))btn.disabled=true;$("apply").disabled=true;$("cancel-confirm").disabled=true;tell(act==="pu"?"Registrando PU…":"Aplicando decisión…");
+ if(busy||finished)return;busy=true;$("news-explain-action").disabled=true;for(const btn of $("actions").querySelectorAll("button"))btn.disabled=true;$("apply").disabled=true;$("cancel-confirm").disabled=true;tell(act==="pu"?"Registrando PU…":"Aplicando decisión…");
  let r=await call("action",act,instruction,refresh);
  const queued=["QUEUED","REEXPLAIN_QUEUED"].includes(r.state)&&uuid.test(r.resume_job||"");
  if(queued){
@@ -176,9 +177,9 @@ async function execute(act,instruction,refresh){
  const state=r.state,done=["TEST_OK","REGISTERED","DISMISSED","ALREADY_REGISTERED","DELETED","DELAYED","REEXPLAIN_QUEUED","QUEUED","SAME","ACTION_RECORDED","CONFIRMED","ALREADY_CONFIRMED","CANCELLED"].includes(state);
  if(r.launch_url&&/^https:\/\/chatgpt\.com\/\?q=/.test(r.launch_url)){
   launchUrl=r.launch_url;$("confirm").hidden=true;$("actions").hidden=true;$("launch-panel").hidden=false;tell("Solicitud preparada. Abre ChatGPT para ejecutarla.");
-  if(queued){openLink(launchUrl);tell("Solicitud preparada. Si ChatGPT no se abre, pulsa Abrir en ChatGPT.");}
+  if(queued||act==="inv"){ $("news-explain-action").hidden=true;openLink(launchUrl);tell("Solicitud preparada. Si ChatGPT no se abre, pulsa Abrir en ChatGPT.");}
  }else if(done){
-  finished=true;$("confirm").hidden=true;$("actions").hidden=true;clearPu();tell(state==="TEST_OK"?"Prueba correcta. No se modificó ninguna ficha.":state==="DELAYED"?"Aplazada hasta "+(r.local_time||"la condición indicada"):act==="pu"?"PU registrada.":"Acción confirmada.");
+  $("news-explain-action").hidden=true;finished=true;$("confirm").hidden=true;$("actions").hidden=true;clearPu();tell(state==="TEST_OK"?"Prueba correcta. No se modificó ninguna ficha.":state==="DELAYED"?"Aplazada hasta "+(r.local_time||"la condición indicada"):act==="pu"?"PU registrada.":"Acción confirmada.");
   try{tg.HapticFeedback.notificationOccurred("success")}catch{}
   if(originKind==="q"){
    busy=false;for(const btn of $("actions").querySelectorAll("button"))btn.disabled=false;$("apply").disabled=false;$("cancel-confirm").disabled=false;
@@ -193,9 +194,9 @@ async function execute(act,instruction,refresh){
   try{tg.close()}catch{}
  }else{
   clearPu();tell(captions[state]||"Acción no aplicada: "+state);$("confirm").hidden=true;
-  if(["UNCONFIRMED","STALE","EXPIRED"].includes(state)){finished=true;$("actions").hidden=true}else $("actions").hidden=false
+  if(["UNCONFIRMED","STALE","EXPIRED"].includes(state)){finished=true;$("actions").hidden=true;$("news-explain-action").hidden=true}else {$("actions").hidden=false;$("news-explain-action").hidden=!(model?.kind==="n"&&model.controls?.includes("inv"))}
  }
- busy=false;for(const btn of $("actions").querySelectorAll("button"))btn.disabled=false;$("apply").disabled=false;$("cancel-confirm").disabled=false;
+ busy=false;$("news-explain-action").disabled=finished;for(const btn of $("actions").querySelectorAll("button"))btn.disabled=false;$("apply").disabled=false;$("cancel-confirm").disabled=false;
 }
 function apply(){if(!action||busy||finished)return;const input=$("instruction").value.trim(),instruction=action==="delay"?(input||"en "+$("delay-slider").value+" minutos"):input;armDecision($("apply"),action,instruction,action==="delay"&&$("delay-refresh").checked)}
 function resetPhoto(){
@@ -393,7 +394,7 @@ $("instruction").addEventListener("input",()=>clearPu());$("delay-refresh").addE
 $("launch-action").addEventListener("click",()=>{if(launchUrl)openLink(launchUrl)});$("launch-close").addEventListener("click",()=>{if(!busy){$("launch-panel").hidden=true;$("actions").hidden=false;refreshCard()}});
 document.addEventListener("visibilitychange",()=>{if(document.hidden){if(puTimer!==null)clearPu(true);stopTopAuto()}else scheduleTopAuto()});window.addEventListener("pagehide",()=>{topPageActive=false;stopTopAuto();clearPu()});window.addEventListener("pageshow",()=>{topPageActive=true;scheduleTopAuto()});
 if(originKind==="q"&&typeof tg?.onEvent==="function"){try{tg.onEvent("deactivated",()=>{topPageActive=false;stopTopAuto()});tg.onEvent("activated",()=>{topPageActive=true;scheduleTopAuto()})}catch{}}
-$("copy-image").addEventListener("click",copyImage);$("save-image").addEventListener("click",saveImage);$("retry-photo").addEventListener("click",loadPhoto);$("photo-preview").addEventListener("click",()=>{$("full-image").hidden=false});$("close-full").addEventListener("click",()=>{$("full-image").hidden=true});window.addEventListener("pagehide",()=>{if(photoUrl)URL.revokeObjectURL(photoUrl)});document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>tab(b.dataset.tab)));$("close").addEventListener("click",()=>{clearPu();if(!busy){topPageActive=false;stopTopAuto();try{tg.close()}catch{topPageActive=true;scheduleTopAuto()}}});$("copy").addEventListener("click",copy);$("explain-action").addEventListener("click",()=>{if(model?.explain_url)openLink(model.explain_url)});$("image-action").addEventListener("click",()=>{if(model?.image_url)openLink(model.image_url)});$("publish").addEventListener("click",()=>{if(model&&model.can_publish)openLink("https://x.com/intent/post?text="+encodeURIComponent(model.x_text))});$("image-open").addEventListener("click",original);$("pu").addEventListener("click",armPu);$("dismiss").addEventListener("click",()=>confirm("dismiss",$("dismiss")));$("apply").addEventListener("click",apply);$( "cancel-confirm").addEventListener("click",()=>{if(!busy){clearPu();action="";$("confirm").hidden=true;$("actions").hidden=false}});
+$("copy-image").addEventListener("click",copyImage);$("save-image").addEventListener("click",saveImage);$("retry-photo").addEventListener("click",loadPhoto);$("photo-preview").addEventListener("click",()=>{$("full-image").hidden=false});$("close-full").addEventListener("click",()=>{$("full-image").hidden=true});window.addEventListener("pagehide",()=>{if(photoUrl)URL.revokeObjectURL(photoUrl)});document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>tab(b.dataset.tab)));$("close").addEventListener("click",()=>{clearPu();if(!busy){topPageActive=false;stopTopAuto();try{tg.close()}catch{topPageActive=true;scheduleTopAuto()}}});$("copy").addEventListener("click",copy);$("news-explain-action").addEventListener("click",()=>{if(model?.kind==="n"&&Array.isArray(model.controls)&&model.controls.includes("inv")&&!busy&&!finished&&$("launch-panel").hidden)armDecision($("news-explain-action"),"inv")});$("explain-action").addEventListener("click",()=>{if(model?.explain_url)openLink(model.explain_url)});$("image-action").addEventListener("click",()=>{if(model?.image_url)openLink(model.image_url)});$("publish").addEventListener("click",()=>{if(model&&model.can_publish)openLink("https://x.com/intent/post?text="+encodeURIComponent(model.x_text))});$("image-open").addEventListener("click",original);$("pu").addEventListener("click",armPu);$("dismiss").addEventListener("click",()=>confirm("dismiss",$("dismiss")));$("apply").addEventListener("click",apply);$( "cancel-confirm").addEventListener("click",()=>{if(!busy){clearPu();action="";$("confirm").hidden=true;$("actions").hidden=false;$("news-explain-action").hidden=!(model?.kind==="n"&&model.controls?.includes("inv"))}});
 try{tg.ready();tg.expand()}catch{}
 if(!valid||!tg||!tg.initData){tell("Abre esta ficha desde el botón Abrir ficha de Telegram.");return}
 if(originKind==="q")showTop();else if(originKind==="l")showNewsList();else call("read").then(r=>{if(r.state==="READY")render(r);else tell(captions[r.state]||"Ficha no disponible: "+r.state)});
