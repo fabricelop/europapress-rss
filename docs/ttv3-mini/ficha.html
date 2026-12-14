@@ -136,8 +136,7 @@ $("label").textContent=m.label+(m.demo?" · Sin cambios reales":"");$("title").t
  const controls=Array.isArray(m.controls)?m.controls:[];const newsExplain=$("news-explain-action");newsExplain.hidden=!(m.kind==="n"&&controls.includes("inv"));newsExplain.disabled=false;
  const labels={explain:"Explicar",check:"Comprobar motivo",same:"Mismo motivo",delay:"Delay",rei:kind==="n"?"REI":"REI-X",regen:"Regenerar IA",inv:"INV · Explicar",ia:"Crear IA",invx:"INV-X",delete:"Suprimir noticia"};
  $("bus").hidden=m.demo;
- $("dismiss").hidden=!(m.can_dismiss||controls.includes("dismiss"));
- $("dismiss").classList.toggle("news-dismiss-visible",m.kind==="n");
+ $("dismiss").hidden=m.kind==="n"||!(m.can_dismiss||controls.includes("dismiss"));
  const resumes=$("resumes");resumes.replaceChildren();
  for(const a of Array.isArray(m.resumes)?m.resumes:[]){if(typeof a.url!=="string"||!a.url.startsWith("https://chatgpt.com/?q=")||(m.kind==="n"&&a.label==="Abrir IA preparada"))continue;const b=document.createElement("button");b.className="primary";b.textContent=a.label;b.addEventListener("click",()=>{clearPu();openLink(a.url)});resumes.append(b)}
  const proposal=$("x-proposal");proposal.replaceChildren();proposal.hidden=!m.x_proposal;
