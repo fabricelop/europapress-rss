@@ -71,7 +71,7 @@ async function saveImage(){
 }
 function tab(name){clearPu();for(const b of document.querySelectorAll("[data-tab]")){const yes=b.dataset.tab===name;b.classList.toggle("active",yes);b.setAttribute("aria-pressed",String(yes))}for(const t of ["text","image"])$("tab-"+t).hidden=t!==name;if(name==="image")loadPhoto();pulse()}
 function render(m){
- clearPu();$("news-list").hidden=true;$("back-list").hidden=originKind!=="l";
+ clearPu();$("news-list").hidden=true;$("back-list").hidden=m.kind!=="n";
  model=m;
  if(m.kind!=="d"&&["p","t","n"].includes(m.kind)&&uuid.test(m.card_id||"")&&Number.isSafeInteger(m.message_id)&&m.message_id>0){kind=m.kind;card=m.card_id;mid=m.message_id}
  $("explain-action").hidden=!m.explain_url;$("image-action").hidden=!m.image_url;$("image-action").textContent=m.has_photo?"Generar nueva IA":"Crear IA";
@@ -135,7 +135,14 @@ async function execute(act,instruction,refresh){
   launchUrl=r.launch_url;$("confirm").hidden=true;$("actions").hidden=true;$("launch-panel").hidden=false;tell("Solicitud preparada. Abre ChatGPT para ejecutarla.");
  }else if(done){
   finished=true;$("confirm").hidden=true;$("actions").hidden=true;clearPu();tell(state==="TEST_OK"?"Prueba correcta. No se modificó ninguna ficha.":state==="DELAYED"?"Aplazada hasta "+(r.local_time||"la condición indicada"):act==="pu"?"PU registrada.":"Acción confirmada.");
-  try{tg.HapticFeedback.notificationOccurred("success");tg.close()}catch{}
+  try{tg.HapticFeedback.notificationOccurred("success")}catch{}
+  if(kind==="n"&&["pu","dismiss","delete","delay"].includes(act)&&state!=="TEST_OK"){
+   listItems=listItems.filter(x=>x.card_id!==card);
+   busy=false;for(const btn of $("actions").querySelectorAll("button"))btn.disabled=false;$("apply").disabled=false;$("cancel-confirm").disabled=false;
+   await showNewsList(true,state==="DELAYED"?"Noticia aplazada.":act==="pu"?"PU registrada.":act==="delete"?"Noticia suprimida.":"Noticia desestimada.");
+   return;
+  }
+  try{tg.close()}catch{}
  }else{
   clearPu();tell(captions[state]||"Acción no aplicada: "+state);$("confirm").hidden=true;
   if(["UNCONFIRMED","STALE","EXPIRED"].includes(state)){finished=true;$("actions").hidden=true}else $("actions").hidden=false
@@ -154,20 +161,57 @@ function drawNewsList(){
   if(!uuid.test(item.card_id||"")||!["RADAR","BOL"].includes(item.kind))continue;
   const b=document.createElement("button"),label=document.createElement("small"),title=document.createElement("strong"),status=document.createElement("small");
   b.className="news-entry";label.textContent=item.kind;title.textContent=item.title;status.className="news-state";status.textContent=item.status+(item.openable?"  ·  Abrir ›":"");b.append(label,title,status);
-  b.disabled=!item.openable;b.addEventListener("click",()=>openNews(item.card_id));el.append(b);
+  b.disabled=!item.openable;b.addEventListener("click",()=>openNews(item));el.append(b);
  }
 }
-async function showNewsList(){
- if(busy)return;clearPu();resetPhoto();model=null;kind="l";card=null;mid=null;finished=false;action="";launchUrl="";$("content").hidden=true;$("back-list").hidden=true;$("news-list").hidden=false;$("confirm").hidden=true;$("launch-panel").hidden=true;$("actions").hidden=false;busy=true;$("reload-news").disabled=true;tell("Cargando noticias…");
+function acceptNewsList(r){
+ listItems=Array.isArray(r.items)?r.items:[];
+ $("news-count").textContent=listItems.length+" pendientes · RADAR "+r.radar+" · BOL "+r.bol;
+ if(listFilter!=="ALL"&&listItems.length&&!listItems.some(x=>x.kind===listFilter))listFilter="ALL";
+ drawNewsList();
+}
+function resetNewsView(){
+ clearPu();resetPhoto();model=null;kind="l";card=null;mid=null;finished=false;action="";launchUrl="";
+ $("content").hidden=true;$("back-list").hidden=true;$("news-list").hidden=false;$("confirm").hidden=true;$("launch-panel").hidden=true;$("actions").hidden=false;
+}
+async function showNewsList(closeIfEmpty=false,notice=""){
+ if(busy)return;resetNewsView();busy=true;$("reload-news").disabled=true;
+ tell(notice?notice+" Actualizando noticias…":"Cargando noticias…");
  const r=await call("list");busy=false;$("reload-news").disabled=false;
- if(r.state==="READY"){listItems=Array.isArray(r.items)?r.items:[];$("news-count").textContent=listItems.length+" pendientes · RADAR "+r.radar+" · BOL "+r.bol;drawNewsList();tell("Bandeja privada · datos vigentes")}else{listItems=[];drawNewsList();tell(captions[r.state]||"No se pudo cargar la lista: "+r.state)}
+ if(r.state==="READY"){
+  acceptNewsList(r);
+  if(closeIfEmpty===true&&listItems.length===0){tell(notice||"No quedan noticias pendientes.");try{tg.close()}catch{}return}
+  tell(notice||"Bandeja privada · datos vigentes");
+ }else{
+  drawNewsList();tell((notice?notice+" ":"")+(captions[r.state]||"No se pudo actualizar la lista. Pulsa Actualizar noticias."));
+ }
 }
-async function openNews(id){
- if(busy||!uuid.test(id))return;clearPu();resetPhoto();busy=true;kind="n";card=id;mid=null;model=null;finished=false;action="";launchUrl="";tell("Abriendo noticia…");
- const r=await call("read");busy=false;
- if(r.state==="READY"){tab("text");$("confirm").hidden=true;$("launch-panel").hidden=true;$("actions").hidden=false;render(r)}else{kind="l";card=null;mid=null;tell(captions[r.state]||"La noticia ha cambiado. Actualiza la lista.")}
+async function openNews(item){
+ if(busy||!item||!uuid.test(item.card_id||""))return;
+ clearPu();resetPhoto();busy=true;kind="n";card=item.card_id;mid=null;model=null;finished=false;action="";launchUrl="";tell("Abriendo noticia…");
+ try{
+  let r=await call("read"),updated=false;
+  if(r.state==="STALE"){
+   kind="l";card=null;mid=null;
+   const fresh=await call("list");
+   if(fresh.state==="READY"){
+    acceptNewsList(fresh);
+    const matches=uuid.test(item.article_id||"")?listItems.filter(x=>x.kind===item.kind&&x.article_id===item.article_id):[];
+    if(matches.length===1&&matches[0].openable&&Number(matches[0].revision)>=Number(item.revision)&&uuid.test(matches[0].card_id||"")){
+     kind="n";card=matches[0].card_id;mid=null;r=await call("read");updated=r.state==="READY";
+    }else{
+     resetNewsView();tell("La noticia ha cambiado. Lista actualizada; selecciona la ficha vigente.");return;
+    }
+   }else{resetNewsView();tell(captions[fresh.state]||"La noticia ha cambiado. Actualiza la lista.");return}
+  }
+  if(r.state==="READY"){
+   tab("text");$("confirm").hidden=true;$("launch-panel").hidden=true;$("actions").hidden=false;render(r);
+   if(updated)tell("Ficha actualizada a la revisión vigente.");
+  }else{resetNewsView();tell(captions[r.state]||"La noticia ha cambiado. Actualiza la lista.")}
+ }catch{resetNewsView();tell("No se pudo mostrar la ficha. Pulsa Actualizar noticias.")}
+ finally{busy=false}
 }
-document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{listFilter=b.dataset.filter;drawNewsList()}));$("reload-news").addEventListener("click",showNewsList);$("back-list").addEventListener("click",showNewsList);
+document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{listFilter=b.dataset.filter;drawNewsList()}));$("reload-news").addEventListener("click",()=>showNewsList());$("back-list").addEventListener("click",()=>showNewsList());
 async function refreshCard(){if(busy||finished)return;clearPu();busy=true;const r=await call("read");busy=false;if(r.state==="READY"){resetPhoto();render(r);$("launch-panel").hidden=true;$("actions").hidden=false;if(!$("tab-image").hidden)loadPhoto()}else tell(captions[r.state]||"Ficha no disponible: "+r.state)}
 function updateDelay(){clearPu();$("delay-value").textContent=$("delay-slider").value+" minutos"}
 $("instruction").addEventListener("input",()=>clearPu());$("delay-refresh").addEventListener("change",()=>clearPu());$("delay-slider").addEventListener("input",updateDelay);document.querySelectorAll("[data-minutes]").forEach(b=>b.addEventListener("click",()=>{$("delay-slider").value=b.dataset.minutes;updateDelay();pulse()}));$("bus").addEventListener("click",()=>{clearPu();if(model)openLink("https://x.com/search?q="+encodeURIComponent(model.title)+"&src=typed_query&f=live")});$("refresh-card").addEventListener("click",refreshCard);
