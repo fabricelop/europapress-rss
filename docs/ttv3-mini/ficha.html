@@ -491,6 +491,19 @@ function controlButton(label,act,instr,cls=""){
 }
 function sheet(title){const x=element("div",null,"sheet control-sheet");x.append(element("h2",title));return x}
 function drawControl(el){
+ const gr=topData.group_review||{},review=sheet("Agrupaciones");
+ const known=["EXPLAINING","REVIEWING","SYNCING","READY"].includes(gr.state),ready=gr.state==="READY";
+ const headline=ready?"Agrupaciones actualizadas · Listas para publicar":gr.state==="EXPLAINING"?"Explicaciones pendientes":gr.state==="SYNCING"?"Actualizando grupos en Telegram":gr.state==="REVIEWING"?"Agrupaciones en revisión":"Estado de agrupaciones no disponible";
+ review.append(element("div",headline,"editorial-state "+(ready?"green":known?"yellow":"")));
+ const pending=Number(gr.pending_explanations)||0,groups=Number(gr.groups)||0,held=Number(gr.held)||0;
+ if(known){
+  review.append(element("p",pending?pending+" "+(pending===1?"tendencia por explicar o revisar.":"tendencias por explicar o revisar."):ready?"Revisión editorial terminada para las fichas actuales.":"Pendiente de confirmar la revisión completa.","secondary"));
+  const parts=[groups+" "+(groups===1?"grupo activo":"grupos activos")];if(held)parts.push(held+" aplazadas");if(Number(gr.pending_groups)>0)parts.push(Number(gr.pending_groups)+" por sincronizar");
+  review.append(element("p",parts.join(" · "),"secondary"));
+  if(gr.reviewed_at){const d=new Date(gr.reviewed_at);if(!isNaN(d.getTime()))review.append(element("p","Última revisión: "+d.toLocaleString("es-ES",{timeZone:"Europe/Madrid",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}),"secondary"))}
+  if(ready)review.append(element("p","Las imágenes pendientes no cambian este estado.","secondary"));
+ }else review.append(element("p","Actualiza Control para comprobarlo.","secondary"));
+ el.append(review);
  const bol=sheet("Boletín BOL");
  if(controlLaunch){bol.append(topButton("Abrir en ChatGPT",()=>openLink(controlLaunch),"primary"))}
  else bol.append(controlButton("Preparar BOL · Top 30","bol","","primary"));
