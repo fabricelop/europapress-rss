@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "checked_at": "2026-12-14T06:28:44.054164+00:00",
+  "checked_at": "2026-12-15T00:24:14.844348+00:00",
   "projects": {
     "ttittulares": {
       "project": "ttittulares",
-      "checked_at": "2026-12-14T06:28:44.054164+00:00",
-      "pending_count": 1401,
+      "checked_at": "2026-12-15T00:24:14.844348+00:00",
+      "pending_count": 1460,
       "pending_ids": [
         "ed24a7af6dd5",
         "6e6ad4c9360e",
@@ -47,8 +47,8 @@
       "latest_run": {},
       "control_command": "tt-autoguard-1797229373",
       "last_command_at": "2026-12-14T06:22:53.783720Z",
-      "status": "dispatch_pending_ack",
-      "should_dispatch": false,
+      "status": "dispatch_requested_awaiting_run",
+      "should_dispatch": true,
       "item_execution": [
         {
           "id": "ed24a7af6dd5",
@@ -296,16 +296,22 @@
           "final_telegram_delivery_confirmed": false
         }
       ],
-      "backlog_signature": "ad01f15a003e11e0",
+      "backlog_signature": "042adc9e46279589",
       "expected_start_by": "2026-11-16T10:10:51.249884+00:00",
-      "attempts": 2,
+      "attempts": 1,
       "previous_target_completed_or_superseded": false,
-      "last_request_at": "2026-12-14T06:22:53.783720+00:00"
+      "dispatch": {
+        "requested": true,
+        "command_id": "tt-autoguard-1797294254",
+        "requested_at": "2026-12-15T00:24:14.844348Z"
+      },
+      "last_request_at": "2026-12-15T00:24:14.844348+00:00",
+      "last_requested_command_id": "tt-autoguard-1797294254"
     },
     "ttendencias": {
       "project": "ttendencias",
-      "checked_at": "2026-12-14T06:28:44.054164+00:00",
-      "pending_count": 2074,
+      "checked_at": "2026-12-15T00:24:14.844348+00:00",
+      "pending_count": 2137,
       "pending_ids": [
         "red-review-f82aef2544e34c9b9690",
         "red-review-fec6add765a364b5d614",
@@ -354,8 +360,8 @@
       },
       "control_command": "tr-autoguard-1797229373",
       "last_command_at": "2026-12-14T06:22:53.783720Z",
-      "status": "dispatch_pending_ack",
-      "should_dispatch": false,
+      "status": "dispatch_requested_awaiting_run",
+      "should_dispatch": true,
       "item_execution": [
         {
           "id": "red-review-f82aef2544e34c9b9690",
@@ -603,11 +609,17 @@
           "final_telegram_delivery_confirmed": false
         }
       ],
-      "backlog_signature": "40a543ece0e3c7e7",
+      "backlog_signature": "1cb00ef6a77ead57",
       "expected_start_by": "2026-11-15T20:22:32.942595+00:00",
       "attempts": 1,
       "previous_target_completed_or_superseded": false,
-      "last_request_at": "2026-12-14T06:22:53.783720+00:00"
+      "dispatch": {
+        "requested": true,
+        "command_id": "tr-autoguard-1797294254",
+        "requested_at": "2026-12-15T00:24:14.844348Z"
+      },
+      "last_request_at": "2026-12-15T00:24:14.844348+00:00",
+      "last_requested_command_id": "tr-autoguard-1797294254"
     }
   },
   "policy": {
