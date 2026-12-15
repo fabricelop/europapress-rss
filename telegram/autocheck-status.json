@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-15T07:35:03.680107+00:00",
+  "checked_at": "2026-12-15T07:43:27.424487+00:00",
   "before": [
     "elaborando_bloqueado_1465"
   ],
@@ -7,8 +7,14 @@
   "remaining": [
     "elaborando_bloqueado_1465"
   ],
-  "healthy_source_count": 19,
-  "source_failures": [],
-  "events_bytes": 4111960,
+  "healthy_source_count": 18,
+  "source_failures": [
+    {
+      "source": "Servimedia",
+      "type": "general",
+      "error": "HTTP Error 429: Too Many Requests"
+    }
+  ],
+  "events_bytes": 4124859,
   "ok": false
 }
