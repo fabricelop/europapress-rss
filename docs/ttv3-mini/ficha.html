@@ -483,6 +483,7 @@ async function openTop(key){
 async function controlRun(act,instr){
  if(busy||!uuid.test(topSession||""))return;clearPu();busy=true;tell("Aplicando acción…");
  const r=await topCall("control",topSession,act,instr);busy=false;
+ if(act==="sport_review"){const msg={PENDING:"Comprobación solicitada · en cola",ALREADY_PENDING:"Comprobación ya solicitada",COOLDOWN:"Comprobación reciente · espera antes de repetir",CLOSED:"El partido ya está cerrado",NOT_DUE:"El partido todavía no ha comenzado",BUSY:"Circuito ocupado · vuelve a pulsar",STALE:"El partido ha cambiado · actualiza",EXPIRED:"Sesión caducada · vuelve a abrir Control"}[r.state]||("Resultado: "+r.state);await showTop(msg);return}
  if(r.launch_url&&r.launch_url.startsWith("https://chatgpt.com/?q=")){controlLaunch=r.launch_url;drawTop();tell("Solicitud preparada. Pulsa Abrir en ChatGPT.");return}
  await showTop(["QUEUED","DISMISSED_ALERT","APPLIED","ACK","REGISTERED","SAME","HELD","STOPPED","REQUESTED","READY","PENDING"].includes(r.state)?"Acción confirmada.":"Resultado: "+r.state);
 }
@@ -523,8 +524,9 @@ function drawControl(el){
   const ts=Array.isArray(m.trends)?m.trends.filter(t=>t.top30===true):[];if(!ts.length)continue;n++;
   const b=element("div",null,"control-item"),score=Array.isArray(m.score)&&m.score.length===2?m.score.join("–"):"vs.";
   b.append(element("strong",m.home+" "+score+" "+m.away),element("p",({LIVE:"En juego",BREAK:"Descanso",FINAL:"Final",PREMATCH:"Previa",EXTRA_TIME:"Prórroga",UNKNOWN:"Sin confirmar"})[m.state]||m.state||"Sin confirmar"));
-  if(m.provider==="WEB"&&typeof m.fixture_id==="string"&&Date.parse(m.kickoff_at)<=Date.now()&&!["QUEUED","CHECKING"].includes(m.review_status)){
-   const check=topButton("Comprobar partido",async()=>{if(busy)return;const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(m.fixture_id)))).map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,24);armDecision(check,"sport_review",hash,false,()=>controlRun("sport_review",hash))},"full");b.append(check)
+  if(["QUEUED","CHECKING"].includes(m.review_status)){b.append(element("p",m.review_status==="CHECKING"?"Comprobando partido…":"Comprobación solicitada · en cola","editorial-state yellow"))}
+  else if(m.provider==="WEB"&&typeof m.fixture_id==="string"&&Date.parse(m.kickoff_at)<=Date.now()&&!["FINAL","CANCELLED","ABANDONED","ADMIN_RESULT","POSTPONED"].includes(m.state)){
+   const check=topButton("Comprobar partido",async()=>{if(busy||check.disabled)return;check.disabled=true;check.textContent="Solicitando comprobación…";try{const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(m.fixture_id)))).map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,24);await controlRun("sport_review",hash)}catch{tell("No se pudo solicitar la comprobación. Vuelve a pulsar.")}finally{check.disabled=false;check.textContent="Comprobar partido"}},"full");b.append(check)
   }
   for(const t of ts){if(!uuid.test(t.link_id||"")||!Number.isInteger(t.revision))continue;
    const box=element("div",null,"control-item"),g=element("div",null,"grid"),key=t.link_id+":"+t.revision;
