@@ -1,14 +1,25 @@
 {
-  "checked_at": "2026-12-16T12:55:01.616470+00:00",
+  "checked_at": "2026-12-16T13:04:08.676483+00:00",
   "before": [
-    "elaborando_bloqueado_1538"
+    "elaborando_bloqueado_1539"
   ],
   "repair_actions": [],
   "remaining": [
-    "elaborando_bloqueado_1538"
+    "elaborando_bloqueado_1539"
   ],
-  "healthy_source_count": 19,
-  "source_failures": [],
-  "events_bytes": 4424028,
+  "healthy_source_count": 18,
+  "source_failures": [
+    {
+      "source": "Europa Press",
+      "type": "general",
+      "error": "HTTP Error 429: Too Many Requests"
+    },
+    {
+      "source": "EFE Deportes",
+      "type": "sport",
+      "error": "HTTP Error 429: Too Many Requests"
+    }
+  ],
+  "events_bytes": 4438103,
   "ok": false
 }
