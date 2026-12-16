@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-16T22:53:49.774464+00:00",
+  "checked_at": "2026-12-16T23:05:16.536164+00:00",
   "before": [
     "elaborando_bloqueado_1574"
   ],
@@ -8,7 +8,13 @@
     "elaborando_bloqueado_1574"
   ],
   "healthy_source_count": 19,
-  "source_failures": [],
-  "events_bytes": 4437236,
+  "source_failures": [
+    {
+      "source": "Mundo Deportivo",
+      "type": "sport",
+      "error": "HTTP Error 429: Too Many Requests"
+    }
+  ],
+  "events_bytes": 4443687,
   "ok": false
 }
