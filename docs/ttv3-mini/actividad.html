@@ -10,7 +10,7 @@ const labels={RUNNING:"En curso",SENDING:"Enviando imagen",STARTING:"Dot prepara
 const ops={EXPLICAR:"Explicación",IMAGEN:"Imagen IA","BOLETÍN":"Boletín"};
 const hasCard=x=>["p","t","n"].includes(x.card_kind)&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(x.card_id||"");
 function node(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=String(text);if(cls)e.className=cls;return e}
-function go(kind,card){if(!tg?.initData)return;const u=new URL("ficha.html",location.href);u.searchParams.set("kind",kind);if(card)u.searchParams.set("card",card);if(sessionOkay)u.searchParams.set("session",consoleSession);u.searchParams.set("v","20261217-telegram-nav");u.hash=location.hash;clearInterval(timer);location.href=u.href}
+function go(kind,card){if(!tg?.initData)return;const u=new URL("ficha.html",location.href);u.searchParams.set("kind",kind);if(card)u.searchParams.set("card",card);if(sessionOkay)u.searchParams.set("session",consoleSession);u.searchParams.set("v","20261218-bol-manual");u.hash=location.hash;clearInterval(timer);location.href=u.href}
 function warning(text){$("warnings").append(node("div",text,"warning"))}
 function notice(text){clearTimeout(noticeTimer);$("notice").textContent=text;if(text)noticeTimer=setTimeout(()=>$("notice").textContent="",7000)}
 function button(text,fn,cls){const b=node("button",text,cls);b.type="button";b.addEventListener("click",fn);return b}
