@@ -10,7 +10,7 @@ const labels={RUNNING:"En curso",SENDING:"Enviando imagen",STARTING:"Dot prepara
 const ops={EXPLICAR:"Explicación",IMAGEN:"Imagen IA","BOLETÍN":"Boletín"};
 const hasCard=x=>["p","t","n"].includes(x.card_kind)&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(x.card_id||"");
 function node(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=String(text);if(cls)e.className=cls;return e}
-function go(kind,card){if(!tg?.initData)return;const u=new URL("ficha.html",location.href);u.searchParams.set("kind",kind);if(card)u.searchParams.set("card",card);if(sessionOkay)u.searchParams.set("session",consoleSession);u.searchParams.set("v","20261217-control-p1");u.hash=location.hash;clearInterval(timer);location.href=u.href}
+function go(kind,card){if(!tg?.initData)return;const u=new URL("ficha.html",location.href);u.searchParams.set("kind",kind);if(card)u.searchParams.set("card",card);if(sessionOkay)u.searchParams.set("session",consoleSession);u.searchParams.set("v","20261217-control-p3");u.hash=location.hash;clearInterval(timer);location.href=u.href}
 function warning(text){$("warnings").append(node("div",text,"warning"))}
 function notice(text){clearTimeout(noticeTimer);$("notice").textContent=text;if(text)noticeTimer=setTimeout(()=>$("notice").textContent="",7000)}
 function button(text,fn,cls){const b=node("button",text,cls);b.type="button";b.addEventListener("click",fn);return b}
@@ -84,7 +84,7 @@ async function operationCall(op,opts={}){
  if(!tg?.initData)return {state:"UNAUTHORIZED"};
  const ac=new AbortController(),timeout=setTimeout(()=>ac.abort(),22000);
  try{
-  const http=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,op:"top_"+op,kind:"q",card:op==="control"?consoleSession:null,message:null,...opts}),cache:"no-store",credentials:"omit",signal:ac.signal});
+  const http=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,op:"top_"+op,kind:"q",card:op==="control"?consoleSession:null,message:null,...(op==="list"?{instruction:"operations"}:{}),...opts}),cache:"no-store",credentials:"omit",signal:ac.signal});
   const r=await http.json();return r&&typeof r.state==="string"?r:{state:"UNCONFIRMED"};
  }catch{return {state:"UNCONFIRMED"}}finally{clearTimeout(timeout)}
 }
