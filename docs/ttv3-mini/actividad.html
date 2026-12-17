@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>TTActualidad · Actividad</title><script src="https://telegram.org/js/telegram-web-app.js"></script><style>
 :root{color-scheme:light dark;--bg:var(--tg-theme-bg-color,#f5f6f8);--fg:var(--tg-theme-text-color,#20242b);--muted:var(--tg-theme-hint-color,#77818d);--panel:var(--tg-theme-secondary-bg-color,#e9edf2);--accent:var(--tg-theme-button-color,#2681bc)}*{box-sizing:border-box}body{margin:0;padding:16px 14px 30px;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,sans-serif}h1{font-size:23px;margin:0}header{display:flex;align-items:center;justify-content:space-between;gap:12px}button{border:0;border-radius:10px;padding:10px 13px;background:var(--accent);color:var(--tg-theme-button-text-color,#fff);font:inherit;font-weight:600}button:disabled{opacity:.6}.sub,.meta{color:var(--muted);font-size:12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}.stat{background:var(--panel);border-radius:12px;padding:10px}.stat b{font-size:26px;display:block}.stat span{font-size:12px}.group{margin:18px 0 8px;font-size:15px;font-weight:700}.task{background:var(--panel);border-radius:10px;margin:7px 0;padding:12px;border-left:3px solid var(--muted)}.task[data-state=RUNNING],.task[data-state=SENDING]{border-left-color:#319865}.task[data-state=ATTENTION]{border-left-color:#d94a4a}.task[data-state=STARTING],.task[data-state=WAIT_ACK]{border-left-color:#d39c27}.title{font-weight:600;overflow-wrap:anywhere;margin:4px 0}.warning{padding:10px;background:var(--panel);border-left:3px solid #d94a4a;border-radius:8px;margin:10px 0}.small{font-size:12px}.empty{color:var(--muted);padding:16px 0}#status{margin-top:5px}.nav{display:flex;gap:8px;margin-top:12px}.nav button{flex:1}.open-card{display:block;width:100%;margin-top:9px;padding:8px 10px;font-size:13px}.nav .secondary{background:var(--panel);color:var(--fg)}
-.queue-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:18px 0 8px}.queue-head .group{margin:0}.queue-head button,.move{background:var(--panel);color:var(--fg);font-size:13px;padding:8px}.queue-task{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start}.grip{padding:9px 2px;background:transparent;color:var(--muted);touch-action:none;cursor:grab;font-size:23px;line-height:1.5;user-select:none;-webkit-user-select:none}.grip:disabled{opacity:.35}.queue-main{min-width:0}.task.dragging{outline:2px solid var(--accent);opacity:.8}.queue-controls{display:flex;gap:6px;margin-top:8px;align-items:center}.queue-controls .open-card{margin:0;flex:1;width:auto}.move{min-width:36px;font-size:16px;line-height:20px}.move:disabled{opacity:.25}.queue-num{font-size:12px;font-weight:700;color:var(--muted);display:block;text-align:center}.queued-future{border-left-color:#d39c27}.manual-note{font-size:12px;color:var(--muted);margin:8px 0}.notice{font-size:13px;min-height:18px;color:var(--accent);margin-top:5px}.queue-list{min-height:0}</style></head><body><header><div><h1>Actividad en directo</h1><div class="sub">TTActualidad · Tendencias, RADAR y BOL</div></div><button id="refresh">Actualizar</button></header><div class="nav"><button id="top">Top 30</button></div><div id="status" role="status" class="sub">Conectando…</div><div class="stats"><div class="stat"><b id="running">—</b><span>En curso</span></div><div class="stat"><b id="pending">—</b><span>Pendientes</span></div><div class="stat"><b id="attention">—</b><span>Atención</span></div></div><div id="warnings"></div><div id="notice" class="notice" role="status"></div><main id="tasks"></main><p class="sub">Actualización cada 20 segundos mientras esta pantalla esté abierta. Las tareas ya reservadas no se pueden mover.</p><script>
+.queue-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:18px 0 8px}.queue-head .group{margin:0}.queue-head button,.move{background:var(--panel);color:var(--fg);font-size:13px;padding:8px}.queue-task{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start}.grip{padding:9px 2px;background:transparent;color:var(--muted);touch-action:none;cursor:grab;font-size:23px;line-height:1.5;user-select:none;-webkit-user-select:none}.grip:disabled{opacity:.35}.queue-main{min-width:0}.task.dragging{outline:2px solid var(--accent);opacity:.8}.queue-controls{display:flex;gap:6px;margin-top:8px;align-items:center}.queue-controls .open-card{margin:0;flex:1;width:auto}.move{min-width:36px;font-size:16px;line-height:20px}.move:disabled{opacity:.25}.queue-num{font-size:12px;font-weight:700;color:var(--muted);display:block;text-align:center}.queued-future{border-left-color:#d39c27}.manual-note{font-size:12px;color:var(--muted);margin:8px 0}.notice{font-size:13px;min-height:18px;color:var(--accent);margin-top:5px}.queue-list{min-height:0}</style></head><body><header><div><h1>Actividad en directo</h1><div class="sub">TTActualidad · Tendencias, RADAR y BOL</div></div><button id="refresh">Actualizar</button></header><div class="nav"><button id="top">Top 30</button></div><div id="status" role="status" class="sub">Conectando…</div><div class="stats"><div class="stat"><b id="running">—</b><span>En curso</span></div><div class="stat"><b id="pending">—</b><span>Pendientes</span></div><div class="stat"><b id="attention">—</b><span>Atención</span></div></div><div id="warnings"></div><div id="notice" class="notice" role="status"></div><section aria-labelledby="ops-title"><div class="queue-head"><h2 class="group" id="ops-title">Deportes y agrupaciones</h2><button id="ops-load" type="button">Consultar</button></div><div class="sub" id="ops-note" role="status">Consulta bajo demanda.</div><div id="ops-items"></div></section><main id="tasks"></main><p class="sub">Actualización cada 20 segundos mientras esta pantalla esté abierta. Las tareas ya reservadas no se pueden mover.</p><script>
 "use strict";
 const tg=window.Telegram?.WebApp,api="https://gafyvotjwnzwspacnfap.supabase.co/functions/v1/ttactualidad-v3-mini-card",$=id=>document.getElementById(id);
 let busy=false,saving=false,timer=null,last=null,drag=null,expired=false,noticeTimer=null,delayEdit=null;
@@ -10,7 +10,7 @@ const labels={RUNNING:"En curso",SENDING:"Enviando imagen",STARTING:"Dot prepara
 const ops={EXPLICAR:"Explicación",IMAGEN:"Imagen IA","BOLETÍN":"Boletín"};
 const hasCard=x=>["p","t","n"].includes(x.card_kind)&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(x.card_id||"");
 function node(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=String(text);if(cls)e.className=cls;return e}
-function go(kind,card){if(!tg?.initData)return;const u=new URL("ficha.html",location.href);u.searchParams.set("kind",kind);if(card)u.searchParams.set("card",card);u.searchParams.set("v","20261216-3");u.hash=location.hash;clearInterval(timer);location.href=u.href}
+function go(kind,card){if(!tg?.initData)return;const u=new URL("ficha.html",location.href);u.searchParams.set("kind",kind);if(card)u.searchParams.set("card",card);if(sessionOkay)u.searchParams.set("session",consoleSession);u.searchParams.set("v","20261217-control-p1");u.hash=location.hash;clearInterval(timer);location.href=u.href}
 function warning(text){$("warnings").append(node("div",text,"warning"))}
 function notice(text){clearTimeout(noticeTimer);$("notice").textContent=text;if(text)noticeTimer=setTimeout(()=>$("notice").textContent="",7000)}
 function button(text,fn,cls){const b=node("button",text,cls);b.type="button";b.addEventListener("click",fn);return b}
@@ -74,6 +74,92 @@ showTasks("Requieren atención",tasks.filter(x=>x.state==="ATTENTION"),r);setBut
 async function request(op,extras={}){if(!tg?.initData)throw Error("UNAUTHORIZED");const c=new AbortController(),timeout=setTimeout(()=>c.abort(),22000);try{const res=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,op,kind:"activity",card:null,message:null,...extras}),cache:"no-store",credentials:"omit",signal:c.signal});const r=await res.json();if(r.state==="EXPIRED"||r.state==="UNAUTHORIZED"){expired=true;clearInterval(timer);throw Error(r.state)}if(!res.ok)throw Error("estado no disponible");return r}finally{clearTimeout(timeout)}}
 async function load(force=false){if(busy||saving||drag||delayEdit||document.hidden||expired)return;if(!tg?.initData){$("status").textContent="Abre Actividad en directo desde Telegram.";return}busy=true;setButtons();try{const r=await request("activity");if(r.state!=="READY")throw Error("estado no disponible");render(r)}catch(e){$("status").textContent=expired?"Sesión caducada. Cierra y vuelve a abrir desde Telegram.":"No se pudo actualizar"+(last?" · últimos datos de "+clock(last.as_of):"")+". Pulsa Actualizar."}finally{busy=false;setButtons()}}
 async function saveOrder(before,reset=false){if(saving||busy||!last||!/^[a-f0-9]{64}$/.test(last.queue_token||"")){if(last)render(last);return}const keys=queueKeys();if(!reset&&JSON.stringify(keys)===JSON.stringify(before))return;saving=true;setButtons();notice(reset?"Recuperando el orden automático…":"Guardando prioridad…");try{const r=await request(reset?"activity_reset":"activity_order",{queue_token:last.queue_token,...(reset?{}:{queue_keys:keys})});if(r.state==="SAVED"){render({...last,...r,state:"READY"});notice(reset?"Orden automático recuperado.":"Prioridad guardada.")}else if(r.state==="QUEUE_CHANGED"){notice("La cola ha cambiado mientras ordenabas. Actualizando…")}else{throw Error("No guardado")}}catch{notice("No se pudo guardar el orden. Se recuperará el estado del servidor.")}finally{saving=false;setButtons();await load(true)}}
+
+let opsModel=null,opsBusy=false,opsFlight=0,opsConfirmation=null;
+const consoleSession=new URL(location.href).searchParams.get("session")||"";
+const sessionOkay=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(consoleSession);
+const sportPhase={LIVE:"En juego",BREAK:"Descanso",FINAL:"Final",PREMATCH:"Previa",EXTRA_TIME:"Prórroga",PENALTIES:"Penaltis",UNKNOWN:"Sin confirmar"};
+function opsLine(tag,t,c){return node(tag,t,c)}
+async function operationCall(op,opts={}){
+ if(!tg?.initData)return {state:"UNAUTHORIZED"};
+ const ac=new AbortController(),timeout=setTimeout(()=>ac.abort(),22000);
+ try{
+  const http=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,op:"top_"+op,kind:"q",card:op==="control"?consoleSession:null,message:null,...opts}),cache:"no-store",credentials:"omit",signal:ac.signal});
+  const r=await http.json();return r&&typeof r.state==="string"?r:{state:"UNCONFIRMED"};
+ }catch{return {state:"UNCONFIRMED"}}finally{clearTimeout(timeout)}
+}
+function drawOperations(){
+ const out=$("ops-items");out.replaceChildren();
+ if(!opsModel)return;
+ const gr=opsModel.group_review||{};
+ const pendingGroups=Number(gr.pending_groups)||0;
+ if(gr.state!=="READY"||pendingGroups>0){
+  const box=opsLine("div",null,"task");
+  box.append(opsLine("strong","Agrupaciones"));
+  const names={EXPLAINING:"Hay tendencias pendientes de explicar o revisar.",REVIEWING:"Revisión editorial en curso.",SYNCING:"Hay grupos pendientes de entregar en Telegram.",READY:"Hay grupos pendientes de sincronizar."};
+  box.append(opsLine("p",names[gr.state]||"No se pudo verificar el estado de agrupaciones.","sub"));
+  if(pendingGroups>0)box.append(opsLine("p",pendingGroups+" por sincronizar.","sub"));
+  out.append(box);
+ }
+ let n=0;
+ for(const m of Array.isArray(opsModel.sports)?opsModel.sports:[]){
+  const list=Array.isArray(m.trends)?m.trends.filter(t=>t.top30===true&&Number.isInteger(t.rank)&&t.rank>=1&&t.rank<=30):[];
+  if(!list.length)continue;n++;
+  const box=opsLine("div",null,"task"),score=Array.isArray(m.score)&&m.score.length===2?m.score.join("–"):"–";
+  box.append(opsLine("strong",m.home+" "+score+" "+m.away),opsLine("p",sportPhase[m.state]||"Sin confirmar","sub"));
+  if(["QUEUED","CHECKING"].includes(m.review_status))box.append(opsLine("p",m.review_status==="CHECKING"?"Comprobación en curso":"Comprobación solicitada · en cola","sub"));
+  else if(sessionOkay&&m.provider==="WEB"&&typeof m.fixture_id==="string"&&Date.parse(m.kickoff_at)<=Date.now()&&!["FINAL","CANCELLED","ABANDONED","ADMIN_RESULT","POSTPONED"].includes(m.state)){
+   const b=button("Comprobar partido",async()=>{
+    if(opsBusy)return;
+    try{const hash=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(m.fixture_id)))).map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,24);
+    await sportsAction("sport_review",hash);}catch{opsMessage("No se pudo solicitar la comprobación.")}
+   },"open-card");box.append(b);
+  }
+  for(const t of list){
+   const row=opsLine("div",null,"queue-controls");
+   row.append(opsLine("span","TT#"+t.rank+" · "+(t.name||"Tendencia")));
+   if(hasCard({card_kind:"t",card_id:t.card_id}))row.append(button("Ver ficha",()=>go("t",t.card_id),"move"));
+   box.append(row);
+   if(!sessionOkay||!hasCard({card_kind:"t",card_id:t.link_id})||!Number.isInteger(t.revision)||t.revision<1)continue;
+   const buttons=opsLine("div",null,"queue-controls"),key=t.link_id+":"+t.revision;
+   for(const [prop,label,action] of [["explainable","Explicar","sport_explain"],["holdable","Esperar final","sport_hold"],["stoppable","Dejar seguimiento","sport_stop"]]){
+    if(t[prop]!==true)continue;
+    const b=button(label,()=>{
+     clearTimeout(opsConfirmation?.timer);const armed=opsConfirmation?.key===key&&opsConfirmation?.action===action;
+     if(armed){opsConfirmation=null;void sportsAction(action,key);return}
+     if(opsConfirmation)opsConfirmation.button.textContent=opsConfirmation.label;
+     b.textContent="Confirmar: "+label;
+     opsConfirmation={key,action,button:b,label,timer:setTimeout(()=>{b.textContent=label;opsConfirmation=null},3500)};
+    },"move");buttons.append(b);
+   }
+   if(buttons.childNodes.length)box.append(buttons);
+  }
+  out.append(box);
+ }
+ if(!n)out.append(opsLine("div","Sin partidos en seguimiento dentro del Top 30.","empty"));
+ if(n&&!sessionOkay)out.append(opsLine("p","Para cambiar el seguimiento, abre Actividad desde el mensaje de Top 30 en Telegram. Consulta disponible aquí.","sub"));
+}
+function opsMessage(t){$("ops-note").textContent=t}
+async function loadOperations(quiet=false){
+ if(opsBusy||expired||document.hidden)return;
+ clearTimeout(opsConfirmation?.timer);opsConfirmation=null;
+ const id=++opsFlight;opsBusy=true;$("ops-load").disabled=true;
+ if(!quiet)opsMessage("Consultando Deportes y agrupaciones…");
+ try{const r=await operationCall("list");if(id!==opsFlight)return;
+  if(r.state==="READY"){opsModel=r;drawOperations();if(!quiet)opsMessage("Estado consultado · "+clock(new Date().toISOString()));}
+  else opsMessage(r.state==="EXPIRED"||r.state==="UNAUTHORIZED"?"Sesión caducada. Vuelve a abrir desde Telegram.":"No se pudo comprobar el estado. Pulsa Consultar.");
+ }finally{if(id===opsFlight){opsBusy=false;$("ops-load").disabled=false}}
+}
+async function sportsAction(action,instruction){
+ if(opsBusy||!sessionOkay)return;
+ opsBusy=true;$("ops-load").disabled=true;opsMessage("Aplicando acción…");
+ let r;try{r=await operationCall("control",{action,instruction,confirmed:true});}finally{opsBusy=false;$("ops-load").disabled=false}
+ const msg={PENDING:"Comprobación solicitada · en cola.",ALREADY_PENDING:"Comprobación ya solicitada.",QUEUED:"Explicación solicitada · en cola.",HELD:"Retención confirmada.",STOPPED:"Seguimiento detenido.",COOLDOWN:"Ya se comprobó recientemente.",CLOSED:"El partido ya está cerrado.",NOT_DUE:"El partido todavía no ha empezado.",STALE:"El partido o la revisión ha cambiado; comprueba el estado.",EXPIRED:"Sesión caducada. Abre otra vez Actividad desde un mensaje reciente de Top 30.",BUSY:"Otra acción en curso. Comprueba el estado antes de repetir.",UNAUTHORIZED:"Abre de nuevo desde Telegram."};
+ opsMessage(msg[r.state]||"Resultado no confirmado. Comprueba el estado antes de repetir.");
+ if(["PENDING","ALREADY_PENDING","QUEUED","HELD","STOPPED","STALE","CLOSED"].includes(r.state))await loadOperations(true);
+}
+$("ops-load").addEventListener("click",()=>void loadOperations());
+
 function start(){clearInterval(timer);if(!document.hidden&&!expired){load();timer=setInterval(load,20000)}}
 $("top").addEventListener("click",()=>go("q"));$("refresh").addEventListener("click",()=>load(true));document.addEventListener("visibilitychange",start);window.addEventListener("pagehide",()=>clearInterval(timer));try{tg?.ready();tg?.expand()}catch{}start();
 </script></body></html>
