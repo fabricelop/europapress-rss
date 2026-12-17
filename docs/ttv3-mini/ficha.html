@@ -12,7 +12,7 @@
 .capture-paste-target:empty:before{content:"Mantén pulsado aquí y elige Pegar";color:var(--muted);pointer-events:none}.capture-add{display:block;text-align:center;padding:11px;border:1px dashed var(--accent);border-radius:10px;font-weight:650;color:var(--accent);cursor:pointer}.capture-panel input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}.capture-preview{display:grid;grid-template-columns:56px minmax(0,1fr) max-content;align-items:center;gap:8px;margin:8px 0;min-width:0}.capture-preview img{display:block;width:56px;height:64px;object-fit:contain;background:#8882;border-radius:7px}.capture-preview div{min-width:0;font-size:13px;line-height:1.35;overflow-wrap:break-word;white-space:normal}.confirm .capture-preview button{width:auto;min-width:52px;min-height:38px;margin:0;padding:8px;font-size:12px;white-space:nowrap;color:var(--danger);border:1px solid #8884}.capture-panel p{margin:8px 0}</style></head><body><main>
 <header><div class="brand">TTActualidad</div><div><button id="back-list" class="close" hidden>‹ Noticias</button> <button id="close" class="close">Cerrar</button></div></header>
 <p id="status" role="status" class="notice">Conectando con Telegram…</p>
-<section id="top-list" hidden><h1>Top 30</h1><p id="top-count" class="secondary"></p><nav class="tabs" style="grid-template-columns:repeat(3,1fr)" aria-label="Consulta"><button data-top="all" class="active">Top 30</button><button data-top="review">Revisar</button><button data-top="control">Control</button></nav><div id="top-filter" class="top-filters"><button data-tf="all">Todas</button><button data-tf="pending">Sin explicar</button><button data-tf="explained">Explicadas</button><button data-tf="marked">Revisadas</button><button data-tf="published">PU</button></div><div class="grid" id="query-nav" hidden><button id="query-activity">Actividad</button><button id="query-news">Noticias</button></div><div id="top-items"></div><button id="reload-top" class="full">Actualizar</button></section><section id="news-list" hidden><h1>Noticias nuevas</h1><p id="news-count" class="secondary"></p><nav class="tabs" style="grid-template-columns:repeat(3,1fr)" aria-label="Tipo de noticia"><button data-filter="ALL" class="active">Todas</button><button data-filter="RADAR">RADAR</button><button data-filter="BOL">BOL</button></nav><div id="news-items"></div><div id="news-operations"></div><button id="reload-news" class="full">Actualizar noticias</button></section><section id="content" hidden>
+<section id="top-list" hidden><h1>Top 30</h1><p id="top-count" class="secondary"></p><nav class="tabs" style="grid-template-columns:repeat(3,1fr)" aria-label="Consulta"><button data-top="all" class="active">Top 30</button><button data-top="review">Revisar</button><button data-top="control">Control</button></nav><div id="top-filter" class="top-filters"><button data-tf="all" hidden>Quitar filtro</button><button data-tf="pending">Sin explicar</button><button data-tf="explained">Explicadas</button><button data-tf="marked">Revisadas</button><button data-tf="published">PU</button></div><div class="grid" id="query-nav" hidden><button id="query-activity">Actividad</button><button id="query-news">Noticias</button></div><div id="top-items"></div><button id="reload-top" class="full">Actualizar</button></section><section id="news-list" hidden><h1>Noticias nuevas</h1><p id="news-count" class="secondary"></p><nav class="tabs" style="grid-template-columns:repeat(3,1fr)" aria-label="Tipo de noticia"><button data-filter="ALL" class="active">Todas</button><button data-filter="RADAR">RADAR</button><button data-filter="BOL">BOL</button></nav><div id="news-items"></div><div id="news-operations"></div><button id="reload-news" class="full">Actualizar noticias</button></section><section id="content" hidden>
 <p id="label" class="eyebrow"></p><h1 id="title"></h1><div id="editorial-status" class="editorial-state-row"></div><div id="investigation-warning" class="investigation-warning" role="status" hidden></div><div id="trend-warning" class="sheet" role="status" hidden></div><div id="prior-pu" class="prior" hidden></div><div id="editorial-history" class="editorial-history" aria-label="Historial editorial" hidden></div><button id="news-explain-action" class="primary" hidden>Explicar noticia en ChatGPT</button><div id="news-primary" class="news-primary" hidden><button id="news-create-image" class="primary">Crear imagen IA</button><button id="news-dismiss" class="news-r">Desestimar · R</button></div>
 <nav class="tabs" aria-label="Detalle de la ficha"><button data-tab="text" class="active" aria-pressed="true">Explicación</button><button data-tab="image" aria-pressed="false">Imagen</button></nav>
 <section id="tab-text">
@@ -33,7 +33,7 @@ let kind=originKind,card=originCard,mid=originMid,photoEpoch=0,listFilter="ALL",
 const $=id=>document.getElementById(id),api="https://gafyvotjwnzwspacnfap.supabase.co/functions/v1/ttactualidad-v3-mini-card";
 let model=null,action="",busy=false,finished=false,photoBlob=null,photoUrl="",photoLoading=false,thumbnailLoaded=false,thumbnailAttempted=false,pngPromise=null,puTimer=null,armedButton=null,armedLabel="",launchUrl="";
 const captions={STALE:"La ficha ha cambiado o ya no está disponible. Abre una ficha vigente.",UNAUTHORIZED:"No se ha podido validar tu cuenta de Telegram. Abre el panel desde el botón del bot.",EXPIRED:"Sesión caducada. Cierra y vuelve a abrir la ficha.",BUSY:"Otra acción está en curso. Vuelve a abrir la ficha.",UNCONFIRMED:"Resultado no confirmado. Comprueba el chat antes de repetir la acción.",NOT_INVESTIGATED:"La noticia todavía no está explicada."};
-function tell(text){$("status").textContent=text}
+function tell(text){$("status").textContent=String(text||"").replace(/^R · Revisada(?= ·|$)/,"Revisada")}
 function pulse(){try{tg.HapticFeedback.selectionChanged()}catch{}}
 function openLink(url){clearPu();try{if(tg&&typeof tg.openLink==="function")tg.openLink(url);else window.open(url,"_blank","noopener,noreferrer")}catch{tell("No se pudo abrir el enlace.")}}
 function original(){if(kind==="d"||kind==="p"){try{tg.close()}catch{}return}const link="https://t.me/TTendenciasES_bot?start=loc_"+(kind==="t"?"t":model.label==="RADAR"?"r":"b")+"_"+card;try{tg.openTelegramLink(link)}catch{tell("Vuelve al chat de Telegram para recuperar la ficha original.")}}
@@ -384,7 +384,7 @@ function drawNewsList(){
  for(const item of entries){
   if(!uuid.test(item.card_id||"")||!["RADAR","BOL"].includes(item.kind))continue;
   const b=document.createElement("button"),label=document.createElement("small"),title=document.createElement("strong"),status=document.createElement("small");
-  b.className="news-entry";label.textContent=item.kind;title.textContent=item.title;status.className="news-state";status.textContent=item.status+(item.openable?"  ·  Abrir ›":"");b.append(label,title,status,stateStrip(item));const tone=editorialVisual(item).tone;if(tone)b.classList.add("editorial-"+tone);
+  b.className="news-entry";label.textContent=item.kind;title.textContent=item.title;status.className="news-state";status.textContent=String(item.status||"").replace(/^R · Revisada(?= ·|$)/,"Revisada")+(item.openable?"  ·  Abrir ›":"");b.append(label,title,status,stateStrip(item));const tone=editorialVisual(item).tone;if(tone)b.classList.add("editorial-"+tone);
   b.disabled=!item.openable;b.addEventListener("click",()=>openNews(item));el.append(b);
  }
 }
@@ -511,7 +511,7 @@ async function refreshTopAuto(){
 function drawTop(){
  const el=$("top-items");el.replaceChildren();if(!topData)return;
  for(const b of document.querySelectorAll("[data-top]"))b.classList.toggle("active",b.dataset.top===topTab);
- for(const b of document.querySelectorAll("[data-tf]"))b.classList.toggle("active",b.dataset.tf===topFilter);
+ for(const b of document.querySelectorAll("[data-tf]")){b.classList.toggle("active",b.dataset.tf===topFilter);if(b.dataset.tf==="all")b.hidden=topFilter==="all";}
  $("top-filter").hidden=topTab==="control";
  const all=Array.isArray(topData.items)?topData.items:[],reviews=all.filter(x=>["check","changed"].includes(x.category)&&!x.marked&&!x.published);
  $("top-count").textContent=all.length+" tendencias · "+reviews.length+" por revisar · "+all.filter(x=>x.explained).length+" explicadas";
@@ -600,14 +600,14 @@ function drawControl(el){
   sports.append(b);
  }
  if(!n)sports.append(element("p","Sin partidos en seguimiento.","secondary"));el.append(sports);
- const news=sheet("Noticias · R"),data=topData.news||{};
+ const news=sheet("Retirar noticias de Telegram"),data=topData.news||{};
  news.append(element("p","RADAR: "+(data.radar??"—")+" · BOL: "+(data.bol??"—")+" · Total: "+(data.count??"—")));
  for(const scope of ["ALL","RADAR","BOL"]){
-  const b=topButton(scope==="ALL"?"R todas":"R "+scope,async()=>{
+  const b=topButton(scope==="ALL"?"Comprobar todas":"Comprobar "+scope,async()=>{
    if(busy||!uuid.test(topSession||""))return;clearPu();busy=true;const r=await topCall("control",topSession,"news_preview",scope);busy=false;
    if(r.state!=="READY"||!r.count||!r.fingerprint){tell(r.state==="READY"?"No hay noticias para marcar.":"No se pudo comprobar el recuento: "+r.state);return}
    const previous=news.querySelector("[data-bulk-confirm]");if(previous)previous.remove();
-   const c=controlButton("R "+r.count+" noticias · confirmar","news_r",scope+":"+r.fingerprint,"full danger");c.dataset.bulkConfirm="1";news.append(c);tell("Se marcarán solo las "+r.count+" noticias comprobadas. No publica.")
+   const c=controlButton("Retirar "+r.count+" noticias · confirmar","news_r",scope+":"+r.fingerprint,"full danger");c.dataset.bulkConfirm="1";news.append(c);tell("Se marcarán solo las "+r.count+" noticias comprobadas. No publica.")
   },"full");news.append(b)
  }
  el.append(news);
