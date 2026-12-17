@@ -128,6 +128,28 @@ function setNewsPrimary(m){
  img.disabled=!(controls.includes("ia")||controls.includes("regen")||prepared);img.textContent=prepared?"Abrir IA preparada":controls.includes("regen")?"Regenerar imagen IA":v.imBusy?"Imagen en proceso…":v.photo?"Imagen disponible":"Crear imagen IA";
  img.title=img.disabled?(v.ready?"Imagen no disponible para otra solicitud todavía":"Explica primero la noticia"):"";r.title=r.disabled?"Acción no disponible mientras se procesa la ficha":"";
 }
+
+function drawEditorialWarning(m,root){
+ const w=m.editorial_warning;
+ if(!["t","q"].includes(m.kind)||m.demo||m.live_refresh_wait||!w||!/^[a-f0-9]{12}$/.test(w.issue_key||"")||!["UPDATE_REQUIRED","DOUBTFUL"].includes(w.status))return;
+ const soft=w.status==="DOUBTFUL",box=element(soft?"details":"div",null,"control-item"),g=element("div",null,"grid");
+ box.append(element(soft?"summary":"h2",soft?"Comprobación editorial no concluyente":"Aviso editorial · Revisar motivo"),element("p",w.reason||"Revisión pendiente."));
+ for(const [label,act] of [["Revisar motivo","warning_review"],["Ocultar aviso","warning_omit"]]){
+  const b=element("button",label);b.type="button";b.addEventListener("click",()=>armDecision(b,act,w.issue_key,false,()=>runEditorialWarning(m,act,w.issue_key,box)));g.append(b);
+ }
+ box.append(g);root.append(box);root.hidden=false;
+}
+async function runEditorialWarning(m,act,key,box){
+ if(busy||finished||model!==m||m.editorial_warning?.issue_key!==key)return;
+ busy=true;for(const b of box.querySelectorAll("button"))b.disabled=true;tell("Comprobando el aviso vigente…");
+ const r=await call("action",act,key);busy=false;const ok=act==="warning_review"?"QUEUED":"DISMISSED_ALERT";
+ if(r.state===ok){const root=box.parentElement;box.hidden=true;if(root&&!Array.from(root.children).some(x=>!x.hidden))root.hidden=true;tell(act==="warning_review"?"Revisión solicitada · en cola.":"Aviso ocultado. La ficha y su estado no cambian.");return;}
+ if(["EXPIRED","UNAUTHORIZED","STALE","UNCONFIRMED"].includes(r.state)){
+  tell(({EXPIRED:"Sesión caducada. Vuelve a abrir la ficha desde Telegram.",UNAUTHORIZED:"No se validó la sesión. Abre de nuevo la ficha desde Telegram.",STALE:"El aviso o la ficha ha cambiado. Abre la versión vigente.",UNCONFIRMED:"No se pudo confirmar la acción. Reabre la ficha antes de repetir."})[r.state]);return;
+ }
+ for(const b of box.querySelectorAll("button"))b.disabled=false;tell(r.state==="BUSY"?"Hay otra acción en curso. El aviso no se ha cambiado.":"No se confirmó ningún cambio del aviso: "+r.state);
+}
+
 function render(m){
  const invWarning=$("investigation-warning");invWarning.textContent=m.kind==="n"&&m.investigation_warning?m.investigation_warning+"\nPuedes volver a intentar la explicación.":"";invWarning.hidden=!invWarning.textContent;
  const trendWarning=$("trend-warning");trendWarning.replaceChildren();trendWarning.hidden=true;
@@ -154,6 +176,7 @@ $("label").textContent=m.label+(m.demo?" · Sin cambios reales":"");$("title").t
   else if(m.motive_warning){addNotice("Posible cambio de motivo",m.motive_warning);if(m.can_dismiss&&controls.includes("rei")){const update=document.createElement("button");update.className="primary full";update.textContent="Actualizar explicación";update.addEventListener("click",()=>confirm("rei",update));trendWarning.append(update)}const ignore=document.createElement("button");ignore.className="full";ignore.textContent="Ignorar aviso";ignore.addEventListener("click",()=>armDecision(ignore,"motive_ignore"));trendWarning.append(ignore)}
   if(m.image_uncertain){addNotice("Entrega de IA no confirmada","Conserva el chat original donde se generó la imagen y comprueba si llegó a Telegram. No generes otra hasta confirmar la entrega.")}
  }
+ drawEditorialWarning(m,trendWarning);
  const proposal=$("x-proposal");proposal.replaceChildren();proposal.hidden=!m.x_proposal;
  if(m.x_proposal&&uuid.test(m.x_proposal.request_id||"")){
   const x=m.x_proposal,h=document.createElement("h2");h.textContent="INV-X · "+(x.state==="PREPARED"?"Investigación preparada":"Resultado de la investigación");proposal.append(h);
