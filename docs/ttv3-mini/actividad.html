@@ -36,7 +36,7 @@ function delayTime(x,r){
 }
 function delayCard(x,r){
  const row=node("article",null,"task queued-future");
- row.append(node("div","Tendencias · Aplazada","meta"),node("div","#"+x.rank+" — "+x.name,"title"),node("div",delayTime(x,r),"small"));
+ row.append(node("div","Tendencias · Aplazada","meta"),node("div","TT#"+x.rank+" — "+x.name,"title"),node("div",delayTime(x,r),"small"));
  const buttons=node("div",null,"queue-controls");
  if(delayEdit&&delayEdit.target===x.target&&delayEdit.kind===x.kind){
   const act=delayEdit.action;
