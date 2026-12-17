@@ -12,7 +12,7 @@
 .capture-paste-target:empty:before{content:"Mantén pulsado aquí y elige Pegar";color:var(--muted);pointer-events:none}.capture-add{display:block;text-align:center;padding:11px;border:1px dashed var(--accent);border-radius:10px;font-weight:650;color:var(--accent);cursor:pointer}.capture-panel input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}.capture-preview{display:grid;grid-template-columns:56px minmax(0,1fr) max-content;align-items:center;gap:8px;margin:8px 0;min-width:0}.capture-preview img{display:block;width:56px;height:64px;object-fit:contain;background:#8882;border-radius:7px}.capture-preview div{min-width:0;font-size:13px;line-height:1.35;overflow-wrap:break-word;white-space:normal}.confirm .capture-preview button{width:auto;min-width:52px;min-height:38px;margin:0;padding:8px;font-size:12px;white-space:nowrap;color:var(--danger);border:1px solid #8884}.capture-panel p{margin:8px 0}</style></head><body><main>
 <header><div class="brand">TTActualidad</div><div><button id="back-list" class="close" hidden>‹ Noticias</button> <button id="close" class="close">Cerrar</button></div></header>
 <p id="status" role="status" class="notice">Conectando con Telegram…</p>
-<section id="top-list" hidden><h1>Top 30</h1><p id="top-count" class="secondary"></p><nav class="tabs" style="grid-template-columns:repeat(3,1fr)" aria-label="Consulta"><button data-top="all" class="active">Top 30</button><button data-top="review">Revisar</button><button data-top="control">Control</button></nav><div id="top-filter" class="top-filters"><button data-tf="all">Todas</button><button data-tf="pending">Sin explicar</button><button data-tf="explained">Explicadas</button><button data-tf="marked">R</button><button data-tf="published">PU</button></div><div id="top-items"></div><button id="reload-top" class="full">Actualizar</button></section><section id="news-list" hidden><h1>Noticias nuevas</h1><p id="news-count" class="secondary"></p><nav class="tabs" style="grid-template-columns:repeat(3,1fr)" aria-label="Tipo de noticia"><button data-filter="ALL" class="active">Todas</button><button data-filter="RADAR">RADAR</button><button data-filter="BOL">BOL</button></nav><div id="news-items"></div><button id="reload-news" class="full">Actualizar noticias</button></section><section id="content" hidden>
+<section id="top-list" hidden><h1>Top 30</h1><p id="top-count" class="secondary"></p><nav class="tabs" style="grid-template-columns:repeat(3,1fr)" aria-label="Consulta"><button data-top="all" class="active">Top 30</button><button data-top="review">Revisar</button><button data-top="control">Control</button></nav><div id="top-filter" class="top-filters"><button data-tf="all">Todas</button><button data-tf="pending">Sin explicar</button><button data-tf="explained">Explicadas</button><button data-tf="marked">Revisadas</button><button data-tf="published">PU</button></div><div class="grid" id="query-nav" hidden><button id="query-activity">Actividad</button><button id="query-news">Noticias</button></div><div id="top-items"></div><button id="reload-top" class="full">Actualizar</button></section><section id="news-list" hidden><h1>Noticias nuevas</h1><p id="news-count" class="secondary"></p><nav class="tabs" style="grid-template-columns:repeat(3,1fr)" aria-label="Tipo de noticia"><button data-filter="ALL" class="active">Todas</button><button data-filter="RADAR">RADAR</button><button data-filter="BOL">BOL</button></nav><div id="news-items"></div><div id="news-operations"></div><button id="reload-news" class="full">Actualizar noticias</button></section><section id="content" hidden>
 <p id="label" class="eyebrow"></p><h1 id="title"></h1><div id="editorial-status" class="editorial-state-row"></div><div id="investigation-warning" class="investigation-warning" role="status" hidden></div><div id="trend-warning" class="sheet" role="status" hidden></div><div id="prior-pu" class="prior" hidden></div><div id="editorial-history" class="editorial-history" aria-label="Historial editorial" hidden></div><button id="news-explain-action" class="primary" hidden>Explicar noticia en ChatGPT</button><div id="news-primary" class="news-primary" hidden><button id="news-create-image" class="primary">Crear imagen IA</button><button id="news-dismiss" class="news-r">Desestimar · R</button></div>
 <nav class="tabs" aria-label="Detalle de la ficha"><button data-tab="text" class="active" aria-pressed="true">Explicación</button><button data-tab="image" aria-pressed="false">Imagen</button></nav>
 <section id="tab-text">
@@ -29,7 +29,7 @@
 (function(){
 "use strict";
 const tg=window.Telegram&&window.Telegram.WebApp,qs=new URLSearchParams(location.search),originKind=qs.get("kind"),originCard=qs.get("card"),originMid=qs.has("message")?Number(qs.get("message")):null,uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i,valid=["d","l","q"].includes(originKind)?!originCard&&originMid===null:["p","t","n"].includes(originKind)&&uuid.test(originCard||"")&&(originMid===null||Number.isSafeInteger(originMid)&&originMid>0);
-let kind=originKind,card=originCard,mid=originMid,photoEpoch=0,listFilter="ALL",listItems=[],topKey=null,topData=null,topTab=qs.get("view")==="review"?"review":qs.get("view")==="control"?"control":"all",topFilter="all",topSession=qs.get("session"),controlLaunch="",topAutoTimer=null,topAutoRequest=null,topLastRead=0,topAutoExpired=false,topPageActive=true;
+let kind=originKind,card=originCard,mid=originMid,photoEpoch=0,listFilter="ALL",listItems=[],topKey=null,topData=null,topTab=qs.get("view")==="review"?"review":qs.get("view")==="control"?"control":"all",topFilter="all",topSession=qs.get("session"),controlLaunch="",newsLaunch="",topAutoTimer=null,topAutoRequest=null,topLastRead=0,topAutoExpired=false,topPageActive=true;
 const $=id=>document.getElementById(id),api="https://gafyvotjwnzwspacnfap.supabase.co/functions/v1/ttactualidad-v3-mini-card";
 let model=null,action="",busy=false,finished=false,photoBlob=null,photoUrl="",photoLoading=false,thumbnailLoaded=false,thumbnailAttempted=false,pngPromise=null,puTimer=null,armedButton=null,armedLabel="",launchUrl="";
 const captions={STALE:"La ficha ha cambiado o ya no está disponible. Abre una ficha vigente.",UNAUTHORIZED:"No se ha podido validar tu cuenta de Telegram. Abre el panel desde el botón del bot.",EXPIRED:"Sesión caducada. Cierra y vuelve a abrir la ficha.",BUSY:"Otra acción está en curso. Vuelve a abrir la ficha.",UNCONFIRMED:"Resultado no confirmado. Comprueba el chat antes de repetir la acción.",NOT_INVESTIGATED:"La noticia todavía no está explicada."};
@@ -354,6 +354,7 @@ function resetPhoto(){
  photoEpoch++;photoLoading=false;thumbnailLoaded=false;thumbnailAttempted=false;$("load-original").hidden=true;if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl="";photoBlob=null;pngPromise=null;$("photo-preview").removeAttribute("src");$("full-preview").removeAttribute("src");$("photo-preview").hidden=true;$("photo-tools").hidden=true;$("full-image").hidden=true;$("retry-photo").hidden=true;
 }
 function drawNewsList(){
+ drawNewsOperations();
  const entries=listItems.filter(x=>listFilter==="ALL"||x.kind===listFilter),el=$("news-items");el.replaceChildren();
  for(const button of document.querySelectorAll("[data-filter]"))button.classList.toggle("active",button.dataset.filter===listFilter);
  if(!entries.length){const p=document.createElement("p");p.className="sheet";p.textContent="No hay noticias pendientes en esta sección.";el.append(p);return}
@@ -364,6 +365,44 @@ function drawNewsList(){
   b.disabled=!item.openable;b.addEventListener("click",()=>openNews(item));el.append(b);
  }
 }
+
+function drawNewsOperations(){
+ const el=$("news-operations");el.replaceChildren();const ses=topSession;
+ if(!uuid.test(ses||"")){el.append(element("p","Para preparar BOL o retirar varias noticias, abre «Noticias» desde el menú de consulta del bot (/top).","secondary"));return;}
+ const bol=sheet("Boletín BOL");
+ if(newsLaunch)bol.append(topButton("Abrir en ChatGPT",()=>openLink(newsLaunch),"primary"));
+ else{const b=topButton("Preparar BOL · Top 30",()=>armDecision(b,"bol","",false,()=>runNewsOperation("bol","")),"primary");bol.append(b)}
+ const bulk=sheet("Retirar de Telegram");bulk.append(element("p","Retira solo las revisiones comprobadas. No publica ni borra el historial.","secondary"));
+ for(const scope of ["ALL","RADAR","BOL"]){
+  const b=topButton(scope==="ALL"?"Comprobar todas":"Comprobar "+scope,async()=>{
+   if(busy)return;clearPu();bulk.querySelector("[data-news-bulk-confirm]")?.remove();busy=true;
+   const r=await topCall("control",ses,"news_preview",scope);busy=false;
+   if(r.state!=="READY"||!Number.isSafeInteger(r.count)||r.count<=0||!/^[a-f0-9]{32}$/.test(r.fingerprint||"")){tell(r.state==="READY"?"No hay noticias para retirar.":captions[r.state]||"No se pudo comprobar el recuento: "+r.state);return;}
+   const instr=scope+":"+r.fingerprint;
+   const c=topButton("Retirar "+r.count+" noticias · confirmar",()=>armDecision(c,"news_r",instr,false,()=>runNewsOperation("news_r",instr)),"full danger");
+   c.dataset.newsBulkConfirm="1";bulk.append(c);tell("Se retirarán solo las "+r.count+" noticias comprobadas. No publica.");
+  },"full");bulk.append(b)
+ }
+ el.append(bol,bulk);
+}
+async function runNewsOperation(action,instr){
+ if(busy||originKind!=="l"||kind!=="l"||$("news-list").hidden||!uuid.test(topSession||""))return;
+ clearPu();busy=true;tell("Aplicando acción…");const r=await topCall("control",topSession,action,instr);busy=false;
+ if(action==="bol"&&r.state==="PREPARED"&&typeof r.launch_url==="string"&&r.launch_url.startsWith("https://chatgpt.com/?q=")){newsLaunch=r.launch_url;drawNewsOperations();tell("Solicitud preparada. Pulsa Abrir en ChatGPT.");return;}
+ if(action==="news_r"&&["MARKED","PARTIAL"].includes(r.state)){await showNewsList(false,r.state==="PARTIAL"?"Retirada parcial solicitada para "+r.count+" noticias. Vuelve a comprobar el conjunto restante.":"Marcadas para retirar de Telegram: "+r.count+" noticias.");return;}
+ drawNewsOperations();tell(r.state==="SCOPE_CHANGED"?"Han cambiado las noticias. Comprueba y confirma de nuevo.":captions[r.state]||"Resultado: "+r.state);
+}
+function openQuerySection(section){
+ if(busy||!uuid.test(topSession||""))return;
+ const u=new URL(section==="activity"?"actividad.html":"ficha.html",location.href);
+ if(section==="news")u.searchParams.set("kind","l");
+ u.searchParams.set("session",topSession);u.searchParams.set("v","20261217-control-p1");u.hash=location.hash;
+ stopTopAuto();location.href=u.href;
+}
+$("query-nav").hidden=!uuid.test(topSession||"");
+$("query-activity").onclick=()=>openQuerySection("activity");
+$("query-news").onclick=()=>openQuerySection("news");
+
 function acceptNewsList(r){
  listItems=Array.isArray(r.items)?r.items:[];
  $("news-count").textContent=listItems.length+" pendientes · RADAR "+r.radar+" · BOL "+r.bol;
@@ -463,7 +502,7 @@ function drawTop(){
  for(const i of items){
   if(!/^[a-f0-9]{32}$/.test(i.key||""))continue;
   const row=topButton("",()=>openTop(i.key),"top-row"),info=element("div",null,"top-info");
-  info.append(element("strong",i.name),element("small",i.status),stateStrip(i));const tone=editorialVisual(i).tone;if(tone)row.classList.add("editorial-"+tone);
+  info.append(element("strong",i.name),element("small",String(i.status||"").replace(/^R · Revisada(?= ·|$)/,"Revisada")),stateStrip(i));const tone=editorialVisual(i).tone;if(tone)row.classList.add("editorial-"+tone);
   if(i.summary)info.append(element("small",i.summary,"top-summary"));
   row.append(element("span",String(i.rank).padStart(2,"0"),"top-rank"),info,element("span","›","top-chevron"));el.append(row);
  }
@@ -553,7 +592,7 @@ function drawControl(el){
 document.querySelectorAll("[data-top]").forEach(b=>b.addEventListener("click",()=>{if(busy)return;stopTopAuto();clearPu();topTab=b.dataset.top;topFilter="all";drawTop();scheduleTopAuto()}));
 document.querySelectorAll("[data-tf]").forEach(b=>b.addEventListener("click",()=>{if(busy)return;clearPu();topFilter=b.dataset.tf;drawTop()}));
 $("reload-top").addEventListener("click",()=>showTop());
-document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{listFilter=b.dataset.filter;drawNewsList()}));$("reload-news").addEventListener("click",()=>showNewsList());$("back-list").addEventListener("click",()=>originKind==="q"?showTop():showNewsList());
+document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{if(busy)return;clearPu();listFilter=b.dataset.filter;drawNewsList()}));$("reload-news").addEventListener("click",()=>showNewsList());$("back-list").addEventListener("click",()=>originKind==="q"?showTop():showNewsList());
 async function refreshCard(){if(busy||finished)return;if(originKind==="q"&&kind==="q"){await showTop();return}clearPu();busy=true;const r=await call("read");busy=false;if(r.state==="READY"){resetPhoto();render(r);$("launch-panel").hidden=true;$("actions").hidden=false;if(!$("tab-image").hidden)loadPhoto()}else tell(captions[r.state]||"Ficha no disponible: "+r.state)}
 let assignmentCurrent=null,assignmentKind=null;
 async function assignmentCall(op,target=null){const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),23000);try{const r=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,op:"assignment_"+op,kind,card,message:null,confirmed:op!=="list",...(target?{target}:{})}),cache:"no-store",credentials:"omit",signal:ac.signal});return await r.json()}catch{return {state:"UNCONFIRMED"}}finally{clearTimeout(timer)}}
