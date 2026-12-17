@@ -13,6 +13,7 @@ on:
   schedule:
     - cron: '17 */6 * * *'
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -129,8 +130,27 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: /tmp/tt-pages-site
+          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Wait for this attempt's artifact
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGES_ARTIFACT: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          for i in 1 2 3 4 5 6 7 8; do
+            if count=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" -f name="$PAGES_ARTIFACT" --jq '[.artifacts[] | select(.expired == false)] | length'); then
+              if [ "$count" = 1 ]; then exit 0; fi
+              if [ "$count" -gt 1 ]; then echo "::error::Multiple artifacts in this attempt"; exit 1; fi
+            fi
+            if [ "$i" -lt 8 ]; then sleep 3; fi
+          done
+          echo "::error::Pages artifact for this attempt did not become visible"
+          exit 1
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Record successful route in output
         run: echo "TT_MOBILE_PAGES_URL=${{ steps.deployment.outputs.page_url }}"
