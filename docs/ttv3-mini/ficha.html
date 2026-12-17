@@ -31,7 +31,7 @@
 const tg=window.Telegram&&window.Telegram.WebApp,qs=new URLSearchParams(location.search),originKind=qs.get("kind"),originCard=qs.get("card"),originMid=qs.has("message")?Number(qs.get("message")):null,uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i,valid=["d","l","q"].includes(originKind)?!originCard&&originMid===null:["p","t","n"].includes(originKind)&&uuid.test(originCard||"")&&(originMid===null||Number.isSafeInteger(originMid)&&originMid>0);
 let kind=originKind,card=originCard,mid=originMid,photoEpoch=0,listFilter="ALL",listItems=[],topKey=null,topData=null,topTab=qs.get("view")==="review"?"review":"all",topFilter="all",topSession=qs.get("session"),newsLaunch="",topAutoTimer=null,topAutoRequest=null,topLastRead=0,topAutoExpired=false,topPageActive=true;
 const $=id=>document.getElementById(id),api="https://gafyvotjwnzwspacnfap.supabase.co/functions/v1/ttactualidad-v3-mini-card";
-let newsSessionExpired=false;let model=null,action="",busy=false,finished=false,photoBlob=null,photoUrl="",photoLoading=false,thumbnailLoaded=false,thumbnailAttempted=false,pngPromise=null,puTimer=null,armedButton=null,armedLabel="",launchUrl="",resumeJob="";
+let newsSessionExpired=false,newsBolIntent=null;let model=null,action="",busy=false,finished=false,photoBlob=null,photoUrl="",photoLoading=false,thumbnailLoaded=false,thumbnailAttempted=false,pngPromise=null,puTimer=null,armedButton=null,armedLabel="",launchUrl="",resumeJob="";
 const captions={STALE:"La ficha ha cambiado o ya no está disponible. Abre una ficha vigente.",UNAUTHORIZED:"No se ha podido validar tu cuenta de Telegram. Abre el panel desde el botón del bot.",EXPIRED:"Sesión caducada. Cierra y vuelve a abrir la ficha.",BUSY:"Otra acción está en curso. Vuelve a abrir la ficha.",UNCONFIRMED:"Resultado no confirmado. Comprueba el chat antes de repetir la acción.",NOT_INVESTIGATED:"La noticia todavía no está explicada."};
 function tell(text){$("status").textContent=String(text||"").replace(/^R · Revisada(?= ·|$)/,"Revisada")}
 function pulse(){try{tg.HapticFeedback.selectionChanged()}catch{}}
@@ -415,21 +415,29 @@ function drawNewsList(){
  }
 }
 
-function openManualBolSession(){
- if(!tg?.initData)return;
- try{tg.openTelegramLink("https://t.me/TTendenciasES_bot?start=noticias_bol");}catch{tell("Vuelve al bot y abre Noticias desde /top para renovar la sesión.")}
+async function prepareNewsBolDirect(){
+ if(busy||originKind!=="l"||kind!=="l"||$("news-list").hidden||newsLaunch)return;
+ if(!tg?.initData){tell("Cierra esta ventana y vuelve a abrir Actividad → Noticias desde Telegram para verificar la sesión.");return;}
+ clearPu();busy=true;tell("Preparando BOL manual…");
+ if(!newsBolIntent)newsBolIntent=crypto.randomUUID();
+ const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),23000);
+ try{
+  const http=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,op:"news_bol_prepare",kind:"l",card:null,message:null,confirmed:true,instruction:newsBolIntent}),cache:"no-store",credentials:"omit",signal:ac.signal});
+  const r=await http.json();
+  if(r.state==="PREPARED"&&typeof r.launch_url==="string"&&r.launch_url.startsWith("https://chatgpt.com/?q=")){newsLaunch=r.launch_url;tell("Solicitud preparada. Pulsa Abrir en ChatGPT.");}
+  else tell(r.state==="BUSY"?"Ya hay un BOL preparado o en ejecución. No se ha abierto otro.":r.state==="EXPIRED"||r.state==="UNAUTHORIZED"?"Sesión de Telegram no válida. Cierra y vuelve a abrir Actividad → Noticias.":r.state==="ALREADY_REQUESTED"?"Este intento ya se usó. No se ha abierto otro BOL.":captions[r.state]||"No se pudo preparar BOL: "+(r.state||"UNCONFIRMED"));
+ }catch{tell("Preparación sin confirmar. Puedes comprobarla con el mismo botón; no se duplicará.")}
+ finally{clearTimeout(timer);busy=false;drawNewsOperations();}
 }
 function drawNewsOperations(){
  const el=$("news-operations"),head=$("news-bol");el.replaceChildren();head.replaceChildren();
  const ses=topSession,hasSession=uuid.test(ses||"")&&!newsSessionExpired;
  const bol=sheet("BOL manual");
- if(!hasSession){
-  bol.append(element("p","Abre una sesión privada para preparar un boletín del Top 30. Este botón no lanza un boletín.","secondary"));
-  bol.append(topButton("Abrir BOL manual",openManualBolSession,"primary"));head.append(bol);return;
- }
  if(newsLaunch)bol.append(topButton("Abrir en ChatGPT",()=>openLink(newsLaunch),"primary"));
- else{const b=topButton("Preparar BOL · Top 30",()=>armDecision(b,"bol","",false,()=>runNewsOperation("bol","")),"primary");bol.append(b)}
+ else if(!tg?.initData)bol.append(element("p","Abre Actividad → Noticias desde Telegram para preparar un boletín.","secondary"));
+ else{const b=topButton("Preparar BOL · Top 30",()=>armDecision(b,"bol","",false,prepareNewsBolDirect),"primary");bol.append(b);}
  head.append(bol);
+ if(!hasSession){el.append(element("p","Para retirar varias noticias, abre «Noticias» desde el menú de consulta del bot (/top).","secondary"));return;}
  const bulk=sheet("Retirar de Telegram");bulk.append(element("p","Retira solo las revisiones comprobadas. No publica ni borra el historial.","secondary"));
  for(const scope of ["ALL","RADAR","BOL"]){
   const b=topButton(scope==="ALL"?"Comprobar todas":"Comprobar "+scope,async()=>{
@@ -446,7 +454,7 @@ function drawNewsOperations(){
 async function runNewsOperation(action,instr){
  if(busy||originKind!=="l"||kind!=="l"||$("news-list").hidden||!uuid.test(topSession||""))return;
  clearPu();busy=true;tell("Aplicando acción…");const r=await topCall("control",topSession,action,instr);busy=false;
- if(r.state==="EXPIRED"){newsSessionExpired=true;newsLaunch="";drawNewsOperations();tell("Sesión caducada. Pulsa Abrir BOL manual para renovar la sesión.");return;}
+ if(r.state==="EXPIRED"){newsSessionExpired=true;drawNewsOperations();tell("Para retirar noticias, vuelve a abrir una sesión de consulta. BOL manual sigue disponible.");return;}
  if(action==="bol"&&r.state==="PREPARED"&&typeof r.launch_url==="string"&&r.launch_url.startsWith("https://chatgpt.com/?q=")){newsLaunch=r.launch_url;drawNewsOperations();tell("Solicitud preparada. Pulsa Abrir en ChatGPT.");return;}
  if(action==="news_r"&&["MARKED","PARTIAL"].includes(r.state)){await showNewsList(false,r.state==="PARTIAL"?"Retirada parcial solicitada para "+r.count+" noticias. Vuelve a comprobar el conjunto restante.":"Marcadas para retirar de Telegram: "+r.count+" noticias.");return;}
  drawNewsOperations();tell(r.state==="SCOPE_CHANGED"?"Han cambiado las noticias. Comprueba y confirma de nuevo.":captions[r.state]||"Resultado: "+r.state);
