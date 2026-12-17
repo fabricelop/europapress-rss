@@ -23,7 +23,7 @@
 <section id="tab-image" hidden class="sheet"><h2>Imagen original</h2><p id="image-status" class="photo"></p><img id="photo-preview" class="preview" alt="Imagen editorial" hidden><div id="photo-tools" class="photo-tools" hidden><button id="copy-image">Copiar imagen</button><button id="save-image">Guardar / compartir</button></div><button id="load-original" class="full" hidden>Cargar original · copiar / guardar</button><button id="retry-photo" class="full" hidden>Volver a cargar imagen</button><button class="full" id="image-open">Ir a la ficha de Telegram</button></section>
 <div id="actions"><div id="resumes"></div><div id="x-proposal" class="sheet" hidden></div><button id="explain-action" class="primary" hidden>Explicar</button><button id="image-action" class="primary" hidden>Crear IA</button><button id="publish" class="primary">Abrir publicación en X</button><div class="grid"><button id="pu" class="pu"><span>PU · Ya publicada</span></button><button id="bus">BUS · Buscar en X</button></div><div class="grid" id="extra-actions"></div><button id="dismiss" class="full danger">Revisada</button><button id="assign-container" class="full" hidden>Asignar a grupo o partido</button><section id="assignment-panel" class="sheet" hidden><h2>Asignar a grupo o partido</h2><p id="assignment-note" class="muted" role="status"></p><select id="assignment-target" aria-label="Elegir grupo o partido" style="width:100%;min-height:44px;font:inherit;color:inherit;background:var(--card);border:1px solid #8886;border-radius:10px;padding:8px"></select><button id="assignment-apply" class="primary full" disabled>Confirmar asignación</button><button id="assignment-remove" class="full" hidden>Quitar asignación</button><button id="assignment-open" class="full" hidden>Abrir contenedor</button><button id="assignment-cancel" class="full">Cancelar</button></section><button id="refresh-card" class="full">Actualizar ficha</button></div>
 <section id="confirm" class="confirm" hidden><h2 id="confirm-heading">Confirmar decisión</h2><p id="confirm-text"></p><div id="instruction-panel" hidden><div id="delay-inputs" hidden><button type="button" id="delay-match-end" class="primary" hidden>Hasta el final del partido</button><p id="delay-match-label" class="secondary" hidden></p><p id="delay-value" class="action-status">30 minutos</p><input id="delay-slider" class="slider" type="range" min="5" max="180" step="5" value="30"><div class="quick"><button data-minutes="15">15 min</button><button data-minutes="30">30 min</button><button data-minutes="45">45 min</button><button data-minutes="60">1 h</button><button data-minutes="120">2 h</button><button data-minutes="180">3 h</button></div><label id="refresh-label" class="inline-label"><input id="delay-refresh" type="checkbox"> Con novedades al volver</label></div><textarea class="instruction" id="instruction" maxlength="1500" placeholder="Instrucciones opcionales"></textarea><div id="reix-capture-panel" class="capture-panel" hidden><h2>Capturas de X (opcional)</h2><p class="secondary">Hasta 3 imágenes. Puedes enviar solo capturas. No se utilizan como imagen editorial.</p><button id="reix-paste" class="capture-paste" type="button">Pegar captura</button><div id="reix-paste-target" class="capture-paste-target" contenteditable="true" role="textbox" aria-label="Zona para pegar una captura" hidden></div><label class="capture-add" for="reix-files">Añadir capturas</label><input id="reix-files" type="file" accept="image/*" multiple><div id="reix-capture-list"></div><p id="reix-capture-status" class="secondary" role="status"></p></div></div><button id="apply" class="primary">Confirmar</button><button id="cancel-confirm">Cancelar</button></section>
-<section id="launch-panel" class="confirm" hidden><h2>Solicitud preparada</h2><p>Abre ChatGPT para ejecutar esta solicitud exacta. No vuelvas a solicitarla.</p><button id="launch-action" class="primary">Abrir en ChatGPT</button><button id="launch-close">Volver a la ficha</button></section>
+<section id="launch-panel" class="confirm" hidden><h2 id="launch-heading">Solicitud preparada</h2><p id="launch-note">Abre ChatGPT para ejecutar esta solicitud exacta. No vuelvas a solicitarla.</p><button id="launch-action" class="primary">Abrir en ChatGPT</button><button id="launch-close">Volver a la ficha</button></section>
 </section><div id="full-image" class="full-image" hidden><img id="full-preview" alt="Imagen ampliada"><button id="close-full">Cerrar imagen</button></div></main>
 <script>
 (function(){
@@ -31,7 +31,7 @@
 const tg=window.Telegram&&window.Telegram.WebApp,qs=new URLSearchParams(location.search),originKind=qs.get("kind"),originCard=qs.get("card"),originMid=qs.has("message")?Number(qs.get("message")):null,uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i,valid=["d","l","q"].includes(originKind)?!originCard&&originMid===null:["p","t","n"].includes(originKind)&&uuid.test(originCard||"")&&(originMid===null||Number.isSafeInteger(originMid)&&originMid>0);
 let kind=originKind,card=originCard,mid=originMid,photoEpoch=0,listFilter="ALL",listItems=[],topKey=null,topData=null,topTab=qs.get("view")==="review"?"review":"all",topFilter="all",topSession=qs.get("session"),newsLaunch="",topAutoTimer=null,topAutoRequest=null,topLastRead=0,topAutoExpired=false,topPageActive=true;
 const $=id=>document.getElementById(id),api="https://gafyvotjwnzwspacnfap.supabase.co/functions/v1/ttactualidad-v3-mini-card";
-let model=null,action="",busy=false,finished=false,photoBlob=null,photoUrl="",photoLoading=false,thumbnailLoaded=false,thumbnailAttempted=false,pngPromise=null,puTimer=null,armedButton=null,armedLabel="",launchUrl="";
+let model=null,action="",busy=false,finished=false,photoBlob=null,photoUrl="",photoLoading=false,thumbnailLoaded=false,thumbnailAttempted=false,pngPromise=null,puTimer=null,armedButton=null,armedLabel="",launchUrl="",resumeJob="";
 const captions={STALE:"La ficha ha cambiado o ya no está disponible. Abre una ficha vigente.",UNAUTHORIZED:"No se ha podido validar tu cuenta de Telegram. Abre el panel desde el botón del bot.",EXPIRED:"Sesión caducada. Cierra y vuelve a abrir la ficha.",BUSY:"Otra acción está en curso. Vuelve a abrir la ficha.",UNCONFIRMED:"Resultado no confirmado. Comprueba el chat antes de repetir la acción.",NOT_INVESTIGATED:"La noticia todavía no está explicada."};
 function tell(text){$("status").textContent=String(text||"").replace(/^R · Revisada(?= ·|$)/,"Revisada")}
 function pulse(){try{tg.HapticFeedback.selectionChanged()}catch{}}
@@ -323,6 +323,27 @@ function confirm(act,button){
  $("confirm-text").textContent=model.demo?"Prueba sin modificar datos reales.":act==="delay"?"Elige un plazo o escribe cuándo quieres recuperar esta ficha.":act==="rei"?(reixAvailable()?"Escribe el motivo, pega o añade capturas, o combina ambos. Si no aportas nada, se reexplica desde cero.":"Indica qué quieres cambiar, o deja vacío para reexplicar desde cero."):act==="regen"?"Indica los cambios visuales o deja vacío para regenerar.":act==="delete"?"Suprime la noticia de Telegram y del circuito editorial.":act==="dismiss"?(kind==="n"?"Retira solo la ficha de Telegram. Conserva la noticia en V1 sin suprimirla ni marcarla.":"Marca R y retira la ficha. No publica."):"Prepara únicamente esta solicitud editorial.";
  pulse()
 }
+function showReixResume(job,state="QUEUED"){
+ if(!["t","q"].includes(kind)||!uuid.test(job||""))return false;
+ const retry=["QUEUED","UNCONFIRMED","BUSY"].includes(state);
+ resumeJob=retry?job:"";launchUrl="";
+ $("news-primary").hidden=true;$("confirm").hidden=true;$("actions").hidden=true;$("launch-panel").hidden=false;
+ $("launch-heading").textContent=retry?"Reexplicación en cola":"Estado de la reexplicación";
+ const msg={QUEUED:"La solicitud ya está registrada. Comprueba el enlace cuando esté listo; no vuelvas a solicitarla.",UNCONFIRMED:"No se pudo comprobar el enlace. La solicitud no se ha repetido.",BUSY:"Circuito ocupado. Puedes comprobar el enlace de nuevo.",ALREADY_RUNNING:"La explicación ya se está ejecutando.",ALREADY_EXPLAINED:"La explicación ya está guardada.",STALE:"La solicitud ya no corresponde a una tendencia vigente.",UNAUTHORIZED:"No se pudo validar la sesión de Telegram.",EXPIRED:"La sesión de Telegram ha caducado."}[state]||("No se pudo recuperar el enlace: "+state+". No se ha repetido la solicitud.");
+ $("launch-note").textContent=msg;$("launch-action").hidden=!retry;$("launch-action").textContent="Comprobar enlace";tell(msg);return true;
+}
+function showReadyLaunch(url){
+ resumeJob="";launchUrl=url;$("launch-heading").textContent="Solicitud preparada";$("launch-note").textContent="Abre ChatGPT para ejecutar esta solicitud exacta. No vuelvas a solicitarla.";$("launch-action").hidden=false;$("launch-action").textContent="Abrir en ChatGPT";
+ $("news-primary").hidden=true;$("confirm").hidden=true;$("actions").hidden=true;$("launch-panel").hidden=false;tell("Solicitud preparada. Abre ChatGPT para ejecutarla.");
+}
+async function checkReixResume(){
+ if(busy||!resumeJob||$("launch-panel").hidden)return;
+ const job=resumeJob;busy=true;$("launch-action").disabled=true;
+ let r;try{r=await topCall("resume",job)}finally{busy=false;$("launch-action").disabled=false}
+ if(job!==resumeJob)return;
+ if(r.state==="PREPARED"&&/^https:\/\/chatgpt\.com\/\?q=/.test(r.launch_url||""))showReadyLaunch(r.launch_url);
+ else showReixResume(job,r.state==="PREPARED"?"UNCONFIRMED":r.state);
+}
 async function execute(act,instruction,refresh,openOther=false){
  if(busy||finished)return;busy=true;$("news-explain-action").disabled=true;$("news-create-image").disabled=true;$("news-dismiss").disabled=true;for(const btn of $("actions").querySelectorAll("button"))btn.disabled=true;$("apply").disabled=true;$("cancel-confirm").disabled=true;tell(act==="pu"?"Registrando PU…":"Aplicando decisión…");
  let r=act==="rei"&&reixCaptures.length&&reixAvailable()?await submitReixCaptures(instruction):await call("action",act,instruction,refresh);
@@ -333,12 +354,15 @@ async function execute(act,instruction,refresh,openOther=false){
  }
  if(act==="rei"&&["QUEUED","REEXPLAIN_QUEUED"].includes(r.state))clearReixCaptures();
  const queued=["QUEUED","REEXPLAIN_QUEUED"].includes(r.state)&&uuid.test(r.resume_job||"");
+ const recoverReix=act==="rei"&&["t","q"].includes(kind)&&queued;
+ let resumeState="QUEUED";
  if(queued){
   tell("Solicitud registrada. Preparando enlace a ChatGPT…");
   for(let attempt=0;attempt<3;attempt++){
    if(attempt)await new Promise(resolve=>setTimeout(resolve,900));
    const next=await topCall("resume",r.resume_job);
    if(next.state==="PREPARED"&&next.launch_url){r={...r,launch_url:next.launch_url};break}
+   resumeState=next.state==="PREPARED"?"UNCONFIRMED":next.state;
    if(next.state!=="QUEUED")break;
   }
  }
@@ -350,8 +374,10 @@ async function execute(act,instruction,refresh,openOther=false){
  }
  const done=["TEST_OK","REGISTERED","DISMISSED","ALREADY_REGISTERED","DELETED","DELAYED","REEXPLAIN_QUEUED","QUEUED","SAME","ACTION_RECORDED","CONFIRMED","ALREADY_CONFIRMED","CANCELLED"].includes(state);
  if(r.launch_url&&/^https:\/\/chatgpt\.com\/\?q=/.test(r.launch_url)){
-  launchUrl=r.launch_url;$("news-primary").hidden=true;$("confirm").hidden=true;$("actions").hidden=true;$("launch-panel").hidden=false;tell("Solicitud preparada. Abre ChatGPT para ejecutarla.");
+  showReadyLaunch(r.launch_url);
   if(queued||["inv","ia","regen"].includes(act)){ $("news-explain-action").hidden=true;openLink(launchUrl);tell("Solicitud preparada. Si ChatGPT no se abre, pulsa Abrir en ChatGPT.");}
+ }else if(recoverReix){
+  showReixResume(r.resume_job,resumeState);
  }else if(done){
   $("news-explain-action").hidden=true;$("news-primary").hidden=true;finished=true;$("confirm").hidden=true;$("actions").hidden=true;clearPu();tell(state==="TEST_OK"?"Prueba correcta. No se modificó ninguna ficha.":state==="DELAYED"?"Aplazada hasta "+(r.local_time||"la condición indicada"):act==="pu"?"PU registrada.":"Acción confirmada.");
   try{tg.HapticFeedback.notificationOccurred("success")}catch{}
@@ -562,7 +588,7 @@ async function changeAssignment(op){if(busy||finished||$("assignment-panel").hid
 $("assign-container").onclick=showAssignment;$("assignment-target").onchange=updateAssignmentButtons;$("assignment-apply").onclick=()=>changeAssignment("assign");$("assignment-remove").onclick=()=>changeAssignment("remove");$("assignment-cancel").onclick=()=>{if(!busy)$("assignment-panel").hidden=true};$("assignment-open").onclick=()=>{if(!busy&&uuid.test(assignmentCurrent||""))location.assign((assignmentKind==="GROUP"?"grupo.html?group=":"partido.html?match=")+encodeURIComponent(assignmentCurrent)+"&v=20261216-2"+location.hash)};
 function updateDelay(){clearPu();$("delay-value").textContent=$("delay-slider").value+" minutos"}
 $("reix-files").addEventListener("change",()=>selectReixFiles(Array.from($("reix-files").files||[])));$("reix-paste").addEventListener("click",pasteReix);document.addEventListener("paste",pasteReixEvent);$("reix-paste-target").addEventListener("beforeinput",e=>{if(e.inputType!=="insertFromPaste")e.preventDefault()});$("reix-paste-target").addEventListener("input",()=>{$("reix-paste-target").replaceChildren()});$("instruction").addEventListener("input",()=>clearPu());$("delay-refresh").addEventListener("change",()=>clearPu());$("delay-slider").addEventListener("input",updateDelay);document.querySelectorAll("[data-minutes]").forEach(b=>b.addEventListener("click",()=>{$("delay-slider").value=b.dataset.minutes;updateDelay();pulse()}));$("bus").addEventListener("click",()=>{clearPu();if(model)openLink("https://x.com/search?q="+encodeURIComponent(model.title)+"&src=typed_query&f=live")});$("refresh-card").addEventListener("click",refreshCard);
-$("launch-action").addEventListener("click",()=>{if(launchUrl)openLink(launchUrl)});$("launch-close").addEventListener("click",()=>{if(!busy){$("launch-panel").hidden=true;$("actions").hidden=false;refreshCard()}});
+$("launch-action").addEventListener("click",()=>{if(launchUrl)openLink(launchUrl);else checkReixResume()});$("launch-close").addEventListener("click",()=>{if(!busy){resumeJob="";launchUrl="";$("launch-panel").hidden=true;$("actions").hidden=false;refreshCard()}});
 document.addEventListener("visibilitychange",()=>{if(document.hidden){if(puTimer!==null)clearPu(true);stopTopAuto()}else scheduleTopAuto()});window.addEventListener("pagehide",()=>{topPageActive=false;stopTopAuto();clearPu()});window.addEventListener("pageshow",()=>{topPageActive=true;scheduleTopAuto()});
 if(originKind==="q"&&typeof tg?.onEvent==="function"){try{tg.onEvent("deactivated",()=>{topPageActive=false;stopTopAuto()});tg.onEvent("activated",()=>{topPageActive=true;scheduleTopAuto()})}catch{}}
 $("copy-image").addEventListener("click",copyImage);$("save-image").addEventListener("click",saveImage);$("retry-photo").addEventListener("click",()=>loadPhoto(true));$("load-original").addEventListener("click",()=>loadPhoto(true));$("photo-preview").addEventListener("click",()=>loadPhoto(true,true));$("close-full").addEventListener("click",()=>{$("full-image").hidden=true});window.addEventListener("pagehide",()=>{if(photoUrl)URL.revokeObjectURL(photoUrl);if(!busy)clearReixCaptures()});document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>tab(b.dataset.tab)));$("close").addEventListener("click",()=>{clearPu();if(!busy){topPageActive=false;stopTopAuto();try{tg.close()}catch{topPageActive=true;scheduleTopAuto()}}});$("copy").addEventListener("click",copy);$("news-dismiss").addEventListener("click",()=>{if(model?.kind==="n"&&model.can_dismiss&&!busy&&!finished)armDecision($("news-dismiss"),"dismiss")});
