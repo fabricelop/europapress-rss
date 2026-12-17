@@ -40,7 +40,7 @@ function original(){if(kind==="d"||kind==="p"){try{tg.close()}catch{}return}cons
 async function topCall(op,key=null,act=null,instruction="",signal=null){
  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),23000),abort=()=>ac.abort();
  if(signal?.aborted)ac.abort();else signal?.addEventListener("abort",abort,{once:true});
- try{const response=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,op:"top_"+op,kind:"q",card:key,message:null,...(["action","control"].includes(op)?{action:act,confirmed:true,instruction}:{})}),cache:"no-store",credentials:"omit",signal:ac.signal});const r=await response.json();return r&&typeof r.state==="string"?r:{state:"UNCONFIRMED"}}
+ try{const response=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,op:"top_"+op,kind:"q",card:key,message:null,...(op==="list"?{instruction:topTab==="control"?"control":"trends"}:["action","control"].includes(op)?{action:act,confirmed:true,instruction}:{})}),cache:"no-store",credentials:"omit",signal:ac.signal});const r=await response.json();return r&&typeof r.state==="string"?r:{state:"UNCONFIRMED"}}
  catch{return {state:"UNCONFIRMED"}}finally{clearTimeout(timer);signal?.removeEventListener("abort",abort)}
 }
 async function call(op,act,instruction="",refresh=false){
@@ -419,7 +419,7 @@ function openQuerySection(section){
  if(busy||!uuid.test(topSession||""))return;
  const u=new URL(section==="activity"?"actividad.html":"ficha.html",location.href);
  if(section==="news")u.searchParams.set("kind","l");
- u.searchParams.set("session",topSession);u.searchParams.set("v","20261217-control-p1");u.hash=location.hash;
+ u.searchParams.set("session",topSession);u.searchParams.set("v","20261217-control-p3");u.hash=location.hash;
  stopTopAuto();location.href=u.href;
 }
 $("query-nav").hidden=!uuid.test(topSession||"");
@@ -533,7 +533,7 @@ function drawTop(){
 async function showTop(notice=""){
  if(busy)return;resetTop();busy=true;$("reload-top").disabled=true;tell("Actualizando Top 30…");
  const r=await topCall("list");busy=false;$("reload-top").disabled=false;topLastRead=Date.now();
- if(r.state==="READY"){topAutoExpired=false;topData=r;drawTop();tell(notice||"Consulta privada · actualización cada minuto")}
+ if(r.state==="READY"){topAutoExpired=false;topData=r;drawTop();tell(notice||(topTab==="control"?"Consulta privada · actualización manual":"Consulta privada · actualización cada minuto"))}
  else {topAutoExpired=["EXPIRED","UNAUTHORIZED"].includes(r.state);tell(captions[r.state]||"No se pudo actualizar: "+r.state)}
  scheduleTopAuto();
 }
@@ -612,7 +612,7 @@ function drawControl(el){
  }
  el.append(news);
 }
-document.querySelectorAll("[data-top]").forEach(b=>b.addEventListener("click",()=>{if(busy)return;stopTopAuto();clearPu();topTab=b.dataset.top;topFilter="all";drawTop();scheduleTopAuto()}));
+document.querySelectorAll("[data-top]").forEach(b=>b.addEventListener("click",()=>{if(busy)return;stopTopAuto();clearPu();topTab=b.dataset.top;topFilter="all";if(topTab==="control"){void showTop();return}drawTop();scheduleTopAuto()}));
 document.querySelectorAll("[data-tf]").forEach(b=>b.addEventListener("click",()=>{if(busy)return;clearPu();topFilter=b.dataset.tf;drawTop()}));
 $("reload-top").addEventListener("click",()=>showTop());
 document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{if(busy)return;clearPu();listFilter=b.dataset.filter;drawNewsList()}));$("reload-news").addEventListener("click",()=>showNewsList());$("back-list").addEventListener("click",()=>originKind==="q"?showTop():showNewsList());
