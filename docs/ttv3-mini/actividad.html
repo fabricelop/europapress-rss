@@ -36,9 +36,9 @@ function delayTime(x,r){
 }
 function delayCard(x,r){
  const row=node("article",null,"task queued-future");
- row.append(node("div","Tendencias · Aplazada","meta"),node("div",x.name,"title"),node("div",delayTime(x,r),"small"));
+ row.append(node("div","Tendencias · Aplazada","meta"),node("div","#"+x.rank+" — "+x.name,"title"),node("div",delayTime(x,r),"small"));
  const buttons=node("div",null,"queue-controls");
- if(delayEdit?.target===x.target&&delayEdit?.kind===x.kind){
+ if(delayEdit&&delayEdit.target===x.target&&delayEdit.kind===x.kind){
   const act=delayEdit.action;
   if(act==="reschedule"){
    const input=node("input");input.type="text";input.maxLength=80;input.placeholder="Ej. en 30 minutos, 22:30";input.setAttribute("aria-label","Nueva hora de recuperación");input.style.width="100%";input.style.marginTop="8px";
@@ -68,7 +68,7 @@ function render(r){last=r;const queue=Array.isArray(r.queue)?r.queue:[];for(cons
 const tasks=r.tasks||[];showTasks("En curso · no se interrumpe",tasks.filter(x=>["RUNNING","SENDING","STARTING"].includes(x.state)),r);showTasks("Reservadas · esperando a Dot",tasks.filter(x=>x.state==="WAIT_ACK"),r);
 const title=node("div",null,"queue-head");title.append(node("div","Cola prevista ("+queue.length+")","group"));if(r.manual_order){const reset=button("Orden automático",()=>saveOrder(null,true));reset.id="resetOrder";title.append(reset)}$("tasks").append(title);
 if(queue.length){$("tasks").append(node("div","Arrastra por el asa ⠿ o usa ↑ ↓. El orden se guarda al mover una tarea.","manual-note"));for(const [name,ready] of [["Próximas tareas",true],["Programadas · respetan su hora",false]]){const rows=queue.filter(x=>!!x.ready_now===ready);if(!rows.length)continue;if(!ready)$("tasks").append(node("div",name,"group"));const list=node("div",null,"queue-list");for(const x of rows)list.append(queueCard(x,r,queue.indexOf(x)));$("tasks").append(list)}}else $("tasks").append(node("div","No hay tareas pendientes de ejecución automática.","empty"));
-if(Array.isArray(r.delays))for(const x of r.delays)if(["card","pending"].includes(x.kind)&&/^[a-f0-9-]{36}$/i.test(x.target)&&/^[a-f0-9]{32}$/.test(x.token))$("tasks").append(delayCard(x,r));
+if(Array.isArray(r.delays))for(const x of r.delays)if(x.rank_state==="IN_TOP30"&&Number.isInteger(x.rank)&&x.rank>=1&&x.rank<=30&&["card","pending"].includes(x.kind)&&/^[a-f0-9-]{36}$/i.test(x.target)&&/^[a-f0-9]{32}$/.test(x.token))$("tasks").append(delayCard(x,r));
 if(r.delays===null)warning("No se pudieron consultar los aplazamientos. Pulsa Actualizar.");
 showTasks("Requieren atención",tasks.filter(x=>x.state==="ATTENTION"),r);setButtons()}
 async function request(op,extras={}){if(!tg?.initData)throw Error("UNAUTHORIZED");const c=new AbortController(),timeout=setTimeout(()=>c.abort(),22000);try{const res=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,op,kind:"activity",card:null,message:null,...extras}),cache:"no-store",credentials:"omit",signal:c.signal});const r=await res.json();if(r.state==="EXPIRED"||r.state==="UNAUTHORIZED"){expired=true;clearInterval(timer);throw Error(r.state)}if(!res.ok)throw Error("estado no disponible");return r}finally{clearTimeout(timeout)}}
