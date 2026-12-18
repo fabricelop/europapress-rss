@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-18T07:33:02.242913+00:00",
+  "checked_at": "2026-12-18T19:02:10.940820+00:00",
   "ok": false,
   "modules": {
     "editorial_config": {
@@ -42,12 +42,13 @@
     "top10": {
       "ok": false,
       "count": 10,
-      "non_stale_sources": 3,
+      "non_stale_sources": 5,
       "verified_fresh_sources": [
+        "whatstrends",
         "xtrendsiamrohit"
       ],
       "live_verified": false,
-      "captured_age_minutes": 0.1,
+      "captured_age_minutes": 0.2,
       "noise_count": 0
     },
     "listener": {
@@ -59,8 +60,8 @@
       "ok": true,
       "status": "in_progress",
       "conclusion": null,
-      "age_minutes": 9.1,
-      "run_id": 50247765066,
+      "age_minutes": 7.9,
+      "run_id": 50365466561,
       "reason": null,
       "repairable": true,
       "require_active": false
@@ -82,70 +83,70 @@
     },
     "editorial_queue": {
       "ok": false,
-      "pending_count": 2314,
-      "overdue_count": 2312,
-      "oldest_age_minutes": 46755.5,
+      "pending_count": 2335,
+      "overdue_count": 2335,
+      "oldest_age_minutes": 47444.6,
       "warning_after_minutes": 30,
       "overdue_items": [
         {
           "id": "red-review-f82aef2544e34c9b9690",
           "name": "Revisar novedades: La Peter",
           "status": "preparing",
-          "age_minutes": 46755.5
+          "age_minutes": 47444.6
         },
         {
           "id": "red-review-fec6add765a364b5d614",
           "name": "Revisar novedades: Procida",
           "status": "preparing",
-          "age_minutes": 46755.5
+          "age_minutes": 47444.6
         },
         {
           "id": "5be067509b82",
           "name": "Cubarsí",
           "status": "preparing",
-          "age_minutes": 46702.4
+          "age_minutes": 47391.5
         },
         {
           "id": "225061d75a71",
           "name": "Zubimendi",
           "status": "preparing",
-          "age_minutes": 46702.4
+          "age_minutes": 47391.5
         },
         {
           "id": "16c870ea13f5",
           "name": "Cucurella",
           "status": "preparing",
-          "age_minutes": 46702.4
+          "age_minutes": 47391.5
         },
         {
           "id": "29542974bdf6",
           "name": "Pedri",
           "status": "preparing",
-          "age_minutes": 46702.4
+          "age_minutes": 47391.5
         },
         {
           "id": "f5d53c5e2fdc",
           "name": "Kane",
           "status": "preparing",
-          "age_minutes": 46702.4
+          "age_minutes": 47391.5
         },
         {
           "id": "8a769b0e310c",
           "name": "Fabián",
           "status": "preparing",
-          "age_minutes": 46702.4
+          "age_minutes": 47391.5
         },
         {
           "id": "bfb4a8ec2206",
           "name": "Unai Simón",
           "status": "preparing",
-          "age_minutes": 46702.4
+          "age_minutes": 47391.5
         },
         {
           "id": "8cd57a90d122",
           "name": "#NationsLeague",
           "status": "preparing",
-          "age_minutes": 46702.4
+          "age_minutes": 47391.5
         }
       ],
       "repairable": false
@@ -2468,7 +2469,28 @@
         "6e1c62e15797",
         "37ca3cfb5d85",
         "4d202c84381c",
-        "9e64cfaf4014"
+        "9e64cfaf4014",
+        "83aa4763db82",
+        "bf65efcf1054",
+        "d176ae6d0840",
+        "6eb1369ef6c6",
+        "f8d96f2ed1bc",
+        "d66f8bd87260",
+        "7a39fe2b306e",
+        "5b663fd0e86e",
+        "a04bf38e36ff",
+        "351e80a1e47a",
+        "1b6a885e22bc",
+        "a10be369c0af",
+        "4dcba45eef70",
+        "8ec736f88a36",
+        "d52e8c2e5d05",
+        "8a8d5de65d7c",
+        "41448cf83e61",
+        "c6bc99c6b07a",
+        "3c6b77251392",
+        "722ebbc50e5d",
+        "e4b9692d8027"
       ],
       "contradictory_success": false
     },
@@ -2482,9 +2504,9 @@
   "blocking": [
     "Top 30 no verificado en X: captura reciente pero sin fuente fechada <=45 minutos",
     "cola con 290 estado(s) inválido(s)",
-    "cola de explicaciones retrasada: 2312 pendiente(s) superan 30 min; más antigua 46755.5 min"
+    "cola de explicaciones retrasada: 2335 pendiente(s) superan 30 min; más antigua 47444.6 min"
   ],
   "warnings": [],
   "alert_sent": false,
-  "last_alert_signature": "Top 30 no verificado en X: captura reciente pero sin fuente fechada <=45 minutos | cola con 290 estado(s) inválido(s) | cola de explicaciones retrasada: 2312 pendiente(s) superan 30 min; más antigua 46755.5 min"
+  "last_alert_signature": "Top 30 no verificado en X: captura reciente pero sin fuente fechada <=45 minutos | cola con 290 estado(s) inválido(s) | cola de explicaciones retrasada: 2335 pendiente(s) superan 30 min; más antigua 47444.6 min"
 }
