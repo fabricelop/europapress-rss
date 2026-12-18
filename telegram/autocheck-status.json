@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-18T00:53:14.207087+00:00",
+  "checked_at": "2026-12-18T01:04:17.351216+00:00",
   "before": [
     "elaborando_bloqueado_1627"
   ],
@@ -8,7 +8,13 @@
     "elaborando_bloqueado_1627"
   ],
   "healthy_source_count": 19,
-  "source_failures": [],
-  "events_bytes": 4348133,
+  "source_failures": [
+    {
+      "source": "EFE Deportes",
+      "type": "sport",
+      "error": "HTTP Error 429: Too Many Requests"
+    }
+  ],
+  "events_bytes": 4343120,
   "ok": false
 }
