@@ -29,7 +29,7 @@
 (function(){
 "use strict";
 const tg=window.Telegram&&window.Telegram.WebApp,qs=new URLSearchParams(location.search),originKind=qs.get("kind"),originCard=qs.get("card"),originMid=qs.has("message")?Number(qs.get("message")):null,uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i,valid=["d","l","q"].includes(originKind)?!originCard&&originMid===null:["p","t","n"].includes(originKind)&&uuid.test(originCard||"")&&(originMid===null||Number.isSafeInteger(originMid)&&originMid>0);
-let kind=originKind,card=originCard,mid=originMid,photoEpoch=0,listFilter="ALL",listItems=[],topKey=null,topData=null,topTab=qs.get("view")==="review"?"review":"all",topFilter="all",topSession=qs.get("session"),newsLaunch="",topAutoTimer=null,topAutoRequest=null,topLastRead=0,topAutoExpired=false,topPageActive=true;
+let kind=originKind,card=originCard,mid=originMid,photoEpoch=0,listFilter="ALL",listItems=[],newsListVersion=null,topKey=null,topData=null,topTab=qs.get("view")==="review"?"review":"all",topFilter="all",topSession=qs.get("session"),newsLaunch="",topAutoTimer=null,topAutoRequest=null,topLastRead=0,topAutoExpired=false,topPageActive=true;
 const $=id=>document.getElementById(id),api="https://gafyvotjwnzwspacnfap.supabase.co/functions/v1/ttactualidad-v3-mini-card";
 let newsSessionExpired=false,newsBolIntent=null;let model=null,action="",busy=false,finished=false,photoBlob=null,photoUrl="",photoLoading=false,thumbnailLoaded=false,thumbnailAttempted=false,pngPromise=null,puTimer=null,armedButton=null,armedLabel="",launchUrl="",resumeJob="";
 const captions={STALE:"La ficha ha cambiado o ya no está disponible. Abre una ficha vigente.",UNAUTHORIZED:"No se ha podido validar tu cuenta de Telegram. Abre el panel desde el botón del bot.",EXPIRED:"Sesión caducada. Cierra y vuelve a abrir la ficha.",BUSY:"Otra acción está en curso. Vuelve a abrir la ficha.",UNCONFIRMED:"Resultado no confirmado. Comprueba el chat antes de repetir la acción.",NOT_INVESTIGATED:"La noticia todavía no está explicada."};
@@ -46,7 +46,7 @@ async function topCall(op,key=null,act=null,instruction="",signal=null){
 async function call(op,act,instruction="",refresh=false){
  if(kind==="q"&&["read","action"].includes(op))return topCall(op,topKey,act,instruction);
  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),23000);
- try{const response=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,op,kind,card:kind==="d"?null:card,message:kind==="d"?null:mid,...(op==="action"?{action:act,confirmed:true,instruction,refresh}:{})}),cache:"no-store",credentials:"omit",signal:ac.signal});const r=await response.json();return r&&typeof r.state==="string"?r:{state:"UNCONFIRMED"}}
+ try{const response=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,op,kind,card:kind==="d"?null:card,message:kind==="d"?null:mid,...(op==="action"?{action:act,confirmed:true,instruction,refresh}:op==="list"&&newsListVersion?{list_version:newsListVersion}:{})}),cache:"no-store",credentials:"omit",signal:ac.signal});const r=await response.json();return r&&typeof r.state==="string"?r:{state:"UNCONFIRMED"}}
  catch{return {state:"UNCONFIRMED"}}finally{clearTimeout(timer)}
 }
 function photoStatus(text){$("image-status").textContent=text}
@@ -386,9 +386,15 @@ async function execute(act,instruction,refresh,openOther=false){
    await showTop(act==="pu"?"PU registrada.":queued?"Explicación solicitada. Si aún no se ha abierto ChatGPT, vuelve a abrir la ficha para continuar.":"Acción confirmada.");return;
   }
   if(kind==="n"&&["pu","dismiss","delete","delay"].includes(act)&&state!=="TEST_OK"){
-   listItems=listItems.filter(x=>x.card_id!==card);
+   const completeList=originKind==="l"&&listItems.some(x=>x.card_id===card);
+   listItems=listItems.filter(x=>x.card_id!==card);newsListVersion=null;
    busy=false;for(const btn of $("actions").querySelectorAll("button"))btn.disabled=false;$("apply").disabled=false;$("cancel-confirm").disabled=false;
-   await showNewsList(true,state==="DELAYED"?"Noticia aplazada.":act==="pu"?"PU registrada.":act==="delete"?"Noticia suprimida.":"Noticia desestimada.");
+   const note=state==="DELAYED"?"Noticia aplazada.":act==="pu"?"PU registrada.":act==="delete"?"Noticia suprimida.":"Noticia desestimada.";
+   if(completeList&&listItems.length>0&&((act==="pu"&&state==="REGISTERED")||(act==="dismiss"&&state==="DISMISSED"))){
+    const keep=listItems;resetNewsView();acceptNewsList({items:keep,radar:keep.filter(x=>x.kind==="RADAR").length,bol:keep.filter(x=>x.kind==="BOL").length});
+    tell(note);return;
+   }
+   await showNewsList(true,note);
    return;
   }
   try{tg.close()}catch{}
@@ -474,6 +480,7 @@ $("query-news").onclick=()=>openQuerySection("news");
 
 function acceptNewsList(r){
  listItems=Array.isArray(r.items)?r.items:[];
+ newsListVersion=typeof r.list_version==="string"&&/^[a-f0-9]{64}$/.test(r.list_version)?r.list_version:null;
  $("news-count").textContent=listItems.length+" pendientes · RADAR "+r.radar+" · BOL "+r.bol;
  if(listFilter!=="ALL"&&listItems.length&&!listItems.some(x=>x.kind===listFilter))listFilter="ALL";
  drawNewsList();
@@ -490,7 +497,12 @@ async function showNewsList(closeIfEmpty=false,notice=""){
   acceptNewsList(r);
   if(closeIfEmpty===true&&listItems.length===0){tell(notice||"No quedan noticias pendientes.");try{tg.close()}catch{}return}
   tell(notice||"Bandeja privada · datos vigentes");
+ }else if(r.state==="NOT_MODIFIED"&&newsListVersion&&r.list_version===newsListVersion){
+  drawNewsList();
+  if(closeIfEmpty===true&&listItems.length===0){tell(notice||"No quedan noticias pendientes.");try{tg.close()}catch{}return}
+  tell(notice||"Bandeja privada · datos vigentes");
  }else{
+  newsListVersion=null;
   drawNewsList();tell((notice?notice+" ":"")+(captions[r.state]||"No se pudo actualizar la lista. Pulsa Actualizar noticias."));
  }
 }
