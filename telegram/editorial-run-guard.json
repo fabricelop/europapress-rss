@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "checked_at": "2026-12-19T12:41:17.230716+00:00",
+  "checked_at": "2026-12-19T12:54:24.053902+00:00",
   "projects": {
     "ttittulares": {
       "project": "ttittulares",
-      "checked_at": "2026-12-19T12:41:17.230716+00:00",
-      "pending_count": 1704,
+      "checked_at": "2026-12-19T12:54:24.053902+00:00",
+      "pending_count": 1705,
       "pending_ids": [
         "ed24a7af6dd5",
         "6e6ad4c9360e",
@@ -45,10 +45,10 @@
       ],
       "oldest_at": "2026-11-16T10:05:51.249884Z",
       "latest_run": {},
-      "control_command": "tt-autoguard-1797663290",
-      "last_command_at": "2026-12-19T06:54:50.324123Z",
-      "status": "dispatch_requested_awaiting_run",
-      "should_dispatch": true,
+      "control_command": "tt-autoguard-1797684077",
+      "last_command_at": "2026-12-19T12:41:17.230716Z",
+      "status": "dispatch_pending_ack",
+      "should_dispatch": false,
       "item_execution": [
         {
           "id": "ed24a7af6dd5",
@@ -296,21 +296,15 @@
           "final_telegram_delivery_confirmed": false
         }
       ],
-      "backlog_signature": "10724d57d9fadebd",
+      "backlog_signature": "e3dde9e810e9a5e7",
       "expected_start_by": "2026-11-16T10:10:51.249884+00:00",
-      "attempts": 1,
+      "attempts": 0,
       "previous_target_completed_or_superseded": false,
-      "dispatch": {
-        "requested": true,
-        "command_id": "tt-autoguard-1797684077",
-        "requested_at": "2026-12-19T12:41:17.230716Z"
-      },
-      "last_request_at": "2026-12-19T12:41:17.230716+00:00",
-      "last_requested_command_id": "tt-autoguard-1797684077"
+      "last_request_at": "2026-12-19T12:41:17.230716+00:00"
     },
     "ttendencias": {
       "project": "ttendencias",
-      "checked_at": "2026-12-19T12:41:17.230716+00:00",
+      "checked_at": "2026-12-19T12:54:24.053902+00:00",
       "pending_count": 2359,
       "pending_ids": [
         "red-review-f82aef2544e34c9b9690",
@@ -358,10 +352,10 @@
         "finished_at": "2026-11-15T21:17:10+01:00",
         "source": "editorial_runtime"
       },
-      "control_command": "tr-autoguard-1797663290",
-      "last_command_at": "2026-12-19T06:54:50.324123Z",
-      "status": "dispatch_requested_awaiting_run",
-      "should_dispatch": true,
+      "control_command": "tr-autoguard-1797684077",
+      "last_command_at": "2026-12-19T12:41:17.230716Z",
+      "status": "dispatch_pending_ack",
+      "should_dispatch": false,
       "item_execution": [
         {
           "id": "red-review-f82aef2544e34c9b9690",
@@ -613,13 +607,7 @@
       "expected_start_by": "2026-11-15T20:22:32.942595+00:00",
       "attempts": 1,
       "previous_target_completed_or_superseded": false,
-      "dispatch": {
-        "requested": true,
-        "command_id": "tr-autoguard-1797684077",
-        "requested_at": "2026-12-19T12:41:17.230716Z"
-      },
-      "last_request_at": "2026-12-19T12:41:17.230716+00:00",
-      "last_requested_command_id": "tr-autoguard-1797684077"
+      "last_request_at": "2026-12-19T12:41:17.230716+00:00"
     }
   },
   "policy": {
