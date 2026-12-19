@@ -478,7 +478,7 @@ function openQuerySection(section){
  const u=new URL(section==="activity"?"actividad.html":"ficha.html",location.href);
  if(section==="news")u.searchParams.set("kind","l");
  if(uuid.test(topSession||""))u.searchParams.set("session",topSession);
- u.searchParams.set("v","20261217-telegram-nav");u.hash=location.hash;
+ u.searchParams.set("v",section==="activity"?"034aae7":"20261217-telegram-nav");u.hash=location.hash;
  stopTopAuto();location.href=u.href;
 }
 $("query-nav").hidden=false;
