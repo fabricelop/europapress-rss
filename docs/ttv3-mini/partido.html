@@ -148,6 +148,8 @@ window.addEventListener("pagehide",()=>renderCover(null));
 const sportsPrepareFeedback={
  VERIFYING_SCORE:"Comprobando marcador y fase. El texto se preparará con las tendencias seleccionadas al confirmarlos.",
  EXPIRED:"Caducó la solicitud. Actualiza la ficha antes de repetir.",
+ UNVERIFIED:"No se pudo verificar el marcador y la fase actuales. No se preparó el texto.",
+ NOT_VERIFIED_LIVE:"No se pudo verificar el marcador y la fase actuales. No se preparó el texto.",
  COOLDOWN:"Ya hubo una comprobación reciente. Actualiza la ficha para consultar el estado antes de volver a intentarlo.",
  BUSY:"Hay otra operación en curso. Actualiza la ficha antes de repetir."
 };
@@ -160,6 +162,7 @@ function preparationView(m){
  if(localPreparationState==="REQUESTING")return {state:localPreparationState,message:localPreparationMessage};
  const raw=m?.preparation_status,state=typeof raw==="string"?raw:raw?.state;
  if(state==="VERIFYING_SCORE"||(!Object.hasOwn(m??{},"preparation_status")&&localPreparationState==="VERIFYING_SCORE"))return {state:"VERIFYING_SCORE",message:sportsPrepareFeedback.VERIFYING_SCORE};
+ if(state==="UNVERIFIED"||state==="NOT_VERIFIED_LIVE")return {state,message:sportsPrepareFeedback.UNVERIFIED};
  if(state==="STALE")return {state,message:"Las tendencias seleccionadas ya no son vigentes. Actualiza la ficha y vuelve a preparar si sigue disponible."};
  if(state==="EXPIRED")return {state,message:"Venció la espera de comprobación del marcador. Actualiza la ficha y vuelve a preparar si sigue disponible."};
  return {state:localPreparationState==="VERIFYING_SCORE"?"":localPreparationState,message:localPreparationState==="VERIFYING_SCORE"?"":localPreparationMessage};
