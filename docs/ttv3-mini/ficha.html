@@ -367,11 +367,12 @@ async function execute(act,instruction,refresh,openOther=false){
   }
  }
  const state=r.state;
- if(act==="ia"&&kind==="t"&&state==="IMAGE_QUEUED"){
+ if(act==="ia"&&["t","n"].includes(kind)&&state==="IMAGE_QUEUED"){
   busy=false;$("confirm").hidden=true;$("actions").hidden=false;
   for(const btn of $("actions").querySelectorAll("button"))btn.disabled=false;
   $("apply").disabled=false;$("cancel-confirm").disabled=false;
-  $("image-action").disabled=true;$("image-action").textContent="Imagen solicitada";
+  const button=$(kind==="n"?"news-create-image":"image-action");button.disabled=true;button.textContent="Imagen solicitada";
+  if(kind==="n"){$("news-explain-action").disabled=false;$("news-dismiss").disabled=false;}
   tell("Imagen solicitada. Llegará a esta ficha en Telegram.");return;
  }
  if((act==="motive_ignore"&&state==="IGNORED")||(act==="xcancel"&&state==="CANCELLED")){
