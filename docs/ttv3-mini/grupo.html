@@ -10,7 +10,7 @@
 <section id="content" hidden>
 <div class="eyebrow" id="group-label">🟣 Tendencias relacionadas</div><h1 id="title"></h1>
 <section class="sheet group"><h2>Explicación conjunta</h2><p id="body"></p></section>
-<section class="sheet"><h2>Publicación conjunta en X</h2><p id="xtext"></p><div id="frozen-cover-wrap" hidden><button id="frozen-cover-load" class="full">Cargar original del grupo</button><img id="frozen-cover-image" alt="Imagen original del grupo" style="max-width:100%;height:auto" hidden><a id="frozen-cover-save" class="button full" download hidden>Guardar original del grupo</a></div><p id="manual-group-status" class="small" hidden></p><button id="prepare-manual-group" class="full primary" hidden>Preparar texto conjunto</button><div class="row" id="joint-publish-controls"><button id="copy-text">Copiar texto</button><button id="publish" class="primary">Publicar en X</button></div><p class="small">Se abrirá un único borrador. Confirma PU solo después de publicar.</p></section>
+<section class="sheet"><h2>Publicación conjunta en X</h2><p id="xtext"></p><div id="frozen-cover-wrap" hidden><button id="frozen-cover-load" class="full">Ver imagen del grupo</button><img id="frozen-cover-image" alt="Imagen original del grupo" style="max-width:100%;height:auto;-webkit-touch-callout:default" hidden><p id="frozen-cover-status" role="status" aria-live="polite"></p><button id="frozen-cover-copy" class="full" hidden>Copiar imagen</button><button id="frozen-cover-save" class="full" hidden>Guardar / compartir</button><button id="frozen-cover-chat" class="full">Volver a Telegram</button></div><p id="manual-group-status" class="small" hidden></p><button id="prepare-manual-group" class="full primary" hidden>Preparar texto conjunto</button><div class="row" id="joint-publish-controls"><button id="copy-text">Copiar texto</button><button id="publish" class="primary">Publicar en X</button></div><p class="small">Se abrirá un único borrador. Confirma PU solo después de publicar.</p></section>
 <section id="images" class="sheet" hidden><h2>Imagen para la publicación</h2><p class="small">Elige una imagen de las tendencias incluidas. Se mantiene el archivo original.</p><select id="image-select" aria-label="Elegir imagen"></select><p class="small" id="photo-status"></p><img id="photo" class="preview" alt="Imagen editorial" hidden><button id="original" class="full" hidden>Cargar original · copiar / guardar</button><div id="photo-tools" class="row" hidden><button id="copy-photo">Copiar imagen</button><button id="save-photo">Guardar / compartir</button></div></section>
 <section class="sheet"><h2 id="members-title">Tendencias incluidas</h2><div id="members"></div></section>
 <section class="sheet" id="decisions"><button id="pu" class="full pu">PU · marcar todas como publicadas</button><p id="pu-note" class="small"></p><button id="discard" class="full discard">Descartar grupo · conservar fichas individuales</button><button id="reload" class="full">Actualizar grupo</button></section>
@@ -69,22 +69,49 @@ async function frozenAction(op,member=null){
   await load(r.state==="UNCONFIRMED"?"No se confirmó la retirada. Comprueba los miembros antes de repetir.":"Composición comprobada.");
  }finally{frozenDecision=false}
 }
-let coverKey=null,coverUrl="",coverInFlight=null;
+let coverKey=null,coverUrl="",coverInFlight=null,coverFile=null,coverPngPromise=null;
 function coverIdentity(f){return f?.image_status==="READY"&&f.cover_access===true&&frozenVer(f)?frozenKey(f):null}
+function frozenCoverPng(blob,url){if(blob.type==="image/png")return Promise.resolve(blob);return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>{try{if(img.naturalWidth*img.naturalHeight>25000000)throw Error("size");const c=document.createElement("canvas");c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext("2d").drawImage(img,0,0);c.toBlob(b=>b?resolve(b):reject(Error("png")),"image/png")}catch(e){reject(e)}};img.onerror=reject;img.src=url})}
+function coverStatus(message){$("frozen-cover-status").textContent=message}
+async function copyFrozenCover(){
+ if(!coverFile||!coverPngPromise)return;
+ const key=coverKey;
+ try{
+  if(!navigator.clipboard||typeof ClipboardItem==="undefined")throw Error("unsupported");
+  await navigator.clipboard.write([new ClipboardItem({"image/png":coverPngPromise})]);
+  if(coverKey===key){coverStatus("Imagen copiada. Puedes pegarla en otra aplicación.");try{tg.HapticFeedback.selectionChanged()}catch{}}
+ }catch{if(coverKey===key)coverStatus("Este dispositivo no permite copiar directamente. Usa Guardar / compartir o mantén pulsada la imagen.")}
+}
+async function saveFrozenCover(){
+ if(!coverFile)return;
+ const key=coverKey;
+ try{
+  if(typeof File!=="undefined"&&navigator.share&&navigator.canShare){
+   const file=new File([coverFile],$("frozen-cover-save").download,{type:coverFile.type});
+   if(navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}
+  }
+ }catch(e){if(e.name==="AbortError")return}
+ if(coverKey!==key||!coverUrl)return;
+ const a=document.createElement("a");a.href=coverUrl;a.download=$("frozen-cover-save").download;a.rel="noopener";document.body.append(a);a.click();a.remove();
+ coverStatus("Descarga solicitada. Comprueba el archivo guardado en tu dispositivo.");
+}
+function returnToCoverChat(){
+ try{tg.close()}catch{coverStatus("Cierra esta ficha y abre la foto original ya enviada en el chat de Telegram.")}
+}
 function renderCover(f){
  const key=coverIdentity(f);
  if(key!==coverKey){
   coverKey=key;coverInFlight=null;
   if(coverUrl)URL.revokeObjectURL(coverUrl);
-  coverUrl="";$("frozen-cover-image").removeAttribute("src");$("frozen-cover-save").removeAttribute("href");
+  coverUrl="";coverFile=null;coverPngPromise=null;coverStatus("");$("frozen-cover-image").removeAttribute("src");
  }
  $("frozen-cover-wrap").hidden=!key;$("frozen-cover-load").hidden=!!coverUrl;$("frozen-cover-load").disabled=!!coverInFlight;
- $("frozen-cover-image").hidden=!coverUrl;$("frozen-cover-save").hidden=!coverUrl;
+ $("frozen-cover-image").hidden=!coverUrl;$("frozen-cover-save").hidden=!coverUrl;$("frozen-cover-copy").hidden=!coverUrl;
 }
 async function loadFrozenCover(){
  const f=model?.frozen_group,key=coverIdentity(f),ver=frozenVer(f);
  if(busy||!key||key!==coverKey||coverInFlight||coverUrl)return;
- const take={};coverInFlight=take;renderCover(f);status("Cargando original del grupo…");
+ const take={};coverInFlight=take;renderCover(f);coverStatus("Cargando imagen del grupo…");
  try{
   const r=await postFrozen({op:"frozen_group_photo",kind:frozenOpsKind,card:id,message:null,...ver});
   const mime=(r.headers.get("content-type")||"").split(";")[0].trim().toLowerCase();
@@ -92,14 +119,17 @@ async function loadFrozenCover(){
   const file=await r.blob();
   if(!file.size||file.type.split(";")[0].trim().toLowerCase()!==mime)throw Error("cover");
   if(coverInFlight!==take||coverKey!==key||coverIdentity(model?.frozen_group)!==key)return;
-  coverUrl=URL.createObjectURL(file);
-  $("frozen-cover-image").src=coverUrl;$("frozen-cover-save").href=coverUrl;
+  coverUrl=URL.createObjectURL(file);coverFile=file;coverPngPromise=frozenCoverPng(file,coverUrl);coverPngPromise.catch(()=>{});
+  $("frozen-cover-image").src=coverUrl;
   $("frozen-cover-save").download="ttactualidad-grupo."+(mime==="image/jpeg"?"jpg":"png");
-  status("Original del grupo disponible.");
- }catch{if(coverInFlight===take&&coverKey===key)status("No se pudo cargar el original del grupo. Puedes volver a intentarlo.")}
+  coverStatus("Imagen del grupo disponible.");
+ }catch{if(coverInFlight===take&&coverKey===key)coverStatus("No se pudo cargar la imagen del grupo. Puedes volver a intentarlo.")}
  finally{if(coverInFlight===take){coverInFlight=null;renderCover(model?.frozen_group)}}
 }
 $("frozen-cover-load").onclick=loadFrozenCover;
+$("frozen-cover-copy").onclick=copyFrozenCover;
+$("frozen-cover-save").onclick=saveFrozenCover;
+$("frozen-cover-chat").onclick=returnToCoverChat;
 window.addEventListener("pagehide",()=>renderCover(null));
 function prepareNote(r){return ["STALE","STALE_FINGERPRINT","FINGERPRINT_MISMATCH"].includes(r?.state)?"La composición ha cambiado. Revisa las tendencias y confirma de nuevo.":r?.state==="UNCONFIRMED"?"No se confirmó la solicitud. Comprueba el estado antes de repetir.":"Solicitud comprobada. Si sigue pendiente, usa Actualizar ficha."}
 function postFrozen(data){return post(data)}
