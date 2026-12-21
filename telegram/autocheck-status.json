@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-21T08:22:56.712801+00:00",
+  "checked_at": "2026-12-21T08:33:51.137372+00:00",
   "before": [
     "elaborando_bloqueado_1761"
   ],
@@ -7,8 +7,29 @@
   "remaining": [
     "elaborando_bloqueado_1761"
   ],
-  "healthy_source_count": 19,
-  "source_failures": [],
-  "events_bytes": 3873903,
+  "healthy_source_count": 15,
+  "source_failures": [
+    {
+      "source": "ABC",
+      "type": "general",
+      "error": "HTTP Error 503: Service Unavailable"
+    },
+    {
+      "source": "Servimedia",
+      "type": "general",
+      "error": "HTTP Error 503: Service Unavailable"
+    },
+    {
+      "source": "Telecinco Noticias",
+      "type": "general",
+      "error": "HTTP Error 503: Service Unavailable"
+    },
+    {
+      "source": "Noticias Cuatro",
+      "type": "general",
+      "error": "HTTP Error 503: Service Unavailable"
+    }
+  ],
+  "events_bytes": 3868024,
   "ok": false
 }
