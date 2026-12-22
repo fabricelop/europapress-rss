@@ -158,9 +158,9 @@ function individualSuffixDraft(m,raw){
  const rank=Number(m.rank), name=m.title;
  if(!Number.isInteger(rank)||rank<1||rank>30||m.label!=="TT#"+rank||typeof name!=="string"||!name||name!==name.trim())return fail("NO_VERIFIED_RANK");
  if(/\b(?:https?:\/\/|www\.)/iu.test(raw))return fail("NEEDS_EDITORIAL");
- const digits="⁰¹²³⁴⁵⁶⁷⁸⁹",suffix="⁽ᵀᵀ"+Array.from(String(rank),d=>digits[Number(d)]).join("")+"⁾";
+ const digits="⁰¹²³⁴⁵⁶⁷⁸⁹",suffix="⁽ᵗᵗ"+Array.from(String(rank),d=>digits[Number(d)]).join("")+"⁾";
  const esc=s=>s.replace(/[.*+?^\$\{\}()|[\]\\]/g,"\\$&");
- const re=new RegExp("(^|[^\\p{L}\\p{M}\\p{N}_@#])(?:TT#([1-9]|[12][0-9]|30)\\s+)?("+esc(name)+")(?:⁽ᵀᵀ([⁰¹²³⁴⁵⁶⁷⁸⁹]{1,2})⁾)?(?=$|[^\\p{L}\\p{M}\\p{N}_])","giu");
+ const re=new RegExp("(^|[^\\p{L}\\p{M}\\p{N}_@#])(?:TT#([1-9]|[12][0-9]|30)\\s+)?("+esc(name)+")(?:⁽(?:ᵀᵀ|ᵗᵗ)([⁰¹²³⁴⁵⁶⁷⁸⁹]{1,2})⁾)?(?=$|[^\\p{L}\\p{M}\\p{N}_])","giu");
  for(const item of raw.matchAll(re)){
   const [, ,pre,,post]=item;
   if((pre&&Number(pre)!==rank)||(post&&[...post].map(x=>digits.indexOf(x)).join("")!==String(rank)))return fail("RANK_CHANGED");
@@ -168,7 +168,7 @@ function individualSuffixDraft(m,raw){
  let marked=false;
  let out=raw.trim().replace(re,(all,sep,pre,term,post)=>{if(marked)return sep+term;marked=true;return sep+(name.startsWith("#")?term:term.toLocaleUpperCase("es-ES"))+suffix});
  if(!marked)out=(name.startsWith("#")?name:name.toLocaleUpperCase("es-ES"))+suffix+": "+out;
- if(/TT#[0-9]/u.test(out)||([...out.matchAll(/⁽ᵀᵀ[⁰¹²³⁴⁵⁶⁷⁸⁹]{1,2}⁾/gu)]).length!==1)return fail("UNMATCHED_TAG");
+ if(/TT#[0-9]/u.test(out)||([...out.matchAll(/⁽(?:ᵀᵀ|ᵗᵗ)[⁰¹²³⁴⁵⁶⁷⁸⁹]{1,2}⁾/gu)]).length!==1)return fail("UNMATCHED_TAG");
  const weighted=groupXWeight(out);
  return weighted<=280?{text:out,preview:out,reason:null,weighted}:{text:"",preview:out,reason:"OVER_280",weighted};
 }

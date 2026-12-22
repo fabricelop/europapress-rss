@@ -156,13 +156,13 @@ function groupSuffixDraft(raw,members,{frozen=false}={}){
  if(members.length<2)return {text:raw.trim(),preview:raw.trim(),reason:null};
  if(members.length>10||/\b(?:https?:\/\/|www\.)/iu.test(raw))return fail("NEEDS_EDITORIAL");
  const digit="⁰¹²³⁴⁵⁶⁷⁸⁹", rankOk=n=>Number.isInteger(n)&&n>=1&&n<=30;
- const suffix=n=>"⁽ᵀᵀ"+Array.from(String(n),d=>digit[Number(d)]).join("")+"⁾";
+ const suffix=n=>"⁽ᵗᵗ"+Array.from(String(n),d=>digit[Number(d)]).join("")+"⁾";
  const esc=s=>s.replace(/[.*+?^\$\{\}()|[\]\\]/g,"\\$&");
  const roster=new Map();
  for(const m of members){if(typeof m.name!=="string"||!m.name||m.name!==m.name.trim()||roster.has(m.name))return fail("AMBIGUOUS_MEMBER");
    roster.set(m.name,{rank:Number(m.rank),tags:new Set(),present:false});}
  const names=[...roster.keys()].sort((a,b)=>b.length-a.length).map(esc).join("|");
- const re=new RegExp("(^|[^\\p{L}\\p{M}\\p{N}_@#])(?:TT#([1-9]|[12][0-9]|30)\\s+)?("+names+")(?:⁽ᵀᵀ([⁰¹²³⁴⁵⁶⁷⁸⁹]{1,2})⁾)?(?=$|[^\\p{L}\\p{M}\\p{N}_])","gu");
+ const re=new RegExp("(^|[^\\p{L}\\p{M}\\p{N}_@#])(?:TT#([1-9]|[12][0-9]|30)\\s+)?("+names+")(?:⁽(?:ᵀᵀ|ᵗᵗ)([⁰¹²³⁴⁵⁶⁷⁸⁹]{1,2})⁾)?(?=$|[^\\p{L}\\p{M}\\p{N}_])","gu");
  for(const m of raw.matchAll(re)){const [, ,pre,name,post]=m;const entry=roster.get(name);entry.present=true;
    if(pre)entry.tags.add(Number(pre)); if(post)entry.tags.add(Number([...post].map(x=>digit.indexOf(x)).join("")));}
  const used=new Set();
