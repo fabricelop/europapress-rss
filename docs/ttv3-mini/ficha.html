@@ -155,8 +155,10 @@ function individualSuffixDraft(m,raw){
  if(typeof raw!=="string"||!raw.trim())return {text:"",preview:"",reason:"NO_DRAFT"};
  const fail=reason=>({text:"",preview:raw,reason});
  if(m?.kind!=="t")return {text:raw,preview:raw,reason:null};
- const rank=Number(m.rank), name=m.title;
- if(!Number.isInteger(rank)||rank<1||rank>30||m.label!=="TT#"+rank||typeof name!=="string"||!name||name!==name.trim())return fail("NO_VERIFIED_RANK");
+ // The private Mini Card response exposes the verified TT label, not a separate rank field.
+ const rankMatch=typeof m.label==="string"?/^TT#([1-9]|[12][0-9]|30)$/u.exec(m.label):null;
+ const rank=rankMatch?Number(rankMatch[1]):NaN,name=m.title;
+ if(!rankMatch||(m.rank!=null&&(!Number.isInteger(Number(m.rank))||Number(m.rank)!==rank))||typeof name!=="string"||!name||name!==name.trim())return fail("NO_VERIFIED_RANK");
  if(/\b(?:https?:\/\/|www\.)/iu.test(raw))return fail("NEEDS_EDITORIAL");
  const digits="⁰¹²³⁴⁵⁶⁷⁸⁹",suffix="⁽ᵗᵗ"+Array.from(String(rank),d=>digits[Number(d)]).join("")+"⁾";
  const esc=s=>s.replace(/[.*+?^\$\{\}()|[\]\\]/g,"\\$&");
