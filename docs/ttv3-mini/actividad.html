@@ -6,8 +6,8 @@
 const tg=window.Telegram?.WebApp,api="https://gafyvotjwnzwspacnfap.supabase.co/functions/v1/ttactualidad-v3-mini-card",$=id=>document.getElementById(id);
 let busy=false,saving=false,timer=null,last=null,drag=null,expired=false,noticeTimer=null,delayEdit=null;
 const clock=s=>s?new Date(s).toLocaleTimeString("es-ES",{timeZone:"Europe/Madrid",hour:"2-digit",minute:"2-digit"}):"—";
-const labels={RUNNING:"En curso",SENDING:"Enviando imagen",STARTING:"Dot preparando tarea",WAIT_ACK:"Esperando a Dot",PENDING:"Pendiente",ATTENTION:"Requiere atención"};
-const ops={EXPLICAR:"Explicación",IMAGEN:"Imagen IA","BOLETÍN":"Boletín"};
+const labels={RUNNING:"En curso",SENDING:"Enviando imagen",STARTING:"Dot preparando tarea",WAIT_ACK:"Esperando acuse",PENDING:"Pendiente",ATTENTION:"Requiere atención"};
+const ops={EXPLICAR:"Explicación",IMAGEN:"Imagen IA","BOLETÍN":"Boletín",EXPLICAR_GRUPO:"Explicación conjunta",IMAGEN_GRUPO:"Imagen conjunta",SYNC_GRUPO:"Sincronización de grupo"};
 const hasCard=x=>["p","t"].includes(x.card_kind)&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(x.card_id||"");
 function node(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=String(text);if(cls)e.className=cls;return e}
 function go(kind,card){if(!["p","t","q","d"].includes(kind)||!tg?.initData)return;const u=new URL("ficha.html",location.href);u.searchParams.set("kind",kind);if(card)u.searchParams.set("card",card);if(sessionOkay)u.searchParams.set("session",consoleSession);u.searchParams.set("v","20261218-bol-direct");u.hash=location.hash;clearInterval(timer);location.href=u.href}
@@ -102,7 +102,7 @@ async function sendDelay(x,action,instruction){
  finally{saving=false;if(!keep){delayEdit=null;await load(true);if(last)render(last);}else setButtons();}
 }
 function render(r){last=r;const queue=Array.isArray(r.queue)?r.queue:[];for(const k of ["running","pending","attention"])$(k).textContent=r[k]??"—";$("status").textContent="Actualizado "+clock(r.as_of)+" · Top 30 "+clock(r.capture_at)+" · Telegram "+clock(r.last_sync);$("warnings").replaceChildren();$("tasks").replaceChildren();if(r.sync_error)warning("Sincronización Telegram: "+r.sync_error);if(r.hold)warning("Dot en espera: "+r.hold+(r.resume_at?" · hasta "+clock(r.resume_at):""));if(r.sync_pending>0)$("warnings").append(node("div","Cambios pendientes de sincronización: "+r.sync_pending,"sub"));
-const tasks=r.tasks||[];showTasks("En curso · no se interrumpe",tasks.filter(x=>["RUNNING","SENDING","STARTING"].includes(x.state)),r);showTasks("Reservadas · esperando a Dot",tasks.filter(x=>x.state==="WAIT_ACK"),r);
+const tasks=r.tasks||[];showTasks("En curso · no se interrumpe",tasks.filter(x=>["RUNNING","SENDING","STARTING"].includes(x.state)),r);showTasks("Pendientes de acuse",tasks.filter(x=>x.state==="WAIT_ACK"),r);
 const title=node("div",null,"queue-head");title.append(node("div","Cola prevista ("+queue.length+")","group"));if(r.manual_order){const reset=button("Orden automático",()=>saveOrder(null,true));reset.id="resetOrder";title.append(reset)}$("tasks").append(title);
 if(queue.length){$("tasks").append(node("div","Arrastra por el asa ⠿ o usa ↑ ↓. El orden se guarda al mover una tarea.","manual-note"));for(const [name,ready] of [["Próximas tareas",true],["Programadas · respetan su hora",false]]){const rows=queue.filter(x=>!!x.ready_now===ready);if(!rows.length)continue;if(!ready)$("tasks").append(node("div",name,"group"));const list=node("div",null,"queue-list");for(const x of rows)list.append(queueCard(x,r,queue.indexOf(x)));$("tasks").append(list)}}else $("tasks").append(node("div","No hay tareas pendientes de ejecución automática.","empty"));
 if(Array.isArray(r.delays))for(const x of r.delays)if(x.rank_state==="IN_TOP30"&&Number.isInteger(x.rank)&&x.rank>=1&&x.rank<=30&&["card","pending"].includes(x.kind)&&/^[a-f0-9-]{36}$/i.test(x.target)&&/^[a-f0-9]{32}$/.test(x.token))$("tasks").append(delayCard(x,r));
