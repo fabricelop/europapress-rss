@@ -16,7 +16,7 @@
 <p id="label" class="eyebrow"></p><h1 id="title"></h1><div id="editorial-status" class="editorial-state-row"></div><div id="investigation-warning" class="investigation-warning" role="status" hidden></div><div id="trend-warning" class="sheet" role="status" hidden></div><div id="prior-pu" class="prior" hidden></div><div id="editorial-history" class="editorial-history" aria-label="Historial editorial" hidden></div><button id="news-explain-action" class="primary" hidden>Explicar noticia en ChatGPT</button><div id="news-primary" class="news-primary" hidden><button id="news-create-image" class="primary">Crear imagen IA</button><button id="news-dismiss" class="news-r">Desestimar · R</button></div>
 <nav class="tabs" aria-label="Detalle de la ficha"><button data-tab="text" class="active" aria-pressed="true">Explicación</button><button data-tab="image" aria-pressed="false">Imagen</button></nav>
 <section id="tab-text">
-<div id="x-box" class="sheet"><h2>Texto para X</h2><p id="xtext"></p><button id="copy" class="copy">Copiar texto</button></div>
+<div id="x-box" class="sheet"><h2>Texto para X</h2><p id="xtext"></p><label id="individual-x-editor-label" for="individual-x-editor" hidden>Editar borrador de X</label><textarea id="individual-x-editor" rows="7" style="display:block;width:100%;font:inherit;line-height:1.45;color:inherit;background:var(--bg);border:1px solid #8886;border-radius:8px;padding:8px;resize:vertical" hidden></textarea><p id="individual-x-warning" class="secondary" role="status" aria-live="polite" hidden></p><button id="copy" class="copy">Copiar texto</button></div>
 <div id="explain-box" class="sheet"><h2>Explicación completa</h2><p id="explain"></p></div>
 </section>
 
@@ -150,6 +150,66 @@ async function runEditorialWarning(m,act,key,box){
  for(const b of box.querySelectorAll("button"))b.disabled=false;tell(r.state==="BUSY"?"Hay otra acción en curso. El aviso no se ha cambiado.":"No se confirmó ningún cambio del aviso: "+r.state);
 }
 
+/* TT-X-INDIVIDUAL-SUFFIX-1: local draft, no mutation or network. */
+function individualSuffixDraft(m,raw){
+ if(typeof raw!=="string"||!raw.trim())return {text:"",preview:"",reason:"NO_DRAFT"};
+ const fail=reason=>({text:"",preview:raw,reason});
+ if(m?.kind!=="t")return {text:raw,preview:raw,reason:null};
+ const rank=Number(m.rank), name=m.title;
+ if(!Number.isInteger(rank)||rank<1||rank>30||m.label!=="TT#"+rank||typeof name!=="string"||!name||name!==name.trim())return fail("NO_VERIFIED_RANK");
+ if(/\b(?:https?:\/\/|www\.)/iu.test(raw))return fail("NEEDS_EDITORIAL");
+ const digits="⁰¹²³⁴⁵⁶⁷⁸⁹",suffix="⁽ᵀᵀ"+Array.from(String(rank),d=>digits[Number(d)]).join("")+"⁾";
+ const esc=s=>s.replace(/[.*+?^\$\{\}()|[\]\\]/g,"\\$&");
+ const re=new RegExp("(^|[^\\p{L}\\p{M}\\p{N}_@#])(?:TT#([1-9]|[12][0-9]|30)\\s+)?("+esc(name)+")(?:⁽ᵀᵀ([⁰¹²³⁴⁵⁶⁷⁸⁹]{1,2})⁾)?(?=$|[^\\p{L}\\p{M}\\p{N}_])","giu");
+ for(const item of raw.matchAll(re)){
+  const [, ,pre,,post]=item;
+  if((pre&&Number(pre)!==rank)||(post&&[...post].map(x=>digits.indexOf(x)).join("")!==String(rank)))return fail("RANK_CHANGED");
+ }
+ let marked=false;
+ let out=raw.trim().replace(re,(all,sep,pre,term,post)=>{if(marked)return sep+term;marked=true;return sep+(name.startsWith("#")?term:term.toLocaleUpperCase("es-ES"))+suffix});
+ if(!marked)out=(name.startsWith("#")?name:name.toLocaleUpperCase("es-ES"))+suffix+": "+out;
+ if(/TT#[0-9]/u.test(out)||([...out.matchAll(/⁽ᵀᵀ[⁰¹²³⁴⁵⁶⁷⁸⁹]{1,2}⁾/gu)]).length!==1)return fail("UNMATCHED_TAG");
+ const weighted=groupXWeight(out);
+ return weighted<=280?{text:out,preview:out,reason:null,weighted}:{text:"",preview:out,reason:"OVER_280",weighted};
+}
+function groupXWeight(s){return Array.from(s.normalize("NFC")).reduce((n,c)=>{const p=c.codePointAt(0);return n+((p<=4351||(p>=8192&&p<=8205)||(p>=8208&&p<=8223)||(p>=8242&&p<=8247))?1:2)},0)}
+async function groupXCopy(text){
+ try{if(!navigator.clipboard?.writeText)throw Error("unsupported");await navigator.clipboard.writeText(text);return true}catch{}
+ const e=document.createElement("textarea"),prev=document.activeElement;e.value=text;e.readOnly=true;
+ e.style.cssText="position:fixed;left:0;top:0;width:1px;height:1px;opacity:0.01;font-size:16px";
+ document.body.append(e);e.focus({preventScroll:true});e.select();e.setSelectionRange(0,e.value.length);
+ let ok=false;try{ok=document.execCommand("copy")}catch{}finally{e.remove();try{prev?.focus({preventScroll:true})}catch{}}
+ return ok
+}
+function individualXDraftModel(m,edit){
+ const raw=m?.x_text,base=individualSuffixDraft(m,raw),key=JSON.stringify([m?.kind,m?.card_id,m?.message_id,m?.label,m?.rank,m?.title,raw]);
+ const editable=m?.kind==="t"&&base.reason==="OVER_280";
+ if(!editable||edit?.key!==key)return {...base,key,editable};
+ const preview=edit.value.trim(),checked=individualSuffixDraft(m,preview),weighted=groupXWeight(preview);
+ if(checked.preview!==preview)return {text:"",preview,editorValue:edit.value,reason:"EDIT_TAGS",weighted,key,editable:true};
+ return {...checked,preview,editorValue:edit.value,weighted,key,editable:true};
+}
+function individualXWarning(d){if(!d.reason||d.reason==="NO_DRAFT")return "";
+ if(d.reason==="OVER_280")return "Texto para X: "+d.weighted+"/280 caracteres ponderados. Acórtalo en el cuadro sin borrar la tendencia ni su TT. Puedes copiarlo completo; Abrir X se habilita al ajustarlo.";
+ if(d.reason==="EDIT_TAGS")return "Conserva el término exacto de la tendencia y su TT en superíndice.";
+ if(d.reason==="RANK_CHANGED")return "La posición del Top 30 ha cambiado desde que se preparó el texto. Actualiza la ficha para validar el TT. Se conserva el borrador anterior.";
+ return "No se ha podido validar el término o su posición. Actualiza la ficha; se conserva el borrador anterior.";
+}
+function individualXCopyable(d){return d.text||((d.reason==="OVER_280")?d.preview:"")||""}
+
+let individualXEdit=null,individualXManaged=false;
+function individualDraft(m){return individualXDraftModel(m,individualXEdit)}
+function paintIndividualDraft(m){
+ const v=$("xtext"),editor=$("individual-x-editor"),label=$("individual-x-editor-label"),warning=$("individual-x-warning");
+ if(m.kind!=="t"){if(individualXManaged){individualXManaged=false;$("copy").disabled=false;$("publish").disabled=false;}individualXEdit=null;v.hidden=false;editor.hidden=label.hidden=warning.hidden=true;return}
+ individualXManaged=true;const d=individualDraft(m);if(individualXEdit&&individualXEdit.key!==d.key)individualXEdit=null;
+ v.textContent=d.preview||"";v.hidden=d.editable;editor.hidden=label.hidden=!d.editable;
+ if(d.editable&&editor.value!==(d.editorValue??d.preview))editor.value=d.editorValue??d.preview;
+ editor.disabled=busy||finished;const note=individualXWarning(d);warning.textContent=note;warning.hidden=!note;
+ $("copy").disabled=busy||finished||!individualXCopyable(d);$("publish").disabled=busy||finished||!m.can_publish||!d.text;
+}
+$("individual-x-editor").oninput=()=>{if(busy||finished||model?.kind!=="t")return;const d=individualDraft(model);if(!d.editable)return;individualXEdit={key:d.key,value:$("individual-x-editor").value};paintIndividualDraft(model)};
+
 function render(m){
  const invWarning=$("investigation-warning");invWarning.textContent=m.kind==="n"&&m.investigation_warning?m.investigation_warning+"\nPuedes volver a intentar la explicación.":"";invWarning.hidden=!invWarning.textContent;
  const trendWarning=$("trend-warning");trendWarning.replaceChildren();trendWarning.hidden=true;
@@ -193,9 +253,9 @@ $("label").textContent=m.label+(m.demo?" · Sin cambios reales":"");$("title").t
  const grid=$("extra-actions");grid.replaceChildren();
  for(const a of controls){if(a==="dismiss"||(m.kind==="n"&&["inv","ia","regen"].includes(a))||!labels[a])continue;const b=document.createElement("button");b.textContent=labels[a];if(a==="delete")b.className="danger";b.addEventListener("click",()=>confirm(a,b));grid.append(b)}
  $("publish").textContent=kind==="n"?"Abrir X · TTiTTulares":"Abrir X · TTendencias";
- $("content").hidden=false;tell(m.demo?"Demostración: ninguna decisión modifica datos reales.":(m.status||"Ficha vigente")+" · conexión privada");
+ paintIndividualDraft(m);$("content").hidden=false;tell(m.demo?"Demostración: ninguna decisión modifica datos reales.":(m.status||"Ficha vigente")+" · conexión privada");
 }
-async function copy(){if(!model||!model.x_text)return;try{await navigator.clipboard.writeText(model.x_text)}catch{const e=document.createElement("textarea");e.value=model.x_text;e.style.position="fixed";e.style.opacity="0";document.body.append(e);e.select();let ok=false;try{ok=document.execCommand("copy")}catch{}e.remove();if(!ok){tell("Selecciona el texto para copiarlo manualmente.");return}}tell("Texto copiado.");pulse()}
+async function copy(){if(!model||!model.x_text)return;if(model.kind==="t"){if(busy||finished)return;const d=individualDraft(model),text=individualXCopyable(d);if(!text)return;const ok=await groupXCopy(text);if(!ok){tell("Selecciona el texto para copiarlo manualmente.");return}tell(d.reason==="OVER_280"?"Texto completo copiado; supera 280.":"Texto copiado.");pulse();return}try{await navigator.clipboard.writeText(model.x_text)}catch{const e=document.createElement("textarea");e.value=model.x_text;e.style.position="fixed";e.style.opacity="0";document.body.append(e);e.select();let ok=false;try{ok=document.execCommand("copy")}catch{}e.remove();if(!ok){tell("Selecciona el texto para copiarlo manualmente.");return}}tell("Texto copiado.");pulse()}
 function buttonLabel(b){return b.querySelector("span")||b}
 function clearPu(cancelled=false){
  if(puTimer!==null){clearTimeout(puTimer);puTimer=null}
@@ -632,7 +692,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden){if(puTimer
 if(originKind==="q"&&typeof tg?.onEvent==="function"){try{tg.onEvent("deactivated",()=>{topPageActive=false;stopTopAuto()});tg.onEvent("activated",()=>{topPageActive=true;scheduleTopAuto()})}catch{}}
 $("copy-image").addEventListener("click",copyImage);$("save-image").addEventListener("click",saveImage);$("retry-photo").addEventListener("click",()=>loadPhoto(true));$("load-original").addEventListener("click",()=>loadPhoto(true));$("photo-preview").addEventListener("click",()=>loadPhoto(true,true));$("close-full").addEventListener("click",()=>{$("full-image").hidden=true});window.addEventListener("pagehide",()=>{if(photoUrl)URL.revokeObjectURL(photoUrl);if(!busy)clearReixCaptures()});document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>tab(b.dataset.tab)));$("close").addEventListener("click",()=>{clearPu();if(!busy){topPageActive=false;stopTopAuto();try{tg.close()}catch{topPageActive=true;scheduleTopAuto()}}});$("copy").addEventListener("click",copy);$("news-dismiss").addEventListener("click",()=>{if(model?.kind==="n"&&model.can_dismiss&&!busy&&!finished)armDecision($("news-dismiss"),"dismiss")});
 $("news-create-image").addEventListener("click",()=>{if(model?.kind!=="n"||busy||finished)return;const r=model.resumes?.find(a=>a.label==="Abrir IA preparada"&&typeof a.url==="string"&&a.url.startsWith("https://chatgpt.com/?q="));if(r){openLink(r.url);return}if(model.controls?.includes("ia")){clearPu();execute("ia","",false)}else if(model.controls?.includes("regen"))confirm("regen",$("news-create-image"))});
-$("news-explain-action").addEventListener("click",()=>{if(model?.kind==="n"&&Array.isArray(model.controls)&&model.controls.includes("inv")&&!busy&&!finished&&$("launch-panel").hidden){clearPu();execute("inv","",false)}});$("explain-action").addEventListener("click",()=>{if(model?.explain_url)openLink(model.explain_url)});$("image-action").addEventListener("click",()=>{if(!model?.image_url||busy||finished)return;if(model.kind==="t"&&!model.has_photo){clearPu();void execute("ia","",false);return}openLink(model.image_url)});$("publish").addEventListener("click",()=>{if(model&&model.can_publish)openLink("https://x.com/intent/post?text="+encodeURIComponent(model.x_text))});$("image-open").addEventListener("click",original);$("pu").addEventListener("click",armPu);$("dismiss").addEventListener("click",()=>confirm("dismiss",$("dismiss")));$("apply").addEventListener("click",apply);$("delay-match-end").addEventListener("click",()=>{const m=model?.sports_delay;if(action!=="delay"||busy||finished||!m||!uuid.test(m.link_id||""))return;armDecision($("delay-match-end"),"delay","sports:"+m.link_id,false)});$( "cancel-confirm").addEventListener("click",()=>{if(!busy){clearPu();clearReixCaptures();action="";$("confirm").hidden=true;$("actions").hidden=false;$("news-explain-action").hidden=!(model?.kind==="n"&&model.controls?.includes("inv"));setNewsPrimary(model)}});
+$("news-explain-action").addEventListener("click",()=>{if(model?.kind==="n"&&Array.isArray(model.controls)&&model.controls.includes("inv")&&!busy&&!finished&&$("launch-panel").hidden){clearPu();execute("inv","",false)}});$("explain-action").addEventListener("click",()=>{if(model?.explain_url)openLink(model.explain_url)});$("image-action").addEventListener("click",()=>{if(!model?.image_url||busy||finished)return;if(model.kind==="t"&&!model.has_photo){clearPu();void execute("ia","",false);return}openLink(model.image_url)});$("publish").addEventListener("click",()=>{if(!model||!model.can_publish)return;if(model.kind!=="t"){openLink("https://x.com/intent/post?text="+encodeURIComponent(model.x_text));return}if(busy||finished)return;const text=individualDraft(model).text;if(text)openLink("https://x.com/intent/post?text="+encodeURIComponent(text))});$("image-open").addEventListener("click",original);$("pu").addEventListener("click",armPu);$("dismiss").addEventListener("click",()=>confirm("dismiss",$("dismiss")));$("apply").addEventListener("click",apply);$("delay-match-end").addEventListener("click",()=>{const m=model?.sports_delay;if(action!=="delay"||busy||finished||!m||!uuid.test(m.link_id||""))return;armDecision($("delay-match-end"),"delay","sports:"+m.link_id,false)});$( "cancel-confirm").addEventListener("click",()=>{if(!busy){clearPu();clearReixCaptures();action="";$("confirm").hidden=true;$("actions").hidden=false;$("news-explain-action").hidden=!(model?.kind==="n"&&model.controls?.includes("inv"));setNewsPrimary(model)}});
 try{tg.ready();tg.expand()}catch{}
 if(!valid||!tg||!tg.initData){tell("Abre esta ficha desde el botón Abrir ficha de Telegram.");return}
 if(["l","n"].includes(originKind)){tell("RADAR y BOL ya no están disponibles. Abre Top 30 para continuar.");return}
