@@ -151,10 +151,11 @@ async function runEditorialWarning(m,act,key,box){
 }
 
 /* TT-X-INDIVIDUAL-SUFFIX-1: local draft, no mutation or network. */
+function isIndividualXKind(kind){return kind==="t"||kind==="q"}
 function individualSuffixDraft(m,raw){
  if(typeof raw!=="string"||!raw.trim())return {text:"",preview:"",reason:"NO_DRAFT"};
  const fail=reason=>({text:"",preview:raw,reason});
- if(m?.kind!=="t")return {text:raw,preview:raw,reason:null};
+ if(!isIndividualXKind(m?.kind))return {text:raw,preview:raw,reason:null};
  // The private Mini Card response exposes the verified TT label, not a separate rank field.
  const rankMatch=typeof m.label==="string"?/^TT#([1-9]|[12][0-9]|30)$/u.exec(m.label):null;
  const rank=rankMatch?Number(rankMatch[1]):NaN,name=m.title;
@@ -185,7 +186,7 @@ async function groupXCopy(text){
 }
 function individualXDraftModel(m,edit){
  const raw=m?.x_text,base=individualSuffixDraft(m,raw),key=JSON.stringify([m?.kind,m?.card_id,m?.message_id,m?.label,m?.rank,m?.title,raw]);
- const editable=m?.kind==="t"&&base.reason==="OVER_280";
+ const editable=isIndividualXKind(m?.kind)&&base.reason==="OVER_280";
  if(!editable||edit?.key!==key)return {...base,key,editable};
  const preview=edit.value.trim(),checked=individualSuffixDraft(m,preview),weighted=groupXWeight(preview);
  if(checked.preview!==preview)return {text:"",preview,editorValue:edit.value,reason:"EDIT_TAGS",weighted,key,editable:true};
@@ -203,14 +204,14 @@ let individualXEdit=null,individualXManaged=false;
 function individualDraft(m){return individualXDraftModel(m,individualXEdit)}
 function paintIndividualDraft(m){
  const v=$("xtext"),editor=$("individual-x-editor"),label=$("individual-x-editor-label"),warning=$("individual-x-warning");
- if(m.kind!=="t"){if(individualXManaged){individualXManaged=false;$("copy").disabled=false;$("publish").disabled=false;}individualXEdit=null;v.hidden=false;editor.hidden=label.hidden=warning.hidden=true;return}
+ if(!isIndividualXKind(m.kind)){if(individualXManaged){individualXManaged=false;$("copy").disabled=false;$("publish").disabled=false;}individualXEdit=null;v.hidden=false;editor.hidden=label.hidden=warning.hidden=true;return}
  individualXManaged=true;const d=individualDraft(m);if(individualXEdit&&individualXEdit.key!==d.key)individualXEdit=null;
  v.textContent=d.preview||"";v.hidden=d.editable;editor.hidden=label.hidden=!d.editable;
  if(d.editable&&editor.value!==(d.editorValue??d.preview))editor.value=d.editorValue??d.preview;
  editor.disabled=busy||finished;const note=individualXWarning(d);warning.textContent=note;warning.hidden=!note;
  $("copy").disabled=busy||finished||!individualXCopyable(d);$("publish").disabled=busy||finished||!m.can_publish||!d.text;
 }
-$("individual-x-editor").oninput=()=>{if(busy||finished||model?.kind!=="t")return;const d=individualDraft(model);if(!d.editable)return;individualXEdit={key:d.key,value:$("individual-x-editor").value};paintIndividualDraft(model)};
+$("individual-x-editor").oninput=()=>{if(busy||finished||!isIndividualXKind(model?.kind))return;const d=individualDraft(model);if(!d.editable)return;individualXEdit={key:d.key,value:$("individual-x-editor").value};paintIndividualDraft(model)};
 
 function render(m){
  const invWarning=$("investigation-warning");invWarning.textContent=m.kind==="n"&&m.investigation_warning?m.investigation_warning+"\nPuedes volver a intentar la explicación.":"";invWarning.hidden=!invWarning.textContent;
@@ -257,7 +258,7 @@ $("label").textContent=m.label+(m.demo?" · Sin cambios reales":"");$("title").t
  $("publish").textContent=kind==="n"?"Abrir X · TTiTTulares":"Abrir X · TTendencias";
  paintIndividualDraft(m);$("content").hidden=false;tell(m.demo?"Demostración: ninguna decisión modifica datos reales.":(m.status||"Ficha vigente")+" · conexión privada");
 }
-async function copy(){if(!model||!model.x_text)return;if(model.kind==="t"){if(busy||finished)return;const d=individualDraft(model),text=individualXCopyable(d);if(!text)return;const ok=await groupXCopy(text);if(!ok){tell("Selecciona el texto para copiarlo manualmente.");return}tell(d.reason==="OVER_280"?"Texto completo copiado; supera 280.":"Texto copiado.");pulse();return}try{await navigator.clipboard.writeText(model.x_text)}catch{const e=document.createElement("textarea");e.value=model.x_text;e.style.position="fixed";e.style.opacity="0";document.body.append(e);e.select();let ok=false;try{ok=document.execCommand("copy")}catch{}e.remove();if(!ok){tell("Selecciona el texto para copiarlo manualmente.");return}}tell("Texto copiado.");pulse()}
+async function copy(){if(!model||!model.x_text)return;if(isIndividualXKind(model.kind)){if(busy||finished)return;const d=individualDraft(model),text=individualXCopyable(d);if(!text)return;const ok=await groupXCopy(text);if(!ok){tell("Selecciona el texto para copiarlo manualmente.");return}tell(d.reason==="OVER_280"?"Texto completo copiado; supera 280.":"Texto copiado.");pulse();return}try{await navigator.clipboard.writeText(model.x_text)}catch{const e=document.createElement("textarea");e.value=model.x_text;e.style.position="fixed";e.style.opacity="0";document.body.append(e);e.select();let ok=false;try{ok=document.execCommand("copy")}catch{}e.remove();if(!ok){tell("Selecciona el texto para copiarlo manualmente.");return}}tell("Texto copiado.");pulse()}
 function buttonLabel(b){return b.querySelector("span")||b}
 function clearPu(cancelled=false){
  if(puTimer!==null){clearTimeout(puTimer);puTimer=null}
@@ -698,7 +699,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden){if(puTimer
 if(originKind==="q"&&typeof tg?.onEvent==="function"){try{tg.onEvent("deactivated",()=>{topPageActive=false;stopTopAuto()});tg.onEvent("activated",()=>{topPageActive=true;scheduleTopAuto()})}catch{}}
 $("copy-image").addEventListener("click",copyImage);$("save-image").addEventListener("click",saveImage);$("retry-photo").addEventListener("click",()=>loadPhoto(true));$("load-original").addEventListener("click",()=>loadPhoto(true));$("photo-preview").addEventListener("click",()=>loadPhoto(true,true));$("close-full").addEventListener("click",()=>{$("full-image").hidden=true});window.addEventListener("pagehide",()=>{if(photoUrl)URL.revokeObjectURL(photoUrl);if(!busy)clearReixCaptures()});document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>tab(b.dataset.tab)));$("close").addEventListener("click",()=>{clearPu();if(!busy){topPageActive=false;stopTopAuto();try{tg.close()}catch{topPageActive=true;scheduleTopAuto()}}});$("copy").addEventListener("click",copy);$("news-dismiss").addEventListener("click",()=>{if(model?.kind==="n"&&model.can_dismiss&&!busy&&!finished)armDecision($("news-dismiss"),"dismiss")});
 $("news-create-image").addEventListener("click",()=>{if(model?.kind!=="n"||busy||finished)return;const r=model.resumes?.find(a=>a.label==="Abrir IA preparada"&&typeof a.url==="string"&&a.url.startsWith("https://chatgpt.com/?q="));if(r){openLink(r.url);return}if(model.controls?.includes("ia")){clearPu();execute("ia","",false)}else if(model.controls?.includes("regen"))confirm("regen",$("news-create-image"))});
-$("news-explain-action").addEventListener("click",()=>{if(model?.kind==="n"&&Array.isArray(model.controls)&&model.controls.includes("inv")&&!busy&&!finished&&$("launch-panel").hidden){clearPu();execute("inv","",false)}});$("explain-action").addEventListener("click",()=>{if(model?.explain_url)openLink(model.explain_url)});$("image-action").addEventListener("click",()=>{if(!model?.image_url||busy||finished)return;if(model.kind==="t"&&!model.has_photo){clearPu();void execute("ia","",false);return}openLink(model.image_url)});$("publish").addEventListener("click",()=>{if(!model||!model.can_publish)return;if(model.kind!=="t"){openLink("https://x.com/intent/post?text="+encodeURIComponent(model.x_text));return}if(busy||finished)return;const text=individualDraft(model).text;if(text)openLink("https://x.com/intent/post?text="+encodeURIComponent(text))});$("image-open").addEventListener("click",original);$("pu").addEventListener("click",armPu);$("dismiss").addEventListener("click",()=>confirm("dismiss",$("dismiss")));$("apply").addEventListener("click",apply);$("delay-match-end").addEventListener("click",()=>{const m=model?.sports_delay;if(action!=="delay"||busy||finished||!m||!uuid.test(m.link_id||""))return;armDecision($("delay-match-end"),"delay","sports:"+m.link_id,false)});$( "cancel-confirm").addEventListener("click",()=>{if(!busy){clearPu();clearReixCaptures();action="";$("confirm").hidden=true;$("actions").hidden=false;$("news-explain-action").hidden=!(model?.kind==="n"&&model.controls?.includes("inv"));setNewsPrimary(model)}});
+$("news-explain-action").addEventListener("click",()=>{if(model?.kind==="n"&&Array.isArray(model.controls)&&model.controls.includes("inv")&&!busy&&!finished&&$("launch-panel").hidden){clearPu();execute("inv","",false)}});$("explain-action").addEventListener("click",()=>{if(model?.explain_url)openLink(model.explain_url)});$("image-action").addEventListener("click",()=>{if(!model?.image_url||busy||finished)return;if(model.kind==="t"&&!model.has_photo){clearPu();void execute("ia","",false);return}openLink(model.image_url)});$("publish").addEventListener("click",()=>{if(!model||!model.can_publish)return;if(!isIndividualXKind(model.kind)){openLink("https://x.com/intent/post?text="+encodeURIComponent(model.x_text));return}if(busy||finished)return;const text=individualDraft(model).text;if(text)openLink("https://x.com/intent/post?text="+encodeURIComponent(text))});$("image-open").addEventListener("click",original);$("pu").addEventListener("click",armPu);$("dismiss").addEventListener("click",()=>confirm("dismiss",$("dismiss")));$("apply").addEventListener("click",apply);$("delay-match-end").addEventListener("click",()=>{const m=model?.sports_delay;if(action!=="delay"||busy||finished||!m||!uuid.test(m.link_id||""))return;armDecision($("delay-match-end"),"delay","sports:"+m.link_id,false)});$( "cancel-confirm").addEventListener("click",()=>{if(!busy){clearPu();clearReixCaptures();action="";$("confirm").hidden=true;$("actions").hidden=false;$("news-explain-action").hidden=!(model?.kind==="n"&&model.controls?.includes("inv"));setNewsPrimary(model)}});
 try{tg.ready();tg.expand()}catch{}
 if(!valid||!tg||!tg.initData){tell("Abre esta ficha desde el botón Abrir ficha de Telegram.");return}
 if(["l","n"].includes(originKind)){tell("RADAR y BOL ya no están disponibles. Abre Top 30 para continuar.");return}
