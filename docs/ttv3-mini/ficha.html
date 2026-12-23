@@ -430,13 +430,13 @@ async function execute(act,instruction,refresh,openOther=false){
   }
  }
  const state=r.state;
- if(act==="ia"&&["t","n"].includes(kind)&&state==="IMAGE_QUEUED"){
+ if(((act==="ia"&&["t","n"].includes(kind))||(act==="regen"&&kind==="t"))&&state==="IMAGE_QUEUED"){
   busy=false;$("confirm").hidden=true;$("actions").hidden=false;
   for(const btn of $("actions").querySelectorAll("button"))btn.disabled=false;
   $("apply").disabled=false;$("cancel-confirm").disabled=false;
   const button=$(kind==="n"?"news-create-image":"image-action");button.disabled=true;button.textContent="Imagen solicitada";
   if(kind==="n"){$("news-explain-action").disabled=false;$("news-dismiss").disabled=false;}
-  tell("Imagen solicitada. Llegará a esta ficha en Telegram.");return;
+  tell(act==="regen"?"Nueva imagen solicitada. Se mantiene la anterior hasta que llegue la nueva a esta ficha en Telegram.":"Imagen solicitada. Llegará a esta ficha en Telegram.");return;
  }
  if((act==="motive_ignore"&&state==="IGNORED")||(act==="xcancel"&&state==="CANCELLED")){
   const previousCard=card;busy=false;$("confirm").hidden=true;$("actions").hidden=false;for(const btn of $("actions").querySelectorAll("button"))btn.disabled=false;$("apply").disabled=false;$("cancel-confirm").disabled=false;await refreshCard();
