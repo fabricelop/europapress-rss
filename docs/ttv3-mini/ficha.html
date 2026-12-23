@@ -443,7 +443,11 @@ async function execute(act,instruction,refresh,openOther=false){
   return;
  }
  const done=["TEST_OK","REGISTERED","DISMISSED","ALREADY_REGISTERED","DELETED","DELAYED","REEXPLAIN_QUEUED","QUEUED","SAME","ACTION_RECORDED","CONFIRMED","ALREADY_CONFIRMED","CANCELLED"].includes(state);
- if(r.launch_url&&/^https:\/\/chatgpt\.com\/\?q=/.test(r.launch_url)){
+ if(r.direct_gate_on===true&&state==="IMAGE_PREPARED"&&["ia","regen"].includes(act)&&/^https:\/\/chatgpt\.com\/\?q=/.test(r.fallback_launch_url||"")){
+  showReadyLaunch(r.fallback_launch_url);
+  $("launch-note").textContent=r.direct_queued===true?"Imagen en cola de Dot. Si no avanza, pulsa Abrir en ChatGPT para intentar la misma reserva; no se creará otra.":"Solicitud registrada, pendiente de admisión por Dot. Si necesitas la vía manual, pulsa Abrir en ChatGPT.";
+  tell(r.direct_queued===true?"Imagen en cola de Dot.":"Solicitud registrada. Consulta Actividad.");
+ }else if(r.launch_url&&/^https:\/\/chatgpt\.com\/\?q=/.test(r.launch_url)){
   showReadyLaunch(r.launch_url);
   if(queued||["inv","ia","regen"].includes(act)){ $("news-explain-action").hidden=true;openLink(launchUrl);tell("Solicitud preparada. Si ChatGPT no se abre, pulsa Abrir en ChatGPT.");}
  }else if(recoverReix){
