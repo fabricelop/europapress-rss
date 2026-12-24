@@ -92,6 +92,27 @@ function editorialDate(value){
  const opts={timeZone:"Europe/Madrid",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"};
  return new Intl.DateTimeFormat("es-ES",opts).format(d);
 }
+function renderHistoryComparison(m,history){
+ if(!["t","q"].includes(m.kind)||m.history_available!==true||!(/^[a-f0-9]{64}$/).test(m.history_token||""))return;
+ const button=document.createElement("button"),panel=document.createElement("section");button.type="button";button.className="full";button.textContent="Ver explicación anterior";button.setAttribute("aria-expanded","false");button.setAttribute("aria-controls","history-compare");panel.id="history-compare";panel.className="sheet";panel.hidden=true;panel.setAttribute("aria-live","polite");history.append(button,panel);
+ const context={kind:m.kind,card:m.kind==="q"?topKey:card,message:m.kind==="q"?null:mid,history_token:m.history_token};
+ let loaded=false;
+ const write=(tag,text,parent=panel)=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el};
+ const version=(heading,v)=>{if(!v)return;const section=document.createElement("section");section.className="sheet";write("h2",heading,section);const date=editorialDate(v.explained_at),pu=editorialDate(v.pu_at);const detail=[date?"Explicada: "+date:"",Number.isSafeInteger(v.rank)?"Último rango registrado: TT#"+v.rank:"",pu?"PU: "+pu:""].filter(Boolean).join(" · ");if(detail)write("p",detail,section);const txt=write("p",v.explanation||v.summary||"No consta una explicación guardada",section);txt.style.whiteSpace="pre-wrap";panel.append(section)};
+ button.addEventListener("click",async()=>{
+  if(loaded){panel.hidden=!panel.hidden;button.textContent=panel.hidden?"Ver explicación anterior":"Ocultar comparación";button.setAttribute("aria-expanded",String(!panel.hidden));return}
+  button.disabled=true;panel.hidden=false;button.setAttribute("aria-expanded","true");panel.replaceChildren();write("p","Recuperando las versiones guardadas…");
+  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),23000);let r;
+  try{const response=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,op:context.kind==="q"?"top_history":"history",...context}),cache:"no-store",credentials:"omit",signal:ac.signal});r=await response.json()}catch{r={state:"UNCONFIRMED"}}finally{clearTimeout(timer)}
+  if(model!==m||!button.isConnected||finished)return;
+  button.disabled=false;panel.replaceChildren();
+  if(r?.state!=="READY"||!r.current||(!r.previous&&!r.published)){write("p",r?.state==="STALE"?"La explicación cambió. Actualiza la ficha para comparar la versión vigente.":"No se pudo recuperar el historial. Puedes volver a intentarlo.");return}
+  loaded=true;button.textContent="Ocultar comparación";
+  if(r.changed_reason){write("h2","Motivo del cambio acreditado");write("p",r.changed_reason);const checked=editorialDate(r.changed_at);if(checked||r.changed_source)write("p",[r.changed_source==="REENTRY"?"Comprobación de motivo al reingresar":r.changed_source==="CARD_REVIEW"?"Comprobación de motivo en ficha":"",checked].filter(Boolean).join(" · "))}
+  else if(r.previous&&r.current.explanation===r.previous.explanation)write("p","El texto de la explicación no ha cambiado.");
+  version("Explicación actual",r.current);version("Explicación anterior",r.previous);version("Última versión publicada",r.published);
+ });
+}
 function renderHistory(m){
  const prior=$("prior-pu"),history=$("editorial-history");prior.replaceChildren();history.replaceChildren();
  const current=editorialDate(m.explained_at),previous=editorialDate(m.previous_explained_at),latest=editorialDate(m.latest_explained_at),pu=editorialDate(m.last_pu_at),same=editorialDate(m.same_pu_at),older=editorialDate(m.previous_pu_at);
@@ -111,6 +132,7 @@ function renderHistory(m){
  if(previous)line(current?"Explicación anterior":"Última explicación anterior",previous);
  else if(!current&&latest)line("Última explicación",latest);
  if(current&&latest&&latest!==current&&latest!==previous&&m.explanation_reused)line("Última recuperación",latest);
+ renderHistoryComparison(m,history);
 }
 function phaseDisplay(m){const s=String(m?.status||""),p=String(m?.phase_label||"");if(!p)return s;const busy=/Creando imagen…?|Explicando…?|Nueva imagen preparada|Entrega de imagen sin confirmar|Sin explicar/iu;if(busy.test(s))return s.replace(busy,p);return s?s+" · "+p:p;}
 function editorialVisual(m){
