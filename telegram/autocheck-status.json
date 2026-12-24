@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-24T18:44:40.177925+00:00",
+  "checked_at": "2026-12-24T18:53:30.311743+00:00",
   "before": [
     "elaborando_bloqueado_1925"
   ],
@@ -7,8 +7,14 @@
   "remaining": [
     "elaborando_bloqueado_1925"
   ],
-  "healthy_source_count": 19,
-  "source_failures": [],
-  "events_bytes": 3704835,
+  "healthy_source_count": 18,
+  "source_failures": [
+    {
+      "source": "Europa Press",
+      "type": "general",
+      "error": "HTTP Error 429: Too Many Requests"
+    }
+  ],
+  "events_bytes": 3700323,
   "ok": false
 }
