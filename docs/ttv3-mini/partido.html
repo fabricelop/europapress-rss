@@ -195,12 +195,17 @@ function groupSuffixDraft(raw,members,{frozen=false}={}){
  const digit="⁰¹²³⁴⁵⁶⁷⁸⁹", rankOk=n=>Number.isInteger(n)&&n>=1&&n<=30;
  const suffix=n=>"⁽ᵗᵗ"+Array.from(String(n),d=>digit[Number(d)]).join("")+"⁾";
  const esc=s=>s.replace(/[.*+?^\$\{\}()|[\]\\]/g,"\\$&");
- const roster=new Map();
- for(const m of members){if(typeof m.name!=="string"||!m.name||m.name!==m.name.trim()||roster.has(m.name))return fail("AMBIGUOUS_MEMBER");
-   roster.set(m.name,{rank:Number(m.rank),tags:new Set(),present:false});}
- const names=[...roster.keys()].sort((a,b)=>b.length-a.length).map(esc).join("|");
- const re=new RegExp("(^|[^\\p{L}\\p{M}\\p{N}_@#])(?:TT#([1-9]|[12][0-9]|30)\\s+)?("+names+")(?:⁽(?:ᵀᵀ|ᵗᵗ)([⁰¹²³⁴⁵⁶⁷⁸⁹]{1,2})⁾)?(?=$|[^\\p{L}\\p{M}\\p{N}_])","gu");
- for(const m of raw.matchAll(re)){const [, ,pre,name,post]=m;const entry=roster.get(name);entry.present=true;
+ // Case is presentation, not a different member; colliding exact terms must still fail closed.
+ const fold=s=>s.normalize("NFC").toLocaleLowerCase("es-ES"),roster=new Map();
+ for(const m of members){
+   if(typeof m.name!=="string"||!m.name||m.name!==m.name.trim())return fail("AMBIGUOUS_MEMBER");
+   const name=m.name.normalize("NFC"),key=fold(name);
+   if(roster.has(key)||[...roster.values()].some(e=>new RegExp("^"+esc(e.name)+"$","iu").test(name)))return fail("AMBIGUOUS_MEMBER");
+   roster.set(key,{name,rank:Number(m.rank),tags:new Set(),present:false});}
+ const names=[...roster.values()].map(e=>e.name).sort((a,b)=>b.length-a.length).map(esc).join("|");
+ const re=new RegExp("(^|[^\\p{L}\\p{M}\\p{N}_@#])(?:TT#([1-9]|[12][0-9]|30)\\s+)?("+names+")(?:⁽(?:ᵀᵀ|ᵗᵗ)([⁰¹²³⁴⁵⁶⁷⁸⁹]{1,2})⁾)?(?=$|[^\\p{L}\\p{M}\\p{N}_])","giu");
+ const normalized=raw.normalize("NFC");
+ for(const m of normalized.matchAll(re)){const [, ,pre,name,post]=m;const entry=roster.get(fold(name));if(!entry)return fail("AMBIGUOUS_MEMBER");entry.present=true;
    if(pre)entry.tags.add(Number(pre)); if(post)entry.tags.add(Number([...post].map(x=>digit.indexOf(x)).join("")));}
  const used=new Set();
  for(const entry of roster.values()){if(!entry.present||entry.tags.size>1)return fail("NEEDS_EDITORIAL");
@@ -212,11 +217,11 @@ function groupSuffixDraft(raw,members,{frozen=false}={}){
      if(tag!=null&&tag!==entry.rank)return fail("RANK_CHANGED");}
    if(used.has(entry.rank))return fail("AMBIGUOUS_RANK");used.add(entry.rank);}
  const seen=new Set();
- let out=raw.trim().replace(re,(all,sep,pre,name,post)=>{const first=!seen.has(name);seen.add(name);return sep+name+(first?suffix(roster.get(name).rank):"");});
- if(seen.size!==roster.size||/TT#[0-9]/u.test(out))return fail("UNMATCHED_TAG");
+ let out=normalized.trim().replace(re,(all,sep,pre,name,post)=>{const key=fold(name),first=!seen.has(key);seen.add(key);return sep+name+(first?suffix(roster.get(key).rank):"");});
+ if(seen.size!==roster.size||/TT#[0-9]/iu.test(out)||[...out.matchAll(/⁽(?:ᵀᵀ|ᵗᵗ)[⁰¹²³⁴⁵⁶⁷⁸⁹]{1,2}⁾/gu)].length!==roster.size)return fail("UNMATCHED_TAG");
  const weight=groupXWeight, full=out;
  // Drop only optional trailing topic hashtags; never alter a member or truncate text/facts.
- while(weight(out)>280){const tail=out.match(/\s+(#[\p{L}\p{M}\p{N}_]+)$/u);if(!tail||roster.has(tail[1]))break;out=out.slice(0,tail.index).trimEnd()}
+ while(weight(out)>280){const tail=out.match(/\s+(#[\p{L}\p{M}\p{N}_]+)$/u);if(!tail||roster.has(fold(tail[1])))break;out=out.slice(0,tail.index).trimEnd()}
  const weighted=weight(out);return weighted<=280?{text:out,preview:out,reason:null,weighted}:{text:"",preview:full,reason:"OVER_280",weighted:weight(full)};
 }
 function groupXWeight(s){return Array.from(s.normalize("NFC")).reduce((n,c)=>{const p=c.codePointAt(0);return n+((p<=4351||(p>=8192&&p<=8205)||(p>=8208&&p<=8223)||(p>=8242&&p<=8247))?1:2)},0)}
