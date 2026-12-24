@@ -112,6 +112,7 @@ function renderHistory(m){
  else if(!current&&latest)line("Última explicación",latest);
  if(current&&latest&&latest!==current&&latest!==previous&&m.explanation_reused)line("Última recuperación",latest);
 }
+function phaseDisplay(m){const s=String(m?.status||""),p=String(m?.phase_label||"");if(!p)return s;const busy=/Creando imagen…?|Explicando…?|Nueva imagen preparada|Entrega de imagen sin confirmar|Sin explicar/iu;if(busy.test(s))return s.replace(busy,p);return s?s+" · "+p:p;}
 function editorialVisual(m){
  const status=String(m.status||""),exBusy=/Explicando|Investigando/i.test(status),imBusy=m.image_busy===true||/Creando imagen|Nueva imagen preparada|Entrega de imagen sin confirmar/i.test(status),ready=m.explained===true||m.investigated===true||!!m.explained_at||/^Explicada\b/i.test(status),photo=m.has_photo===true||m.photo===true;
  return {ready,photo,exBusy,imBusy,tone:ready?(photo?"green":"yellow"):""};
@@ -256,7 +257,7 @@ $("label").textContent=m.label+(m.demo?" · Sin cambios reales":"");$("title").t
  const grid=$("extra-actions");grid.replaceChildren();
  for(const a of controls){if(a==="dismiss"||(m.kind==="n"&&["inv","ia","regen"].includes(a))||!labels[a])continue;const b=document.createElement("button");b.textContent=labels[a];if(a==="delete")b.className="danger";b.addEventListener("click",()=>confirm(a,b));grid.append(b)}
  $("publish").textContent=kind==="n"?"Abrir X · TTiTTulares":"Abrir X · TTendencias";
- paintIndividualDraft(m);$("content").hidden=false;tell(m.demo?"Demostración: ninguna decisión modifica datos reales.":(m.status||"Ficha vigente")+" · conexión privada");
+ paintIndividualDraft(m);$("content").hidden=false;tell(m.demo?"Demostración: ninguna decisión modifica datos reales.":(phaseDisplay(m)||"Ficha vigente")+" · conexión privada");
 }
 async function copy(){if(!model||!model.x_text)return;if(isIndividualXKind(model.kind)){if(busy||finished)return;const d=individualDraft(model),text=individualXCopyable(d);if(!text)return;const ok=await groupXCopy(text);if(!ok){tell("Selecciona el texto para copiarlo manualmente.");return}tell(d.reason==="OVER_280"?"Texto completo copiado; supera 280.":"Texto copiado.");pulse();return}try{await navigator.clipboard.writeText(model.x_text)}catch{const e=document.createElement("textarea");e.value=model.x_text;e.style.position="fixed";e.style.opacity="0";document.body.append(e);e.select();let ok=false;try{ok=document.execCommand("copy")}catch{}e.remove();if(!ok){tell("Selecciona el texto para copiarlo manualmente.");return}}tell("Texto copiado.");pulse()}
 function buttonLabel(b){return b.querySelector("span")||b}
@@ -658,7 +659,7 @@ function drawTop(){
  for(const i of items){
   if(!/^[a-f0-9]{32}$/.test(i.key||""))continue;
   const row=topButton("",()=>openTop(i.key),"top-row"),info=element("div",null,"top-info");
-  info.append(element("strong",i.name),element("small",String(i.status||"").replace(/^R · Revisada(?= ·|$)/,"Revisada")),stateStrip(i));const tone=editorialVisual(i).tone;if(tone)row.classList.add("editorial-"+tone);
+  info.append(element("strong",i.name),element("small",phaseDisplay(i).replace(/^R · Revisada(?= ·|$)/,"Revisada")),stateStrip(i));const tone=editorialVisual(i).tone;if(tone)row.classList.add("editorial-"+tone);
   if(topTab==="review"&&["UPDATE_REQUIRED","DOUBTFUL"].includes(warningKeys[i.key]))info.append(element("small",warningKeys[i.key]==="UPDATE_REQUIRED"?"Aviso editorial · Revisar motivo":"Aviso editorial · Comprobación pendiente","top-summary"));
   if(i.summary)info.append(element("small",i.summary,"top-summary"));
   row.append(element("span",String(i.rank).padStart(2,"0"),"top-rank"),info,element("span","›","top-chevron"));el.append(row);
