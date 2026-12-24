@@ -92,13 +92,24 @@ function editorialDate(value){
  const opts={timeZone:"Europe/Madrid",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"};
  return new Intl.DateTimeFormat("es-ES",opts).format(d);
 }
+// History wire field explanation now contains exclusively the saved x_text; no summary fallback.
+function historyPreparedX(v){
+ const raw=typeof v?.explanation==="string"?v.explanation:"";
+ const rank=Number.isSafeInteger(v?.rank)&&v.rank>=1&&v.rank<=30?v.rank:null;
+ if(!raw.trim())return {rank,text:"",note:""};
+ if(!rank)return {rank,text:raw,note:"Texto guardado original; no se añade un rango que no consta."};
+ const d=individualSuffixDraft({kind:"t",title:v.title,label:"TT#"+rank,rank},raw);
+ if(d.reason==="OVER_280")return {rank,text:d.preview,note:"Texto completo · "+d.weighted+"/280 caracteres ponderados."};
+ if(d.text)return {rank,text:d.text,note:""};
+ return {rank,text:raw,note:"Se conserva el texto guardado original; su TT no se puede validar con ese rango."};
+}
 function renderHistoryComparison(m,history){
  if(!["t","q"].includes(m.kind)||m.history_available!==true||!(/^[a-f0-9]{64}$/).test(m.history_token||""))return;
  const button=document.createElement("button"),panel=document.createElement("section");button.type="button";button.className="full";button.textContent="Ver explicación anterior";button.setAttribute("aria-expanded","false");button.setAttribute("aria-controls","history-compare");panel.id="history-compare";panel.className="sheet";panel.hidden=true;panel.setAttribute("aria-live","polite");history.append(button,panel);
  const context={kind:m.kind,card:m.kind==="q"?topKey:card,message:m.kind==="q"?null:mid,history_token:m.history_token};
  let loaded=false;
  const write=(tag,text,parent=panel)=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el};
- const version=(heading,v)=>{if(!v)return;const section=document.createElement("section");section.className="sheet";write("h2",heading,section);const date=editorialDate(v.explained_at),pu=editorialDate(v.pu_at);const detail=[date?"Explicada: "+date:"",Number.isSafeInteger(v.rank)?"Último rango registrado: TT#"+v.rank:"",pu?"PU: "+pu:""].filter(Boolean).join(" · ");if(detail)write("p",detail,section);const txt=write("p",v.explanation||v.summary||"No consta una explicación guardada",section);txt.style.whiteSpace="pre-wrap";panel.append(section)};
+ const version=(heading,v)=>{if(!v)return;const section=document.createElement("section");section.className="sheet";write("h2",heading,section);const date=editorialDate(v.explained_at),pu=editorialDate(v.pu_at),draft=historyPreparedX(v);const detail=[date?"Explicada: "+date:"",draft.rank?"Último rango registrado: TT#"+draft.rank:"Rango histórico no registrado",pu?"PU: "+pu:""].filter(Boolean).join(" · ");if(detail)write("p",detail,section);const txt=write("p",draft.text||"No consta texto preparado para X.",section);txt.style.whiteSpace="pre-wrap";txt.style.overflowWrap="anywhere";if(draft.note)write("p",draft.note,section);panel.append(section)};
  button.addEventListener("click",async()=>{
   if(loaded){panel.hidden=!panel.hidden;button.textContent=panel.hidden?"Ver explicación anterior":"Ocultar comparación";button.setAttribute("aria-expanded",String(!panel.hidden));return}
   button.disabled=true;panel.hidden=false;button.setAttribute("aria-expanded","true");panel.replaceChildren();write("p","Recuperando las versiones guardadas…");
@@ -109,8 +120,8 @@ function renderHistoryComparison(m,history){
   if(r?.state!=="READY"||!r.current||(!r.previous&&!r.published)){write("p",r?.state==="STALE"?"La explicación cambió. Actualiza la ficha para comparar la versión vigente.":"No se pudo recuperar el historial. Puedes volver a intentarlo.");return}
   loaded=true;button.textContent="Ocultar comparación";
   if(r.changed_reason){write("h2","Motivo del cambio acreditado");write("p",r.changed_reason);const checked=editorialDate(r.changed_at);if(checked||r.changed_source)write("p",[r.changed_source==="REENTRY"?"Comprobación de motivo al reingresar":r.changed_source==="CARD_REVIEW"?"Comprobación de motivo en ficha":"",checked].filter(Boolean).join(" · "))}
-  else if(r.previous&&r.current.explanation===r.previous.explanation)write("p","El texto de la explicación no ha cambiado.");
-  version("Explicación actual",r.current);version("Explicación anterior",r.previous);version("Última versión publicada",r.published);
+  else if(r.previous&&r.current.explanation&&r.current.explanation===r.previous.explanation)write("p","El texto preparado para X no ha cambiado.");
+  version("Texto X actual",r.current);version("Texto X anterior",r.previous);version("Texto X de la última PU",r.published);
  });
 }
 function renderHistory(m){
