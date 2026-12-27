@@ -12,7 +12,7 @@
 .capture-paste-target:empty:before{content:"Mantén pulsado aquí y elige Pegar";color:var(--muted);pointer-events:none}.capture-add{display:block;text-align:center;padding:11px;border:1px dashed var(--accent);border-radius:10px;font-weight:650;color:var(--accent);cursor:pointer}.capture-panel input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}.capture-preview{display:grid;grid-template-columns:56px minmax(0,1fr) max-content;align-items:center;gap:8px;margin:8px 0;min-width:0}.capture-preview img{display:block;width:56px;height:64px;object-fit:contain;background:#8882;border-radius:7px}.capture-preview div{min-width:0;font-size:13px;line-height:1.35;overflow-wrap:break-word;white-space:normal}.confirm .capture-preview button{width:auto;min-width:52px;min-height:38px;margin:0;padding:8px;font-size:12px;white-space:nowrap;color:var(--danger);border:1px solid #8884}.capture-panel p{margin:8px 0}</style></head><body><main>
 <header><div class="brand">TTActualidad</div><div><button id="back-list" class="close" hidden>‹ Noticias</button> <button id="close" class="close">Cerrar</button></div></header>
 <p id="status" role="status" class="notice">Conectando con Telegram…</p>
-<section id="top-list" hidden><h1>Top 30</h1><p id="top-count" class="secondary"></p><nav class="tabs" style="grid-template-columns:repeat(2,1fr)" aria-label="Consulta"><button data-top="all" class="active">Top 30</button><button data-top="review">Revisar</button></nav><div id="top-filter" class="top-filters"><button data-tf="all" hidden>Quitar filtro</button><button data-tf="pending">Sin explicar</button><button data-tf="explained">Explicadas</button><button data-tf="marked">Revisadas</button><button data-tf="published">PU</button></div><div class="grid" id="query-nav" hidden><button id="query-activity">Actividad</button><button id="query-news" hidden disabled>Noticias</button></div><div id="top-items"></div><button id="reload-top" class="full">Actualizar</button></section><section id="news-list" hidden><h1>Noticias nuevas</h1><div class="grid"><button id="news-activity">Volver a Actividad</button></div><div id="news-bol"></div><p id="news-count" class="secondary"></p><nav class="tabs" style="grid-template-columns:repeat(3,1fr)" aria-label="Tipo de noticia"><button data-filter="ALL" class="active">Todas</button><button data-filter="RADAR">RADAR</button><button data-filter="BOL">BOL</button></nav><div id="news-items"></div><div id="news-operations"></div><button id="reload-news" class="full">Actualizar noticias</button></section><section id="content" hidden>
+<section id="top-list" hidden><h1>Top 30</h1><p id="top-count" class="secondary"></p><nav class="tabs" style="grid-template-columns:repeat(3,1fr)" aria-label="Consulta"><button data-top="all" class="active">Top 30</button><button data-top="review">Revisar</button><button data-top="motives">Motivos</button></nav><div id="top-filter" class="top-filters"><button data-tf="all" hidden>Quitar filtro</button><button data-tf="pending">Sin explicar</button><button data-tf="explained">Explicadas</button><button data-tf="marked">Revisadas</button><button data-tf="published">PU</button></div><div class="grid" id="query-nav" hidden><button id="query-activity">Actividad</button><button id="query-news" hidden disabled>Noticias</button></div><div id="top-items"></div><button id="reload-top" class="full">Actualizar</button></section><section id="news-list" hidden><h1>Noticias nuevas</h1><div class="grid"><button id="news-activity">Volver a Actividad</button></div><div id="news-bol"></div><p id="news-count" class="secondary"></p><nav class="tabs" style="grid-template-columns:repeat(3,1fr)" aria-label="Tipo de noticia"><button data-filter="ALL" class="active">Todas</button><button data-filter="RADAR">RADAR</button><button data-filter="BOL">BOL</button></nav><div id="news-items"></div><div id="news-operations"></div><button id="reload-news" class="full">Actualizar noticias</button></section><section id="content" hidden>
 <p id="label" class="eyebrow"></p><h1 id="title"></h1><div id="editorial-status" class="editorial-state-row"></div><div id="investigation-warning" class="investigation-warning" role="status" hidden></div><div id="trend-warning" class="sheet" role="status" hidden></div><div id="prior-pu" class="prior" hidden></div><div id="editorial-history" class="editorial-history" aria-label="Historial editorial" hidden></div><button id="news-explain-action" class="primary" hidden>Explicar noticia en ChatGPT</button><div id="news-primary" class="news-primary" hidden><button id="news-create-image" class="primary">Crear imagen IA</button><button id="news-dismiss" class="news-r">Desestimar · R</button></div>
 <nav class="tabs" aria-label="Detalle de la ficha"><button data-tab="text" class="active" aria-pressed="true">Explicación</button><button data-tab="image" aria-pressed="false">Imagen</button></nav>
 <section id="tab-text">
@@ -40,7 +40,7 @@ function original(){if(kind==="d"||kind==="p"){try{tg.close()}catch{}return}cons
 async function topCall(op,key=null,act=null,instruction="",signal=null){
  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),23000),abort=()=>ac.abort();
  if(signal?.aborted)ac.abort();else signal?.addEventListener("abort",abort,{once:true});
- try{const response=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,op:"top_"+op,kind:"q",card:key,message:null,...(op==="list"?{instruction:topTab==="review"?"review":"trends"}:["action","control"].includes(op)?{action:act,confirmed:true,instruction}:{})}),cache:"no-store",credentials:"omit",signal:ac.signal});const r=await response.json();return r&&typeof r.state==="string"?r:{state:"UNCONFIRMED"}}
+ try{const response=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,op:"top_"+op,kind:"q",card:key,message:null,...(op==="list"?{instruction:topTab==="review"?"review":topTab==="motives"?"motives":"trends"}:["action","control"].includes(op)?{action:act,confirmed:true,instruction}:{})}),cache:"no-store",credentials:"omit",signal:ac.signal});const r=await response.json();return r&&typeof r.state==="string"?r:{state:"UNCONFIRMED"}}
  catch{return {state:"UNCONFIRMED"}}finally{clearTimeout(timer);signal?.removeEventListener("abort",abort)}
 }
 async function call(op,act,instruction="",refresh=false){
@@ -667,7 +667,7 @@ async function refreshTopAuto(){
   if(ac.signal.aborted||topAutoRequest!==ac||!topAutoVisible()||busy||puTimer!==null||previous!==topData)return;
   if(r.state==="EXPIRED"||r.state==="UNAUTHORIZED"){topAutoExpired=true;tell(captions[r.state]);return}
   if(r.state==="READY"){
-   const changed=JSON.stringify(previous?.items??[])!==JSON.stringify(r.items??[])||JSON.stringify(previous?.warning_keys??{})!==JSON.stringify(r.warning_keys??{});
+   const changed=JSON.stringify(previous?.items??[])!==JSON.stringify(r.items??[])||JSON.stringify(previous?.warning_keys??{})!==JSON.stringify(r.warning_keys??{})||rvSignature(previous)!==rvSignature(r);
    topData=r;
    if(changed||!previous){const y=window.scrollY;drawTop();window.scrollTo(0,y)}
    tell("Actualizado · "+new Date().toLocaleTimeString("es-ES",{timeZone:"Europe/Madrid",hour:"2-digit",minute:"2-digit"}));
@@ -676,10 +676,117 @@ async function refreshTopAuto(){
   if(topAutoRequest===ac){topAutoRequest=null;topLastRead=Date.now();scheduleTopAuto()}
  }
 }
+/* Candidate only: render from top_list; no timers or automatic new requests. */
+const rvStates={SAME:"Mismo motivo",CHANGED:"Motivo cambiado",UNKNOWN:"Sin confirmar",IGNORED:"Ignorada",CHECKING:"En revisión",ERROR:"Error",PENDING:"Pendiente",NOT_COVERED:"Sin cobertura actual",NOT_ELIGIBLE:"No elegible",WAIT_REENTRY:"Esperando reentrada",WAIT_EDITORIAL:"Esperando explicación"};
+const rvDate=x=>typeof x==="string"&&Number.isFinite(Date.parse(x))?new Intl.DateTimeFormat("es-ES",{timeZone:"Europe/Madrid",dateStyle:"short",timeStyle:"medium"}).format(new Date(x)):"—";
+const rvTime=x=>typeof x==="string"&&Number.isFinite(Date.parse(x));
+const rvKey=x=>typeof x==="string"&&/^[a-f0-9]{32}$/.test(x);
+const rvScope=x=>typeof x==="string"&&/^[a-f0-9]{64}$/.test(x);
+function rvModel(data){
+ const rows=Array.isArray(data?.items)?data.items:[], v=data?.motive_monitor;
+ if(!v||v.version!==1||!rvTime(v.as_of)||!rvTime(v.capture_at)||!["LEGACY","BATCH"].includes(v.policy?.mode)||!Array.isArray(v.rows))return null;
+ const keys=new Map(), ranks=new Set();
+ for(const x of rows){if(!rvKey(x.key)||!Number.isInteger(x.rank)||x.rank<1||x.rank>30||keys.has(x.key)||ranks.has(x.rank))return null;keys.set(x.key,x);ranks.add(x.rank)}
+ const matches=new Map();
+ for(const x of v.rows){if(!keys.has(x.key)||matches.has(x.key)||!rvScope(x.scope)||x.rank!==keys.get(x.key).rank)return null;matches.set(x.key,x)}
+ // Every current Top30 row must be represented. Never merge historical/stale candidates.
+ if(matches.size!==keys.size)return null;
+ const result=[...keys.values()].sort((a,b)=>a.rank-b.rank).map(i=>{
+  const x=matches.get(i.key), m=x.motive||{}, re=x.reentry||{};
+  const current=m.current===true&&rvTime(m.checked_at)&&["SAME","CHANGED","UNKNOWN","IGNORED"].includes(m.verdict);
+  const state=Object.hasOwn(rvStates,m.state)?m.state:"NOT_COVERED";
+  const reCurrent=re.current===true&&rvTime(re.checked_at)&&["SAME","CHANGED","UNKNOWN"].includes(re.verdict);
+  return {i,x,m,re,state,current,reCurrent};
+ });
+ return {v,rows:result,counts:{total:result.length,reviewed:result.filter(r=>r.current).length,checking:result.filter(r=>r.state==="CHECKING").length,pending:result.filter(r=>["PENDING","WAIT_REENTRY","WAIT_EDITORIAL"].includes(r.state)).length,error:result.filter(r=>r.state==="ERROR").length,uncovered:result.filter(r=>r.state==="NOT_COVERED").length,reentry:result.filter(r=>r.reCurrent).length}};
+}
+const rvHist=new Map(),rvExpanded=new Set(),rvBusy=new Set(),rvNotices=new Map();
+function rvSignature(d){return JSON.stringify(d?.motive_monitor??null)}
+function rvLine(parent,t,cls="secondary"){parent.append(element("p",t,cls))}
+function rvMsg(s){return {QUEUED:"Revisión solicitada",ALREADY_PENDING:"Ya está solicitada",CHECKING:"Ya está en revisión",STALE:"La tendencia cambió. Actualiza.",BUSY:"Otra operación activa",COOLDOWN:"Revisión reciente",UNAUTHORIZED:"Abre desde Telegram",EXPIRED:"Sesión caducada",NOT_ELIGIBLE:"No elegible",UNCONFIRMED:"Resultado no confirmado. No repitas sin comprobar."}[s]||"Resultado no confirmado. Comprueba el estado."}
+async function rvCall(op,row,cursor=null,requestId=null){
+ // Backend contract proposal: explicit action only; no capability => no calls.
+ if(!uuid.test(topSession||"")||!tg?.initData)return {state:"UNAUTHORIZED"};
+ const ac=new AbortController(),timeout=setTimeout(()=>ac.abort(),22000);
+ try{
+  const http=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,op,kind:"q",card:topSession,message:null,key:row.i.key,scope:row.x.scope,...(cursor?{cursor}:{}),...(requestId?{request_id:requestId,confirmed:true}:{})}),cache:"no-store",credentials:"omit",signal:ac.signal});
+  const data=await http.json();return data&&typeof data.state==="string"?data:{state:"UNCONFIRMED"};
+ }catch{return {state:"UNCONFIRMED"}}finally{clearTimeout(timeout)}
+}
+function rvLive(row){return rvModel(topData)?.rows.find(r=>r.i.key===row.i.key&&r.x.scope===row.x.scope)}
+function rvRefresh(){if(topTab==="motives"&&!$("top-list").hidden)drawTop()}
+async function rvHistory(row,cursor=null){
+ const scope=row.x.scope,live=rvLive(row);
+ if(!live||rvBusy.has(scope)||rvModel(topData)?.v.capabilities?.history!==true)return;
+ rvBusy.add(scope);rvRefresh();
+ const r=await rvCall("top_motive_history",row,cursor);
+ rvBusy.delete(scope);if(!rvLive(row))return;
+ if(r.state==="READY"&&r.scope===scope&&Array.isArray(r.items)){
+  const old=cursor?(rvHist.get(scope)?.items||[]):[];
+  rvHist.set(scope,{items:[...old,...r.items].slice(0,30),next:typeof r.next_cursor==="string"?r.next_cursor:null});
+ }else rvNotices.set(scope,rvMsg(r.state));
+ rvRefresh();
+}
+async function rvManual(row){
+ const scope=row.x.scope,live=rvLive(row);
+ if(!live||live.m.manual_allowed!==true||live.state==="CHECKING"||rvBusy.has(scope)||rvModel(topData)?.v.capabilities?.manual!==true)return;
+ if(!window.confirm("¿Solicitar una revisión del motivo vigente de "+row.i.name+"?"))return;
+ // A single confirmation / request. Unknown outcome is fenced in this page until server indicates a new scope.
+ if(rvNotices.get(scope)==="Resultado no confirmado. No repitas sin comprobar.")return;
+ rvBusy.add(scope);rvRefresh();
+ const r=await rvCall("top_motive_request",row,null,crypto.randomUUID());
+ rvBusy.delete(scope);if(!rvLive(row))return;
+ rvNotices.set(scope,rvMsg(r.state));rvRefresh();
+ // No additional automatic fetch: the existing Top30 refresh reconciles status.
+}
+function drawMotives(el,data){
+ const model=rvModel(data);
+ $("top-filter").hidden=true;
+ if(!model){$("top-count").textContent="Reevaluación de motivos · datos no disponibles";el.append(element("p","El servidor todavía no ofrece el contrato de seguimiento. No se muestran fechas ni cobertura estimadas.","sheet"));return}
+ const {v,rows,counts:c}=model;
+ const active=new Set(rows.map(r=>r.x.scope));
+ for(const k of rvHist.keys())if(!active.has(k))rvHist.delete(k);
+ for(const k of rvExpanded)if(!active.has(k))rvExpanded.delete(k);
+ for(const k of rvNotices.keys())if(!active.has(k))rvNotices.delete(k);
+ $("top-count").textContent=c.total+" vigentes · "+c.reviewed+" con motivo revisado";
+ const head=element("section",null,"sheet");
+ rvLine(head,"Captura: "+rvDate(v.capture_at)+" · datos: "+rvDate(v.as_of));
+ rvLine(head,"Política activa: "+(v.policy.mode==="LEGACY"?"Legacy (solo cobertura actual)":"Batch Top30"));
+ rvLine(head,"En revisión "+c.checking+" · pendientes "+c.pending+" · error "+c.error+" · sin cobertura "+c.uncovered);
+ rvLine(head,"Reentradas revisadas: "+c.reentry+" (no cuentan como reevaluación de motivo)");
+ el.append(head);
+ for(const row of rows){
+  const {i,x,m,re,state,current,reCurrent}=row,scope=x.scope,box=element("section",null,"sheet");
+  box.append(element("strong","TT#"+i.rank+" · "+i.name));
+  rvLine(box,[i.published?"PU":null,x.grouped===true?"Grupo":null,x.dismissed===true?"Desestimada":null].filter(Boolean).join(" · ")||"Individual");
+  rvLine(box,"Entrada Top30: "+rvDate(x.entered_at));
+  rvLine(box,"Explicación vigente: "+rvDate(x.editorial_received_at));
+  if(i.summary)rvLine(box,i.summary);
+  rvLine(box,"Motivo · "+rvStates[state]+(current&&m.verdict!==state?" · "+rvStates[m.verdict]:"")+(current?" · "+rvDate(m.checked_at):" · sin revisión vigente"));
+  if(m.next_due_at&&rvTime(m.next_due_at))rvLine(box,"Próxima elegibilidad: "+rvDate(m.next_due_at)+(Date.parse(m.next_due_at)<=Date.parse(v.as_of)?" · vencida":""));
+  else rvLine(box,"Próxima revisión: no determinada"+(m.reason_label?" · "+m.reason_label:""));
+  if(reCurrent||re.state)rvLine(box,"Reentrada · "+(rvStates[re.state]||"Pendiente")+(reCurrent?" · "+rvDate(re.checked_at):"")+(rvTime(re.next_due_at)?" · próxima elegibilidad "+rvDate(re.next_due_at):""));
+  box.append(topButton("Ver ficha",()=>openTop(i.key)));
+  const manual=topButton("Revisar ahora",()=>void rvManual(row));
+  manual.disabled=v.capabilities?.manual!==true||!uuid.test(topSession||"")||m.manual_allowed!==true||state==="CHECKING"||rvBusy.has(scope)||rvNotices.has(scope);
+  box.append(manual);
+  const history=element("details");history.open=rvExpanded.has(scope);history.append(element("summary","Historial de revisiones"));
+  history.addEventListener("toggle",()=>{if(history.open)rvExpanded.add(scope);else rvExpanded.delete(scope)});
+  const h=rvHist.get(scope);
+  for(const entry of h?.items||[])rvLine(history,(entry.kind==="REENTRY"?"Reentrada":"Motivo")+" · "+(rvStates[entry.verdict]||"Sin confirmar")+" · "+rvDate(entry.checked_at)+(entry.current===false?" · revisión anterior":""));
+  const button=topButton(h?"Ver más":"Cargar historial",()=>void rvHistory(row,h?.next||null));
+  button.disabled=v.capabilities?.history!==true||!uuid.test(topSession||"")||rvBusy.has(scope)||(!!h&&!h.next);
+  history.append(button);box.append(history);
+  if(rvNotices.has(scope))rvLine(box,rvNotices.get(scope));
+  el.append(box);
+ }
+}
+
 function drawTop(){
  const el=$("top-items");el.replaceChildren();if(!topData)return;
  for(const b of document.querySelectorAll("[data-top]"))b.classList.toggle("active",b.dataset.top===topTab);
  for(const b of document.querySelectorAll("[data-tf]")){b.classList.toggle("active",b.dataset.tf===topFilter);if(b.dataset.tf==="all")b.hidden=topFilter==="all";}
+ if(topTab==="motives"){drawMotives(el,topData);return}
  $("top-filter").hidden=false;
  const all=Array.isArray(topData.items)?topData.items:[],warningKeys=topData.warning_keys||{},reviews=all.filter(x=>["UPDATE_REQUIRED","DOUBTFUL"].includes(warningKeys[x.key])||(["check","changed"].includes(x.category)&&!x.marked&&!x.published));
  $("top-count").textContent=all.length+" tendencias · "+reviews.length+" por revisar · "+all.filter(x=>x.explained).length+" explicadas";
@@ -712,7 +819,7 @@ async function openTop(key){
  else {await showTop("La ficha ha cambiado. Selecciona la versión vigente.")}
 }
 function sheet(title){const x=element("div",null,"sheet control-sheet");x.append(element("h2",title));return x}
-document.querySelectorAll("[data-top]").forEach(b=>b.addEventListener("click",()=>{if(busy)return;stopTopAuto();clearPu();topTab=b.dataset.top;topFilter="all";if(topTab==="review"){void showTop();return}drawTop();scheduleTopAuto()}));
+document.querySelectorAll("[data-top]").forEach(b=>b.addEventListener("click",()=>{if(busy)return;stopTopAuto();clearPu();topTab=b.dataset.top;topFilter="all";if(topTab==="review"||topTab==="motives"){void showTop();return}drawTop();scheduleTopAuto()}));
 document.querySelectorAll("[data-tf]").forEach(b=>b.addEventListener("click",()=>{if(busy)return;clearPu();topFilter=b.dataset.tf;drawTop()}));
 $("reload-top").addEventListener("click",()=>showTop());
 document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{if(busy)return;clearPu();listFilter=b.dataset.filter;drawNewsList()}));$("reload-news").addEventListener("click",()=>showNewsList());$("back-list").addEventListener("click",()=>originKind==="q"?showTop():showNewsList());
