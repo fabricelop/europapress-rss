@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-27T18:54:09.319048+00:00",
+  "checked_at": "2026-12-27T19:04:44.994456+00:00",
   "before": [
     "elaborando_bloqueado_2010"
   ],
@@ -8,7 +8,13 @@
     "elaborando_bloqueado_2010"
   ],
   "healthy_source_count": 19,
-  "source_failures": [],
-  "events_bytes": 3218443,
+  "source_failures": [
+    {
+      "source": "AS",
+      "type": "sport",
+      "error": "HTTP Error 429: Too Many Requests"
+    }
+  ],
+  "events_bytes": 3207351,
   "ok": false
 }
