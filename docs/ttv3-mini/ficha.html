@@ -32,7 +32,11 @@
 .rv-monitor .rv-compact-meta{font-size:11.5px;line-height:1.3;color:var(--rv-sub);margin:0}
 .rv-monitor .rv-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 .rv-monitor .rv-count{display:flex;align-items:center;gap:4px;min-width:0;background:var(--rv-bg);color:var(--rv-ink);padding:4px 5px;border:1px solid var(--rv-ink);border-radius:7px;font-size:10.5px;line-height:1.15;font-weight:650;overflow-wrap:anywhere}
+.rv-monitor button.rv-count{width:100%;min-height:44px;text-align:left;justify-content:flex-start;cursor:pointer}
+.rv-monitor button.rv-count[aria-pressed="true"]{outline:2px solid var(--rv-ink);outline-offset:-3px;border-width:2px;font-weight:800}
+.rv-monitor button.rv-count:focus-visible{outline:3px solid var(--rv-ink);outline-offset:1px}
 .rv-monitor .rv-count b{font-size:14px;line-height:1;flex-shrink:0;font-variant-numeric:tabular-nums}
+.rv-monitor .rv-overdue-age{display:block;color:var(--rv-ink);font-size:10.5px;font-weight:750;line-height:1.15;margin-top:2px}
 .rv-monitor .rv-card{background:var(--rv-bg);border-radius:11px;border-left:4px solid var(--rv-ink);padding:6px 9px 5px;display:grid;gap:4px;min-width:0;box-shadow:0 1px 2px #0001}
 .rv-monitor .rv-open{background:transparent;color:var(--rv-fg);min-height:44px;padding:0;text-align:left;width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,48%);gap:6px;align-items:center;border-radius:6px}
 .rv-monitor .rv-title{font-size:15px;line-height:1.16;font-weight:750;overflow-wrap:anywhere;min-width:0}
@@ -755,7 +759,16 @@ function rvVisual(row,asOf,stale=false){
  if(state==="CHANGED")return {tone:"wait",label:"Cambio sin verificar",bucket:"waiting"};
  return {tone:"pending",label:rvTime(m.next_due_at)?"Pendiente · no vencida":"Pendiente · sin plazo",bucket:"pending"};
 }
-function rvDateCell(label,value,cls=""){const c=element("div",null,"rv-datecell"+(cls?" "+cls:""));c.append(element("dt",label),element("dd",value));return c}
+function rvLate(due,asOf){
+ if(!rvTime(due)||!rvTime(asOf))return "";
+ const elapsed=Date.parse(asOf)-Date.parse(due);
+ if(elapsed<0)return "";
+ const minutes=Math.floor(elapsed/60000);
+ if(minutes===0)return "Vencida hace menos de 1 min";
+ const days=Math.floor(minutes/1440),hours=Math.floor((minutes%1440)/60),mins=minutes%60;
+ return "Vencida hace "+[days?days+" d":"",hours?hours+" h":"",mins?mins+" min":""].filter(Boolean).join(" ");
+}
+function rvDateCell(label,value,cls="",note=""){const c=element("div",null,"rv-datecell"+(cls?" "+cls:""));const dd=element("dd",value);if(note)dd.append(element("span",note,"rv-overdue-age"));c.append(element("dt",label),dd);return c}
 
 const rvTime=x=>typeof x==="string"&&Number.isFinite(Date.parse(x));
 const rvKey=x=>typeof x==="string"&&/^[a-f0-9]{32}$/.test(x);
@@ -778,7 +791,7 @@ function rvModel(data){
  });
  return {v,rows:result,counts:{total:result.length,reviewed:result.filter(r=>r.current).length,checking:result.filter(r=>r.state==="CHECKING").length,pending:result.filter(r=>["PENDING","WAIT_REENTRY","WAIT_EDITORIAL"].includes(r.state)).length,error:result.filter(r=>r.state==="ERROR").length,uncovered:result.filter(r=>r.state==="NOT_COVERED").length,reentry:result.filter(r=>r.reCurrent).length}};
 }
-let rvStale=false;
+let rvStale=false,rvFilter="all";
 const rvHist=new Map(),rvExpanded=new Set(),rvBusy=new Set(),rvNotices=new Map();
 function rvSignature(d){return JSON.stringify(d?.motive_monitor??null)}
 function rvLine(parent,t,cls="secondary"){parent.append(element("p",t,cls))}
@@ -833,16 +846,21 @@ function drawMotives(el,data){
  for(const k of rvNotices.keys())if(!active.has(k))rvNotices.delete(k);
  const rendered=rows.map(row=>({row,visual:rvVisual(row,v.as_of,rvStale)}));
  const counts=Object.fromEntries(["verified","checking","overdue","error","changed","uncovered","waiting","pending"].map(k=>[k,rendered.filter(x=>x.visual.bucket===k).length]));
- $("top-count").textContent=c.total+" vigentes · "+counts.verified+" comprobadas al día";
+ const shown=rvFilter==="all"?rendered:rendered.filter(x=>x.visual.bucket===rvFilter);
+ $("top-count").textContent=c.total+" vigentes · "+counts.verified+" comprobadas al día · Mostrando "+shown.length+" de "+c.total;
  const head=element("section",null,"rv-dashboard"), badges=element("div",null,"rv-counts");
- for(const [tone,n,label] of [["green",counts.verified,"Al día"],["yellow",counts.checking,"En revisión"],["red",counts.overdue,"Vencidas"],["red",counts.error,"Errores"],["blue",counts.changed,"Cambios"],["pending",counts.pending,"Pendientes"],["wait",counts.waiting,"En espera"],["gray",counts.uncovered,"Sin cobertura / no eleg."]]){
-  const chip=element("span",null,"rv-count rv-tone rv-"+tone);chip.append(element("b",String(n)),element("span",label));badges.append(chip);
+ badges.setAttribute("role","group");badges.setAttribute("aria-label","Filtrar tendencias por estado de revisión");
+ for(const [bucket,tone,n,label] of [["all","gray",c.total,"Todas"],["verified","green",counts.verified,"Al día"],["checking","yellow",counts.checking,"En revisión"],["overdue","red",counts.overdue,"Vencidas"],["error","red",counts.error,"Errores"],["changed","blue",counts.changed,"Cambios"],["pending","pending",counts.pending,"Pendientes"],["waiting","wait",counts.waiting,"En espera"],["uncovered","gray",counts.uncovered,"Sin cobertura / no eleg."]]){
+  const chip=element("button",null,"rv-count rv-tone rv-"+tone);chip.type="button";chip.dataset.rvFilter=bucket;chip.setAttribute("aria-pressed",String(rvFilter===bucket));chip.setAttribute("aria-label",label+": "+n+" tendencias");
+  chip.addEventListener("click",()=>{rvFilter=bucket==="all"||rvFilter===bucket?"all":bucket;rvRefresh();$("top-items").querySelector('[data-rv-filter="'+bucket+'"]')?.focus({preventScroll:true})});
+  chip.append(element("b",String(n)),element("span",label));badges.append(chip);
  }
  head.append(badges,element("p","Captura "+rvDate(v.capture_at,v.as_of)+" · datos "+rvDate(v.as_of,v.as_of)+" · "+(v.policy.mode==="LEGACY"?"Legacy":"Batch"),"rv-compact-meta"));
  if(c.reentry)head.append(element("p",c.reentry+" reentradas revisadas (no cuentan como motivo).","rv-compact-meta"));
  el.append(head);
  if(rvStale)el.append(element("p","No se pudo actualizar. Últimos datos mostrados sin acreditar vigencia; pulsa Actualizar.","rv-note"));
- for(const {row,visual} of rendered){
+ if(!shown.length)el.append(element("p","No hay tendencias en este estado.","rv-note"));
+ for(const {row,visual} of shown){
   const {i,x,m,re,state,current,reCurrent}=row,scope=x.scope,box=element("section",null,"rv-card rv-tone rv-"+visual.tone);
   const title=topButton("",()=>openTop(i.key),"rv-open");
   title.setAttribute("aria-label","Ver ficha TT "+i.rank+" "+i.name+". "+visual.label);
@@ -852,7 +870,7 @@ function drawMotives(el,data){
   dates.append(
    rvDateCell("Explicación",rvDate(x.editorial_received_at,v.as_of)),
    rvDateCell("Última revisión",current?rvDate(m.checked_at,v.as_of):"Sin revisar"),
-   rvDateCell("Próx. elegible",rvTime(m.next_due_at)?rvDate(m.next_due_at,v.as_of):"Sin fecha","rv-due")
+   rvDateCell("Próx. elegible",rvTime(m.next_due_at)?rvDate(m.next_due_at,v.as_of):"Sin fecha","rv-due",visual.bucket==="overdue"?rvLate(m.next_due_at,v.as_of):"")
   );
   box.append(dates);
   const context=element("div",null,"rv-context"), labels=[i.published?"PU":null,x.grouped===true?"Grupo":null,x.dismissed===true?"Desestimada":null].filter(Boolean);
