@@ -801,7 +801,7 @@ async function rvCall(op,row,cursor=null,requestId=null){
  if(!uuid.test(topSession||"")||!tg?.initData)return {state:"UNAUTHORIZED"};
  const ac=new AbortController(),timeout=setTimeout(()=>ac.abort(),22000);
  try{
-  const http=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,op,kind:"q",card:topSession,message:null,key:row.i.key,scope:row.x.scope,...(cursor?{cursor}:{}),...(requestId?{request_id:requestId,confirmed:true}:{})}),cache:"no-store",credentials:"omit",signal:ac.signal});
+  const http=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,op,kind:"q",card:topSession,message:null,action:"ONE",key:row.i.key,scope:row.x.scope,...(cursor?{cursor}:{}),...(requestId?{request_id:requestId,confirmed:true}:{})}),cache:"no-store",credentials:"omit",signal:ac.signal});
   const data=await http.json();return data&&typeof data.state==="string"?data:{state:"UNCONFIRMED"};
  }catch{return {state:"UNCONFIRMED"}}finally{clearTimeout(timeout)}
 }
@@ -832,6 +832,15 @@ async function rvManual(row){
  // No additional automatic fetch: the existing Top30 refresh reconciles status.
 }
 
+let rvBulkBusy=false,rvBulkFence=null;
+async function rvBulk(v){
+ if(rvBulkBusy||rvBulkFence===v.bulk_token||v.capabilities?.manual_due!==true||!uuid.test(topSession||"")||!tg?.initData||!v.due_count)return;
+ if(!window.confirm("¿Solicitar revisión de todas las tendencias vencidas del Top 30? ("+v.due_count+")"))return;
+ rvBulkBusy=true;rvBulkFence=v.bulk_token;rvRefresh();
+ const ac=new AbortController(),timeout=setTimeout(()=>ac.abort(),22000);let r={state:"UNCONFIRMED"};
+ try{const response=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,op:"top_motive_request",kind:"q",card:topSession,message:null,action:"DUE",scope:v.bulk_token,request_id:crypto.randomUUID(),confirmed:true}),cache:"no-store",credentials:"omit",signal:ac.signal});r=await response.json()}catch{}finally{clearTimeout(timeout)}
+ rvBulkBusy=false;rvNotices.set("bulk",rvMsg(r.state));rvRefresh();
+}
 function drawMotives(el,data){
  const model=rvModel(data);
  $("top-filter").hidden=true;
@@ -843,7 +852,7 @@ function drawMotives(el,data){
  const active=new Set(rows.map(r=>r.x.scope));
  for(const k of rvHist.keys())if(!active.has(k))rvHist.delete(k);
  for(const k of rvExpanded)if(!active.has(k))rvExpanded.delete(k);
- for(const k of rvNotices.keys())if(!active.has(k))rvNotices.delete(k);
+ for(const k of rvNotices.keys())if(k!=="bulk"&&!active.has(k))rvNotices.delete(k);
  const rendered=rows.map(row=>({row,visual:rvVisual(row,v.as_of,rvStale)}));
  const counts=Object.fromEntries(["verified","checking","overdue","error","changed","uncovered","waiting","pending"].map(k=>[k,rendered.filter(x=>x.visual.bucket===k).length]));
  const shown=rvFilter==="all"?rendered:rendered.filter(x=>x.visual.bucket===rvFilter);
@@ -856,6 +865,8 @@ function drawMotives(el,data){
   chip.append(element("b",String(n)),element("span",label));badges.append(chip);
  }
  head.append(badges,element("p","Captura "+rvDate(v.capture_at,v.as_of)+" · datos "+rvDate(v.as_of,v.as_of)+" · "+(v.policy.mode==="LEGACY"?"Legacy":"Batch"),"rv-compact-meta"));
+ if(v.capabilities?.manual_due===true&&typeof v.bulk_token==="string"&&v.due_count>0&&uuid.test(topSession||"")){const btn=topButton("Revisar todas las vencidas ("+v.due_count+")",()=>void rvBulk(v));btn.disabled=rvBulkBusy||rvBulkFence===v.bulk_token;head.append(btn)}
+ if(rvNotices.get("bulk"))head.append(element("p",rvNotices.get("bulk"),"rv-note"));
  if(c.reentry)head.append(element("p",c.reentry+" reentradas revisadas (no cuentan como motivo).","rv-compact-meta"));
  el.append(head);
  if(rvStale)el.append(element("p","No se pudo actualizar. Últimos datos mostrados sin acreditar vigencia; pulsa Actualizar.","rv-note"));
