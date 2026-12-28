@@ -466,8 +466,16 @@ function confirm(act,button){
  $("confirm-text").textContent=model.demo?"Prueba sin modificar datos reales.":act==="delay"?"Elige un plazo o escribe cuándo quieres recuperar esta ficha.":act==="rei"?(reixAvailable()?"Escribe el motivo, pega o añade capturas, o combina ambos. Si no aportas nada, se reexplica desde cero.":"Indica qué quieres cambiar, o deja vacío para reexplicar desde cero."):act==="regen"?"Indica los cambios visuales o deja vacío para regenerar.":act==="delete"?"Suprime la noticia de Telegram y del circuito editorial.":act==="dismiss"?(kind==="n"?"Retira solo la ficha de Telegram. Conserva la noticia en V1 sin suprimirla ni marcarla.":"Marca R y retira la ficha. No publica."):"Prepara únicamente esta solicitud editorial.";
  pulse()
 }
-function showReixResume(job,state="QUEUED"){
+function showReixResume(job,state="QUEUED",directState=null){
  if(!["t","q"].includes(kind)||!uuid.test(job||""))return false;
+ if(directState!==null){
+  const messages={WAITING_ALERT:"Solicitud registrada. Esperando la ficha de aviso en Telegram.",WAITING_DOT:"Solicitud registrada. Esperando admisión por Dot.",WAITING_ELIGIBILITY:"Solicitud registrada. Esperando que vuelva a ser elegible.",QUEUED:"En cola de Dot. No vuelvas a solicitarla.",DEFERRED:"Reintento programado. La solicitud sigue registrada.",RUNNING:"Dot está realizando la explicación.",CLAIMED:"Solicitud tomada. Pendiente del recibo de explicación.",RETAINED:"Solicitud retenida. Espera a que se libere el circuito.",ATTENTION:"Incidencia en el circuito. La solicitud sigue registrada; no la repitas.",SAVED:"Explicación guardada. Pendiente de asociación a la ficha de Telegram.",DELIVERED:"Explicación guardada y ficha entregada en Telegram.",STALE:"La solicitud ya no corresponde a una tendencia vigente.",UNCONFIRMED:"No se pudo confirmar el estado. No se ha repetido la solicitud."};
+  const retry=!["DELIVERED","STALE"].includes(directState);
+  resumeJob=retry?job:"";launchUrl="";
+  $("news-primary").hidden=true;$("confirm").hidden=true;$("actions").hidden=true;$("launch-panel").hidden=false;
+  $("launch-heading").textContent=directState==="DELIVERED"?"Reexplicación entregada":directState==="RUNNING"?"Reexplicando":"Estado de la reexplicación";
+  const msg=messages[directState]||messages.UNCONFIRMED;$("launch-note").textContent=msg;$("launch-action").hidden=!retry;$("launch-action").textContent="Actualizar estado";tell(msg);return true;
+ }
  const retry=["QUEUED","UNCONFIRMED","BUSY"].includes(state);
  resumeJob=retry?job:"";launchUrl="";
  $("news-primary").hidden=true;$("confirm").hidden=true;$("actions").hidden=true;$("launch-panel").hidden=false;
@@ -484,8 +492,9 @@ async function checkReixResume(){
  const job=resumeJob;busy=true;$("launch-action").disabled=true;
  let r;try{r=await topCall("resume",job)}finally{busy=false;$("launch-action").disabled=false}
  if(job!==resumeJob)return;
- if(r.state==="PREPARED"&&/^https:\/\/chatgpt\.com\/\?q=/.test(r.launch_url||""))showReadyLaunch(r.launch_url);
- else showReixResume(job,r.state==="PREPARED"?"UNCONFIRMED":r.state);
+ if(r.direct_gate_on===true)showReixResume(job,r.state,r.direct_state||"UNCONFIRMED");
+ else if(r.direct_gate_on===false&&r.state==="PREPARED"&&/^https:\/\/chatgpt\.com\/\?q=/.test(r.launch_url||""))showReadyLaunch(r.launch_url);
+ else showReixResume(job,r.state==="PREPARED"?"UNCONFIRMED":r.state,r.direct_gate_on===false||["UNAUTHORIZED","EXPIRED","STALE"].includes(r.state)?null:"UNCONFIRMED");
 }
 async function execute(act,instruction,refresh,openOther=false){
  if(busy||finished)return;busy=true;$("news-explain-action").disabled=true;$("news-create-image").disabled=true;$("news-dismiss").disabled=true;for(const btn of $("actions").querySelectorAll("button"))btn.disabled=true;$("apply").disabled=true;$("cancel-confirm").disabled=true;tell(act==="pu"?"Registrando PU…":"Aplicando decisión…");
@@ -498,12 +507,14 @@ async function execute(act,instruction,refresh,openOther=false){
  if(act==="rei"&&["QUEUED","REEXPLAIN_QUEUED"].includes(r.state))clearReixCaptures();
  const queued=["QUEUED","REEXPLAIN_QUEUED"].includes(r.state)&&uuid.test(r.resume_job||"");
  const recoverReix=act==="rei"&&["t","q"].includes(kind)&&queued;
- let resumeState="QUEUED";
+ let resumeState="QUEUED",resumeDirectState=null;
  if(queued){
-  tell("Solicitud registrada. Preparando enlace a ChatGPT…");
+  tell("Solicitud registrada. Consultando estado…");
   for(let attempt=0;attempt<3;attempt++){
    if(attempt)await new Promise(resolve=>setTimeout(resolve,900));
    const next=await topCall("resume",r.resume_job);
+   if(next.direct_gate_on===true){resumeState=next.state;resumeDirectState=next.direct_state||"UNCONFIRMED";break}
+   if(next.direct_gate_on!==false){resumeState=next.state;resumeDirectState=["UNAUTHORIZED","EXPIRED","STALE"].includes(next.state)?null:"UNCONFIRMED";break}
    if(next.state==="PREPARED"&&next.launch_url){r={...r,launch_url:next.launch_url};break}
    resumeState=next.state==="PREPARED"?"UNCONFIRMED":next.state;
    if(next.state!=="QUEUED")break;
@@ -532,7 +543,7 @@ async function execute(act,instruction,refresh,openOther=false){
   showReadyLaunch(r.launch_url);
   if(queued||["inv","ia","regen"].includes(act)){ $("news-explain-action").hidden=true;openLink(launchUrl);tell("Solicitud preparada. Si ChatGPT no se abre, pulsa Abrir en ChatGPT.");}
  }else if(recoverReix){
-  showReixResume(r.resume_job,resumeState);
+  showReixResume(r.resume_job,resumeState,resumeDirectState);
  }else if(done){
   $("news-explain-action").hidden=true;$("news-primary").hidden=true;finished=true;$("confirm").hidden=true;$("actions").hidden=true;clearPu();tell(state==="TEST_OK"?"Prueba correcta. No se modificó ninguna ficha.":state==="DELAYED"?"Aplazada hasta "+(r.local_time||"la condición indicada"):act==="pu"?"PU registrada.":"Acción confirmada.");
   try{tg.HapticFeedback.notificationOccurred("success")}catch{}
