@@ -745,6 +745,7 @@ function rvVisual(row,asOf,stale=false){
  if(state==="CHECKING")return {tone:"yellow",label:"En revisión",bucket:"checking"};
  if(state==="NOT_COVERED")return {tone:"gray",label:"Sin cobertura",bucket:"uncovered"};
  if(state==="NOT_ELIGIBLE")return {tone:"gray",label:"No elegible",bucket:"uncovered"};
+ if(m.handoff_status==="RECORDED_ONLY")return {tone:"red",label:"Cambio · sin reserva",bucket:"error"};
  if(state==="CHANGED"&&current&&m.verdict==="CHANGED")return {tone:"blue",label:"Cambio · espera explicación",bucket:"changed"};
  if(state==="WAIT_REENTRY"){
   if(reCurrent&&re.verdict==="CHANGED")return {tone:"blue",label:"Reentrada cambiada",bucket:"changed"};
@@ -792,10 +793,10 @@ function rvModel(data){
  return {v,rows:result,counts:{total:result.length,reviewed:result.filter(r=>r.current).length,checking:result.filter(r=>r.state==="CHECKING").length,pending:result.filter(r=>["PENDING","WAIT_REENTRY","WAIT_EDITORIAL"].includes(r.state)).length,error:result.filter(r=>r.state==="ERROR").length,uncovered:result.filter(r=>r.state==="NOT_COVERED").length,reentry:result.filter(r=>r.reCurrent).length}};
 }
 let rvStale=false,rvFilter="all";
-const rvHist=new Map(),rvExpanded=new Set(),rvBusy=new Set(),rvNotices=new Map();
+const rvHist=new Map(),rvExpanded=new Set(),rvBusy=new Set(),rvNotices=new Map(),rvNoticeAt=new Map();
 function rvSignature(d){return JSON.stringify(d?.motive_monitor??null)}
 function rvLine(parent,t,cls="secondary"){parent.append(element("p",t,cls))}
-function rvMsg(s){return {QUEUED:"Revisión solicitada",ALREADY_PENDING:"Ya está solicitada",CHECKING:"Ya está en revisión",STALE:"La tendencia cambió. Actualiza.",BUSY:"Otra operación activa",COOLDOWN:"Revisión reciente",UNAUTHORIZED:"Abre desde Telegram",EXPIRED:"Sesión caducada",NOT_ELIGIBLE:"No elegible",UNCONFIRMED:"Resultado no confirmado. No repitas sin comprobar."}[s]||"Resultado no confirmado. Comprueba el estado."}
+function rvMsg(s){return {QUEUED:"Revisión solicitada",ALREADY_PENDING:"Ya está solicitada",CHECKING:"Ya está en revisión",STALE:"La tendencia cambió. Actualiza.",BUSY:"Otra operación activa",COOLDOWN:"Revisión reciente",UNAUTHORIZED:"Abre desde Telegram",EXPIRED:"Sesión caducada",NOT_ELIGIBLE:"No elegible",UNAVAILABLE:"Revisión desactivada",UNCONFIRMED:"Resultado no confirmado. No repitas sin comprobar."}[s]||"Resultado no confirmado. Comprueba el estado."}
 async function rvCall(op,row,cursor=null,requestId=null){
  // Backend contract proposal: explicit action only; no capability => no calls.
  if(!uuid.test(topSession||"")||!tg?.initData)return {state:"UNAUTHORIZED"};
@@ -815,7 +816,7 @@ async function rvHistory(row,cursor=null){
  rvBusy.delete(scope);if(!rvLive(row))return;
  if(r.state==="READY"&&r.scope===scope&&Array.isArray(r.items)){
   const old=cursor?(rvHist.get(scope)?.items||[]):[];
-  rvHist.set(scope,{items:[...old,...r.items].slice(0,30),next:typeof r.next_cursor==="string"?r.next_cursor:null});
+  const items=[...old,...r.items].slice(0,30);rvHist.set(scope,{items,next:items.length<30&&typeof r.next_cursor==="string"?r.next_cursor:null});
  }else rvNotices.set(scope,rvMsg(r.state));
  rvRefresh();
 }
@@ -825,6 +826,7 @@ async function rvManual(row){
  if(!window.confirm("¿Solicitar una revisión del motivo vigente de "+row.i.name+"?"))return;
  // A single confirmation / request. Unknown outcome is fenced in this page until server indicates a new scope.
  if(rvNotices.get(scope)==="Resultado no confirmado. No repitas sin comprobar.")return;
+ rvNoticeAt.set(scope,rvTime(live.m.checked_at)?Date.parse(live.m.checked_at):0);
  rvBusy.add(scope);rvRefresh();
  const r=await rvCall("top_motive_request",row,null,crypto.randomUUID());
  rvBusy.delete(scope);if(!rvLive(row))return;
@@ -852,7 +854,9 @@ function drawMotives(el,data){
  const active=new Set(rows.map(r=>r.x.scope));
  for(const k of rvHist.keys())if(!active.has(k))rvHist.delete(k);
  for(const k of rvExpanded)if(!active.has(k))rvExpanded.delete(k);
- for(const k of rvNotices.keys())if(k!=="bulk"&&!active.has(k))rvNotices.delete(k);
+ for(const k of rvNotices.keys())if(k!=="bulk"&&!active.has(k)){rvNotices.delete(k);rvNoticeAt.delete(k)}
+ for(const row of rows){const scope=row.x.scope,at=rvNoticeAt.get(scope);if(at!==undefined&&row.m.manual_allowed===true&&rvTime(row.m.checked_at)&&Date.parse(row.m.checked_at)>at){rvNotices.delete(scope);rvNoticeAt.delete(scope);rvHist.delete(scope)}}
+ if(rvBulkFence&&rvBulkFence!==v.bulk_token&&!rvBulkBusy)rvNotices.delete("bulk");
  const rendered=rows.map(row=>({row,visual:rvVisual(row,v.as_of,rvStale)}));
  const counts=Object.fromEntries(["verified","checking","overdue","error","changed","uncovered","waiting","pending"].map(k=>[k,rendered.filter(x=>x.visual.bucket===k).length]));
  const shown=rvFilter==="all"?rendered:rendered.filter(x=>x.visual.bucket===rvFilter);
