@@ -1,14 +1,20 @@
 {
-  "checked_at": "2026-12-28T15:43:56.896103+00:00",
+  "checked_at": "2026-12-28T15:54:01.468056+00:00",
   "before": [
-    "elaborando_bloqueado_2035"
+    "elaborando_bloqueado_2036"
   ],
   "repair_actions": [],
   "remaining": [
-    "elaborando_bloqueado_2035"
+    "elaborando_bloqueado_2036"
   ],
-  "healthy_source_count": 19,
-  "source_failures": [],
-  "events_bytes": 3279738,
+  "healthy_source_count": 18,
+  "source_failures": [
+    {
+      "source": "Noticias Cuatro",
+      "type": "general",
+      "error": "HTTP Error 429: Too Many Requests"
+    }
+  ],
+  "events_bytes": 3269456,
   "ok": false
 }
