@@ -1,0 +1,99 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="light dark"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://telegram.org 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://gafyvotjwnzwspacnfap.supabase.co; img-src blob:; base-uri 'none'; form-action 'none'"><title>TTActualidad · Bandeja</title><script src="https://telegram.org/js/telegram-web-app.js"></script><style>
+:root{color-scheme:light dark;--bg:var(--tg-theme-bg-color,#f3f5f8);--fg:var(--tg-theme-text-color,#20242b);--muted:var(--tg-theme-hint-color,#647182);--panel:var(--tg-theme-secondary-bg-color,#fff);--accent:var(--tg-theme-button-color,#257db3);--accentfg:var(--tg-theme-button-text-color,#fff);--green:#22834d;--amber:#b67c15;--line:color-mix(in srgb,var(--fg) 14%,transparent)}*{box-sizing:border-box}body{background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,sans-serif;margin:0;padding:14px 13px max(25px,env(safe-area-inset-bottom))}main{max-width:760px;margin:0 auto}header{display:flex;align-items:center;justify-content:space-between;gap:12px}h1{font-size:25px;margin:0;letter-spacing:-.7px}h2{font-size:17px;margin:0;overflow-wrap:anywhere}button{font:inherit;font-weight:650;cursor:pointer;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:11px;padding:9px 12px;min-height:42px}button:disabled{opacity:.55;cursor:default}button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.primary{background:var(--accent);color:var(--accentfg);border-color:transparent}.nav,.filters,.actions{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.nav button{flex:1}.filters button{flex:1;font-size:13px;white-space:nowrap}.filters button[aria-pressed=true]{border:2px solid var(--accent);padding:8px 11px}.sub{color:var(--muted);font-size:13px;margin:4px 0 8px}.notice{border:1px solid var(--line);padding:9px 11px;border-radius:12px;background:var(--panel);margin:10px 0}.notice.ok{border-left:4px solid var(--green)}.notice.wait{border-left:4px solid var(--amber)}.card{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:13px;margin:9px 0;padding:12px;box-shadow:0 2px 6px #0000000a}.card.ready{border-left-color:var(--green)}.card.group{border-left-color:#8978cd}.cardhead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.fold{font-size:12px;min-height:34px;padding:5px 9px;white-space:nowrap}.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:7px;padding:3px 7px;background:var(--bg);margin:6px 5px 0 0}.draft{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;margin:9px 0;line-height:1.45}.actions button{font-size:13px;min-height:39px;padding:7px 10px}.photo{width:100%;max-height:250px;object-fit:contain;display:block;border-radius:9px;margin:8px 0}.empty{padding:24px;text-align:center;color:var(--muted)}[hidden]{display:none!important}.warning{font-size:13px;color:var(--fg);border-left:3px solid var(--amber);padding-left:8px}.footer{color:var(--muted);font-size:12px;margin:18px 0}
+</style></head><body><main><header><div><h1>Bandeja editorial</h1><p class="sub">TTActualidad · orden por TT</p></div><button id="refresh" class="primary">Actualizar</button></header><nav class="nav" aria-label="Navegación"><button id="top">Top 30</button><button id="activity">Actividad</button><button id="close">Cerrar</button></nav><div id="status" role="status" class="sub">Abriendo bandeja…</div><div id="notice" class="notice wait" hidden></div><div id="filters" class="filters" aria-label="Filtrar bandeja"></div><div id="cards"></div><p class="footer">Piloto paralelo. Actualización manual; imágenes solo al solicitarlas. No se publica automáticamente. Plegar solo cambia la vista.</p></main><script>
+"use strict";
+const tg=window.Telegram?.WebApp,qs=new URLSearchParams(location.search),session=qs.get("session"),$=id=>document.getElementById(id),root="https://gafyvotjwnzwspacnfap.supabase.co/functions/v1/",uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+let data=null,mode="all",busy=false,epoch=0,stale=true,photos=new Map(),folded=new Set();
+try{folded=new Set(JSON.parse(sessionStorage.getItem("ttv3-inbox-fold-v1")||"[]").filter(x=>uuid.test(x)))}catch{}
+const say=t=>{$("status").textContent=t};
+const node=(tag,t,cl)=>{const a=document.createElement(tag);if(t!=null)a.textContent=String(t);if(cl)a.className=cl;return a};
+const button=(label,fn,cl)=>{const b=node("button",label,cl);b.type="button";b.onclick=fn;return b};
+const clock=x=>x&&Number.isFinite(Date.parse(x))?new Intl.DateTimeFormat("es-ES",{timeZone:"Europe/Madrid",hour:"2-digit",minute:"2-digit",day:"2-digit",month:"short"}).format(new Date(x)):"—";
+function go(path,params={}){if(busy)return;const u=new URL(path,location.href);for(const [k,v] of Object.entries(params))if(v!=null)u.searchParams.set(k,String(v));if(uuid.test(session||""))u.searchParams.set("session",session);u.searchParams.set("v","inbox1-"+Date.now().toString(36));u.hash=location.hash;location.href=u.href}
+function detail(i){if(i.kind==="g")go("grupo.html",{group:i.id,from:"bandeja"});else go("ficha.html",{kind:i.kind,card:i.id,message:i.mid,from:"bandeja"})}
+function cleanPhotos(){for(const url of photos.values())URL.revokeObjectURL(url);photos.clear()}
+async function request(path,obj,blob=false){const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),23000);try{const r=await fetch(root+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,...obj}),cache:"no-store",credentials:"omit",signal:ac.signal});if(blob){if(!r.ok||!/^image\/(png|jpeg|webp)$/.test(r.headers.get("content-type")||""))throw Error("PHOTO");return await r.blob()}return await r.json()}finally{clearTimeout(timer)}}
+function rank(i){const numbers=[i.rank,...(i.members||[]).map(x=>x.rank)].filter(x=>Number.isInteger(x)&&x>=1&&x<=30);return numbers.length?Math.min(...numbers):99}
+function ready(i){return !stale&&i.kind==="t"&&i.can_open===true&&i.can_pu===true&&i.can_publish===true&&i.photo===true&&i.image_mode==="PHOTO"&&!i.same_pu_at&&!i.delayed&&!i.warning&&!!draft(i).text}
+function draft(i){return i.kind==="t"?individualSuffixDraft({kind:"t",label:"TT#"+i.rank,rank:i.rank,title:i.name},i.x_text||""):{text:"",preview:i.x_text||"",reason:null}}
+function isIndividualXKind(kind){return kind==="t"||kind==="q"}
+function individualSuffixDraft(m,raw){
+ if(typeof raw!=="string"||!raw.trim())return {text:"",preview:"",reason:"NO_DRAFT"};
+ const fail=reason=>({text:"",preview:raw,reason});
+ if(!isIndividualXKind(m?.kind))return {text:raw,preview:raw,reason:null};
+ // The private Mini Card response exposes the verified TT label, not a separate rank field.
+ const rankMatch=typeof m.label==="string"?/^TT#([1-9]|[12][0-9]|30)$/u.exec(m.label):null;
+ const rank=rankMatch?Number(rankMatch[1]):NaN,name=m.title;
+ if(!rankMatch||(m.rank!=null&&(!Number.isInteger(Number(m.rank))||Number(m.rank)!==rank))||typeof name!=="string"||!name||name!==name.trim())return fail("NO_VERIFIED_RANK");
+ if(/\b(?:https?:\/\/|www\.)/iu.test(raw))return fail("NEEDS_EDITORIAL");
+ const digits="⁰¹²³⁴⁵⁶⁷⁸⁹",suffix="⁽ᵗᵗ"+Array.from(String(rank),d=>digits[Number(d)]).join("")+"⁾";
+ const esc=s=>s.replace(/[.*+?^\$\{\}()|[\]\\]/g,"\\$&");
+ const re=new RegExp("(^|[^\\p{L}\\p{M}\\p{N}_@#])(?:TT#([1-9]|[12][0-9]|30)\\s+)?("+esc(name)+")(?:⁽(?:ᵀᵀ|ᵗᵗ)([⁰¹²³⁴⁵⁶⁷⁸⁹]{1,2})⁾)?(?=$|[^\\p{L}\\p{M}\\p{N}_])","giu");
+ for(const item of raw.matchAll(re)){
+  const [, ,pre,,post]=item;
+  if((pre&&Number(pre)!==rank)||(post&&[...post].map(x=>digits.indexOf(x)).join("")!==String(rank)))return fail("RANK_CHANGED");
+ }
+ let marked=false;
+ let out=raw.trim().replace(re,(all,sep,pre,term,post)=>{if(marked)return sep+term;marked=true;return sep+(name.startsWith("#")?term:term.toLocaleUpperCase("es-ES"))+suffix});
+ if(!marked)out=(name.startsWith("#")?name:name.toLocaleUpperCase("es-ES"))+suffix+": "+out;
+ if(/TT#[0-9]/u.test(out)||([...out.matchAll(/⁽(?:ᵀᵀ|ᵗᵗ)[⁰¹²³⁴⁵⁶⁷⁸⁹]{1,2}⁾/gu)]).length!==1)return fail("UNMATCHED_TAG");
+ const weighted=groupXWeight(out);
+ return weighted<=280?{text:out,preview:out,reason:null,weighted}:{text:"",preview:out,reason:"OVER_280",weighted};
+}
+function groupXWeight(s){return Array.from(s.normalize("NFC")).reduce((n,c)=>{const p=c.codePointAt(0);return n+((p<=4351||(p>=8192&&p<=8205)||(p>=8208&&p<=8223)||(p>=8242&&p<=8247))?1:2)},0)}
+
+const QUICK_FUNNY_INSTRUCTION="Nueva imagen con una composición diferente, humor editorial mucho más visible y un gag principal ingenioso (más uno o dos pequeños gags de fondo), caricatura 3D expresiva y reconocible de los protagonistas públicos cuando el enfoque lo permita. Limita la sátira al hecho político, institucional o procedimiento no violento acreditado. Si la noticia trata directamente de una tragedia, víctimas, sufrimiento, violencia grave o escalada militar activa, conserva la sobriedad estricta; no hagas humor sobre esos hechos ni inventes acciones. Conserva los hechos y el texto de la ficha.";
+function actionAllowed(i,r,act){if(r.state!=="READY"||r.card_id!==i.id||r.message_id!==i.mid||r.x_text!==i.x_text||r.label!=="TT#"+i.rank)return false;if(act==="pu")return i.can_pu===true&&r.can_pu===true&&!r.same_pu_at;if(act==="dismiss")return r.can_dismiss===true;if(act==="regen")return r.controls?.includes("regen")&&r.has_photo===true&&!r.image_busy&&!r.image_uncertain&&!r.live_refresh_wait;return r.can_publish===true&&!!draft(i).text}
+function confirmText(t){return new Promise(ok=>{try{if(tg?.showConfirm)tg.showConfirm(t,ok);else ok(window.confirm(t))}catch{ok(window.confirm(t))}})}
+async function act(i,a,b){
+ if(busy||stale)return;
+ if(a==="pu"&&!await confirmText("¿Has publicado esta versión de "+i.name+" en X?"))return;
+ if(a==="dismiss"&&!await confirmText("¿Desestimar "+i.name+"?"))return;
+ if(a==="regen"&&!await confirmText("¿Solicitar una nueva imagen más graciosa de "+i.name+"?"))return;
+ if(busy||stale)return;busy=true;b.disabled=true;$("refresh").disabled=true;say("Comprobando ficha vigente…");
+ const payload={kind:"t",card:i.id,message:i.mid};
+ try{
+  const c=await request("ttactualidad-v3-mini-card",{...payload,op:"read"});
+  if(!actionAllowed(i,c,a)){stale=true;draw();say("La ficha cambió o la acción ya no está disponible. Actualiza.");return}
+  if(a==="x"){const url="https://x.com/intent/post?text="+encodeURIComponent(draft(i).text);if(tg?.openLink)tg.openLink(url);else window.open(url,"_blank","noopener,noreferrer");say("Borrador abierto en X. Tú decides si publicarlo.");return}
+  const r=await request("ttactualidad-v3-mini-card",{...payload,op:"action",action:a,confirmed:true,instruction:a==="regen"?QUICK_FUNNY_INSTRUCTION:"",refresh:false});
+  if(a==="pu"&&["REGISTERED","ALREADY_REGISTERED"].includes(r.state)||a==="dismiss"&&r.state==="DISMISSED"){data.items=data.items.filter(x=>x.id!==i.id);draw();say(a==="pu"?"PU registrada.":"Tendencia desestimada.");return}
+  if(a==="regen"&&["IMAGE_QUEUED","IMAGE_PREPARED"].includes(r.state)){i.status="Nueva imagen solicitada";i.image_mode="REGEN_READY";draw();say("Solicitud registrada. Se conserva la imagen anterior; consulta Actividad.");return}
+  stale=true;draw();say("Resultado: "+String(r.state||"sin confirmar")+". Abre la ficha o actualiza antes de repetir.");
+ }catch{stale=true;draw();say("Resultado no confirmado. Comprueba el chat antes de repetir.");}
+ finally{busy=false;$("refresh").disabled=false;b.disabled=false}
+}
+async function preview(i,b,slot){if(busy||stale)return;const e=epoch;if(photos.has(i.id)){slot.hidden=!slot.hidden;return}b.disabled=true;try{const p=await request("ttactualidad-v3-mini-card",{op:"photo",kind:"t",card:i.id,message:i.mid,variant:"thumbnail"},true);if(e!==epoch)return;const url=URL.createObjectURL(p);photos.set(i.id,url);const img=node("img",null,"photo");img.alt="Imagen de "+i.name;img.src=url;slot.replaceChildren(img);slot.hidden=false;b.textContent="Mostrar / ocultar imagen"}catch{say("Miniatura no disponible. Abre la ficha para consultar el original.")}finally{b.disabled=false}}
+function draw(){
+ const list=(data?.items||[]).filter(i=>uuid.test(i.id||"")&&["t","p","g"].includes(i.kind)).sort((a,b)=>rank(a)-rank(b)||Date.parse(b.opened_at)-Date.parse(a.opened_at));
+ const filters=$("filters");filters.replaceChildren();
+ const defs=[["all","Todas",()=>true],["ready","Texto + imagen",ready],["pending","En curso",i=>!ready(i)&&i.kind!=="g"],["group","Grupos",i=>i.kind==="g"]];
+ for(const [k,t,f] of defs){const b=button(t+" · "+list.filter(f).length,()=>{mode=k;draw()});b.setAttribute("aria-pressed",String(mode===k));filters.append(b);}
+ const el=$("cards");el.replaceChildren();let visible=list.filter(defs.find(x=>x[0]===mode)[2]);
+ if(!visible.length){el.append(node("div",data?"No hay fichas en esta selección.":"Sin datos confirmados.","empty"));return}
+ for(const i of visible){
+  const card=node("article",null,"card "+(i.kind==="g"?"group":ready(i)?"ready":"")),head=node("div",null,"cardhead"),title=node("h2",(rank(i)<99?"TT"+(i.kind==="g"?" desde ":"#")+rank(i)+" · ":"")+i.name),body=node("div"),fold=button(folded.has(i.id)?"Desplegar":"Plegar",()=>{const f=folded.has(i.id);if(f)folded.delete(i.id);else folded.add(i.id);body.hidden=!f;fold.textContent=f?"Plegar":"Desplegar";fold.setAttribute("aria-expanded",String(f));try{sessionStorage.setItem("ttv3-inbox-fold-v1",JSON.stringify([...folded].slice(-150)))}catch{}}, "fold");
+  fold.setAttribute("aria-expanded",String(!folded.has(i.id)));body.hidden=folded.has(i.id);head.append(title,fold);card.append(head,body);
+  body.append(node("span",i.phase||i.status||"Pendiente","badge"));
+  if(i.last_pu_at)body.append(node("span",(i.same_pu_at?"PU de esta versión":"PU anterior")+" · "+clock(i.last_pu_at),"badge"));
+  if(i.delayed)body.append(node("span","Aplazada","badge"));
+  if(i.warning)body.append(node("p",i.warning,"warning"));
+  if(i.members?.length)body.append(node("p",i.members.map(m=>(m.rank?"TT#"+m.rank+" ":"")+m.name).join(" · "),"sub"));
+  const text=draft(i);if(text.preview)body.append(node("p",text.preview,"draft"));
+  if(i.kind==="t"&&text.reason==="OVER_280")body.append(node("p","El borrador supera 280 caracteres ponderados. Ajústalo en la ficha.","warning"));
+  const actions=node("div",null,"actions"),slot=node("div");slot.hidden=true;
+  if(photos.has(i.id)){const img=node("img",null,"photo");img.src=photos.get(i.id);img.alt="Imagen de "+i.name;slot.append(img)}
+  if(i.can_open===true){actions.append(button(i.kind==="g"?"Abrir grupo":"Abrir ficha",()=>detail(i),"primary"));
+   if(i.kind==="t"&&!stale){if(i.photo)actions.append(button(photos.has(i.id)?"Mostrar / ocultar imagen":"Ver imagen",()=>preview(i,actions.querySelector("[data-photo]"),slot)));if(i.photo)actions.lastChild.dataset.photo="1";
+    if(i.can_publish&&text.text)actions.append(button("Abrir X",e=>act(i,"x",e?.currentTarget||actions.lastChild)));
+    if(i.can_pu&&!i.same_pu_at)actions.append(button("PU · ya publicada",e=>act(i,"pu",e.currentTarget)));
+    if(i.can_pu)actions.append(button("Desestimar",e=>act(i,"dismiss",e.currentTarget)));
+    if(i.photo&&i.image_mode==="PHOTO"&&i.can_pu)actions.append(button("😄 Más graciosa",e=>act(i,"regen",e.currentTarget)));
+   }
+  }
+  body.append(actions,slot);el.append(card);
+ }
+}
+async function refresh(){if(busy)return;if(!tg?.initData){say("Abre la bandeja desde el botón de Telegram.");return}busy=true;$("refresh").disabled=true;say("Comprobando las fichas…");try{const r=await request("ttactualidad-v3-editorial-inbox",{});if(r.state!=="READY"||!Array.isArray(r.items))throw Error(r.state||"UNCONFIRMED");epoch++;cleanPhotos();data=r;stale=false;const n=$("notice"),g=r.group_notice,same=g?.captured_at&&r.capture_at&&Date.parse(g.captured_at)===Date.parse(r.capture_at);n.hidden=false;n.className="notice "+(same?"ok":"wait");n.textContent=same?"Agrupaciones confirmadas para esta captura.":g?.acked_at?"Última agrupación confirmada: "+clock(g.acked_at)+". La captura actual no está acreditada por ese aviso.":"Agrupaciones aún sin confirmación disponible.";draw();say("Actualizado "+clock(r.as_of)+" · "+r.items.length+" fichas"+(r.bounded?" · listado acotado":""));}catch(e){stale=true;draw();say(e.message==="UNAUTHORIZED"||e.message==="EXPIRED"?"Sesión no válida. Vuelve a abrir desde Telegram.":"No se pudo confirmar la actualización. Los datos anteriores no habilitan acciones rápidas.")}finally{busy=false;$("refresh").disabled=false}}
+$("refresh").onclick=refresh;$("top").onclick=()=>go("ficha.html",{kind:"q"});$("activity").onclick=()=>go("actividad.html");$("close").onclick=()=>{if(!busy)tg?.close()};window.addEventListener("pagehide",()=>{epoch++;cleanPhotos()});try{tg?.ready();tg?.expand()}catch{}refresh();
+</script></body></html>
