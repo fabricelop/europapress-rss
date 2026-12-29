@@ -163,13 +163,13 @@ function historyPreparedX(v){
 }
 function renderHistoryComparison(m,history){
  if(!["t","q"].includes(m.kind)||m.history_available!==true||!(/^[a-f0-9]{64}$/).test(m.history_token||""))return;
- const button=document.createElement("button"),panel=document.createElement("section");button.type="button";button.className="full";button.textContent="Ver explicación anterior";button.setAttribute("aria-expanded","false");button.setAttribute("aria-controls","history-compare");panel.id="history-compare";panel.className="sheet";panel.hidden=true;panel.setAttribute("aria-live","polite");history.append(button,panel);
+ const button=document.createElement("button"),panel=document.createElement("section");button.type="button";button.id="history-compare-button";button.className="full";button.textContent="Ver texto anterior (PU)";button.setAttribute("aria-expanded","false");button.setAttribute("aria-controls","history-compare");panel.id="history-compare";panel.className="sheet";panel.hidden=true;panel.setAttribute("aria-live","polite");history.append(button,panel);
  const context={kind:m.kind,card:m.kind==="q"?topKey:card,message:m.kind==="q"?null:mid,history_token:m.history_token};
  let loaded=false;
  const write=(tag,text,parent=panel)=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el};
  const version=(heading,v)=>{if(!v)return;const section=document.createElement("section");section.className="sheet";write("h2",heading,section);const date=editorialDate(v.explained_at),pu=editorialDate(v.pu_at),draft=historyPreparedX(v);const detail=[date?"Explicada: "+date:"",draft.rank?"Último rango registrado: TT#"+draft.rank:"Rango histórico no registrado",pu?"PU: "+pu:""].filter(Boolean).join(" · ");if(detail)write("p",detail,section);const txt=write("p",draft.text||"No consta texto preparado para X.",section);txt.style.whiteSpace="pre-wrap";txt.style.overflowWrap="anywhere";if(draft.note)write("p",draft.note,section);panel.append(section)};
  button.addEventListener("click",async()=>{
-  if(loaded){panel.hidden=!panel.hidden;button.textContent=panel.hidden?"Ver explicación anterior":"Ocultar comparación";button.setAttribute("aria-expanded",String(!panel.hidden));return}
+  if(loaded){panel.hidden=!panel.hidden;button.textContent=panel.hidden?"Ver texto anterior (PU)":"Ocultar comparación";button.setAttribute("aria-expanded",String(!panel.hidden));return}
   button.disabled=true;panel.hidden=false;button.setAttribute("aria-expanded","true");panel.replaceChildren();write("p","Recuperando las versiones guardadas…");
   const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),23000);let r;
   try{const response=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,op:context.kind==="q"?"top_history":"history",...context}),cache:"no-store",credentials:"omit",signal:ac.signal});r=await response.json()}catch{r={state:"UNCONFIRMED"}}finally{clearTimeout(timer)}
@@ -179,7 +179,7 @@ function renderHistoryComparison(m,history){
   loaded=true;button.textContent="Ocultar comparación";
   if(r.changed_reason){write("h2","Motivo del cambio acreditado");write("p",r.changed_reason);const checked=editorialDate(r.changed_at);if(checked||r.changed_source)write("p",[r.changed_source==="REENTRY"?"Comprobación de motivo al reingresar":r.changed_source==="CARD_REVIEW"?"Comprobación de motivo en ficha":"",checked].filter(Boolean).join(" · "))}
   else if(r.previous&&r.current.explanation&&r.current.explanation===r.previous.explanation)write("p","El texto preparado para X no ha cambiado.");
-  version("Texto X actual",r.current);version("Texto X anterior",r.previous);version("Texto X de la última PU",r.published);
+  version("Texto X actual",r.current);version("Texto X anterior",r.previous);version("Texto X preparado asociado a la última PU",r.published);if(r.published)write("p","El borrador guardado se asocia a la PU registrada. No acredita el texto final que se pudo editar manualmente en X.");
  });
 }
 function renderHistory(m){
@@ -889,9 +889,19 @@ function topMotivePending(row,data){
 function topFilterMatch(row,key,data){const i=row.i;return key==="all"||key==="assets"&&i.explained===true&&i.photo===true||key==="pending"&&!i.explained||key==="image"&&!i.photo||key==="motive"&&topMotivePending(row,data)||key==="changed"&&topRelevantChange(row,data)||key==="error"&&topRealError(row,data)||key==="published"&&i.published===true||key==="ready"&&topReady(row,data)}
 function topDisplay(row,data,visual){
  if(topRealError(row,data))return {tone:"red",label:"Error"};
- if(topRelevantChange(row,data))return {tone:"blue",label:"Novedad relevante"};
+ if(topRelevantChange(row,data))return {tone:"blue",label:"Novedad relevante · Ver cambio"};
  if(topMotivePending(row,data)&&visual.tone!=="yellow"&&visual.tone!=="wait")return {tone:"yellow",label:visual.bucket==="verified"?"Aviso no concluyente":visual.label};
  return visual;
+}
+function topReviewLine(row,data,asOf){
+ if(rvStale)return "Revisión sin datos actualizados";
+ if(topRealError(row,data))return "Error de revisión";
+ const checks=[row.current?{date:row.m.checked_at,verdict:row.m.verdict}:null,row.reCurrent?{date:row.re.checked_at,verdict:row.re.verdict}:null].filter(c=>c&&rvTime(c.date)&&rvTime(asOf)&&Date.parse(c.date)<=Date.parse(asOf)).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
+ if(topRelevantChange(row,data))return "Novedad relevante · Ver cambio ›";
+ if(checks[0]?.verdict==="SAME")return "Sin cambios · Revisada "+rvDate(checks[0].date,asOf);
+ if(checks[0]?.verdict==="UNKNOWN")return "No concluyente · Revisada "+rvDate(checks[0].date,asOf);
+ if(checks[0]?.verdict==="IGNORED")return "Revisión ignorada · "+rvDate(checks[0].date,asOf);
+ return "Aún sin revisar";
 }
 function topStateStrip(i){
  const v=editorialVisual(i),row=element("div",null,"editorial-state-row");
@@ -964,14 +974,14 @@ function drawMotives(el,data){
  if(!shown.length)el.append(element("p","No hay tendencias en este filtro.","rv-note"));
  for(const row of shown){
   const {i,x,m,re,state,current,reCurrent}=row,scope=x.scope,visual=topDisplay(row,data,rvVisual(row,asOf,rvStale||!model)),alert=data.warning_keys?.[i.key],box=element("section",null,"rv-card rv-tone rv-"+visual.tone);
-  const title=topButton("",()=>openTop(i.key),"rv-open");
+  const title=topButton("",()=>openTop(i.key,topRelevantChange(row,data)),"rv-open");
   title.setAttribute("aria-label","Ver ficha TT "+i.rank+" "+i.name+". "+visual.label);
-  title.append(element("strong","TT#"+i.rank+" · "+i.name,"rv-title"),element("strong",visual.label+" ›","rv-status"));box.append(title);
+  const reviewLine=topReviewLine(row,data,asOf);title.append(element("strong","TT#"+i.rank+" · "+i.name,"rv-title"),element("strong",reviewLine,"rv-status"));box.append(title);
   const movement=topEvolution(row,data);if(movement)box.append(element("p",movement,"rv-topcontext"));box.append(topStateStrip(i));if(i.phase_label)box.append(element("div",i.phase_label,"rv-topcontext"));
   if(i.summary)box.append(element("p",i.summary,"rv-summaryline"));
   if(alert==="UPDATE_REQUIRED"||alert==="DOUBTFUL")box.append(element("p",alert==="UPDATE_REQUIRED"?(topRelevantChange(row,data)?"Aviso editorial · novedad relevante":"Aviso editorial · motivo pendiente"):"Aviso editorial · comprobación no concluyente","rv-alertlabel"));
-  const dates=element("dl",null,"rv-dates"),lastDates=[current?m.checked_at:null,reCurrent?re.checked_at:null].filter(rvTime).sort((a,b)=>Date.parse(b)-Date.parse(a));
-  dates.append(rvDateCell("Explicación",rvDate(x.editorial_received_at,asOf)),rvDateCell("Última revisión",lastDates.length?rvDate(lastDates[0],asOf):"Sin revisar"));box.append(dates);
+  const dates=element("dl",null,"rv-dates");
+  dates.append(rvDateCell("Explicación",rvDate(x.editorial_received_at,asOf)),rvDateCell("Estado",visual.label==="Novedad relevante · Ver cambio"?"Novedad relevante":visual.label));box.append(dates);
   const context=element("div",null,"rv-context"),labels=[i.published?"PU":null,x.grouped===true?"Grupo":null,!i.published&&(i.marked||x.dismissed)?"Desestimada":null,i.delayed?"Aplazada":null].filter(Boolean);
   if(current&&m.verdict)labels.push("Motivo: "+(rvStates[m.verdict]||m.verdict));if(reCurrent)labels.push("Reentrada: "+(rvStates[re.verdict]||re.verdict));if(labels.length){context.append(element("span",labels.join(" · ")));box.append(context)}
   if(model&&scope){
@@ -1002,10 +1012,10 @@ async function showTop(notice=""){
  else {topAutoExpired=["EXPIRED","UNAUTHORIZED"].includes(r.state);if(topTab==="motives"){rvStale=true;drawTop()}tell(captions[r.state]||"No se pudo actualizar: "+r.state)}
  scheduleTopAuto();
 }
-async function openTop(key){
+async function openTop(key,showComparison=false){
  if(busy||!/^[a-f0-9]{32}$/.test(key))return;stopTopAuto();clearPu();resetPhoto();busy=true;kind="q";topKey=key;card=key;mid=null;finished=false;model=null;action="";tell("Abriendo ficha…");
  const r=await topCall("read",key);busy=false;
- if(r.state==="READY"){tab("text");$("confirm").hidden=true;$("actions").hidden=false;$("launch-panel").hidden=true;render(r)}
+ if(r.state==="READY"){tab("text");$("confirm").hidden=true;$("actions").hidden=false;$("launch-panel").hidden=true;render(r);if(showComparison)$("history-compare-button")?.click()}
  else {await showTop("La ficha ha cambiado. Selecciona la versión vigente.")}
 }
 function sheet(title){const x=element("div",null,"sheet control-sheet");x.append(element("h2",title));return x}
