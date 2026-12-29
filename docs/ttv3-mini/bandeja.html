@@ -73,10 +73,10 @@ async function act(i,a,b){
   if(a==="x"){const url="https://x.com/intent/post?text="+encodeURIComponent(draft(i).text);if(tg?.openLink)tg.openLink(url);else window.open(url,"_blank","noopener,noreferrer");say("Borrador abierto en X. Tú decides si publicarlo.");return}
   const r=await request("ttactualidad-v3-mini-card",{...payload,op:"action",action:a,confirmed:true,instruction:a==="regen"?QUICK_FUNNY_INSTRUCTION:"",refresh:false});
   if(a==="pu"&&["REGISTERED","ALREADY_REGISTERED"].includes(r.state)||a==="dismiss"&&r.state==="DISMISSED"){data.items=data.items.filter(x=>x.id!==i.id);draw();say(a==="pu"?"PU registrada.":"Tendencia desestimada.");return}
-  if(["ia","regen"].includes(a)&&["IMAGE_QUEUED","IMAGE_PREPARED"].includes(r.state)){i.status="Nueva imagen solicitada";i.image_mode="REGEN_READY";draw();say("Solicitud registrada. Se conserva la imagen anterior; consulta Actividad.");return}
+  if(["ia","regen"].includes(a)&&["IMAGE_QUEUED","IMAGE_PREPARED"].includes(r.state)){i.status="Nueva imagen solicitada";i.phase="Imagen preparada · esperando Dot";i.image_mode="REGEN_READY";i.problem=false;draw();say("Solicitud registrada. Se conserva la imagen anterior; consulta Actividad.");return}
   stale=true;draw();say("Resultado: "+String(r.state||"sin confirmar")+". Abre la ficha o actualiza antes de repetir.");
  }catch{stale=true;draw();say("Resultado no confirmado. Comprueba el chat antes de repetir.");}
- finally{busy=false;$("refresh").disabled=false;b.disabled=false}
+ finally{busy=false;$("refresh").disabled=false;b.disabled=false;scheduleVisible()}
 }
 async function preview(i,b,slot){if(busy||stale)return;const e=epoch;if(photos.has(i.id)){slot.hidden=!slot.hidden;if(slot.hidden)previewShown.delete(i.id);else previewShown.add(i.id);return}b.disabled=true;try{const p=await request("ttactualidad-v3-mini-card",{op:"photo",kind:"t",card:i.id,message:i.mid,variant:"thumbnail"},true);if(e!==epoch)return;const url=URL.createObjectURL(p);photos.set(i.id,url);const img=node("img",null,"photo");img.alt="Imagen de "+i.name;img.src=url;slot.replaceChildren(img);slot.hidden=false;previewShown.add(i.id);b.textContent="Mostrar / ocultar imagen"}catch{say("Miniatura no disponible. Abre la ficha para consultar el original.")}finally{b.disabled=false}}
 
@@ -101,7 +101,7 @@ async function copyOriginal(i,b,slot){if(busy||stale)return;busy=true;b.disabled
  }catch{
   try{const file=await loading;const u=URL.createObjectURL(file);if(photos.has(i.id))URL.revokeObjectURL(photos.get(i.id));photos.set(i.id,u);const im=node("img",null,"photo");im.alt="Imagen original";im.src=u;const save=node("a","Guardar imagen original","badge");save.href=u;save.download="ttactualidad."+(file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg");slot.replaceChildren(im,save);slot.hidden=false;previewShown.add(i.id);say("El portapapeles no está disponible. Conserva pulsada la imagen o usa Guardar original.")}
   catch(e){say(e.message==="NO_COVER"?"No hay portada conjunta confirmada. Abre el grupo para elegir una de sus imágenes.":"No se pudo recuperar el original. Abre la ficha o actualiza.")}
- }finally{busy=false;b.disabled=false;$("refresh").disabled=false}
+ }finally{busy=false;b.disabled=false;$("refresh").disabled=false;scheduleVisible()}
 }
 
 
@@ -112,10 +112,10 @@ async function retryUncertain(i,b){
  busy=true;b.disabled=true;$("refresh").disabled=true;say("Revalidando el intento fallido…");
  try{
   const r=await request("ttactualidad-v3-editorial-inbox",{op:"reset_image",card:i.id,message:i.mid,request_id:i.retry_request_id,confirmed_missing:true});
-  if(["QUEUED","ALREADY_QUEUED"].includes(r.state)){i.retry_request_id=null;i.image_mode="BUSY";i.status="Nueva imagen solicitada · en cola";i.phase="Esperando Dot";draw();say("Nuevo intento registrado. No se repite la entrega anterior.");}
+  if(["QUEUED","ALREADY_QUEUED"].includes(r.state)){i.retry_request_id=null;i.image_mode="BUSY";i.problem=false;i.explained=true;i.status="Nueva imagen solicitada · en cola";i.phase="Esperando Dot";draw();say("Nuevo intento registrado. No se repite la entrega anterior.");}
   else {stale=true;draw();say(r.state==="BUSY"?"Otra operación en curso. Actualiza antes de volver a intentarlo.":"No se puede reiniciar esta versión. Actualiza antes de actuar.")}
  }catch{stale=true;draw();say("Solicitud no confirmada. Actualiza antes de repetirla.")}
- finally{busy=false;b.disabled=false;$("refresh").disabled=false}
+ finally{busy=false;b.disabled=false;$("refresh").disabled=false;scheduleVisible()}
 }
 
 function searchX(i){const terms=(i.kind==="g"?(i.members||[]).map(x=>x.name):[i.name]).filter(x=>typeof x==="string"&&x.trim()).slice(0,5).map(x=>{const t=x.replace(/["\r\n]/g," ").trim().slice(0,120);return /\s/.test(t)?'"'+t+'"':t});if(!terms.length)return;const u=new URL("https://x.com/search");u.searchParams.set("q",terms.join(" OR "));u.searchParams.set("src","typed_query");u.searchParams.set("f","live");try{tg?.openLink?tg.openLink(u.href):window.open(u.href,"_blank","noopener,noreferrer")}catch{say("No se pudo abrir la búsqueda en X.")}}
