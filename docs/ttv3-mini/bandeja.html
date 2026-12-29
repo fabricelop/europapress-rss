@@ -232,14 +232,14 @@ function copyState(i){const x=copyStates.get(i.id);return x&&x.key===copyKey(i)?
 function paintCopyButton(i,b){const x=copyState(i),p=x?.phase??"";b.classList.remove("copy-wait","copy-ready","copy-ok","copy-error");
  b.textContent=p==="DOWNLOAD"?"Descargando imagen…":p==="PREPARE"?"Preparando imagen…":p==="COPY"?"Copiando imagen…":p==="DONE"?"✓ Imagen copiada":p==="READY"?"Imagen lista · Copiar":p==="ERROR"?"No copiada · Reintentar":copyLabel(i);
  if(["DOWNLOAD","PREPARE","COPY"].includes(p))b.classList.add("copy-wait");else if(p==="READY")b.classList.add("copy-ready");else if(p==="DONE")b.classList.add("copy-ok");else if(p==="ERROR")b.classList.add("copy-error");
- b.disabled=stale||busy||["DOWNLOAD","PREPARE","COPY"].includes(p);if(stale)b.title="Actualiza antes de copiar.";else b.removeAttribute("title");
+ b.disabled=stale||["DOWNLOAD","PREPARE","COPY"].includes(p);if(stale)b.title="Actualiza antes de copiar.";else b.removeAttribute("title");
 }
 function paintCopies(){for(const b of document.querySelectorAll("button[data-copy-image]")){const i=data?.items?.find(x=>x.id===b.dataset.copyImage);if(i)paintCopyButton(i,b)}}
 function clearClipboardHighlights(){for(const [id,x] of copyStates)if(x.phase==="DONE"){copyStates.delete(id)}paintCopies()}
 function copyButton(i,slot){const b=button(copyLabel(i),e=>copyOriginal(i,e.currentTarget,slot),"primary copy-image-button");b.dataset.copyImage=i.id;paintCopyButton(i,b);return b}
 function copyFallback(i,file,slot){if(!file||!file.size||stale)return;try{const u=URL.createObjectURL(file);if(photos.has(i.id))URL.revokeObjectURL(photos.get(i.id));photos.set(i.id,u);const im=node("img",null,"photo");im.alt="Imagen original";im.src=u;const save=node("a","Guardar imagen original","badge");save.href=u;save.download="ttactualidad."+(file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg");slot.replaceChildren(im,save);slot.hidden=false;previewShown.add(i.id)}catch{}}
 async function copyOriginal(i,b,slot){
- if(busy||stale)return;
+ if(stale)return;if(busy){say("Espera a que termine la operación en curso.");return;}
  const key=copyKey(i),prior=copyState(i),prepared=prior?.phase==="READY"&&prior.png&&key!==null&&copyCurrent(i);
  clearClipboardHighlights();busy=true;$("refresh").disabled=true;
  const state={key,phase:prepared?"COPY":"DOWNLOAD",png:prepared?prior.png:null,file:prepared?prior.file:null};copyStates.set(i.id,state);
