@@ -35,11 +35,11 @@ function ready(i){return !stale&&i.kind==="t"&&i.can_open===true&&i.can_pu===tru
 function hasText(i){return i.explained===true||(i.explained==null&&i.kind==="t"&&typeof i.x_text==="string"&&!!i.x_text.trim())}
 function hasImage(i){return i.photo===true}
 function issue(i){return i.problem===true||i.image_mode==="UNCERTAIN"||/requiere atención|no confirmad[ao]|sin confirmar|error/i.test(i.phase||i.status||"")||i.editorial_alert==="DOUBTFUL"}
-function complete(i){return hasText(i)&&hasImage(i)&&!issue(i)&&!i.processing&&(i.kind==="g"||i.image_mode==="PHOTO")&&!i.delayed}
+function complete(i){return hasText(i)&&hasImage(i)&&!issue(i)&&!i.processing&&(isGroup(i)||i.image_mode==="PHOTO")&&!i.delayed}
 function cardTone(i){return issue(i)?"problem":complete(i)?"complete":hasText(i)?"waiting":"neutral"}
 function labelState(i){if(i.image_mode==="UNCERTAIN")return "Entrega de imagen sin confirmar";if(i.editorial_alert==="DOUBTFUL")return "Explicación requiere revisión";if(issue(i)&&!/atención|error|sin confirmar|no confirmad/i.test(i.phase||i.status||""))return "Problema de imagen · Requiere atención";return i.phase||i.status||"Pendiente"}
 function counts(list){return {total:list.length,explained:list.filter(hasText).length,image:list.filter(hasImage).length,problem:list.filter(issue).length,complete:list.filter(complete).length,groups:list.filter(isGroup).length,pending:list.filter(i=>!complete(i)&&!issue(i)).length,trends:list.reduce((n,i)=>n+(isGroup(i)?Math.max(1,i.members?.length||0):1),0)}}
-function draft(i){if(i.kind==="t")return individualSuffixDraft({kind:"t",label:"TT#"+i.rank,rank:i.rank,title:i.name},i.x_text||"");if(i.kind==="g"&&i.explained===true&&i.members?.length>=2&&!/esperando acuse/i.test(i.phase||""))return groupSuffixDraft(i.x_text||"",i.members,{frozen:i.group_mode!=="LEGACY"});return {text:"",preview:i.x_text||"",reason:"NO_DRAFT"}}
+function draft(i){if(i.kind==="t")return individualSuffixDraft({kind:"t",label:"TT#"+i.rank,rank:i.rank,title:i.name},i.x_text||"");if(isGroup(i)&&i.explained===true&&i.members?.length>=2&&!/esperando acuse/i.test(i.phase||""))return groupSuffixDraft(i.x_text||"",i.members,{frozen:i.group_mode!=="LEGACY"});return {text:"",preview:i.x_text||"",reason:"NO_DRAFT"}}
 function copyableDraft(i){const d=draft(i);return d.text||((d.reason==="OVER_280")?d.preview:"")||""}
 function groupSuffixDraft(raw,members,{frozen=false}={}){
  const fail=(reason)=>({text:"",preview:typeof raw==="string"?raw.trim():"",reason});
@@ -165,11 +165,11 @@ function frozenPuRequestId(route,resultSha){
  const key="ttv3.frozen.pu."+route.freeze_id+"."+route.generation+"."+route.fingerprint+(resultSha?"."+resultSha:"");let id=window.sessionStorage.getItem(key);if(!uuid.test(id||"")){id=window.crypto?.randomUUID?.();if(!uuid.test(id||""))throw Error("UUID");window.sessionStorage.setItem(key,id)}return id;
 }
 async function actFrozen(i,a,b){
- if(busy||stale||i.group_mode!=="FROZEN"||!["x","pu"].includes(a))return;
+ if(busy||stale||i.group_mode!=="FROZEN"||!["x","pu","copy"].includes(a))return;
  busy=true;b.disabled=true;$("refresh").disabled=true;say("Comprobando versión congelada vigente…");
  try{
   const {f,route}=await frozenCurrent(i);
-  if(a==="x"){const d=groupSuffixDraft(f.text?.x_text,f.members,{frozen:true});if(!i.can_publish||f.state!=="READY"||["PENDING","RUNNING","WAIT_ACK"].includes(f.reexplain?.state)||!d.text||d.text!==draft(i).text)throw Error("STALE");const url="https://x.com/intent/post?text="+encodeURIComponent(d.text);if(tg?.openLink)tg.openLink(url);else window.open(url,"_blank","noopener,noreferrer");say("Borrador conjunto abierto en X. Tú decides si publicarlo.");return}
+  if(a==="x"||a==="copy"){const d=groupSuffixDraft(f.text?.x_text,f.members,{frozen:true});if(!i.can_publish||f.state!=="READY"||["PENDING","RUNNING","WAIT_ACK"].includes(f.reexplain?.state)||!d.text||d.text!==draft(i).text)throw Error("STALE");if(a==="copy"){const ok=await groupXCopy(d.text);say(ok?"Texto conjunto copiado.":"No se pudo copiar. Puedes seleccionar el texto de la ficha.");return}const url="https://x.com/intent/post?text="+encodeURIComponent(d.text);if(tg?.openLink)tg.openLink(url);else window.open(url,"_blank","noopener,noreferrer");say("Borrador conjunto abierto en X. Tú decides si publicarlo.");return}
   if(!frozenPuAllowed(i,f))throw Error("STALE");
   if(!await confirmText(frozenPuPrompt(f)))return;
   const resultSha=route.kind==="g"&&/^[a-f0-9]{64}$/.test(f.reexplain?.result_sha||"")?f.reexplain.result_sha:null;
@@ -228,7 +228,7 @@ async function originalFor(i){
 }
 async function viewGroupImage(i,b,slot){if(busy||stale)return;if(photos.has(i.id)){slot.hidden=!slot.hidden;if(slot.hidden)previewShown.delete(i.id);else previewShown.add(i.id);return}busy=true;b.disabled=true;$("refresh").disabled=true;say("Cargando la imagen representativa…");try{const file=await originalFor(i),u=URL.createObjectURL(file);photos.set(i.id,u);const im=node("img",null,"photo");im.alt="Imagen representativa de "+i.name;im.src=u;slot.replaceChildren(im);slot.hidden=false;previewShown.add(i.id);b.textContent="Mostrar / ocultar imagen"}catch{say("No se pudo recuperar el original. Abre el grupo o actualiza.")}finally{busy=false;b.disabled=false;$("refresh").disabled=false;scheduleVisible()}}
 function copyKey(i){if(!i?.id||!i.photo_version)return null;return JSON.stringify([i.id,i.mid,i.photo_version,i.photo_kind??null,i.group_fingerprint??null,i.freeze_ref?.freeze_id??null,i.freeze_ref?.generation??null,i.freeze_ref?.fingerprint??null,i.freeze_ref?.result_sha??null,i.representative?.card_id??null,i.representative?.member_id??null,i.representative?.mid??null])}
-function copyLabel(i){return i.kind==="g"?(i.photo_kind==="MEMBER"?"Copiar imagen representativa":"Copiar portada"):"Copiar imagen"}
+function copyLabel(i){return i.kind==="s"?"Copiar imagen del grupo":i.kind==="g"?(i.photo_kind==="MEMBER"?"Copiar imagen representativa":"Copiar portada"):"Copiar imagen"}
 function copyCurrent(i){return !stale&&copyKey(i)!==null&&copyKey(data?.items?.find(x=>x.id===i.id))===copyKey(i)}
 function copyState(i){const x=copyStates.get(i.id);return x&&x.key===copyKey(i)?x:null}
 function paintCopyButton(i,b){const x=copyState(i),p=x?.phase??"";b.classList.remove("copy-wait","copy-ready","copy-ok","copy-error");
@@ -278,7 +278,7 @@ async function retryUncertain(i,b){
  finally{busy=false;b.disabled=false;$("refresh").disabled=false;scheduleVisible()}
 }
 
-async function searchX(i){if(busy)return;const terms=(isGroup(i)?(i.members||[]).map(x=>x.name):[i.name]).filter(x=>typeof x==="string"&&x.trim()).slice(0,5).map(x=>{const t=x.replace(/["\r\n]/g," ").trim().slice(0,120);return /\s/.test(t)?'"'+t+'"':t});if(!terms.length)return;const u=new URL("https://x.com/search");u.searchParams.set("q",terms.join(" OR "));u.searchParams.set("src","typed_query");u.searchParams.set("f","live");const draftText=!stale?copyableDraft(i):"";let copied=false;if(draftText){busy=true;clearClipboardHighlights();$("refresh").disabled=true;try{copied=await groupXCopy(draftText)}finally{busy=false;$("refresh").disabled=false;paintCopies();scheduleVisible()}}try{say(draftText?(copied?"Texto para X copiado.":"No se pudo copiar el texto; puedes seleccionarlo en la bandeja."):"Abriendo búsqueda en X…");tg?.openLink?tg.openLink(u.href):window.open(u.href,"_blank","noopener,noreferrer")}catch{say("No se pudo abrir la búsqueda en X.")}}
+async function searchX(i){if(busy)return;const terms=(isGroup(i)?(i.members||[]).map(x=>x.name):[i.name]).filter(x=>typeof x==="string"&&x.trim()).slice(0,5).map(x=>{const t=x.replace(/["\r\n]/g," ").trim().slice(0,120);return /\s/.test(t)?'"'+t+'"':t});if(!terms.length)return;const u=new URL("https://x.com/search");u.searchParams.set("q",terms.join(" OR "));u.searchParams.set("src","typed_query");u.searchParams.set("f","live");const draftText=!stale?copyableDraft(i):"";let copied=false;if(draftText){busy=true;clearClipboardHighlights();$("refresh").disabled=true;try{if(i.kind==="s"&&i.group_mode==="FROZEN"){const {f}=await frozenCurrent(i),verified=groupSuffixDraft(f.text?.x_text,f.members,{frozen:true});if(f.state!=="READY"||!i.can_publish||!verified.text||verified.text!==draftText)throw Error("STALE")}copied=await groupXCopy(draftText)}catch{stale=true;draw();say("La versión del partido cambió. Actualiza antes de copiar.");return}finally{busy=false;$("refresh").disabled=false;paintCopies();scheduleVisible()}}try{say(draftText?(copied?"Texto para X copiado.":"No se pudo copiar el texto; puedes seleccionarlo en la bandeja."):"Abriendo búsqueda en X…");tg?.openLink?tg.openLink(u.href):window.open(u.href,"_blank","noopener,noreferrer")}catch{say("No se pudo abrir la búsqueda en X.")}}
 function draw(){
  if(stale)copyStates.clear();snapshotBanner();
  const list=(data?.items||[]).filter(i=>uuid.test(i.id||"")&&["t","p","g","s"].includes(i.kind)).sort((a,b)=>rank(a)-rank(b)||Date.parse(b.opened_at)-Date.parse(a.opened_at));
@@ -295,21 +295,22 @@ function draw(){
   if(i.last_pu_at)body.append(node("span",(i.same_pu_at?"PU de esta versión":"PU anterior")+" · "+clock(i.last_pu_at),"badge"));
   if(i.delayed)body.append(node("span","Aplazada","badge"));
   if(i.warning)body.append(node("p",i.warning,"warning"));
-  if(i.members?.length){if(i.kind==="s"){const roster=node("div",null,"sport-roster");for(const m of i.members){const line=node("p",(m.photo?"🟢 ":m.explained?"🟡 ":"⚪ ")+(m.rank?"TT#"+m.rank+" ":"")+m.name,"sub");roster.append(line)}body.append(roster)}else body.append(node("p",i.members.map(m=>(m.rank?"TT#"+m.rank+" ":"")+m.name).join(" · "),"sub"))}
+  if(i.members?.length){if(i.kind==="s"){const roster=node("div",null,"sport-roster");for(const m of i.members){const line=node("p",(m.photo?"🟢 ":m.explained?"🟡 ":"⚪ ")+(m.rank?"TT#"+m.rank+" ":"")+m.name+(m.previous_explanation?" · texto anterior":""),"sub");roster.append(line)}body.append(roster)}else body.append(node("p",i.members.map(m=>(m.rank?"TT#"+m.rank+" ":"")+m.name).join(" · "),"sub"))}
   const text=draft(i);if(text.preview)body.append(node("p",text.preview,"draft"));
   if(i.kind==="t"&&text.reason==="OVER_280")body.append(node("p","El borrador supera 280 caracteres ponderados. Ajústalo en la ficha.","warning"));
   const actions=node("div",null,"actions organized"),slot=node("div");slot.hidden=!previewShown.has(i.id);const copyText=!stale&&copyableDraft(i);
   actions.append(node("p","Publicación","action-label"),button(copyText?"Buscar en X + copiar texto":"Buscar en X",()=>searchX(i),"primary"));
+  if(i.kind==="s"&&i.group_mode==="FROZEN"&&i.can_publish&&text.text)actions.append(verifiedButton("Copiar texto conjunto",e=>actFrozen(i,"copy",e.currentTarget)));
   if(photos.has(i.id)){const img=node("img",null,"photo");img.src=photos.get(i.id);img.alt="Imagen de "+i.name;slot.append(img);const p=copyState(i);if(p?.file&&["READY","ERROR"].includes(p.phase)){const save=node("a","Guardar imagen original","badge");save.href=photos.get(i.id);save.download="ttactualidad."+(p.file.type==="image/png"?"png":p.file.type==="image/webp"?"webp":"jpg");slot.append(save)}}
   if(i.can_open===true&&i.photo){
    actions.append(copyButton(i,slot));
    if(i.kind==="t"){const bv=verifiedButton(photos.has(i.id)?"Mostrar / ocultar imagen":"Ver imagen",()=>preview(i,bv,slot));bv.dataset.photo="1";actions.append(bv)}
-   else if(["MEMBER","COVER"].includes(i.photo_kind)){const bv=verifiedButton(photos.has(i.id)?"Mostrar / ocultar imagen":i.photo_kind==="MEMBER"?"Ver imagen representativa":"Ver portada",()=>viewGroupImage(i,bv,slot));actions.append(bv)}
+   else if(["MEMBER","COVER"].includes(i.photo_kind)){const bv=verifiedButton(photos.has(i.id)?"Mostrar / ocultar imagen":i.kind==="s"?"Ver imagen del grupo":i.photo_kind==="MEMBER"?"Ver imagen representativa":"Ver portada",()=>viewGroupImage(i,bv,slot));actions.append(bv)}
   }
-  if(i.can_open===true&&i.can_publish&&text.text&&(i.kind==="t"||["LEGACY","FROZEN"].includes(i.group_mode)))actions.append(verifiedButton("Abrir borrador en X",e=>i.kind==="g"?(i.group_mode==="FROZEN"?actFrozen(i,"x",e.currentTarget):actGroup(i,"x",e.currentTarget)):act(i,"x",e.currentTarget)));
+  if(i.can_open===true&&i.can_publish&&text.text&&(i.kind==="t"||["LEGACY","FROZEN"].includes(i.group_mode)))actions.append(verifiedButton("Abrir borrador en X",e=>isGroup(i)?(i.group_mode==="FROZEN"?actFrozen(i,"x",e.currentTarget):actGroup(i,"x",e.currentTarget)):act(i,"x",e.currentTarget)));
   if(i.can_open===true){
     actions.append(node("p","Ficha y decisiones","action-label"),button(isSport(i)?"Abrir partido":i.kind==="g"?"Abrir grupo":"Abrir ficha",()=>detail(i)));
-    if(i.kind==="g"&&i.group_mode==="FROZEN"&&i.can_pu)actions.append(verifiedButton("PU · ya publicado",e=>actFrozen(i,"pu",e.currentTarget),"pu-button"));
+    if(isGroup(i)&&i.group_mode==="FROZEN"&&i.can_pu)actions.append(verifiedButton("PU · ya publicado",e=>actFrozen(i,"pu",e.currentTarget),"pu-button"));
     if(i.kind==="g"&&i.group_mode==="LEGACY"){
       if(i.can_pu)actions.append(verifiedButton("PU · ya publicado",e=>actGroup(i,"pu",e.currentTarget),"pu-button"),verifiedButton("Desestimar grupo",e=>actGroup(i,"discard",e.currentTarget),"dismiss-button"));
     }
