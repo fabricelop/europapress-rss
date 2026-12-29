@@ -881,10 +881,9 @@ function topRelevantChange(row,data){
 }
 function topMotivePending(row,data){
  if(topRealError(row,data)||topRelevantChange(row,data))return false;
- const i=row.i,w=data?.warning_keys?.[i.key],v=rvVisual(row,data?.motive_monitor?.as_of,rvStale);
- return ["UNKNOWN","CHECKING","WAIT_REENTRY","WAIT_EDITORIAL","PENDING","NOT_COVERED"].includes(row.state)||
- ["CHECKING","PENDING","UNKNOWN"].includes(row.re?.state)||row.reCurrent&&row.re.verdict==="UNKNOWN"||
- ["DOUBTFUL","UPDATE_REQUIRED"].includes(w)||i.category==="check"||v.bucket==="pending";
+ const i=row.i,w=data?.warning_keys?.[i.key];
+ if(["DOUBTFUL","UPDATE_REQUIRED"].includes(w)||i.category==="check")return true;
+ return row.state==="UNKNOWN"||row.state==="WAIT_REENTRY"||["PENDING","UNKNOWN","CHECKING"].includes(row.re?.state)&&!(row.reCurrent&&row.re.verdict==="SAME")||row.reCurrent&&row.re.verdict==="UNKNOWN";
 }
 function topFilterMatch(row,key,data){const i=row.i;return key==="all"||key==="assets"&&i.explained===true&&i.photo===true||key==="pending"&&!i.explained||key==="image"&&!i.photo||key==="motive"&&topMotivePending(row,data)||key==="changed"&&topRelevantChange(row,data)||key==="error"&&topRealError(row,data)||key==="published"&&i.published===true||key==="ready"&&topReady(row,data)}
 function topDisplay(row,data,visual){
@@ -966,7 +965,7 @@ function drawMotives(el,data){
   if(!same)groupStatus.append(element("div","No acredita la tanda actual. Consulta Actividad o el aviso de Telegram."));
  }else groupStatus.append(element("b","Agrupaciones: sin confirmación disponible"),element("span","Consulta Actividad o el aviso de Telegram."));
  head.append(groupStatus);
- head.append(element("p","Texto e imagen incluye publicadas. Lista para publicar aplica las comprobaciones editoriales vigentes. Motivo pendiente es informativo; no implica error ni acción obligatoria.","rv-compact-meta"));
+ head.append(element("p","Texto e imagen incluye publicadas. Lista para publicar aplica las comprobaciones editoriales vigentes. Motivo pendiente: reentrada o aviso no concluyente; no incluye la revisión ordinaria. Es informativo, no implica error.","rv-compact-meta"));
  if(!model||data.warning_state!=="READY"||rvStale)head.append(element("p","Parte de los datos no está confirmada. No se marcan fichas como preparadas.","rv-note"));
  if(model&&v.capabilities?.manual_due===true&&typeof v.bulk_token==="string"&&v.due_count>0&&uuid.test(topSession||"")){const btn=topButton("Solicitar revisiones pendientes ("+v.due_count+")",()=>void rvBulk(v));btn.disabled=rvBulkBusy||rvBulkFence===v.bulk_token;head.append(btn)}
  if(rvNotices.get("bulk"))head.append(element("p",rvNotices.get("bulk"),"rv-note"));
