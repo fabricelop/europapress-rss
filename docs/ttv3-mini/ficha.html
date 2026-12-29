@@ -882,8 +882,10 @@ function topRelevantChange(row,data){
 function topMotivePending(row,data){
  if(topRealError(row,data)||topRelevantChange(row,data))return false;
  const i=row.i,w=data?.warning_keys?.[i.key];
- if(["DOUBTFUL","UPDATE_REQUIRED"].includes(w)||i.category==="check")return true;
- return row.state==="UNKNOWN"||row.state==="WAIT_REENTRY"||["PENDING","UNKNOWN","CHECKING"].includes(row.re?.state)&&!(row.reCurrent&&row.re.verdict==="SAME")||row.reCurrent&&row.re.verdict==="UNKNOWN";
+ const exactSame=(row.current&&row.m.verdict==="SAME")||(row.reCurrent&&row.re.verdict==="SAME");
+ if(row.current&&row.m.verdict==="UNKNOWN"||row.reCurrent&&row.re.verdict==="UNKNOWN")return true;
+ if(row.state==="WAIT_REENTRY"||row.re?.state==="PENDING"&&!row.reCurrent)return true;
+ return !exactSame&&["DOUBTFUL","UPDATE_REQUIRED"].includes(w);
 }
 function topFilterMatch(row,key,data){const i=row.i;return key==="all"||key==="assets"&&i.explained===true&&i.photo===true||key==="pending"&&!i.explained||key==="image"&&!i.photo||key==="motive"&&topMotivePending(row,data)||key==="changed"&&topRelevantChange(row,data)||key==="error"&&topRealError(row,data)||key==="published"&&i.published===true||key==="ready"&&topReady(row,data)}
 function topDisplay(row,data,visual){
