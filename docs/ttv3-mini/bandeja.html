@@ -13,10 +13,11 @@ body[data-theme="dark"] .card{--tone-bg:#202b39;--tone-border:#8097b5;--tone-fg:
 .actions.organized{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:9px 0;align-items:stretch}.actions.organized button{width:100%;min-height:44px;font-size:13px;font-weight:650;line-height:1.2;white-space:normal;overflow-wrap:anywhere;padding:8px 7px}.action-label{grid-column:1/-1;font-size:12px;line-height:1.3;font-weight:700;opacity:.9;margin:6px 0 0}.actions.organized .pu-button{background:#206f44;color:#fff;border-color:#206f44}.actions.organized .dismiss-button{border-color:color-mix(in srgb,#b94444 65%,var(--line));color:var(--fg)}.actions.organized .retry-button{grid-column:1/-1;background:#b33a3a;color:white;border-color:#b33a3a}
 .state-dot{flex:0 0 23px;width:23px;height:23px;display:grid;place-items:center;border-radius:50%;background:var(--tone-border);color:#fff;font-size:13px;font-weight:850;line-height:1}.card.waiting .state-dot{color:#201500}.card.neutral .state-dot{color:#152438}
  .stale-banner{margin:8px 0;padding:10px 12px;border:2px solid #bf881e;border-radius:12px;background:color-mix(in srgb,#bf881e 16%,var(--panel));color:var(--fg);font-weight:750;line-height:1.3}.stale-banner small{display:block;font-weight:550;margin-top:3px}.stale-banner[hidden]{display:none!important}
+.copy-image-button.copy-wait,.copy-image-button.copy-ready{background:#fff0c8;color:#573900;border:2px solid #b77c13;opacity:1}.copy-image-button.copy-ok{background:#167747;color:#fff;border:2px solid #167747;opacity:1}.copy-image-button.copy-error{background:#fde7e6;color:#721b1b;border:2px solid #b94040;opacity:1}body[data-theme="dark"] .copy-image-button.copy-wait,body[data-theme="dark"] .copy-image-button.copy-ready{background:#493817;color:#ffefb5;border-color:#dbab46}body[data-theme="dark"] .copy-image-button.copy-error{background:#462323;color:#ffd9d9;border-color:#e66a6a}
 </style></head><body><main><header><div><h1>Bandeja</h1><p class="sub">Orden por TT</p></div><button id="refresh" class="primary">Actualizar</button></header><nav class="primary-nav" aria-label="Navegación principal"><button type="button" aria-current="page" aria-disabled="true">Bandeja</button><button id="top" type="button">TOP30</button><button id="activity" type="button">Actividad</button></nav><div id="status" role="status" class="sub">Abriendo bandeja…</div><div id="stale-banner" class="stale-banner" role="alert" hidden></div><div id="notice" class="notice wait" hidden></div><div id="counters" class="counters" aria-label="Progreso de la bandeja"></div><div id="filters" class="filters" aria-label="Filtrar bandeja"></div><div id="cards"></div><p class="footer">Actualización automática solo mientras hay trabajo y la bandeja está visible; imágenes solo al solicitarlas. No se publica automáticamente. Plegar solo cambia la vista.</p></main><script>
 "use strict";
 const tg=window.Telegram?.WebApp,qs=new URLSearchParams(location.search),session=qs.get("session"),$=id=>document.getElementById(id),root="https://gafyvotjwnzwspacnfap.supabase.co/functions/v1/",uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
-let data=null,mode="all",busy=false,epoch=0,stale=true,photos=new Map(),originals=new Map(),expanded=new Set(),previewShown=new Set(),autoTimer=null,autoActive=true,lastReadAt=0;
+let data=null,mode="all",busy=false,epoch=0,stale=true,photos=new Map(),originals=new Map(),expanded=new Set(),previewShown=new Set(),autoTimer=null,autoActive=true,lastReadAt=0,copyStates=new Map();
 const say=t=>{$("status").textContent=t};
 const node=(tag,t,cl)=>{const a=document.createElement(tag);if(t!=null)a.textContent=String(t);if(cl)a.className=cl;return a};
 const button=(label,fn,cl)=>{const b=node("button",label,cl);b.type="button";b.onclick=fn;return b};
@@ -25,7 +26,7 @@ function verifiedButton(label,fn,cl){const b=button(label,fn,cl);if(stale){b.dis
 function snapshotBanner(){const b=$("stale-banner"),n=$("notice");b.hidden=!(stale&&data);b.replaceChildren();if(!b.hidden){const ts=clock(data.as_of||new Date(lastReadAt).toISOString());b.append(node("span","Datos de "+ts+" · actualización no disponible"),node("small","Se conservan los últimos estados confirmados. Actualiza para habilitar las acciones."))}if(data){const verdict=data.grouping_verdict;n.hidden=!data.items?.length;n.className="notice "+(verdict==="FINALIZED"&&!stale?"ok":"wait");n.textContent=(stale?"Último estado confirmado: ":"")+(verdict==="FINALIZED"?"✓ Agrupaciones finalizadas":verdict==="IN_PROGRESS"?"⏳ Agrupaciones en curso":"⏳ Agrupaciones por confirmar")}}
 function go(path,params={}){if(busy)return;const u=new URL(path,location.href);for(const [k,v] of Object.entries(params))if(v!=null)u.searchParams.set(k,String(v));if(uuid.test(session||""))u.searchParams.set("session",session);u.searchParams.set("v","inbox5-"+Date.now().toString(36));u.hash=location.hash;location.href=u.href}
 function detail(i){if(i.kind==="g")go("grupo.html",{group:i.id,from:"bandeja"});else go("ficha.html",{kind:i.kind,card:i.id,message:i.mid,from:"bandeja"})}
-function cleanPhotos(){for(const url of photos.values())URL.revokeObjectURL(url);photos.clear();originals.clear()}
+function cleanPhotos(){for(const url of photos.values())URL.revokeObjectURL(url);photos.clear();originals.clear();copyStates.clear()}
 async function request(path,obj,blob=false){const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),23000);try{const r=await fetch(root+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,...obj}),cache:"no-store",credentials:"omit",signal:ac.signal});if(blob){if(!r.ok||!/^image\/(png|jpeg|webp)$/.test(r.headers.get("content-type")||""))throw Error("PHOTO");return await r.blob()}return await r.json()}finally{clearTimeout(timer)}}
 function rank(i){const numbers=[i.rank,...(i.members||[]).map(x=>x.rank)].filter(x=>Number.isInteger(x)&&x>=1&&x<=30);return numbers.length?Math.min(...numbers):99}
 function ready(i){return !stale&&i.kind==="t"&&i.can_open===true&&i.can_pu===true&&i.can_publish===true&&i.photo===true&&i.image_mode==="PHOTO"&&!i.same_pu_at&&!i.delayed&&!i.warning&&!!draft(i).text}
@@ -224,17 +225,43 @@ async function originalFor(i){
  originals.set(i.id,b);return b
 }
 async function viewGroupImage(i,b,slot){if(busy||stale)return;if(photos.has(i.id)){slot.hidden=!slot.hidden;if(slot.hidden)previewShown.delete(i.id);else previewShown.add(i.id);return}busy=true;b.disabled=true;$("refresh").disabled=true;say("Cargando la imagen representativa…");try{const file=await originalFor(i),u=URL.createObjectURL(file);photos.set(i.id,u);const im=node("img",null,"photo");im.alt="Imagen representativa de "+i.name;im.src=u;slot.replaceChildren(im);slot.hidden=false;previewShown.add(i.id);b.textContent="Mostrar / ocultar imagen"}catch{say("No se pudo recuperar el original. Abre el grupo o actualiza.")}finally{busy=false;b.disabled=false;$("refresh").disabled=false;scheduleVisible()}}
-async function copyOriginal(i,b,slot){if(busy||stale)return;busy=true;b.disabled=true;$("refresh").disabled=true;say("Cargando la imagen original…");
- const loading=originalFor(i);loading.catch(()=>{});
- try{
-  if(!navigator.clipboard?.write||typeof ClipboardItem==="undefined")throw Error("CLIPBOARD");
-  const png=loading.then(pngFromOriginal);png.catch(()=>{});await navigator.clipboard.write([new ClipboardItem({"image/png":png})]);say("Imagen original copiada.");
- }catch{
-  try{const file=await loading;const u=URL.createObjectURL(file);if(photos.has(i.id))URL.revokeObjectURL(photos.get(i.id));photos.set(i.id,u);const im=node("img",null,"photo");im.alt="Imagen original";im.src=u;const save=node("a","Guardar imagen original","badge");save.href=u;save.download="ttactualidad."+(file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg");slot.replaceChildren(im,save);slot.hidden=false;previewShown.add(i.id);say("El portapapeles no está disponible. Conserva pulsada la imagen o usa Guardar original.")}
-  catch(e){say(e.message==="NO_COVER"?"No hay portada conjunta confirmada. Abre el grupo para elegir una de sus imágenes.":"No se pudo recuperar el original. Abre la ficha o actualiza.")}
- }finally{busy=false;b.disabled=false;$("refresh").disabled=false;scheduleVisible()}
+function copyKey(i){if(!i?.id||!i.photo_version)return null;return JSON.stringify([i.id,i.mid,i.photo_version,i.photo_kind??null,i.group_fingerprint??null,i.freeze_ref?.freeze_id??null,i.freeze_ref?.generation??null,i.freeze_ref?.fingerprint??null,i.freeze_ref?.result_sha??null,i.representative?.card_id??null,i.representative?.member_id??null,i.representative?.mid??null])}
+function copyLabel(i){return i.kind==="g"?(i.photo_kind==="MEMBER"?"Copiar imagen representativa":"Copiar portada"):"Copiar imagen"}
+function copyCurrent(i){return !stale&&copyKey(i)!==null&&copyKey(data?.items?.find(x=>x.id===i.id))===copyKey(i)}
+function copyState(i){const x=copyStates.get(i.id);return x&&x.key===copyKey(i)?x:null}
+function paintCopyButton(i,b){const x=copyState(i),p=x?.phase??"";b.classList.remove("copy-wait","copy-ready","copy-ok","copy-error");
+ b.textContent=p==="DOWNLOAD"?"Descargando imagen…":p==="PREPARE"?"Preparando imagen…":p==="COPY"?"Copiando imagen…":p==="DONE"?"✓ Imagen copiada":p==="READY"?"Imagen lista · Copiar":p==="ERROR"?"No copiada · Reintentar":copyLabel(i);
+ if(["DOWNLOAD","PREPARE","COPY"].includes(p))b.classList.add("copy-wait");else if(p==="READY")b.classList.add("copy-ready");else if(p==="DONE")b.classList.add("copy-ok");else if(p==="ERROR")b.classList.add("copy-error");
+ b.disabled=stale||busy||["DOWNLOAD","PREPARE","COPY"].includes(p);if(stale)b.title="Actualiza antes de copiar.";else b.removeAttribute("title");
 }
-
+function paintCopies(){for(const b of document.querySelectorAll("button[data-copy-image]")){const i=data?.items?.find(x=>x.id===b.dataset.copyImage);if(i)paintCopyButton(i,b)}}
+function clearClipboardHighlights(){for(const [id,x] of copyStates)if(x.phase==="DONE"){copyStates.delete(id)}paintCopies()}
+function copyButton(i,slot){const b=button(copyLabel(i),e=>copyOriginal(i,e.currentTarget,slot),"primary copy-image-button");b.dataset.copyImage=i.id;paintCopyButton(i,b);return b}
+function copyFallback(i,file,slot){if(!file||!file.size||stale)return;try{const u=URL.createObjectURL(file);if(photos.has(i.id))URL.revokeObjectURL(photos.get(i.id));photos.set(i.id,u);const im=node("img",null,"photo");im.alt="Imagen original";im.src=u;const save=node("a","Guardar imagen original","badge");save.href=u;save.download="ttactualidad."+(file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg");slot.replaceChildren(im,save);slot.hidden=false;previewShown.add(i.id)}catch{}}
+async function copyOriginal(i,b,slot){
+ if(busy||stale)return;
+ const key=copyKey(i),prior=copyState(i),prepared=prior?.phase==="READY"&&prior.png&&key!==null&&copyCurrent(i);
+ clearClipboardHighlights();busy=true;$("refresh").disabled=true;
+ const state={key,phase:prepared?"COPY":"DOWNLOAD",png:prepared?prior.png:null,file:prepared?prior.file:null};copyStates.set(i.id,state);
+ const e=epoch,valid=()=>!stale&&e===epoch&&copyStates.get(i.id)===state&&(key===null||copyCurrent(i));
+ const phase=(p,message)=>{if(!valid())return;state.phase=p;paintCopyButton(i,b);paintCopies();say(message)};
+ let pngPromise;
+ if(prepared){phase("COPY","Copiando la imagen preparada…");pngPromise=Promise.resolve(state.png)}
+ else{
+  phase("DOWNLOAD","Descargando la imagen original…");
+  pngPromise=originalFor(i).then(file=>{if(!valid())throw Error("STALE");state.file=file;phase("PREPARE","Preparando la imagen para el portapapeles…");return pngFromOriginal(file)}).then(png=>{if(!valid()||!png?.size)throw Error("STALE");state.png=png;phase("COPY","Copiando la imagen…");return png});
+ }
+ // Invoke clipboard.write synchronously within this tap, before any await. The pending ClipboardItem promise is supported by iOS/WebKit.
+ const supported=!!navigator.clipboard?.write&&typeof ClipboardItem!=="undefined";let writing;
+ try{if(!supported)throw Error("CLIPBOARD_UNSUPPORTED");const item=new ClipboardItem({"image/png":prepared?state.png:pngPromise});writing=navigator.clipboard.write([item]);if(!writing||typeof writing.then!=="function")throw Error("CLIPBOARD_UNCONFIRMED")}catch(err){writing=Promise.reject(err)}
+ try{
+  const [pngResult,writeResult]=await Promise.allSettled([pngPromise,writing]);
+  if(!valid()){copyStates.delete(i.id);return}
+  if(pngResult.status==="fulfilled"&&writeResult.status==="fulfilled"){phase("DONE","✓ Imagen copiada al portapapeles.");return}
+  if(pngResult.status==="fulfilled"&&supported&&key!==null){phase("READY","Imagen preparada. Pulsa «Imagen lista · Copiar» para copiarla con un nuevo toque; no hace falta descargarla de nuevo.");copyFallback(i,state.file,slot);return}
+  phase("ERROR",state.file?"No se copió la imagen. Puedes guardar el original.":"No se pudo preparar la imagen. Vuelve a intentarlo.");copyFallback(i,state.file,slot);
+ }finally{busy=false;$("refresh").disabled=false;if(valid())paintCopyButton(i,b);paintCopies();scheduleVisible()}
+}
 
 async function retryUncertain(i,b){
  if(busy||stale||i.image_mode!=="UNCERTAIN"||!uuid.test(i.retry_request_id||"")||!Number.isSafeInteger(i.mid))return;
@@ -249,9 +276,9 @@ async function retryUncertain(i,b){
  finally{busy=false;b.disabled=false;$("refresh").disabled=false;scheduleVisible()}
 }
 
-async function searchX(i){const terms=(i.kind==="g"?(i.members||[]).map(x=>x.name):[i.name]).filter(x=>typeof x==="string"&&x.trim()).slice(0,5).map(x=>{const t=x.replace(/["\r\n]/g," ").trim().slice(0,120);return /\s/.test(t)?'"'+t+'"':t});if(!terms.length)return;const u=new URL("https://x.com/search");u.searchParams.set("q",terms.join(" OR "));u.searchParams.set("src","typed_query");u.searchParams.set("f","live");const draftText=!stale?copyableDraft(i):"";let copied=false;if(draftText)copied=await groupXCopy(draftText);try{say(draftText?(copied?"Texto para X copiado.":"No se pudo copiar el texto; puedes seleccionarlo en la bandeja."):"Abriendo búsqueda en X…");tg?.openLink?tg.openLink(u.href):window.open(u.href,"_blank","noopener,noreferrer")}catch{say("No se pudo abrir la búsqueda en X.")}}
+async function searchX(i){if(busy)return;const terms=(i.kind==="g"?(i.members||[]).map(x=>x.name):[i.name]).filter(x=>typeof x==="string"&&x.trim()).slice(0,5).map(x=>{const t=x.replace(/["\r\n]/g," ").trim().slice(0,120);return /\s/.test(t)?'"'+t+'"':t});if(!terms.length)return;const u=new URL("https://x.com/search");u.searchParams.set("q",terms.join(" OR "));u.searchParams.set("src","typed_query");u.searchParams.set("f","live");const draftText=!stale?copyableDraft(i):"";let copied=false;if(draftText){busy=true;clearClipboardHighlights();$("refresh").disabled=true;try{copied=await groupXCopy(draftText)}finally{busy=false;$("refresh").disabled=false;paintCopies();scheduleVisible()}}try{say(draftText?(copied?"Texto para X copiado.":"No se pudo copiar el texto; puedes seleccionarlo en la bandeja."):"Abriendo búsqueda en X…");tg?.openLink?tg.openLink(u.href):window.open(u.href,"_blank","noopener,noreferrer")}catch{say("No se pudo abrir la búsqueda en X.")}}
 function draw(){
- snapshotBanner();
+ if(stale)copyStates.clear();snapshotBanner();
  const list=(data?.items||[]).filter(i=>uuid.test(i.id||"")&&["t","p","g"].includes(i.kind)).sort((a,b)=>rank(a)-rank(b)||Date.parse(b.opened_at)-Date.parse(a.opened_at));
  const filters=$("filters"),counters=$("counters");filters.replaceChildren();counters.replaceChildren();
  const defs=[["all","Fichas",()=>true,""],["explained","Explicadas",hasText,"counter-expl"],["image","Imágenes",hasImage,"counter-img"],["problem","Problemas",issue,"counter-err"],["ready","Completas",complete,""],["pending","En curso",i=>!complete(i)&&!issue(i),""],["group","Grupos",i=>i.kind==="g",""]];
@@ -271,9 +298,9 @@ function draw(){
   if(i.kind==="t"&&text.reason==="OVER_280")body.append(node("p","El borrador supera 280 caracteres ponderados. Ajústalo en la ficha.","warning"));
   const actions=node("div",null,"actions organized"),slot=node("div");slot.hidden=!previewShown.has(i.id);const copyText=!stale&&copyableDraft(i);
   actions.append(node("p","Publicación","action-label"),button(copyText?"Buscar en X + copiar texto":"Buscar en X",()=>searchX(i),"primary"));
-  if(photos.has(i.id)){const img=node("img",null,"photo");img.src=photos.get(i.id);img.alt="Imagen de "+i.name;slot.append(img)}
+  if(photos.has(i.id)){const img=node("img",null,"photo");img.src=photos.get(i.id);img.alt="Imagen de "+i.name;slot.append(img);const p=copyState(i);if(p?.file&&["READY","ERROR"].includes(p.phase)){const save=node("a","Guardar imagen original","badge");save.href=photos.get(i.id);save.download="ttactualidad."+(p.file.type==="image/png"?"png":p.file.type==="image/webp"?"webp":"jpg");slot.append(save)}}
   if(i.can_open===true&&i.photo){
-   actions.append(verifiedButton(i.kind==="g"?(i.photo_kind==="MEMBER"?"Copiar imagen representativa":"Copiar portada"):"Copiar imagen",e=>copyOriginal(i,e.currentTarget,slot),"primary"));
+   actions.append(copyButton(i,slot));
    if(i.kind==="t"){const bv=verifiedButton(photos.has(i.id)?"Mostrar / ocultar imagen":"Ver imagen",()=>preview(i,bv,slot));bv.dataset.photo="1";actions.append(bv)}
    else if(["MEMBER","COVER"].includes(i.photo_kind)){const bv=verifiedButton(photos.has(i.id)?"Mostrar / ocultar imagen":i.photo_kind==="MEMBER"?"Ver imagen representativa":"Ver portada",()=>viewGroupImage(i,bv,slot));actions.append(bv)}
   }
@@ -295,7 +322,7 @@ function draw(){
   body.append(actions,slot);el.append(card);
  }
 }
-async function refresh(){if(busy)return;if(!tg?.initData){say("Abre la bandeja desde el botón de Telegram.");return}busy=true;$("refresh").disabled=true;say("Comprobando las fichas…");try{const r=await request("ttactualidad-v3-editorial-inbox",{});if(r.state!=="READY"||!Array.isArray(r.items))throw Error(r.state||"UNCONFIRMED");lastReadAt=Date.now();epoch++;for(const id of [...new Set([...photos.keys(),...originals.keys()])]){const before=data?.items?.find(x=>x.id===id),after=r.items.find(x=>x.id===id);if(!before||!after||!before.photo_version||before.photo_version!==after.photo_version){if(photos.has(id))URL.revokeObjectURL(photos.get(id));photos.delete(id);originals.delete(id);previewShown.delete(id)}}data=r;stale=false;const n=$("notice"),verdict=r.grouping_verdict;n.hidden=!r.items.length;n.className="notice "+(verdict==="FINALIZED"?"ok":"wait");n.textContent=verdict==="FINALIZED"?"✓ Agrupaciones finalizadas":verdict==="IN_PROGRESS"?"⏳ Agrupaciones en curso":"⏳ Agrupaciones por confirmar";draw();const c=counts(r.items);say("Actualizado "+clock(r.as_of)+" · "+c.total+(c.total===1?" ficha":" fichas")+(c.trends!==c.total?" · "+c.trends+" tendencias":"")+(r.bounded?" · listado acotado":""));}catch(e){stale=true;draw();say(e.message==="UNAUTHORIZED"||e.message==="EXPIRED"?"Sesión no válida. Vuelve a abrir desde Telegram.":"No se pudo confirmar la actualización. Los datos anteriores no habilitan acciones rápidas.")}finally{busy=false;$("refresh").disabled=false;scheduleVisible()}}
+async function refresh(){if(busy)return;if(!tg?.initData){say("Abre la bandeja desde el botón de Telegram.");return}busy=true;$("refresh").disabled=true;say("Comprobando las fichas…");try{const r=await request("ttactualidad-v3-editorial-inbox",{});if(r.state!=="READY"||!Array.isArray(r.items))throw Error(r.state||"UNCONFIRMED");lastReadAt=Date.now();epoch++;for(const id of [...new Set([...photos.keys(),...originals.keys(),...copyStates.keys()])]){const before=data?.items?.find(x=>x.id===id),after=r.items.find(x=>x.id===id);if(!before||!after||!copyKey(before)||copyKey(before)!==copyKey(after)){copyStates.delete(id);if(photos.has(id))URL.revokeObjectURL(photos.get(id));photos.delete(id);originals.delete(id);previewShown.delete(id)}}data=r;stale=false;const n=$("notice"),verdict=r.grouping_verdict;n.hidden=!r.items.length;n.className="notice "+(verdict==="FINALIZED"?"ok":"wait");n.textContent=verdict==="FINALIZED"?"✓ Agrupaciones finalizadas":verdict==="IN_PROGRESS"?"⏳ Agrupaciones en curso":"⏳ Agrupaciones por confirmar";draw();const c=counts(r.items);say("Actualizado "+clock(r.as_of)+" · "+c.total+(c.total===1?" ficha":" fichas")+(c.trends!==c.total?" · "+c.trends+" tendencias":"")+(r.bounded?" · listado acotado":""));}catch(e){stale=true;draw();say(e.message==="UNAUTHORIZED"||e.message==="EXPIRED"?"Sesión no válida. Vuelve a abrir desde Telegram.":"No se pudo confirmar la actualización. Los datos anteriores no habilitan acciones rápidas.")}finally{busy=false;$("refresh").disabled=false;scheduleVisible()}}
 function stopVisible(){if(autoTimer!==null){clearTimeout(autoTimer);autoTimer=null}}
 function scheduleVisible(){stopVisible();if(!autoActive||document.hidden||tg?.isActive===false||stale||!data?.items?.some(i=>!complete(i)&&!issue(i)))return;autoTimer=setTimeout(()=>{autoTimer=null;if(busy){scheduleVisible();return}if(autoActive&&!document.hidden&&tg?.isActive!==false)refresh()},60000)}
 function onVisible(){stopVisible();if(autoActive&&!document.hidden&&tg?.isActive!==false&&!busy&&data&&Date.now()-lastReadAt>15000)refresh();else scheduleVisible()}
