@@ -64,13 +64,13 @@
 .rv-monitor .rv-counts{grid-template-columns:repeat(3,minmax(0,1fr))}.rv-monitor .rv-dates{grid-template-columns:repeat(2,minmax(0,1fr))}
 
 /* Shared primary navigation: identical layout in Top 30 and Activity. */
-.primary-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 16px;width:100%}.primary-nav>button{width:100%;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid color-mix(in srgb,var(--accent) 25%,transparent);background:var(--tg-theme-secondary-bg-color,var(--panel,var(--card,#eef1f5)));color:var(--tg-theme-text-color,var(--fg,var(--text,#20242b)));font:inherit;font-weight:650;font-size:15px;line-height:1.2;text-align:center;white-space:nowrap;box-shadow:none}.primary-nav>button[aria-current="page"]{color:var(--tg-theme-button-text-color,#fff);background:var(--accent);border-color:var(--accent);cursor:default}.primary-nav>button[hidden]{display:none!important}
+.primary-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0 12px;width:100%}.primary-nav>button{width:100%;min-height:44px;padding:8px 6px;border-radius:10px;border:1px solid color-mix(in srgb,var(--accent) 25%,transparent);background:var(--tg-theme-secondary-bg-color,var(--panel,var(--card,#eef1f5)));color:var(--tg-theme-text-color,var(--fg,var(--text,#20242b)));font:inherit;font-weight:650;font-size:14px;line-height:1.2;text-align:center;white-space:nowrap;box-shadow:none}.primary-nav>button[aria-current="page"]{color:var(--tg-theme-button-text-color,#fff);background:var(--accent);border-color:var(--accent);cursor:default}.primary-nav>button[hidden]{display:none!important}
 
 .quick-funny-image{background:color-mix(in srgb,var(--accent) 12%,var(--card));border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);color:var(--text);font-weight:680;min-height:44px}.quick-funny-image.armed{background:var(--accent);color:var(--accentText)}.quick-funny-image[hidden]{display:none!important}
 </style></head><body><main>
 <header><div class="brand">TTActualidad</div><div><button id="back-list" class="close" hidden>‹ Noticias</button> <button id="close" class="close">Cerrar</button></div></header>
 <p id="status" role="status" class="notice">Conectando con Telegram…</p>
-<section id="top-list" hidden><nav class="primary-nav" id="query-nav" hidden aria-label="Navegación principal"><button type="button" aria-current="page" aria-disabled="true">Top 30</button><button type="button" id="query-activity">Actividad</button><button id="query-news" hidden disabled>Noticias</button></nav><h1>Top 30</h1><p id="top-count" class="secondary"></p><div id="top-filter" class="top-filters" hidden></div><div id="top-items"></div><button id="reload-top" class="full">Actualizar</button></section><section id="news-list" hidden><h1>Noticias nuevas</h1><div class="grid"><button id="news-activity">Volver a Actividad</button></div><div id="news-bol"></div><p id="news-count" class="secondary"></p><nav class="tabs" style="grid-template-columns:repeat(3,1fr)" aria-label="Tipo de noticia"><button data-filter="ALL" class="active">Todas</button><button data-filter="RADAR">RADAR</button><button data-filter="BOL">BOL</button></nav><div id="news-items"></div><div id="news-operations"></div><button id="reload-news" class="full">Actualizar noticias</button></section><section id="content" hidden>
+<section id="top-list" hidden><nav class="primary-nav" id="query-nav" hidden aria-label="Navegación principal"><button type="button" id="query-inbox">Bandeja</button><button type="button" aria-current="page" aria-disabled="true">TOP30</button><button type="button" id="query-activity">Actividad</button><button id="query-news" hidden disabled>Noticias</button></nav><h1>Top 30</h1><p id="top-count" class="secondary"></p><div id="top-filter" class="top-filters" hidden></div><div id="top-items"></div><button id="reload-top" class="full">Actualizar</button></section><section id="news-list" hidden><h1>Noticias nuevas</h1><div class="grid"><button id="news-activity">Volver a Actividad</button></div><div id="news-bol"></div><p id="news-count" class="secondary"></p><nav class="tabs" style="grid-template-columns:repeat(3,1fr)" aria-label="Tipo de noticia"><button data-filter="ALL" class="active">Todas</button><button data-filter="RADAR">RADAR</button><button data-filter="BOL">BOL</button></nav><div id="news-items"></div><div id="news-operations"></div><button id="reload-news" class="full">Actualizar noticias</button></section><section id="content" hidden>
 <p id="label" class="eyebrow"></p><h1 id="title"></h1><div id="editorial-status" class="editorial-state-row"></div><div id="investigation-warning" class="investigation-warning" role="status" hidden></div><div id="trend-warning" class="sheet" role="status" hidden></div><div id="prior-pu" class="prior" hidden></div><div id="editorial-history" class="editorial-history" aria-label="Historial editorial" hidden></div><button id="news-explain-action" class="primary" hidden>Explicar noticia en ChatGPT</button><div id="news-primary" class="news-primary" hidden><button id="news-create-image" class="primary">Crear imagen IA</button><button id="news-dismiss" class="news-r">Desestimar · R</button></div>
 <nav class="tabs" aria-label="Detalle de la ficha"><button data-tab="text" class="active" aria-pressed="true">Explicación</button><button data-tab="image" aria-pressed="false">Imagen</button></nav>
 <section id="tab-text">
@@ -650,15 +650,15 @@ async function runNewsOperation(action,instr){
 function openQuerySection(section){
  if(section==="news"){tell("RADAR y BOL ya no están disponibles.");return}
  if(busy||!tg?.initData)return;
- const u=new URL(section==="activity"?"actividad.html":"ficha.html",location.href);
+ const u=new URL(section==="activity"?"actividad.html":section==="inbox"?"bandeja.html":"ficha.html",location.href);
  if(section==="news")u.searchParams.set("kind","l");
  if(uuid.test(topSession||""))u.searchParams.set("session",topSession);
- u.searchParams.set("v","20261229-ui-r3-"+Date.now().toString(36));u.hash=location.hash;
+ u.searchParams.set("v","20261229-inbox4-"+Date.now().toString(36));u.hash=location.hash;
  stopTopAuto();location.href=u.href;
 }
 $("query-nav").hidden=false;
 $("news-activity").onclick=()=>openQuerySection("activity");
-$("query-activity").onclick=()=>openQuerySection("activity");
+$("query-activity").onclick=()=>openQuerySection("activity");$("query-inbox").onclick=()=>openQuerySection("inbox");
 $("query-news").onclick=()=>openQuerySection("news");
 
 function acceptNewsList(r){
