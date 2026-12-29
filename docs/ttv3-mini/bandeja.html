@@ -135,6 +135,45 @@ function groupScopeCurrent(i,r){
  return JSON.stringify(roster(r.members))===JSON.stringify(roster(i.members));
 }
 async function groupCurrent(i){const r=await request("ttactualidad-v3-mini-card",{op:"group_read",kind:"g",card:i.id,message:null});if(!groupScopeCurrent(i,r))throw Error("STALE");return r}
+function frozenRouteFor(i){
+ const f=i.freeze_ref;if(i.group_mode!=="FROZEN"||!f||!uuid.test(f.freeze_id||"")||!Number.isSafeInteger(f.generation)||f.generation<1||!/^[a-f0-9]{64}$/.test(f.fingerprint||""))return null;
+ const kind=f.source_kind,card=f.source_id;if(!uuid.test(card||"")||!((kind==="g"&&card===i.id)||(kind==="s"&&card===i.match_id)))return null;
+ return {kind,card,freeze_id:f.freeze_id,generation:f.generation,fingerprint:f.fingerprint};
+}
+function frozenScopeCurrent(i,f){
+ const route=frozenRouteFor(i),ref=i.freeze_ref;
+ if(!route||!f||f.group_id!==route.card||f.freeze_id!==route.freeze_id||f.generation!==route.generation||f.fingerprint!==route.fingerprint||f.state!==ref.state||!!f.provisional!==!!ref.provisional||(f.reexplain?.result_sha??null)!==(ref.result_sha??null)||!Array.isArray(f.members)||f.members.length!==i.members?.length)return false;
+ const roster=m=>m.map(x=>[x.member_id??null,x.card_id??null,Number(x.rank),String(x.name)]).sort((a,b)=>a[2]-b[2]||String(a[0]).localeCompare(String(b[0])));
+ return JSON.stringify(roster(f.members))===JSON.stringify(roster(i.members))&&(!i.explained||f.text?.x_text===i.x_text);
+}
+async function frozenCurrent(i){
+ const route=frozenRouteFor(i);if(!route)throw Error("STALE");
+ const r=await request("ttactualidad-v3-mini-card",{op:route.kind==="s"?"sports_read":"group_read",kind:route.kind,card:route.card,message:null});
+ const f=route.kind==="s"?r.match?.frozen_group:r.frozen_group;
+ if(r.state!=="READY"||!frozenScopeCurrent(i,f))throw Error("STALE");
+ return {f,route};
+}
+function frozenPuAllowed(i,f){return i.can_pu===true&&f.state==="READY"&&f.can_pu===true&&!["WAIT_ACK","RUNNING","PENDING"].includes(f.reexplain?.state)&&(!f.reexplain?.token_required||/^[a-f0-9]{64}$/.test(f.reexplain?.result_sha||""))}
+function frozenPuPrompt(f){const score=Array.isArray(f.score)&&f.score.length===2&&f.score.every(x=>Number.isSafeInteger(x)&&x>=0)?f.score.join(" – "):"";return f.provisional===true?"¿Ya has publicado este texto indicando que el marcador es provisional"+(score?" ("+score+")":"")+"? PU confirmará exactamente esta versión.":"¿Ya has publicado este texto conjunto? PU confirmará exactamente las tendencias de esta versión."}
+function frozenPuRequestId(route,resultSha){
+ const key="ttv3.frozen.pu."+route.freeze_id+"."+route.generation+"."+route.fingerprint+(resultSha?"."+resultSha:"");let id=window.sessionStorage.getItem(key);if(!uuid.test(id||"")){id=window.crypto?.randomUUID?.();if(!uuid.test(id||""))throw Error("UUID");window.sessionStorage.setItem(key,id)}return id;
+}
+async function actFrozen(i,a,b){
+ if(busy||stale||i.group_mode!=="FROZEN"||!["x","pu"].includes(a))return;
+ busy=true;b.disabled=true;$("refresh").disabled=true;say("Comprobando versión congelada vigente…");
+ try{
+  const {f,route}=await frozenCurrent(i);
+  if(a==="x"){const d=groupSuffixDraft(f.text?.x_text,f.members,{frozen:true});if(!i.can_publish||f.state!=="READY"||["PENDING","RUNNING","WAIT_ACK"].includes(f.reexplain?.state)||!d.text||d.text!==draft(i).text)throw Error("STALE");const url="https://x.com/intent/post?text="+encodeURIComponent(d.text);if(tg?.openLink)tg.openLink(url);else window.open(url,"_blank","noopener,noreferrer");say("Borrador conjunto abierto en X. Tú decides si publicarlo.");return}
+  if(!frozenPuAllowed(i,f))throw Error("STALE");
+  if(!await confirmText(frozenPuPrompt(f)))return;
+  const resultSha=route.kind==="g"&&/^[a-f0-9]{64}$/.test(f.reexplain?.result_sha||"")?f.reexplain.result_sha:null;
+  let request_id;try{request_id=frozenPuRequestId(route,resultSha)}catch{say("No se pudo conservar el identificador de PU. No se envió ninguna solicitud.");return}
+  const r=await request("ttactualidad-v3-mini-card",{op:"frozen_group_pu",...route,message:null,confirmed:true,request_id,...(resultSha?{result_sha:resultSha}:{})});
+  if(["CONFIRMED","ALREADY_CONFIRMED"].includes(r.state)){data.items=data.items.filter(x=>x.id!==i.id);draw();say("PU conjunta registrada.");return}
+  stale=true;draw();say("Resultado: "+String(r.state||"sin confirmar")+". Actualiza antes de repetir.");
+ }catch(e){stale=true;draw();say(e.message==="STALE"?"La versión congelada cambió o no está disponible. Actualiza.":"Resultado no confirmado. Comprueba el chat antes de repetir.")}
+ finally{busy=false;b.disabled=false;$("refresh").disabled=false;scheduleVisible()}
+}
 async function actGroup(i,a,b){
  if(busy||stale||i.group_mode!=="LEGACY")return;
  if(a==="pu"&&!await confirmText("¿Has publicado este texto conjunto de "+i.name+" en X? PU registrará todas las tendencias del grupo."))return;
@@ -164,6 +203,14 @@ async function originalFor(i){
    if(!p||!uuid.test(p.card_id||"")||!Number.isSafeInteger(p.mid)||p.mid<=0)throw Error("NO_COVER");
    const m=r.members.find(x=>x.card_id===p.card_id&&x.message_id===p.mid&&x.name===p.name&&Number(x.rank)===Number(p.rank)&&x.has_photo===true);
    if(!m)throw Error("STALE");params={op:"photo",kind:"t",card:m.card_id,message:m.message_id};
+  }else if(i.group_mode==="FROZEN"){
+   const {f,route}=await frozenCurrent(i);
+   params={op:"frozen_group_photo",...route,message:null};
+   if(i.photo_kind==="MEMBER"){
+    const p=i.representative;if(!p||!uuid.test(p.member_id||"")||!Number.isSafeInteger(p.mid)||p.mid<=0)throw Error("NO_COVER");
+    const m=f.members.find(x=>x.member_id===p.member_id&&(x.card_id??null)===(p.card_id??null)&&x.message_id===p.mid&&x.name===p.name&&Number(x.rank)===Number(p.rank)&&x.has_photo===true);
+    if(!m)throw Error("STALE");params.member_id=m.member_id;
+   }else if(i.photo_kind!=="COVER"||f.image_status!=="READY"||f.cover_access!==true)throw Error("NO_COVER");
   }else{
    const r=await request("ttactualidad-v3-mini-card",{op:"group_read",kind:"g",card:i.id,message:null});const f=r.frozen_group;
   if(r.state!=="READY"||!f||f.image_status!=="READY"||f.cover_access!==true||!uuid.test(f.freeze_id||"")||!Number.isSafeInteger(f.generation)||f.generation<1||!/^[a-f0-9]{64}$/i.test(f.fingerprint||""))throw Error("NO_COVER");
@@ -224,11 +271,12 @@ function draw(){
   if(i.can_open===true&&!stale&&i.photo){
    actions.append(button(i.kind==="g"?(i.photo_kind==="MEMBER"?"Copiar imagen representativa":"Copiar portada"):"Copiar imagen",e=>copyOriginal(i,e.currentTarget,slot),"primary"));
    if(i.kind==="t"){const bv=button(photos.has(i.id)?"Mostrar / ocultar imagen":"Ver imagen",()=>preview(i,bv,slot));bv.dataset.photo="1";actions.append(bv)}
-   else if(i.photo_kind==="MEMBER"){const bv=button(photos.has(i.id)?"Mostrar / ocultar imagen":"Ver imagen representativa",()=>viewGroupImage(i,bv,slot));actions.append(bv)}
+   else if(["MEMBER","COVER"].includes(i.photo_kind)){const bv=button(photos.has(i.id)?"Mostrar / ocultar imagen":i.photo_kind==="MEMBER"?"Ver imagen representativa":"Ver portada",()=>viewGroupImage(i,bv,slot));actions.append(bv)}
   }
-  if(i.can_open===true&&!stale&&i.can_publish&&text.text&&(i.kind==="t"||i.group_mode==="LEGACY"))actions.append(button("Abrir borrador en X",e=>i.kind==="g"?actGroup(i,"x",e.currentTarget):act(i,"x",e.currentTarget)));
+  if(i.can_open===true&&!stale&&i.can_publish&&text.text&&(i.kind==="t"||["LEGACY","FROZEN"].includes(i.group_mode)))actions.append(button("Abrir borrador en X",e=>i.kind==="g"?(i.group_mode==="FROZEN"?actFrozen(i,"x",e.currentTarget):actGroup(i,"x",e.currentTarget)):act(i,"x",e.currentTarget)));
   if(i.can_open===true){
     actions.append(node("p","Ficha y decisiones","action-label"),button(i.kind==="g"?"Abrir grupo":"Abrir ficha",()=>detail(i)));
+    if(i.kind==="g"&&!stale&&i.group_mode==="FROZEN"&&i.can_pu)actions.append(button("PU · ya publicado",e=>actFrozen(i,"pu",e.currentTarget),"pu-button"));
     if(i.kind==="g"&&!stale&&i.group_mode==="LEGACY"){
       if(i.can_pu)actions.append(button("PU · ya publicado",e=>actGroup(i,"pu",e.currentTarget),"pu-button"),button("Desestimar grupo",e=>actGroup(i,"discard",e.currentTarget),"dismiss-button"));
     }
