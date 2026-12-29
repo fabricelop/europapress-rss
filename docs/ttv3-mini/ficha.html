@@ -59,7 +59,7 @@
 /* Unified mobile Top30: filters are entirely local. */
 .rv-monitor .rv-summaryline{font-size:12px;line-height:1.35;color:var(--rv-fg);margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .rv-monitor .rv-card .editorial-state-row{margin:0;gap:4px}.rv-monitor .rv-card .editorial-state{font-size:11px;padding:3px 6px;min-height:auto}.rv-monitor .editorial-state.gray{background:var(--rv-base);border:1px solid var(--rv-ink);color:var(--rv-fg)}
-.rv-monitor .rv-topcontext{font-size:11.5px;line-height:1.25;color:var(--rv-fg);font-weight:620}.rv-monitor .rv-alertlabel{font-size:12px;font-weight:700;color:var(--rv-ink)}
+.rv-monitor .rv-topcontext{font-size:11.5px;line-height:1.25;color:var(--rv-fg);font-weight:620}.rv-monitor .rv-rankchange{display:inline-block;font-size:12px;line-height:1.2;font-weight:850;white-space:nowrap;border:1px solid currentColor;border-radius:4px;padding:1px 3px;vertical-align:1px;text-decoration:none}.rv-monitor .rv-rank-up{color:#145c28;background:#e6f8e9}.rv-monitor .rv-rank-down{color:#9e202a;background:#fff0f0}.rv-monitor .rv-rank-entry{color:#194f9e;background:#edf3ff}.rv-monitor.rv-dark .rv-rank-up{color:#a7f8bd;background:#173526}.rv-monitor.rv-dark .rv-rank-down{color:#ffb4ba;background:#382329}.rv-monitor.rv-dark .rv-rank-entry{color:#bfd4ff;background:#1d304d}.rv-monitor .rv-alertlabel{font-size:12px;font-weight:700;color:var(--rv-ink)}
 .rv-monitor .rv-groupstatus{font-size:12px;line-height:1.35;padding:7px 9px;border-radius:8px;background:var(--rv-base);color:var(--rv-fg);margin:3px 0}.rv-monitor .rv-groupstatus b{display:block}
 .rv-monitor .rv-counts{grid-template-columns:repeat(3,minmax(0,1fr))}.rv-monitor .rv-dates{grid-template-columns:repeat(2,minmax(0,1fr))}
 
@@ -910,50 +910,33 @@ function topStateStrip(i){
  const p=element("span",label,"editorial-state "+tone);row.append(p)}
  return row;
 }
-// Memory belongs solely to this authenticated page. No browser storage, calls, or tracking outside the current view.
-let rvSeenCurrent=null,rvSeenPrevious=null;
-function topSameClassification(a,b){
- if(!a||!b||a.size!==b.size)return false;
- for(const [name,v] of a){const other=b.get(name);if(!other||v.rank!==other.rank||v.entry!==other.entry)return false}
- return true;
+// Server projection: the exact current Top30 ranking and previous distinct ranking are persisted at capture.
+function topRankProjection(data){
+ const e=data?.rank_evolution;
+ if(rvStale||!e||!["READY","BASELINE"].includes(e.state)||!rvTime(data?.captured_at)||!rvTime(e.captured_at)||Date.parse(e.captured_at)!==Date.parse(data.captured_at)||!rvTime(e.changed_at)||Date.parse(e.changed_at)>Date.parse(e.captured_at)||!e.by_rank||typeof e.by_rank!=="object"||Array.isArray(e.by_rank))return null;
+ if(e.state==="READY"&&(!rvTime(e.previous_at)||Date.parse(e.previous_at)>=Date.parse(e.changed_at)))return null;
+ return e;
 }
-function topCapture(data,model){
- if(rvStale||!model||!rvTime(data?.captured_at))return;
- const at=Date.parse(data.captured_at),map=new Map(),ranks=new Set();
- if(rvSeenCurrent&&at<rvSeenCurrent.at)return;
- for(const r of model.rows){const key=String(r.i.name||"").normalize("NFC").trim(),entry=rvTime(r.x.entered_at)?Date.parse(r.x.entered_at):NaN,rank=r.i.rank;
-  if(!key||!Number.isFinite(entry)||entry>at||!Number.isInteger(rank)||rank<1||rank>30||map.has(key)||ranks.has(rank)){rvSeenCurrent=null;rvSeenPrevious=null;return}
-  map.set(key,{rank,entry});ranks.add(rank)
- }
- if(!map.size){rvSeenCurrent=null;rvSeenPrevious=null;return}
- if(!rvSeenCurrent){rvSeenCurrent={at,changeAt:at,map};return}
- const same=topSameClassification(rvSeenCurrent.map,map),gap=at-rvSeenCurrent.at;
- // Only adjacent observed captures prove continuity. A gap/conflicting same-timestamp
- // snapshot resets the baseline; never imply an unseen classification.
- if(gap===0){if(!same){rvSeenPrevious=null;rvSeenCurrent={at,changeAt:at,map}}return}
- if(Math.abs(gap-900000)>10000){rvSeenPrevious=null;rvSeenCurrent={at,changeAt:at,map};return}
- if(same){rvSeenCurrent={at,changeAt:rvSeenCurrent.changeAt,map};return}
- rvSeenPrevious=rvSeenCurrent;
- rvSeenCurrent={at,changeAt:at,map};
+function topRankChange(row,data){
+ const e=topRankProjection(data),rank=row.i.rank;
+ if(e?.state!=="READY"||!Number.isInteger(rank)||rank<1||rank>30)return null;
+ const c=e.by_rank[String(rank)];
+ if(!c||typeof c!=="object")return null;
+ if(Number.isInteger(c.previous_rank)&&c.previous_rank>=1&&c.previous_rank<=30&&Number.isInteger(c.delta)&&c.previous_rank-rank===c.delta&&c.delta!==0)return {label:c.delta>0?"↑ "+c.delta:"↓ "+(-c.delta),title:(c.delta>0?"Sube "+c.delta:"Baja "+(-c.delta))+" puestos (antes TT"+c.previous_rank+")",tone:c.delta>0?"up":"down"};
+ if(["NEW","REENTRY","ENTRY"].includes(c.kind))return {label:c.kind==="NEW"?"Nueva":c.kind==="REENTRY"?"Reentrada":"Entrada",title:c.kind==="NEW"?"Nueva tendencia verificada":c.kind==="REENTRY"?"Reentrada verificada":"Entrada en la nueva clasificación",tone:"entry"};
+ return null;
 }
 function topEvolution(row,data){
  if(rvStale||!rvTime(data?.captured_at)||!rvTime(row.x.entered_at))return "";
- const at=Date.parse(data.captured_at),entry=Date.parse(row.x.entered_at),key=String(row.i.name||"").normalize("NFC").trim();
- const now=rvSeenCurrent?.at===at?rvSeenCurrent.map.get(key):null;if(!now||now.entry!==entry||entry>at)return "";
+ const at=Date.parse(data.captured_at),entry=Date.parse(row.x.entered_at);
+ if(entry>at)return "";
  const mins=Math.floor((at-entry)/60000),days=Math.floor(mins/1440),hours=Math.floor(mins%1440/60),rest=mins%60;
- const age=(days?days+" d ":"")+(hours?hours+" h ":"")+rest+" min";
- const labels=["En TOP30: "+age];
- const prior=rvSeenPrevious?.map.get(key),known=rvSeenPrevious&&rvSeenCurrent.changeAt>rvSeenPrevious.at;
- if(known&&prior&&prior.entry===entry){const delta=prior.rank-now.rank;labels.unshift(delta>0?"↑ "+delta+" puestos":delta<0?"↓ "+(-delta)+" puestos":"= posición")}
- else if(known&&prior&&prior.entry<entry&&entry>rvSeenPrevious.at&&entry<=rvSeenCurrent.changeAt)labels.unshift("Reentrada observada");
- else if(known&&!prior&&entry>rvSeenPrevious.at&&entry<=rvSeenCurrent.changeAt)labels.unshift("Entrada en esta clasificación");
- else if(mins===0)labels.unshift("Entrada reciente");
- return labels.join(" · ");
+ return "En TOP30: "+(days?days+" d ":"")+(hours?hours+" h ":"")+rest+" min";
 }
 function drawMotives(el,data){
  const model=rvModel(data),base=Array.isArray(data?.items)?data.items:[],asOf=model?.v.as_of||data?.captured_at;
  const rows=model?.rows||base.filter(i=>rvKey(i.key)).sort((a,b)=>a.rank-b.rank).map(i=>({i,x:{},m:{},re:{},state:"NOT_COVERED",current:false,reCurrent:false}));
- const v=model?.v||{capabilities:{}};topCapture(data,model);
+ const v=model?.v||{capabilities:{}};
  $("top-filter").hidden=true;el.classList.add("rv-monitor");
  const dark=tg?.colorScheme==="dark"||(!tg?.colorScheme&&window.matchMedia?.("(prefers-color-scheme: dark)").matches);el.classList.toggle("rv-dark",!!dark);
  if(model){
@@ -981,7 +964,11 @@ function drawMotives(el,data){
   if(!same)groupStatus.append(element("div","No acredita la tanda actual. Consulta Actividad o el aviso de Telegram."));
  }else groupStatus.append(element("b","Agrupaciones: sin confirmación disponible"),element("span","Consulta Actividad o el aviso de Telegram."));
  head.append(groupStatus);
- head.append(element("p","Texto e imagen incluye publicadas. Lista para publicar aplica las comprobaciones editoriales vigentes. Flechas desde la última clasificación distinta observada. Motivo pendiente: reentrada o aviso no concluyente; no incluye la revisión ordinaria. Es informativo, no implica error.","rv-compact-meta"));
+ const evo=topRankProjection(data);
+ if(evo?.state==="READY")head.append(element("p","Evolución: "+rvDate(evo.changed_at,asOf)+" frente a "+rvDate(evo.previous_at,asOf)+". Las flechas no se borran con capturas idénticas.","rv-compact-meta"));
+ else if(evo?.state==="BASELINE")head.append(element("p","Evolución desde la próxima variación. Sin comparación anterior acreditada.","rv-compact-meta"));
+ else head.append(element("p","Evolución: comparación no disponible.","rv-compact-meta"));
+ head.append(element("p","Texto e imagen incluye publicadas. Lista para publicar aplica las comprobaciones editoriales vigentes. Motivo pendiente: reentrada o aviso no concluyente; no incluye la revisión ordinaria. Es informativo, no implica error.","rv-compact-meta"));
  if(!model||data.warning_state!=="READY"||rvStale)head.append(element("p","Parte de los datos no está confirmada. No se marcan fichas como preparadas.","rv-note"));
  if(model&&v.capabilities?.manual_due===true&&typeof v.bulk_token==="string"&&v.due_count>0&&uuid.test(topSession||"")){const btn=topButton("Solicitar revisiones pendientes ("+v.due_count+")",()=>void rvBulk(v));btn.disabled=rvBulkBusy||rvBulkFence===v.bulk_token;head.append(btn)}
  if(rvNotices.get("bulk"))head.append(element("p",rvNotices.get("bulk"),"rv-note"));
@@ -991,7 +978,9 @@ function drawMotives(el,data){
   const {i,x,m,re,state,current,reCurrent}=row,scope=x.scope,visual=topDisplay(row,data,rvVisual(row,asOf,rvStale||!model)),alert=data.warning_keys?.[i.key],box=element("section",null,"rv-card rv-tone rv-"+visual.tone);
   const title=topButton("",()=>openTop(i.key,topRelevantChange(row,data)),"rv-open");
   title.setAttribute("aria-label","Ver ficha TT "+i.rank+" "+i.name+". "+visual.label);
-  const reviewLine=topReviewLine(row,data,asOf);title.append(element("strong","TT#"+i.rank+" · "+i.name,"rv-title"),element("strong",reviewLine,"rv-status"));box.append(title);
+  const reviewLine=topReviewLine(row,data,asOf),rankChange=topRankChange(row,data),titleText=element("strong","TT#"+i.rank+" · "+i.name,"rv-title");
+  if(rankChange){const badge=element("span",rankChange.label,"rv-rankchange rv-rank-"+rankChange.tone);badge.title=rankChange.title;titleText.append(" ",badge);title.setAttribute("aria-label",title.getAttribute("aria-label")+". "+rankChange.title)}
+  title.append(titleText,element("strong",reviewLine,"rv-status"));box.append(title);
   const movement=topEvolution(row,data);if(movement)box.append(element("p",movement,"rv-topcontext"));box.append(topStateStrip(i));if(i.phase_label)box.append(element("div",i.phase_label,"rv-topcontext"));
   if(i.summary)box.append(element("p",i.summary,"rv-summaryline"));
   if(alert==="UPDATE_REQUIRED"||alert==="DOUBTFUL")box.append(element("p",alert==="UPDATE_REQUIRED"?(topRelevantChange(row,data)?"Aviso editorial · novedad relevante":"Aviso editorial · motivo pendiente"):"Aviso editorial · comprobación no concluyente","rv-alertlabel"));
