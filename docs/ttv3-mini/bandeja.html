@@ -8,7 +8,7 @@ const say=t=>{$("status").textContent=t};
 const node=(tag,t,cl)=>{const a=document.createElement(tag);if(t!=null)a.textContent=String(t);if(cl)a.className=cl;return a};
 const button=(label,fn,cl)=>{const b=node("button",label,cl);b.type="button";b.onclick=fn;return b};
 const clock=x=>x&&Number.isFinite(Date.parse(x))?new Intl.DateTimeFormat("es-ES",{timeZone:"Europe/Madrid",hour:"2-digit",minute:"2-digit",day:"2-digit",month:"short"}).format(new Date(x)):"—";
-function go(path,params={}){if(busy)return;const u=new URL(path,location.href);for(const [k,v] of Object.entries(params))if(v!=null)u.searchParams.set(k,String(v));if(uuid.test(session||""))u.searchParams.set("session",session);u.searchParams.set("v","inbox2-"+Date.now().toString(36));u.hash=location.hash;location.href=u.href}
+function go(path,params={}){if(busy)return;const u=new URL(path,location.href);for(const [k,v] of Object.entries(params))if(v!=null)u.searchParams.set(k,String(v));if(uuid.test(session||""))u.searchParams.set("session",session);u.searchParams.set("v","inbox3-"+Date.now().toString(36));u.hash=location.hash;location.href=u.href}
 function detail(i){if(i.kind==="g")go("grupo.html",{group:i.id,from:"bandeja"});else go("ficha.html",{kind:i.kind,card:i.id,message:i.mid,from:"bandeja"})}
 function cleanPhotos(){for(const url of photos.values())URL.revokeObjectURL(url);photos.clear();originals.clear()}
 async function request(path,obj,blob=false){const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),23000);try{const r=await fetch(root+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,...obj}),cache:"no-store",credentials:"omit",signal:ac.signal});if(blob){if(!r.ok||!/^image\/(png|jpeg|webp)$/.test(r.headers.get("content-type")||""))throw Error("PHOTO");return await r.blob()}return await r.json()}finally{clearTimeout(timer)}}
@@ -42,7 +42,7 @@ function individualSuffixDraft(m,raw){
 function groupXWeight(s){return Array.from(s.normalize("NFC")).reduce((n,c)=>{const p=c.codePointAt(0);return n+((p<=4351||(p>=8192&&p<=8205)||(p>=8208&&p<=8223)||(p>=8242&&p<=8247))?1:2)},0)}
 
 const QUICK_FUNNY_INSTRUCTION="Nueva imagen con una composición diferente, humor editorial mucho más visible y un gag principal ingenioso (más uno o dos pequeños gags de fondo), caricatura 3D expresiva y reconocible de los protagonistas públicos cuando el enfoque lo permita. Limita la sátira al hecho político, institucional o procedimiento no violento acreditado. Si la noticia trata directamente de una tragedia, víctimas, sufrimiento, violencia grave o escalada militar activa, conserva la sobriedad estricta; no hagas humor sobre esos hechos ni inventes acciones. Conserva los hechos y el texto de la ficha.";
-function actionAllowed(i,r,act){if(r.state!=="READY"||r.card_id!==i.id||r.message_id!==i.mid||r.x_text!==i.x_text||r.label!=="TT#"+i.rank)return false;if(act==="pu")return i.can_pu===true&&r.can_pu===true&&!r.same_pu_at;if(act==="dismiss")return r.can_dismiss===true;if(act==="regen")return r.controls?.includes("regen")&&r.has_photo===true&&!r.image_busy&&!r.image_uncertain&&!r.live_refresh_wait;return r.can_publish===true&&!!draft(i).text}
+function actionAllowed(i,r,act){if(r.state!=="READY"||r.card_id!==i.id||r.message_id!==i.mid||r.x_text!==i.x_text||r.label!=="TT#"+i.rank)return false;if(act==="pu")return i.can_pu===true&&r.can_pu===true&&!r.same_pu_at;if(act==="dismiss")return r.can_dismiss===true;if(act==="ia")return r.has_photo===false&&!r.image_busy&&!r.image_uncertain&&!r.live_refresh_wait&&typeof r.image_url==="string";if(act==="regen")return r.controls?.includes("regen")&&r.has_photo===true&&!r.image_busy&&!r.image_uncertain&&!r.live_refresh_wait;return r.can_publish===true&&!!draft(i).text}
 function confirmText(t){return new Promise(ok=>{try{if(tg?.showConfirm)tg.showConfirm(t,ok);else ok(window.confirm(t))}catch{ok(window.confirm(t))}})}
 async function act(i,a,b){
  if(busy||stale)return;
@@ -57,7 +57,7 @@ async function act(i,a,b){
   if(a==="x"){const url="https://x.com/intent/post?text="+encodeURIComponent(draft(i).text);if(tg?.openLink)tg.openLink(url);else window.open(url,"_blank","noopener,noreferrer");say("Borrador abierto en X. Tú decides si publicarlo.");return}
   const r=await request("ttactualidad-v3-mini-card",{...payload,op:"action",action:a,confirmed:true,instruction:a==="regen"?QUICK_FUNNY_INSTRUCTION:"",refresh:false});
   if(a==="pu"&&["REGISTERED","ALREADY_REGISTERED"].includes(r.state)||a==="dismiss"&&r.state==="DISMISSED"){data.items=data.items.filter(x=>x.id!==i.id);draw();say(a==="pu"?"PU registrada.":"Tendencia desestimada.");return}
-  if(a==="regen"&&["IMAGE_QUEUED","IMAGE_PREPARED"].includes(r.state)){i.status="Nueva imagen solicitada";i.image_mode="REGEN_READY";draw();say("Solicitud registrada. Se conserva la imagen anterior; consulta Actividad.");return}
+  if(["ia","regen"].includes(a)&&["IMAGE_QUEUED","IMAGE_PREPARED"].includes(r.state)){i.status="Nueva imagen solicitada";i.image_mode="REGEN_READY";draw();say("Solicitud registrada. Se conserva la imagen anterior; consulta Actividad.");return}
   stale=true;draw();say("Resultado: "+String(r.state||"sin confirmar")+". Abre la ficha o actualiza antes de repetir.");
  }catch{stale=true;draw();say("Resultado no confirmado. Comprueba el chat antes de repetir.");}
  finally{busy=false;$("refresh").disabled=false;b.disabled=false}
@@ -88,6 +88,20 @@ async function copyOriginal(i,b,slot){if(busy||stale)return;busy=true;b.disabled
  }finally{busy=false;b.disabled=false;$("refresh").disabled=false}
 }
 
+
+async function retryUncertain(i,b){
+ if(busy||stale||i.image_mode!=="UNCERTAIN"||!uuid.test(i.retry_request_id||"")||!Number.isSafeInteger(i.mid))return;
+ const accepted=await confirmText("Confirma que NO recibiste ninguna foto ni miniatura de "+i.name+" en Telegram. Se cerrará el intento incierto y se solicitará una imagen nueva desde cero.");
+ if(!accepted||busy||stale)return;
+ busy=true;b.disabled=true;$("refresh").disabled=true;say("Revalidando el intento fallido…");
+ try{
+  const r=await request("ttactualidad-v3-editorial-inbox",{op:"reset_image",card:i.id,message:i.mid,request_id:i.retry_request_id,confirmed_missing:true});
+  if(["QUEUED","ALREADY_QUEUED"].includes(r.state)){i.retry_request_id=null;i.image_mode="BUSY";i.status="Nueva imagen solicitada · en cola";i.phase="Esperando Dot";draw();say("Nuevo intento registrado. No se repite la entrega anterior.");}
+  else {stale=true;draw();say(r.state==="BUSY"?"Otra operación en curso. Actualiza antes de volver a intentarlo.":"No se puede reiniciar esta versión. Actualiza antes de actuar.")}
+ }catch{stale=true;draw();say("Solicitud no confirmada. Actualiza antes de repetirla.")}
+ finally{busy=false;b.disabled=false;$("refresh").disabled=false}
+}
+
 function draw(){
  const list=(data?.items||[]).filter(i=>uuid.test(i.id||"")&&["t","p","g"].includes(i.kind)).sort((a,b)=>rank(a)-rank(b)||Date.parse(b.opened_at)-Date.parse(a.opened_at));
  const filters=$("filters");filters.replaceChildren();
@@ -113,6 +127,8 @@ function draw(){
     if(i.can_pu&&!i.same_pu_at)actions.append(button("PU · ya publicada",e=>act(i,"pu",e.currentTarget)));
     if(i.can_pu)actions.append(button("Desestimar",e=>act(i,"dismiss",e.currentTarget)));
     if(i.photo&&i.image_mode==="PHOTO"&&i.can_pu)actions.append(button("😄 Más graciosa",e=>act(i,"regen",e.currentTarget)));
+    if(!i.photo&&i.image_mode==="READY"&&i.can_pu)actions.append(button("Solicitar imagen",e=>act(i,"ia",e.currentTarget)));
+    if(i.image_mode==="UNCERTAIN"&&uuid.test(i.retry_request_id||""))actions.append(button("No recibí la imagen · Reintentar",e=>retryUncertain(i,e.currentTarget),"primary"));
    }
   }
   body.append(actions,slot);el.append(card);
