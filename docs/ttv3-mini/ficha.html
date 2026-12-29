@@ -55,10 +55,17 @@
 .rv-monitor .rv-note{font-size:12px;line-height:1.35;color:var(--rv-fg);background:var(--rv-base);border-left:4px solid var(--rv-accent);padding:8px 10px;margin:0;border-radius:8px}
 @media(max-width:360px){.rv-monitor .rv-card{padding:5px 7px 4px;gap:4px}.rv-monitor .rv-title{font-size:14px}.rv-monitor .rv-status{font-size:11.5px}.rv-monitor .rv-dates{gap:4px}.rv-monitor .rv-datecell dd{font-size:12px}.rv-monitor .rv-datecell dt{font-size:10px}.rv-monitor .rv-count{font-size:10px;padding:4px 3px}}
 
+
+/* Unified mobile Top30: filters are entirely local. */
+.rv-monitor .rv-summaryline{font-size:12px;line-height:1.35;color:var(--rv-fg);margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rv-monitor .rv-card .editorial-state-row{margin:0;gap:4px}.rv-monitor .rv-card .editorial-state{font-size:11px;padding:3px 6px;min-height:auto}
+.rv-monitor .rv-topcontext{font-size:11.5px;line-height:1.25;color:var(--rv-fg);font-weight:620}.rv-monitor .rv-alertlabel{font-size:12px;font-weight:700;color:var(--rv-ink)}
+.rv-monitor .rv-groupstatus{font-size:12px;line-height:1.35;padding:7px 9px;border-radius:8px;background:var(--rv-base);color:var(--rv-fg);margin:3px 0}.rv-monitor .rv-groupstatus b{display:block}
+.rv-monitor .rv-counts{grid-template-columns:repeat(3,minmax(0,1fr))}.rv-monitor .rv-dates{grid-template-columns:repeat(2,minmax(0,1fr))}
 </style></head><body><main>
 <header><div class="brand">TTActualidad</div><div><button id="back-list" class="close" hidden>‹ Noticias</button> <button id="close" class="close">Cerrar</button></div></header>
 <p id="status" role="status" class="notice">Conectando con Telegram…</p>
-<section id="top-list" hidden><h1>Top 30</h1><p id="top-count" class="secondary"></p><nav class="tabs" style="grid-template-columns:repeat(3,1fr)" aria-label="Consulta"><button data-top="all" class="active">Top 30</button><button data-top="review">Revisar</button><button data-top="motives">Motivos</button></nav><div id="top-filter" class="top-filters"><button data-tf="all" hidden>Quitar filtro</button><button data-tf="pending">Sin explicar</button><button data-tf="explained">Explicadas</button><button data-tf="marked">Revisadas</button><button data-tf="published">PU</button></div><div class="grid" id="query-nav" hidden><button id="query-activity">Actividad</button><button id="query-news" hidden disabled>Noticias</button></div><div id="top-items"></div><button id="reload-top" class="full">Actualizar</button></section><section id="news-list" hidden><h1>Noticias nuevas</h1><div class="grid"><button id="news-activity">Volver a Actividad</button></div><div id="news-bol"></div><p id="news-count" class="secondary"></p><nav class="tabs" style="grid-template-columns:repeat(3,1fr)" aria-label="Tipo de noticia"><button data-filter="ALL" class="active">Todas</button><button data-filter="RADAR">RADAR</button><button data-filter="BOL">BOL</button></nav><div id="news-items"></div><div id="news-operations"></div><button id="reload-news" class="full">Actualizar noticias</button></section><section id="content" hidden>
+<section id="top-list" hidden><h1>Top 30</h1><p id="top-count" class="secondary"></p><div id="top-filter" class="top-filters" hidden></div><div class="grid" id="query-nav" hidden><button id="query-activity">Actividad</button><button id="query-news" hidden disabled>Noticias</button></div><div id="top-items"></div><button id="reload-top" class="full">Actualizar</button></section><section id="news-list" hidden><h1>Noticias nuevas</h1><div class="grid"><button id="news-activity">Volver a Actividad</button></div><div id="news-bol"></div><p id="news-count" class="secondary"></p><nav class="tabs" style="grid-template-columns:repeat(3,1fr)" aria-label="Tipo de noticia"><button data-filter="ALL" class="active">Todas</button><button data-filter="RADAR">RADAR</button><button data-filter="BOL">BOL</button></nav><div id="news-items"></div><div id="news-operations"></div><button id="reload-news" class="full">Actualizar noticias</button></section><section id="content" hidden>
 <p id="label" class="eyebrow"></p><h1 id="title"></h1><div id="editorial-status" class="editorial-state-row"></div><div id="investigation-warning" class="investigation-warning" role="status" hidden></div><div id="trend-warning" class="sheet" role="status" hidden></div><div id="prior-pu" class="prior" hidden></div><div id="editorial-history" class="editorial-history" aria-label="Historial editorial" hidden></div><button id="news-explain-action" class="primary" hidden>Explicar noticia en ChatGPT</button><div id="news-primary" class="news-primary" hidden><button id="news-create-image" class="primary">Crear imagen IA</button><button id="news-dismiss" class="news-r">Desestimar · R</button></div>
 <nav class="tabs" aria-label="Detalle de la ficha"><button data-tab="text" class="active" aria-pressed="true">Explicación</button><button data-tab="image" aria-pressed="false">Imagen</button></nav>
 <section id="tab-text">
@@ -75,7 +82,7 @@
 (function(){
 "use strict";
 const tg=window.Telegram&&window.Telegram.WebApp,qs=new URLSearchParams(location.search),originKind=qs.get("kind"),originCard=qs.get("card"),originMid=qs.has("message")?Number(qs.get("message")):null,uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i,valid=["d","l","q"].includes(originKind)?!originCard&&originMid===null:["p","t","n"].includes(originKind)&&uuid.test(originCard||"")&&(originMid===null||Number.isSafeInteger(originMid)&&originMid>0);
-let kind=originKind,card=originCard,mid=originMid,photoEpoch=0,listFilter="ALL",listItems=[],newsListVersion=null,topKey=null,topData=null,topTab=qs.get("view")==="review"?"review":"all",topFilter="all",topSession=qs.get("session"),newsLaunch="",topAutoTimer=null,topAutoRequest=null,topLastRead=0,topAutoExpired=false,topPageActive=true;
+let kind=originKind,card=originCard,mid=originMid,photoEpoch=0,listFilter="ALL",listItems=[],newsListVersion=null,topKey=null,topData=null,topTab="motives",topFilter="all",topSession=qs.get("session"),newsLaunch="",topAutoTimer=null,topAutoRequest=null,topLastRead=0,topAutoExpired=false,topPageActive=true;
 const $=id=>document.getElementById(id),api="https://gafyvotjwnzwspacnfap.supabase.co/functions/v1/ttactualidad-v3-mini-card";
 let newsSessionExpired=false,newsBolIntent=null;let model=null,action="",busy=false,finished=false,photoBlob=null,photoUrl="",photoLoading=false,thumbnailLoaded=false,thumbnailAttempted=false,pngPromise=null,puTimer=null,armedButton=null,armedLabel="",launchUrl="",resumeJob="";
 const captions={STALE:"La ficha ha cambiado o ya no está disponible. Abre una ficha vigente.",UNAUTHORIZED:"No se ha podido validar tu cuenta de Telegram. Abre el panel desde el botón del bot.",EXPIRED:"Sesión caducada. Cierra y vuelve a abrir la ficha.",BUSY:"Otra acción está en curso. Vuelve a abrir la ficha.",UNCONFIRMED:"Resultado no confirmado. Comprueba el chat antes de repetir la acción.",NOT_INVESTIGATED:"La noticia todavía no está explicada."};
@@ -86,7 +93,7 @@ function original(){if(kind==="d"||kind==="p"){try{tg.close()}catch{}return}cons
 async function topCall(op,key=null,act=null,instruction="",signal=null){
  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),23000),abort=()=>ac.abort();
  if(signal?.aborted)ac.abort();else signal?.addEventListener("abort",abort,{once:true});
- try{const response=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,op:"top_"+op,kind:"q",card:key,message:null,...(op==="list"?{instruction:topTab==="review"?"review":topTab==="motives"?"motives":"trends"}:["action","control"].includes(op)?{action:act,confirmed:true,instruction}:{})}),cache:"no-store",credentials:"omit",signal:ac.signal});const r=await response.json();return r&&typeof r.state==="string"?r:{state:"UNCONFIRMED"}}
+ try{const response=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,op:"top_"+op,kind:"q",card:key,message:null,...(op==="list"?{instruction:"unified"}:["action","control"].includes(op)?{action:act,confirmed:true,instruction}:{})}),cache:"no-store",credentials:"omit",signal:ac.signal});const r=await response.json();return r&&typeof r.state==="string"?r:{state:"UNCONFIRMED"}}
  catch{return {state:"UNCONFIRMED"}}finally{clearTimeout(timer);signal?.removeEventListener("abort",abort)}
 }
 async function call(op,act,instruction="",refresh=false){
@@ -711,7 +718,7 @@ function scheduleTopAuto(){
  if(topAutoTimer!==null){clearTimeout(topAutoTimer);topAutoTimer=null}
  if(!topAutoVisible()||topAutoRequest)return;
  const elapsed=Date.now()-topLastRead;
- topAutoTimer=setTimeout(refreshTopAuto,Math.max(1000,60000-Math.max(0,elapsed)));
+ topAutoTimer=setTimeout(refreshTopAuto,Math.max(1000,150000-Math.max(0,elapsed)));
 }
 async function refreshTopAuto(){
  topAutoTimer=null;
@@ -725,7 +732,7 @@ async function refreshTopAuto(){
   if(r.state==="EXPIRED"||r.state==="UNAUTHORIZED"){topAutoExpired=true;if(topTab==="motives"){rvStale=true;drawTop()}tell(captions[r.state]);return}
   if(r.state==="READY"){
    const staleWas=rvStale;if(topTab==="motives")rvStale=false;
-   const changed=staleWas||JSON.stringify(previous?.items??[])!==JSON.stringify(r.items??[])||JSON.stringify(previous?.warning_keys??{})!==JSON.stringify(r.warning_keys??{})||rvSignature(previous)!==rvSignature(r);
+   const changed=staleWas||JSON.stringify(previous?.items??[])!==JSON.stringify(r.items??[])||JSON.stringify(previous?.warning_keys??{})!==JSON.stringify(r.warning_keys??{})||rvSignature(previous)!==rvSignature(r)||JSON.stringify(previous?.last_group_done??null)!==JSON.stringify(r.last_group_done??null)||previous?.warning_state!==r.warning_state;
    topData=r;
    if(changed||!previous){const y=window.scrollY;drawTop();window.scrollTo(0,y)}
    tell("Actualizado · "+new Date().toLocaleTimeString("es-ES",{timeZone:"Europe/Madrid",hour:"2-digit",minute:"2-digit"}));
@@ -748,28 +755,20 @@ function rvDate(x,asOf){
 }
 function rvVisual(row,asOf,stale=false){
  const {m,re,state,current,reCurrent,x}=row;
- const now=rvTime(asOf)?Date.parse(asOf):NaN, due=rvTime(m.next_due_at)?Date.parse(m.next_due_at):NaN;
- const overdue=Number.isFinite(due)&&due<=now;
+ const now=rvTime(asOf)?Date.parse(asOf):NaN,due=rvTime(m.next_due_at)?Date.parse(m.next_due_at):NaN;
  const exactSame=current&&m.verdict==="SAME"&&rvTime(x.editorial_received_at)&&Date.parse(m.checked_at)>=Date.parse(x.editorial_received_at)&&Date.parse(m.checked_at)<=now;
  if(stale||!Number.isFinite(now))return {tone:"gray",label:"Datos sin actualizar",bucket:"uncovered"};
- if(state==="ERROR")return {tone:"red",label:"Error de revisión",bucket:"error"};
- if(state==="CHECKING")return {tone:"yellow",label:"En revisión",bucket:"checking"};
- if(state==="NOT_COVERED")return {tone:"gray",label:"Sin cobertura",bucket:"uncovered"};
- if(state==="NOT_ELIGIBLE")return {tone:"gray",label:"No elegible",bucket:"uncovered"};
- if(m.handoff_status==="RECORDED_ONLY")return {tone:"red",label:"Cambio · sin reserva",bucket:"error"};
- if(state==="CHANGED"&&current&&m.verdict==="CHANGED")return {tone:"blue",label:"Cambio · espera explicación",bucket:"changed"};
- if(state==="WAIT_REENTRY"){
-  if(reCurrent&&re.verdict==="CHANGED")return {tone:"blue",label:"Reentrada cambiada",bucket:"changed"};
-  return {tone:"wait",label:"Espera reentrada",bucket:"waiting"};
- }
+ if(state==="ERROR"||m.handoff_status==="RECORDED_ONLY")return {tone:"red",label:"Error de revisión",bucket:"error"};
+ if(state==="CHECKING"||re.state==="CHECKING")return {tone:"yellow",label:"En revisión",bucket:"checking"};
+ if(state==="CHANGED"&&current&&m.verdict==="CHANGED"||reCurrent&&re.verdict==="CHANGED"&&state==="WAIT_REENTRY")return {tone:"blue",label:"Motivo cambiado",bucket:"changed"};
  if(state==="WAIT_EDITORIAL")return {tone:"wait",label:"Espera explicación",bucket:"waiting"};
- if(overdue)return {tone:"red",label:"Revisión vencida",bucket:"overdue"};
- if(state==="SAME"&&exactSame&&Number.isFinite(due)&&due>now)return {tone:"green",label:"Motivo vigente",bucket:"verified"};
- if(state==="SAME")return {tone:"pending",label:"Comprobada · sin plazo",bucket:"pending"};
- if(state==="UNKNOWN")return {tone:"pending",label:"Motivo sin confirmar",bucket:"pending"};
+ if(state==="WAIT_REENTRY")return {tone:"wait",label:"Reentrada por comprobar",bucket:"waiting"};
+ if(state==="NOT_ELIGIBLE")return {tone:"gray",label:"No elegible ahora",bucket:"uncovered"};
+ if(exactSame||reCurrent&&re.verdict==="SAME"){const next=exactSame?due:rvTime(re.next_due_at)?Date.parse(re.next_due_at):NaN;return Number.isFinite(next)&&next>now?{tone:"green",label:"Mismo motivo",bucket:"verified"}:{tone:"pending",label:"Mismo motivo · elegible",bucket:"pending"};}
+ if(state==="UNKNOWN"||reCurrent&&re.verdict==="UNKNOWN")return {tone:"pending",label:"No concluyente",bucket:"pending"};
  if(state==="IGNORED")return {tone:"pending",label:"Revisión ignorada",bucket:"pending"};
- if(state==="CHANGED")return {tone:"wait",label:"Cambio sin verificar",bucket:"waiting"};
- return {tone:"pending",label:rvTime(m.next_due_at)?"Pendiente · no vencida":"Pendiente · sin plazo",bucket:"pending"};
+ if(state==="NOT_COVERED")return {tone:"gray",label:"Sin revisión actual",bucket:"uncovered"};
+ return {tone:"pending",label:Number.isFinite(due)&&due<=now?"Elegible según rango":"Pendiente de revisión",bucket:"pending"};
 }
 function rvLate(due,asOf){
  if(!rvTime(due)||!rvTime(asOf))return "";
@@ -854,101 +853,89 @@ async function rvBulk(v){
  try{const response=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,op:"top_motive_request",kind:"q",card:topSession,message:null,action:"DUE",scope:v.bulk_token,request_id:crypto.randomUUID(),confirmed:true}),cache:"no-store",credentials:"omit",signal:ac.signal});r=await response.json()}catch{}finally{clearTimeout(timeout)}
  rvBulkBusy=false;rvNotices.set("bulk",rvMsg(r.state));rvRefresh();
 }
+function topAttention(row,data){
+ const w=data?.warning_keys?.[row.i.key],v=rvVisual(row,data?.motive_monitor?.as_of,rvStale),i=row.i;
+ return ["UPDATE_REQUIRED","DOUBTFUL"].includes(w)||["error","changed"].includes(v.bucket)||(["check","changed"].includes(i.category)&&!i.marked&&!i.published)||/error|sin confirmar|requiere atención/i.test(String(i.phase_label||""));
+}
+function topReady(row,data){
+ const i=row.i;
+ return !rvStale&&data?.warning_state==="READY"&&i.explained===true&&i.photo===true&&i.published!==true&&i.marked!==true&&i.delayed!==true&&i.busy!==true&&row.x.grouped===false&&row.x.dismissed!==true&&i.category==="explained"&&!topAttention(row,data);
+}
+function topFilterMatch(row,key,data){const i=row.i;return key==="all"||key==="pending"&&!i.explained||key==="image"&&!i.photo||key==="attention"&&topAttention(row,data)||key==="published"&&i.published===true||key==="ready"&&topReady(row,data)}
 function drawMotives(el,data){
- const model=rvModel(data);
- $("top-filter").hidden=true;
- el.classList.add("rv-monitor");
- const dark=tg?.colorScheme==="dark"||(!tg?.colorScheme&&window.matchMedia?.("(prefers-color-scheme: dark)").matches);
- el.classList.toggle("rv-dark",!!dark);
- if(!model){$("top-count").textContent="Reevaluación de motivos · datos no disponibles";el.append(element("p","El servidor no ha proporcionado el seguimiento vigente.","rv-note"));return}
- const {v,rows,counts:c}=model;
+ const model=rvModel(data),base=Array.isArray(data?.items)?data.items:[],asOf=model?.v.as_of||data?.captured_at;
+ const rows=model?.rows||base.filter(i=>rvKey(i.key)).sort((a,b)=>a.rank-b.rank).map(i=>({i,x:{},m:{},re:{},state:"NOT_COVERED",current:false,reCurrent:false}));
+ const v=model?.v||{capabilities:{}};
+ $("top-filter").hidden=true;el.classList.add("rv-monitor");
+ const dark=tg?.colorScheme==="dark"||(!tg?.colorScheme&&window.matchMedia?.("(prefers-color-scheme: dark)").matches);el.classList.toggle("rv-dark",!!dark);
+ if(model){
  const active=new Set(rows.map(r=>r.x.scope));
  for(const k of rvHist.keys())if(!active.has(k))rvHist.delete(k);
  for(const k of rvExpanded)if(!active.has(k))rvExpanded.delete(k);
  for(const k of rvNotices.keys())if(k!=="bulk"&&!active.has(k)){rvNotices.delete(k);rvNoticeAt.delete(k)}
  for(const row of rows){const scope=row.x.scope,at=rvNoticeAt.get(scope);if(at!==undefined&&row.m.manual_allowed===true&&rvTime(row.m.checked_at)&&Date.parse(row.m.checked_at)>at){rvNotices.delete(scope);rvNoticeAt.delete(scope);rvHist.delete(scope)}}
  if(rvBulkFence&&rvBulkFence!==v.bulk_token&&!rvBulkBusy)rvNotices.delete("bulk");
- const rendered=rows.map(row=>({row,visual:rvVisual(row,v.as_of,rvStale)}));
- const counts=Object.fromEntries(["verified","checking","overdue","error","changed","uncovered","waiting","pending"].map(k=>[k,rendered.filter(x=>x.visual.bucket===k).length]));
- const shown=rvFilter==="all"?rendered:rendered.filter(x=>x.visual.bucket===rvFilter);
- $("top-count").textContent=c.total+" vigentes · "+counts.verified+" comprobadas al día · Mostrando "+shown.length+" de "+c.total;
- const head=element("section",null,"rv-dashboard"), badges=element("div",null,"rv-counts");
- badges.setAttribute("role","group");badges.setAttribute("aria-label","Filtrar tendencias por estado de revisión");
- for(const [bucket,tone,n,label] of [["all","gray",c.total,"Todas"],["verified","green",counts.verified,"Al día"],["checking","yellow",counts.checking,"En revisión"],["overdue","red",counts.overdue,"Vencidas"],["error","red",counts.error,"Errores"],["changed","blue",counts.changed,"Cambios"],["pending","pending",counts.pending,"Pendientes"],["waiting","wait",counts.waiting,"En espera"],["uncovered","gray",counts.uncovered,"Sin cobertura / no eleg."]]){
-  const chip=element("button",null,"rv-count rv-tone rv-"+tone);chip.type="button";chip.dataset.rvFilter=bucket;chip.setAttribute("aria-pressed",String(rvFilter===bucket));chip.setAttribute("aria-label",label+": "+n+" tendencias");
-  chip.addEventListener("click",()=>{rvFilter=bucket==="all"||rvFilter===bucket?"all":bucket;rvRefresh();$("top-items").querySelector('[data-rv-filter="'+bucket+'"]')?.focus({preventScroll:true})});
+ }
+ const shown=rows.filter(row=>topFilterMatch(row,rvFilter,data)),head=element("section",null,"rv-dashboard"),badges=element("div",null,"rv-counts");
+ $("top-count").textContent=rows.length+" tendencias vigentes · Mostrando "+shown.length+" de "+rows.length;
+ badges.setAttribute("role","group");badges.setAttribute("aria-label","Filtrar tendencias");
+ const filterOptions=[["all","gray","Todas"],["ready","green","Texto e imagen"],["pending","pending","Sin explicar"],["image","pending","Sin imagen"],["attention","red","Atención"],["published","gray","PU"]];
+ for(const [key,tone,label] of filterOptions){
+  const n=rows.filter(r=>topFilterMatch(r,key,data)).length,chip=element("button",null,"rv-count rv-tone rv-"+tone);chip.type="button";chip.dataset.rvFilter=key;chip.setAttribute("aria-pressed",String(rvFilter===key));chip.setAttribute("aria-label",label+": "+n+" tendencias");
+  chip.addEventListener("click",()=>{rvFilter=key==="all"||rvFilter===key?"all":key;drawTop();$("top-items").querySelector('[data-rv-filter="'+key+'"]')?.focus({preventScroll:true})});
   chip.append(element("b",String(n)),element("span",label));badges.append(chip);
  }
- head.append(badges,element("p","Captura "+rvDate(v.capture_at,v.as_of)+" · datos "+rvDate(v.as_of,v.as_of)+" · "+(v.policy.mode==="LEGACY"?"Legacy":"Batch"),"rv-compact-meta"));
- if(v.capabilities?.manual_due===true&&typeof v.bulk_token==="string"&&v.due_count>0&&uuid.test(topSession||"")){const btn=topButton("Revisar todas las vencidas ("+v.due_count+")",()=>void rvBulk(v));btn.disabled=rvBulkBusy||rvBulkFence===v.bulk_token;head.append(btn)}
+ head.append(badges,element("p","Captura "+rvDate(data.captured_at,asOf)+" · Actualizado "+rvDate(asOf,asOf),"rv-compact-meta"));
+ const notice=data.last_group_done,groupStatus=element("div",null,"rv-groupstatus");
+ if(notice&&rvTime(notice.acked_at)&&rvTime(notice.captured_at)&&!rvStale){
+  const same=Date.parse(notice.captured_at)===Date.parse(data.captured_at);
+  groupStatus.append(element("b",same?"Agrupaciones finalizadas · captura actual":"Última tanda con agrupaciones confirmadas"),element("span","Tanda "+rvDate(notice.captured_at,asOf)+" · Confirmación "+rvDate(notice.acked_at,asOf)+(Number.isInteger(notice.groups_count)?" · "+notice.groups_count+" grupos":"")));
+  if(!same)groupStatus.append(element("div","No acredita la tanda actual. Consulta Actividad o el aviso de Telegram."));
+ }else groupStatus.append(element("b","Agrupaciones: sin confirmación disponible"),element("span","Consulta Actividad o el aviso de Telegram."));
+ head.append(groupStatus);
+ head.append(element("p","Texto e imagen: fichas individuales con ambos disponibles, sin PU, aplazamiento, trabajo activo ni alerta conocida; no implica que la agrupación haya terminado.","rv-compact-meta"));
+ if(!model||data.warning_state!=="READY"||rvStale)head.append(element("p","Parte de los datos no está confirmada. No se marcan fichas como preparadas.","rv-note"));
+ if(model&&v.capabilities?.manual_due===true&&typeof v.bulk_token==="string"&&v.due_count>0&&uuid.test(topSession||"")){const btn=topButton("Solicitar revisiones pendientes ("+v.due_count+")",()=>void rvBulk(v));btn.disabled=rvBulkBusy||rvBulkFence===v.bulk_token;head.append(btn)}
  if(rvNotices.get("bulk"))head.append(element("p",rvNotices.get("bulk"),"rv-note"));
- if(c.reentry)head.append(element("p",c.reentry+" reentradas revisadas (no cuentan como motivo).","rv-compact-meta"));
  el.append(head);
- if(rvStale)el.append(element("p","No se pudo actualizar. Últimos datos mostrados sin acreditar vigencia; pulsa Actualizar.","rv-note"));
- if(!shown.length)el.append(element("p","No hay tendencias en este estado.","rv-note"));
- for(const {row,visual} of shown){
-  const {i,x,m,re,state,current,reCurrent}=row,scope=x.scope,box=element("section",null,"rv-card rv-tone rv-"+visual.tone);
+ if(!shown.length)el.append(element("p","No hay tendencias en este filtro.","rv-note"));
+ for(const row of shown){
+  const {i,x,m,re,state,current,reCurrent}=row,scope=x.scope,visual=rvVisual(row,asOf,rvStale||!model),alert=data.warning_keys?.[i.key],box=element("section",null,"rv-card rv-tone rv-"+(topAttention(row,data)?"red":visual.tone));
   const title=topButton("",()=>openTop(i.key),"rv-open");
   title.setAttribute("aria-label","Ver ficha TT "+i.rank+" "+i.name+". "+visual.label);
-  title.append(element("strong","TT#"+i.rank+" · "+i.name,"rv-title"),element("strong",visual.label+" ›","rv-status"));
-  box.append(title);
-  const dates=element("dl",null,"rv-dates");
-  dates.append(
-   rvDateCell("Explicación",rvDate(x.editorial_received_at,v.as_of)),
-   rvDateCell("Última revisión",current?rvDate(m.checked_at,v.as_of):"Sin revisar"),
-   rvDateCell("Próx. elegible",rvTime(m.next_due_at)?rvDate(m.next_due_at,v.as_of):"Sin fecha","rv-due",visual.bucket==="overdue"?rvLate(m.next_due_at,v.as_of):"")
-  );
-  box.append(dates);
-  const context=element("div",null,"rv-context"), labels=[i.published?"PU":null,x.grouped===true?"Grupo":null,x.dismissed===true?"Desestimada":null].filter(Boolean);
-  if(current&&m.verdict&&m.verdict!==state)labels.push("Último: "+(rvStates[m.verdict]||m.verdict));
-  if(reCurrent)labels.push("Reentrada "+(rvStates[re.verdict]||re.verdict)+" "+rvDate(re.checked_at,v.as_of));
-  else if(re.state)labels.push("Reentrada: "+(rvStates[re.state]||"Pendiente"));
-  if(labels.length){context.append(element("span",labels.join(" · ")));box.append(context)}
+  title.append(element("strong","TT#"+i.rank+" · "+i.name,"rv-title"),element("strong",visual.label+" ›","rv-status"));box.append(title);
+  box.append(stateStrip(i));if(i.phase_label)box.append(element("div",i.phase_label,"rv-topcontext"));
+  if(i.summary)box.append(element("p",i.summary,"rv-summaryline"));
+  if(alert==="UPDATE_REQUIRED"||alert==="DOUBTFUL")box.append(element("p",alert==="UPDATE_REQUIRED"?"Aviso editorial · revisar motivo":"Aviso editorial · comprobación pendiente","rv-alertlabel"));
+  const dates=element("dl",null,"rv-dates"),lastDates=[current?m.checked_at:null,reCurrent?re.checked_at:null].filter(rvTime).sort((a,b)=>Date.parse(b)-Date.parse(a));
+  dates.append(rvDateCell("Explicación",rvDate(x.editorial_received_at,asOf)),rvDateCell("Última revisión",lastDates.length?rvDate(lastDates[0],asOf):"Sin revisar"));box.append(dates);
+  const context=element("div",null,"rv-context"),labels=[i.published?"PU":null,x.grouped===true?"Grupo":null,!i.published&&(i.marked||x.dismissed)?"Desestimada":null,i.delayed?"Aplazada":null].filter(Boolean);
+  if(current&&m.verdict)labels.push("Motivo: "+(rvStates[m.verdict]||m.verdict));if(reCurrent)labels.push("Reentrada: "+(rvStates[re.verdict]||re.verdict));if(labels.length){context.append(element("span",labels.join(" · ")));box.append(context)}
+  if(model&&scope){
   const detail=element("details",null,"rv-detail");detail.open=rvExpanded.has(scope);detail.append(element("summary","Detalle"+(v.capabilities?.history===true?" e historial":"")));
   detail.addEventListener("toggle",()=>{if(detail.open)rvExpanded.add(scope);else rvExpanded.delete(scope)});
-  detail.append(element("p","Entrada Top30: "+rvDate(x.entered_at,v.as_of)));
+  detail.append(element("p","Entrada Top30: "+rvDate(x.entered_at,asOf)));
   if(i.summary)detail.append(element("p",i.summary));
   if(m.reason_label)detail.append(element("p",m.reason_label));
-  if(reCurrent&&rvTime(re.next_due_at))detail.append(element("p","Próxima reentrada elegible: "+rvDate(re.next_due_at,v.as_of)));
-  detail.append(element("p","La próxima elegibilidad no garantiza una hora de ejecución."));
+  if(rvTime(m.next_due_at))detail.append(element("p","Elegible desde "+rvDate(m.next_due_at,asOf)+" (no es cita de ejecución)."));
+  if(current)detail.append(element("p","Última comprobación de motivo: "+rvDate(m.checked_at,asOf)));
+  if(reCurrent)detail.append(element("p","Última comprobación de reentrada: "+rvDate(re.checked_at,asOf)));
   if(v.capabilities?.manual===true&&uuid.test(topSession||"")&&m.manual_allowed===true&&state!=="CHECKING"&&!rvBusy.has(scope)&&!rvNotices.has(scope))detail.append(topButton("Revisar ahora",()=>void rvManual(row)));
   if(v.capabilities?.history===true&&uuid.test(topSession||"")){
-   const h=rvHist.get(scope);
-   for(const entry of h?.items||[])detail.append(element("p",(entry.kind==="REENTRY"?"Reentrada":"Motivo")+" · "+(rvStates[entry.verdict]||"Sin confirmar")+" · "+rvDate(entry.checked_at,v.as_of)+(entry.current===false?" · revisión anterior":"")));
+   const h=rvHist.get(scope);for(const entry of h?.items||[])detail.append(element("p",(entry.kind==="REENTRY"?"Reentrada":"Motivo")+" · "+(rvStates[entry.verdict]||"Sin confirmar")+" · "+rvDate(entry.checked_at,asOf)+(entry.current===false?" · revisión anterior":"")));
    if(!rvBusy.has(scope)&&(!h||h.next))detail.append(topButton(h?"Ver más historial":"Cargar historial",()=>void rvHistory(row,h?.next||null)));
   }
   if(rvNotices.has(scope))detail.append(element("p",rvNotices.get(scope)));
-  box.append(detail);el.append(box);
+  box.append(detail);
+  }
+  el.append(box);
  }
 }
-
-function drawTop(){
- const el=$("top-items");el.replaceChildren();el.classList.remove("rv-monitor","rv-dark");if(!topData)return;
- for(const b of document.querySelectorAll("[data-top]"))b.classList.toggle("active",b.dataset.top===topTab);
- for(const b of document.querySelectorAll("[data-tf]")){b.classList.toggle("active",b.dataset.tf===topFilter);if(b.dataset.tf==="all")b.hidden=topFilter==="all";}
- if(topTab==="motives"){drawMotives(el,topData);return}
- $("top-filter").hidden=false;
- const all=Array.isArray(topData.items)?topData.items:[],warningKeys=topData.warning_keys||{},reviews=all.filter(x=>["UPDATE_REQUIRED","DOUBTFUL"].includes(warningKeys[x.key])||(["check","changed"].includes(x.category)&&!x.marked&&!x.published));
- $("top-count").textContent=all.length+" tendencias · "+reviews.length+" por revisar · "+all.filter(x=>x.explained).length+" explicadas";
-  let items=topTab==="review"?reviews:all;
- if(topFilter==="pending")items=items.filter(x=>!x.explained);
- if(topFilter==="explained")items=items.filter(x=>x.explained);
- if(topFilter==="marked")items=items.filter(x=>x.marked);
- if(topFilter==="published")items=items.filter(x=>x.published);
- if(!items.length){el.append(element("p","No hay tendencias en esta sección.","sheet"));return}
- for(const i of items){
-  if(!/^[a-f0-9]{32}$/.test(i.key||""))continue;
-  const row=topButton("",()=>openTop(i.key),"top-row"),info=element("div",null,"top-info");
-  info.append(element("strong",i.name),element("small",phaseDisplay(i).replace(/^R · Revisada(?= ·|$)/,"Revisada")),stateStrip(i));const tone=editorialVisual(i).tone;if(tone)row.classList.add("editorial-"+tone);
-  if(topTab==="review"&&["UPDATE_REQUIRED","DOUBTFUL"].includes(warningKeys[i.key]))info.append(element("small",warningKeys[i.key]==="UPDATE_REQUIRED"?"Aviso editorial · Revisar motivo":"Aviso editorial · Comprobación pendiente","top-summary"));
-  if(i.summary)info.append(element("small",i.summary,"top-summary"));
-  row.append(element("span",String(i.rank).padStart(2,"0"),"top-rank"),info,element("span","›","top-chevron"));el.append(row);
- }
-}
+function drawTop(){const el=$("top-items");el.replaceChildren();el.classList.remove("rv-monitor","rv-dark");if(topData)drawMotives(el,topData);}
 async function showTop(notice=""){
  if(busy)return;resetTop();busy=true;$("reload-top").disabled=true;tell("Actualizando Top 30…");
  const r=await topCall("list");busy=false;$("reload-top").disabled=false;topLastRead=Date.now();
- if(r.state==="READY"){topAutoExpired=false;if(topTab==="motives")rvStale=false;topData=r;drawTop();tell(notice||"Consulta privada · actualización cada minuto")}
+ if(r.state==="READY"){topAutoExpired=false;if(topTab==="motives")rvStale=false;topData=r;drawTop();tell(notice||"Consulta privada · actualización cada 2 min 30 s")}
  else {topAutoExpired=["EXPIRED","UNAUTHORIZED"].includes(r.state);if(topTab==="motives"){rvStale=true;drawTop()}tell(captions[r.state]||"No se pudo actualizar: "+r.state)}
  scheduleTopAuto();
 }
@@ -959,8 +946,6 @@ async function openTop(key){
  else {await showTop("La ficha ha cambiado. Selecciona la versión vigente.")}
 }
 function sheet(title){const x=element("div",null,"sheet control-sheet");x.append(element("h2",title));return x}
-document.querySelectorAll("[data-top]").forEach(b=>b.addEventListener("click",()=>{if(busy)return;stopTopAuto();clearPu();topTab=b.dataset.top;topFilter="all";if(topTab==="review"||topTab==="motives"){void showTop();return}drawTop();scheduleTopAuto()}));
-document.querySelectorAll("[data-tf]").forEach(b=>b.addEventListener("click",()=>{if(busy)return;clearPu();topFilter=b.dataset.tf;drawTop()}));
 $("reload-top").addEventListener("click",()=>showTop());
 document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{if(busy)return;clearPu();listFilter=b.dataset.filter;drawNewsList()}));$("reload-news").addEventListener("click",()=>showNewsList());$("back-list").addEventListener("click",()=>originKind==="q"?showTop():showNewsList());
 async function refreshCard(){if(busy||finished)return;if(originKind==="q"&&kind==="q"){await showTop();return}clearPu();busy=true;const r=await call("read");busy=false;if(r.state==="READY"){resetPhoto();render(r);$("launch-panel").hidden=true;$("actions").hidden=false;if(!$("tab-image").hidden)loadPhoto()}else tell(captions[r.state]||"Ficha no disponible: "+r.state)}
