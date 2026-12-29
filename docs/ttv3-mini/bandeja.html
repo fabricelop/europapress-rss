@@ -33,7 +33,7 @@ function complete(i){return hasText(i)&&hasImage(i)&&!issue(i)&&!i.processing&&(
 function cardTone(i){return stale?"neutral":issue(i)?"problem":complete(i)?"complete":hasText(i)?"waiting":"neutral"}
 function labelState(i){if(i.image_mode==="UNCERTAIN")return "Entrega de imagen sin confirmar";if(i.editorial_alert==="DOUBTFUL")return "Explicación requiere revisión";if(issue(i)&&!/atención|error|sin confirmar|no confirmad/i.test(i.phase||i.status||""))return "Problema de imagen · Requiere atención";return i.phase||i.status||"Pendiente"}
 function counts(list){return {total:list.length,explained:list.filter(hasText).length,image:list.filter(hasImage).length,problem:list.filter(issue).length,complete:list.filter(complete).length,groups:list.filter(i=>i.kind==="g").length,pending:list.filter(i=>!complete(i)&&!issue(i)).length,trends:list.reduce((n,i)=>n+(i.kind==="g"?Math.max(1,i.members?.length||0):1),0)}}
-function draft(i){if(i.kind==="t")return individualSuffixDraft({kind:"t",label:"TT#"+i.rank,rank:i.rank,title:i.name},i.x_text||"");if(i.kind==="g"&&i.explained===true&&i.members?.length>=2&&!/esperando acuse/i.test(i.phase||""))return groupSuffixDraft(i.x_text||"",i.members,{frozen:true});return {text:"",preview:i.x_text||"",reason:"NO_DRAFT"}}
+function draft(i){if(i.kind==="t")return individualSuffixDraft({kind:"t",label:"TT#"+i.rank,rank:i.rank,title:i.name},i.x_text||"");if(i.kind==="g"&&i.explained===true&&i.members?.length>=2&&!/esperando acuse/i.test(i.phase||""))return groupSuffixDraft(i.x_text||"",i.members,{frozen:i.group_mode!=="LEGACY"});return {text:"",preview:i.x_text||"",reason:"NO_DRAFT"}}
 function copyableDraft(i){const d=draft(i);return d.text||((d.reason==="OVER_280")?d.preview:"")||""}
 function groupSuffixDraft(raw,members,{frozen=false}={}){
  const fail=(reason)=>({text:"",preview:typeof raw==="string"?raw.trim():"",reason});
@@ -129,14 +129,43 @@ async function act(i,a,b){
  }catch{stale=true;draw();say("Resultado no confirmado. Comprueba el chat antes de repetir.");}
  finally{busy=false;$("refresh").disabled=false;b.disabled=false;scheduleVisible()}
 }
+function groupScopeCurrent(i,r){
+ if(i.group_mode!=="LEGACY"||r.state!=="READY"||r.group_id!==i.id||r.message_id!==i.mid||r.fingerprint!==i.group_fingerprint||r.frozen_group||r.text_pending===true||r.x_text!==i.x_text||!Array.isArray(r.members)||r.members.length!==i.members?.length)return false;
+ const roster=m=>m.map(x=>[Number(x.rank),String(x.name)]).sort((a,b)=>a[0]-b[0]||a[1].localeCompare(b[1]));
+ return JSON.stringify(roster(r.members))===JSON.stringify(roster(i.members));
+}
+async function groupCurrent(i){const r=await request("ttactualidad-v3-mini-card",{op:"group_read",kind:"g",card:i.id,message:null});if(!groupScopeCurrent(i,r))throw Error("STALE");return r}
+async function actGroup(i,a,b){
+ if(busy||stale||i.group_mode!=="LEGACY")return;
+ if(a==="pu"&&!await confirmText("¿Has publicado este texto conjunto de "+i.name+" en X? PU registrará todas las tendencias del grupo."))return;
+ if(a==="discard"&&!await confirmText("¿Desestimar el grupo? Las tendencias individuales se conservan."))return;
+ if(busy||stale)return;
+ busy=true;b.disabled=true;$("refresh").disabled=true;say("Comprobando grupo vigente…");let reload=false;
+ try{
+  const c=await groupCurrent(i);
+  if(a==="x"){const d=groupSuffixDraft(c.x_text,c.members,{frozen:false});if(!i.can_publish||c.can_pu!==true||!d.text||d.text!==draft(i).text)throw Error("STALE");const url="https://x.com/intent/post?text="+encodeURIComponent(d.text);if(tg?.openLink)tg.openLink(url);else window.open(url,"_blank","noopener,noreferrer");say("Borrador conjunto abierto en X. Tú decides si publicarlo.");return;}
+  if(a==="pu"&&(!i.can_pu||c.can_pu!==true))throw Error("STALE");
+  if(!["pu","discard"].includes(a))throw Error("INVALID");
+  const r=await request("ttactualidad-v3-mini-card",{op:"group_"+a,kind:"g",card:i.id,message:null,confirmed:true,instruction:c.fingerprint});
+  if(a==="pu"&&["REGISTERED","ALREADY_REGISTERED"].includes(r.state)){data.items=data.items.filter(x=>x.id!==i.id);draw();say("PU conjunta registrada.");return}
+  if(a==="discard"&&r.state==="DISMISSED"){reload=true;stale=true;draw();say("Grupo desestimado; se conservan las tendencias individuales.");return}
+  stale=true;draw();say("Resultado: "+String(r.state||"sin confirmar")+". Actualiza antes de repetir.");
+ }catch(e){stale=true;draw();say(e.message==="STALE"?"El grupo cambió o ya no está disponible. Actualiza.":"Resultado no confirmado. Comprueba el chat antes de repetir.")}
+ finally{busy=false;b.disabled=false;$("refresh").disabled=false;scheduleVisible();if(reload)await refresh()}
+}
 async function preview(i,b,slot){if(busy||stale)return;const e=epoch;if(photos.has(i.id)){slot.hidden=!slot.hidden;if(slot.hidden)previewShown.delete(i.id);else previewShown.add(i.id);return}b.disabled=true;try{const p=await request("ttactualidad-v3-mini-card",{op:"photo",kind:"t",card:i.id,message:i.mid,variant:"thumbnail"},true);if(e!==epoch)return;const url=URL.createObjectURL(p);photos.set(i.id,url);const img=node("img",null,"photo");img.alt="Imagen de "+i.name;img.src=url;slot.replaceChildren(img);slot.hidden=false;previewShown.add(i.id);b.textContent="Mostrar / ocultar imagen"}catch{say("Miniatura no disponible. Abre la ficha para consultar el original.")}finally{b.disabled=false}}
 
 function pngFromOriginal(blob){if(blob.type==="image/png")return Promise.resolve(blob);return new Promise((resolve,reject)=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>{try{if(im.naturalWidth*im.naturalHeight>25000000)throw Error("size");const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext("2d").drawImage(im,0,0);c.toBlob(p=>p?resolve(p):reject(Error("png")),"image/png")}catch(e){reject(e)}finally{URL.revokeObjectURL(u)}};im.onerror=()=>{URL.revokeObjectURL(u);reject(Error("image"))};im.src=u})}
 async function originalFor(i){
- if(originals.has(i.id))return originals.get(i.id);
+ if(i.kind==="t"&&originals.has(i.id))return originals.get(i.id);
  let params;if(i.kind==="t"){params={op:"photo",kind:"t",card:i.id,message:i.mid}}
- else{
-  const r=await request("ttactualidad-v3-mini-card",{op:"group_read",kind:"g",card:i.id,message:null});const f=r.frozen_group;
+ else if(i.photo_kind==="MEMBER"&&i.group_mode==="LEGACY"){
+   const r=await groupCurrent(i),p=i.representative;
+   if(!p||!uuid.test(p.card_id||"")||!Number.isSafeInteger(p.mid)||p.mid<=0)throw Error("NO_COVER");
+   const m=r.members.find(x=>x.card_id===p.card_id&&x.message_id===p.mid&&x.name===p.name&&Number(x.rank)===Number(p.rank)&&x.has_photo===true);
+   if(!m)throw Error("STALE");params={op:"photo",kind:"t",card:m.card_id,message:m.message_id};
+  }else{
+   const r=await request("ttactualidad-v3-mini-card",{op:"group_read",kind:"g",card:i.id,message:null});const f=r.frozen_group;
   if(r.state!=="READY"||!f||f.image_status!=="READY"||f.cover_access!==true||!uuid.test(f.freeze_id||"")||!Number.isSafeInteger(f.generation)||f.generation<1||!/^[a-f0-9]{64}$/i.test(f.fingerprint||""))throw Error("NO_COVER");
   const kind=f.group_id===i.id?"g":f.group_id===i.match_id&&uuid.test(i.match_id||"")?"s":null;if(!kind)throw Error("STALE");
   params={op:"frozen_group_photo",kind,card:f.group_id,message:null,freeze_id:f.freeze_id,generation:f.generation,fingerprint:f.fingerprint};
@@ -144,6 +173,7 @@ async function originalFor(i){
  const b=await request("ttactualidad-v3-mini-card",params,true);if(!b.size)throw Error("PHOTO");
  originals.set(i.id,b);return b
 }
+async function viewGroupImage(i,b,slot){if(busy||stale)return;if(photos.has(i.id)){slot.hidden=!slot.hidden;if(slot.hidden)previewShown.delete(i.id);else previewShown.add(i.id);return}busy=true;b.disabled=true;$("refresh").disabled=true;say("Cargando la imagen representativa…");try{const file=await originalFor(i),u=URL.createObjectURL(file);photos.set(i.id,u);const im=node("img",null,"photo");im.alt="Imagen representativa de "+i.name;im.src=u;slot.replaceChildren(im);slot.hidden=false;previewShown.add(i.id);b.textContent="Mostrar / ocultar imagen"}catch{say("No se pudo recuperar el original. Abre el grupo o actualiza.")}finally{busy=false;b.disabled=false;$("refresh").disabled=false;scheduleVisible()}}
 async function copyOriginal(i,b,slot){if(busy||stale)return;busy=true;b.disabled=true;$("refresh").disabled=true;say("Cargando la imagen original…");
  const loading=originalFor(i);loading.catch(()=>{});
  try{
@@ -192,12 +222,16 @@ function draw(){
   actions.append(node("p","Publicación","action-label"),button(copyText?"Buscar en X + copiar texto":"Buscar en X",()=>searchX(i),"primary"));
   if(photos.has(i.id)){const img=node("img",null,"photo");img.src=photos.get(i.id);img.alt="Imagen de "+i.name;slot.append(img)}
   if(i.can_open===true&&!stale&&i.photo){
-   actions.append(button(i.kind==="g"?"Copiar portada":"Copiar imagen",e=>copyOriginal(i,e.currentTarget,slot),"primary"));
+   actions.append(button(i.kind==="g"?(i.photo_kind==="MEMBER"?"Copiar imagen representativa":"Copiar portada"):"Copiar imagen",e=>copyOriginal(i,e.currentTarget,slot),"primary"));
    if(i.kind==="t"){const bv=button(photos.has(i.id)?"Mostrar / ocultar imagen":"Ver imagen",()=>preview(i,bv,slot));bv.dataset.photo="1";actions.append(bv)}
+   else if(i.photo_kind==="MEMBER"){const bv=button(photos.has(i.id)?"Mostrar / ocultar imagen":"Ver imagen representativa",()=>viewGroupImage(i,bv,slot));actions.append(bv)}
   }
-  if(i.can_open===true&&!stale&&i.kind==="t"&&i.can_publish&&text.text)actions.append(button("Abrir borrador en X",e=>act(i,"x",e.currentTarget)));
+  if(i.can_open===true&&!stale&&i.can_publish&&text.text&&(i.kind==="t"||i.group_mode==="LEGACY"))actions.append(button("Abrir borrador en X",e=>i.kind==="g"?actGroup(i,"x",e.currentTarget):act(i,"x",e.currentTarget)));
   if(i.can_open===true){
     actions.append(node("p","Ficha y decisiones","action-label"),button(i.kind==="g"?"Abrir grupo":"Abrir ficha",()=>detail(i)));
+    if(i.kind==="g"&&!stale&&i.group_mode==="LEGACY"){
+      if(i.can_pu)actions.append(button("PU · ya publicado",e=>actGroup(i,"pu",e.currentTarget),"pu-button"),button("Desestimar grupo",e=>actGroup(i,"discard",e.currentTarget),"dismiss-button"));
+    }
     if(i.kind==="t"&&!stale){
       if(i.can_pu&&!i.same_pu_at)actions.append(button("PU · ya publicada",e=>act(i,"pu",e.currentTarget),"pu-button"));
       if(i.can_pu)actions.append(button("Desestimar",e=>act(i,"dismiss",e.currentTarget),"dismiss-button"));
