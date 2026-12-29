@@ -9,6 +9,8 @@ header h1{font-size:23px;margin:0}header .sub{margin:0}
 .filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 10px}.filters button{min-height:32px;padding:5px 2px;border-radius:8px;font-size:12px}.filters button[aria-pressed=true]{padding:4px 1px}.notice{font-size:12px;line-height:1.35;padding:6px 9px;margin:6px 0}
 .card{--tone-bg:#e9edf6;--tone-border:#7b8fa8;--tone-fg:#1c344f;background:var(--tone-bg);border:1px solid var(--tone-border);border-left:4px solid var(--tone-border);color:var(--tone-fg);box-shadow:none}.card.complete{--tone-bg:#e2f5e8;--tone-border:#2d8e58;--tone-fg:#113b25}.card.waiting{--tone-bg:#fff1cd;--tone-border:#bf881e;--tone-fg:#48340c}.card.problem{--tone-bg:#fde7e6;--tone-border:#c74545;--tone-fg:#641e1c}.card .cardtitle .sub{color:inherit;opacity:.92;font-weight:620;line-height:1.25}.card .badge{color:var(--fg);background:var(--bg)}.card .warning{background:color-mix(in srgb,var(--panel) 70%,transparent);color:var(--tone-fg)}
 body[data-theme="dark"] .card{--tone-bg:#202b39;--tone-border:#8097b5;--tone-fg:#e3edf8}body[data-theme="dark"] .card.complete{--tone-bg:#172e22;--tone-border:#51b67a;--tone-fg:#e5f7ea}body[data-theme="dark"] .card.waiting{--tone-bg:#393019;--tone-border:#d5a649;--tone-fg:#fff2ca}body[data-theme="dark"] .card.problem{--tone-bg:#3d2021;--tone-border:#e56e6e;--tone-fg:#ffe9e8}
+
+.actions.organized{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:9px 0;align-items:stretch}.actions.organized button{width:100%;min-height:44px;font-size:13px;font-weight:650;line-height:1.2;white-space:normal;overflow-wrap:anywhere;padding:8px 7px}.action-label{grid-column:1/-1;font-size:12px;line-height:1.3;font-weight:700;opacity:.9;margin:6px 0 0}.actions.organized .pu-button{background:#206f44;color:#fff;border-color:#206f44}.actions.organized .dismiss-button{border-color:color-mix(in srgb,#b94444 65%,var(--line));color:var(--fg)}.actions.organized .retry-button{grid-column:1/-1;background:#b33a3a;color:white;border-color:#b33a3a}
 </style></head><body><main><header><div><h1>Bandeja</h1><p class="sub">Orden por TT</p></div><button id="refresh" class="primary">Actualizar</button></header><nav class="primary-nav" aria-label="Navegación principal"><button type="button" aria-current="page" aria-disabled="true">Bandeja</button><button id="top" type="button">TOP30</button><button id="activity" type="button">Actividad</button></nav><div id="status" role="status" class="sub">Abriendo bandeja…</div><div id="notice" class="notice wait" hidden></div><div id="counters" class="counters" aria-label="Progreso de la bandeja"></div><div id="filters" class="filters" aria-label="Filtrar bandeja"></div><div id="cards"></div><p class="footer">Piloto paralelo. Actualización automática solo mientras hay trabajo y la bandeja está visible; imágenes solo al solicitarlas. No se publica automáticamente. Plegar solo cambia la vista.</p></main><script>
 "use strict";
 const tg=window.Telegram?.WebApp,qs=new URLSearchParams(location.search),session=qs.get("session"),$=id=>document.getElementById(id),root="https://gafyvotjwnzwspacnfap.supabase.co/functions/v1/",uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
@@ -17,7 +19,7 @@ const say=t=>{$("status").textContent=t};
 const node=(tag,t,cl)=>{const a=document.createElement(tag);if(t!=null)a.textContent=String(t);if(cl)a.className=cl;return a};
 const button=(label,fn,cl)=>{const b=node("button",label,cl);b.type="button";b.onclick=fn;return b};
 const clock=x=>x&&Number.isFinite(Date.parse(x))?new Intl.DateTimeFormat("es-ES",{timeZone:"Europe/Madrid",hour:"2-digit",minute:"2-digit",day:"2-digit",month:"short"}).format(new Date(x)):"—";
-function go(path,params={}){if(busy)return;const u=new URL(path,location.href);for(const [k,v] of Object.entries(params))if(v!=null)u.searchParams.set(k,String(v));if(uuid.test(session||""))u.searchParams.set("session",session);u.searchParams.set("v","inbox4-"+Date.now().toString(36));u.hash=location.hash;location.href=u.href}
+function go(path,params={}){if(busy)return;const u=new URL(path,location.href);for(const [k,v] of Object.entries(params))if(v!=null)u.searchParams.set(k,String(v));if(uuid.test(session||""))u.searchParams.set("session",session);u.searchParams.set("v","inbox5-"+Date.now().toString(36));u.hash=location.hash;location.href=u.href}
 function detail(i){if(i.kind==="g")go("grupo.html",{group:i.id,from:"bandeja"});else go("ficha.html",{kind:i.kind,card:i.id,message:i.mid,from:"bandeja"})}
 function cleanPhotos(){for(const url of photos.values())URL.revokeObjectURL(url);photos.clear();originals.clear()}
 async function request(path,obj,blob=false){const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),23000);try{const r=await fetch(root+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,...obj}),cache:"no-store",credentials:"omit",signal:ac.signal});if(blob){if(!r.ok||!/^image\/(png|jpeg|webp)$/.test(r.headers.get("content-type")||""))throw Error("PHOTO");return await r.blob()}return await r.json()}finally{clearTimeout(timer)}}
@@ -30,7 +32,55 @@ function complete(i){return hasText(i)&&hasImage(i)&&!issue(i)&&!i.processing&&(
 function cardTone(i){return stale?"neutral":issue(i)?"problem":complete(i)?"complete":hasText(i)?"waiting":"neutral"}
 function labelState(i){if(i.image_mode==="UNCERTAIN")return "Entrega de imagen sin confirmar";if(i.editorial_alert==="DOUBTFUL")return "Explicación requiere revisión";if(issue(i)&&!/atención|error|sin confirmar|no confirmad/i.test(i.phase||i.status||""))return "Problema de imagen · Requiere atención";return i.phase||i.status||"Pendiente"}
 function counts(list){return {total:list.length,explained:list.filter(hasText).length,image:list.filter(hasImage).length,problem:list.filter(issue).length,complete:list.filter(complete).length,groups:list.filter(i=>i.kind==="g").length,pending:list.filter(i=>!complete(i)&&!issue(i)).length,trends:list.reduce((n,i)=>n+(i.kind==="g"?Math.max(1,i.members?.length||0):1),0)}}
-function draft(i){return i.kind==="t"?individualSuffixDraft({kind:"t",label:"TT#"+i.rank,rank:i.rank,title:i.name},i.x_text||""):{text:"",preview:i.x_text||"",reason:null}}
+function draft(i){if(i.kind==="t")return individualSuffixDraft({kind:"t",label:"TT#"+i.rank,rank:i.rank,title:i.name},i.x_text||"");if(i.kind==="g"&&i.explained===true&&i.members?.length>=2&&!/esperando acuse/i.test(i.phase||""))return groupSuffixDraft(i.x_text||"",i.members,{frozen:true});return {text:"",preview:i.x_text||"",reason:"NO_DRAFT"}}
+function copyableDraft(i){const d=draft(i);return d.text||((d.reason==="OVER_280")?d.preview:"")||""}
+function groupSuffixDraft(raw,members,{frozen=false}={}){
+ const fail=(reason)=>({text:"",preview:typeof raw==="string"?raw.trim():"",reason});
+ if(typeof raw!=="string"||!raw.trim()||!Array.isArray(members))return fail("NO_DRAFT");
+ if(members.length<2)return {text:raw.trim(),preview:raw.trim(),reason:null};
+ if(members.length>10||/\b(?:https?:\/\/|www\.)/iu.test(raw))return fail("NEEDS_EDITORIAL");
+ const digit="⁰¹²³⁴⁵⁶⁷⁸⁹", rankOk=n=>Number.isInteger(n)&&n>=1&&n<=30;
+ const suffix=n=>"⁽ᵗᵗ"+Array.from(String(n),d=>digit[Number(d)]).join("")+"⁾";
+ const esc=s=>s.replace(/[.*+?^\$\{\}()|[\]\\]/g,"\\$&");
+ // Case is presentation, not a different member; colliding exact terms must still fail closed.
+ const fold=s=>s.normalize("NFC").toLocaleLowerCase("es-ES"),roster=new Map();
+ for(const m of members){
+   if(typeof m.name!=="string"||!m.name||m.name!==m.name.trim())return fail("AMBIGUOUS_MEMBER");
+   const name=m.name.normalize("NFC"),key=fold(name);
+   if(roster.has(key)||[...roster.values()].some(e=>new RegExp("^"+esc(e.name)+"$","iu").test(name)))return fail("AMBIGUOUS_MEMBER");
+   roster.set(key,{name,rank:Number(m.rank),tags:new Set(),present:false});}
+ const names=[...roster.values()].map(e=>e.name).sort((a,b)=>b.length-a.length).map(esc).join("|");
+ const re=new RegExp("(^|[^\\p{L}\\p{M}\\p{N}_@#])(?:TT#([1-9]|[12][0-9]|30)\\s+)?("+names+")(?:⁽(?:ᵀᵀ|ᵗᵗ)([⁰¹²³⁴⁵⁶⁷⁸⁹]{1,2})⁾)?(?=$|[^\\p{L}\\p{M}\\p{N}_])","giu");
+ const normalized=raw.normalize("NFC");
+ for(const m of normalized.matchAll(re)){const [, ,pre,name,post]=m;const entry=roster.get(fold(name));if(!entry)return fail("AMBIGUOUS_MEMBER");entry.present=true;
+   if(pre)entry.tags.add(Number(pre)); if(post)entry.tags.add(Number([...post].map(x=>digit.indexOf(x)).join("")));}
+ const used=new Set();
+ for(const entry of roster.values()){if(!entry.present||entry.tags.size>1)return fail("NEEDS_EDITORIAL");
+   const tag=[...entry.tags][0];
+   if(tag!=null&&!rankOk(tag))return fail("INVALID_RANK");
+   // frozen roster rank may be historical; trust only canonical published-prefix/suffix at preparation.
+   if(frozen){if(tag==null)return fail("NO_VERIFIED_RANK");entry.rank=tag;}
+   else {if(!rankOk(entry.rank))return fail("NO_VERIFIED_RANK");
+     if(tag!=null&&tag!==entry.rank)return fail("RANK_CHANGED");}
+   if(used.has(entry.rank))return fail("AMBIGUOUS_RANK");used.add(entry.rank);}
+ const seen=new Set();
+ let out=normalized.trim().replace(re,(all,sep,pre,name,post)=>{const key=fold(name),first=!seen.has(key);seen.add(key);return sep+name+(first?suffix(roster.get(key).rank):"");});
+ if(seen.size!==roster.size||/TT#[0-9]/iu.test(out)||[...out.matchAll(/⁽(?:ᵀᵀ|ᵗᵗ)[⁰¹²³⁴⁵⁶⁷⁸⁹]{1,2}⁾/gu)].length!==roster.size)return fail("UNMATCHED_TAG");
+ const weight=groupXWeight, full=out;
+ // Drop only optional trailing topic hashtags; never alter a member or truncate text/facts.
+ while(weight(out)>280){const tail=out.match(/\s+(#[\p{L}\p{M}\p{N}_]+)$/u);if(!tail||roster.has(fold(tail[1])))break;out=out.slice(0,tail.index).trimEnd()}
+ const weighted=weight(out);return weighted<=280?{text:out,preview:out,reason:null,weighted}:{text:"",preview:full,reason:"OVER_280",weighted:weight(full)};
+}
+
+async function groupXCopy(text){
+ try{if(!navigator.clipboard?.writeText)throw Error("unsupported");await navigator.clipboard.writeText(text);return true}catch{}
+ const e=document.createElement("textarea"),prev=document.activeElement;e.value=text;e.readOnly=true;
+ e.style.cssText="position:fixed;left:0;top:0;width:1px;height:1px;opacity:0.01;font-size:16px";
+ document.body.append(e);e.focus({preventScroll:true});e.select();e.setSelectionRange(0,e.value.length);
+ let ok=false;try{ok=document.execCommand("copy")}catch{}finally{e.remove();try{prev?.focus({preventScroll:true})}catch{}}
+ return ok
+}
+
 function isIndividualXKind(kind){return kind==="t"||kind==="q"}
 function individualSuffixDraft(m,raw){
  if(typeof raw!=="string"||!raw.trim())return {text:"",preview:"",reason:"NO_DRAFT"};
@@ -118,7 +168,7 @@ async function retryUncertain(i,b){
  finally{busy=false;b.disabled=false;$("refresh").disabled=false;scheduleVisible()}
 }
 
-function searchX(i){const terms=(i.kind==="g"?(i.members||[]).map(x=>x.name):[i.name]).filter(x=>typeof x==="string"&&x.trim()).slice(0,5).map(x=>{const t=x.replace(/["\r\n]/g," ").trim().slice(0,120);return /\s/.test(t)?'"'+t+'"':t});if(!terms.length)return;const u=new URL("https://x.com/search");u.searchParams.set("q",terms.join(" OR "));u.searchParams.set("src","typed_query");u.searchParams.set("f","live");try{tg?.openLink?tg.openLink(u.href):window.open(u.href,"_blank","noopener,noreferrer")}catch{say("No se pudo abrir la búsqueda en X.")}}
+async function searchX(i){const terms=(i.kind==="g"?(i.members||[]).map(x=>x.name):[i.name]).filter(x=>typeof x==="string"&&x.trim()).slice(0,5).map(x=>{const t=x.replace(/["\r\n]/g," ").trim().slice(0,120);return /\s/.test(t)?'"'+t+'"':t});if(!terms.length)return;const u=new URL("https://x.com/search");u.searchParams.set("q",terms.join(" OR "));u.searchParams.set("src","typed_query");u.searchParams.set("f","live");const draftText=!stale?copyableDraft(i):"";let copied=false;if(draftText)copied=await groupXCopy(draftText);try{say(draftText?(copied?"Texto para X copiado.":"No se pudo copiar el texto; puedes seleccionarlo en la bandeja."):"Abriendo búsqueda en X…");tg?.openLink?tg.openLink(u.href):window.open(u.href,"_blank","noopener,noreferrer")}catch{say("No se pudo abrir la búsqueda en X.")}}
 function draw(){
  const list=(data?.items||[]).filter(i=>uuid.test(i.id||"")&&["t","p","g"].includes(i.kind)).sort((a,b)=>rank(a)-rank(b)||Date.parse(b.opened_at)-Date.parse(a.opened_at));
  const filters=$("filters"),counters=$("counters");filters.replaceChildren();counters.replaceChildren();
@@ -137,22 +187,28 @@ function draw(){
   if(i.members?.length)body.append(node("p",i.members.map(m=>(m.rank?"TT#"+m.rank+" ":"")+m.name).join(" · "),"sub"));
   const text=draft(i);if(text.preview)body.append(node("p",text.preview,"draft"));
   if(i.kind==="t"&&text.reason==="OVER_280")body.append(node("p","El borrador supera 280 caracteres ponderados. Ajústalo en la ficha.","warning"));
-  const actions=node("div",null,"actions"),slot=node("div");actions.append(button("Buscar en X",()=>searchX(i)));slot.hidden=!previewShown.has(i.id);
+  const actions=node("div",null,"actions organized"),slot=node("div");slot.hidden=!previewShown.has(i.id);const copyText=!stale&&copyableDraft(i);
+  actions.append(node("p","Publicación","action-label"),button(copyText?"Buscar en X + copiar texto":"Buscar en X",()=>searchX(i),"primary"));
   if(photos.has(i.id)){const img=node("img",null,"photo");img.src=photos.get(i.id);img.alt="Imagen de "+i.name;slot.append(img)}
-  if(i.can_open===true){actions.append(button(i.kind==="g"?"Abrir grupo":"Abrir ficha",()=>detail(i),"primary"));
-   if(i.kind==="g"&&!stale)actions.append(button("Copiar portada",e=>copyOriginal(i,e.currentTarget,slot)));if(i.kind==="t"&&!stale){if(i.photo){actions.append(button(photos.has(i.id)?"Mostrar / ocultar imagen":"Ver imagen",()=>preview(i,actions.querySelector("[data-photo]"),slot)));actions.lastChild.dataset.photo="1";actions.append(button("Copiar imagen",e=>copyOriginal(i,e.currentTarget,slot)));}
-    if(i.can_publish&&text.text)actions.append(button("Abrir X",e=>act(i,"x",e?.currentTarget||actions.lastChild)));
-    if(i.can_pu&&!i.same_pu_at)actions.append(button("PU · ya publicada",e=>act(i,"pu",e.currentTarget)));
-    if(i.can_pu)actions.append(button("Desestimar",e=>act(i,"dismiss",e.currentTarget)));
-    if(i.photo&&i.image_mode==="PHOTO"&&i.can_pu)actions.append(button("😄 Más graciosa",e=>act(i,"regen",e.currentTarget)));
-    if(!i.photo&&i.image_mode==="READY"&&i.can_pu)actions.append(button("Solicitar imagen",e=>act(i,"ia",e.currentTarget)));
-    if(i.image_mode==="UNCERTAIN"&&uuid.test(i.retry_request_id||""))actions.append(button("No recibí la imagen · Reintentar",e=>retryUncertain(i,e.currentTarget),"primary"));
-   }
+  if(i.can_open===true&&!stale&&i.photo){
+   actions.append(button(i.kind==="g"?"Copiar portada":"Copiar imagen",e=>copyOriginal(i,e.currentTarget,slot),"primary"));
+   if(i.kind==="t"){const bv=button(photos.has(i.id)?"Mostrar / ocultar imagen":"Ver imagen",()=>preview(i,bv,slot));bv.dataset.photo="1";actions.append(bv)}
+  }
+  if(i.can_open===true&&!stale&&i.kind==="t"&&i.can_publish&&text.text)actions.append(button("Abrir borrador en X",e=>act(i,"x",e.currentTarget)));
+  if(i.can_open===true){
+    actions.append(node("p","Ficha y decisiones","action-label"),button(i.kind==="g"?"Abrir grupo":"Abrir ficha",()=>detail(i)));
+    if(i.kind==="t"&&!stale){
+      if(i.can_pu&&!i.same_pu_at)actions.append(button("PU · ya publicada",e=>act(i,"pu",e.currentTarget),"pu-button"));
+      if(i.can_pu)actions.append(button("Desestimar",e=>act(i,"dismiss",e.currentTarget),"dismiss-button"));
+      if(i.photo&&i.image_mode==="PHOTO"&&i.can_pu)actions.append(button("😄 Más graciosa",e=>act(i,"regen",e.currentTarget)));
+      if(!i.photo&&i.image_mode==="READY"&&i.can_pu)actions.append(button("Solicitar imagen",e=>act(i,"ia",e.currentTarget)));
+      if(i.image_mode==="UNCERTAIN"&&uuid.test(i.retry_request_id||""))actions.append(button("No recibí la imagen · Reintentar",e=>retryUncertain(i,e.currentTarget),"retry-button"));
+    }
   }
   body.append(actions,slot);el.append(card);
  }
 }
-async function refresh(){if(busy)return;if(!tg?.initData){say("Abre la bandeja desde el botón de Telegram.");return}busy=true;$("refresh").disabled=true;say("Comprobando las fichas…");try{const r=await request("ttactualidad-v3-editorial-inbox",{});if(r.state!=="READY"||!Array.isArray(r.items))throw Error(r.state||"UNCONFIRMED");lastReadAt=Date.now();epoch++;for(const id of [...new Set([...photos.keys(),...originals.keys()])]){const before=data?.items?.find(x=>x.id===id),after=r.items.find(x=>x.id===id);if(!before||!after||!before.photo_version||before.photo_version!==after.photo_version){if(photos.has(id))URL.revokeObjectURL(photos.get(id));photos.delete(id);originals.delete(id);previewShown.delete(id)}}data=r;stale=false;const n=$("notice"),g=r.group_notice,same=g?.captured_at&&r.capture_at&&Date.parse(g.captured_at)===Date.parse(r.capture_at);n.hidden=false;n.className="notice "+(same?"ok":"wait");n.textContent=same?"✓ Agrupaciones finalizadas · "+clock(g.acked_at):g?.acked_at?"Agrupaciones: última confirmación "+clock(g.acked_at)+" · tanda actual sin confirmar":"Agrupaciones pendientes de confirmar";draw();const c=counts(r.items);say("Actualizado "+clock(r.as_of)+" · "+c.total+(c.total===1?" ficha":" fichas")+(c.trends!==c.total?" · "+c.trends+" tendencias":"")+(r.bounded?" · listado acotado":""));}catch(e){stale=true;draw();say(e.message==="UNAUTHORIZED"||e.message==="EXPIRED"?"Sesión no válida. Vuelve a abrir desde Telegram.":"No se pudo confirmar la actualización. Los datos anteriores no habilitan acciones rápidas.")}finally{busy=false;$("refresh").disabled=false;scheduleVisible()}}
+async function refresh(){if(busy)return;if(!tg?.initData){say("Abre la bandeja desde el botón de Telegram.");return}busy=true;$("refresh").disabled=true;say("Comprobando las fichas…");try{const r=await request("ttactualidad-v3-editorial-inbox",{});if(r.state!=="READY"||!Array.isArray(r.items))throw Error(r.state||"UNCONFIRMED");lastReadAt=Date.now();epoch++;for(const id of [...new Set([...photos.keys(),...originals.keys()])]){const before=data?.items?.find(x=>x.id===id),after=r.items.find(x=>x.id===id);if(!before||!after||!before.photo_version||before.photo_version!==after.photo_version){if(photos.has(id))URL.revokeObjectURL(photos.get(id));photos.delete(id);originals.delete(id);previewShown.delete(id)}}data=r;stale=false;const n=$("notice"),verdict=r.grouping_verdict;n.hidden=!r.items.length;n.className="notice "+(verdict==="FINALIZED"?"ok":"wait");n.textContent=verdict==="FINALIZED"?"✓ Agrupaciones finalizadas":verdict==="IN_PROGRESS"?"⏳ Agrupaciones en curso":"⏳ Agrupaciones por confirmar";draw();const c=counts(r.items);say("Actualizado "+clock(r.as_of)+" · "+c.total+(c.total===1?" ficha":" fichas")+(c.trends!==c.total?" · "+c.trends+" tendencias":"")+(r.bounded?" · listado acotado":""));}catch(e){stale=true;draw();say(e.message==="UNAUTHORIZED"||e.message==="EXPIRED"?"Sesión no válida. Vuelve a abrir desde Telegram.":"No se pudo confirmar la actualización. Los datos anteriores no habilitan acciones rápidas.")}finally{busy=false;$("refresh").disabled=false;scheduleVisible()}}
 function stopVisible(){if(autoTimer!==null){clearTimeout(autoTimer);autoTimer=null}}
 function scheduleVisible(){stopVisible();if(!autoActive||document.hidden||tg?.isActive===false||stale||!data?.items?.some(i=>!complete(i)&&!issue(i)))return;autoTimer=setTimeout(()=>{autoTimer=null;if(busy){scheduleVisible();return}if(autoActive&&!document.hidden&&tg?.isActive!==false)refresh()},60000)}
 function onVisible(){stopVisible();if(autoActive&&!document.hidden&&tg?.isActive!==false&&!busy&&data&&Date.now()-lastReadAt>15000)refresh();else scheduleVisible()}
