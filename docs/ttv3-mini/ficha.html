@@ -912,15 +912,29 @@ function topStateStrip(i){
 }
 // Memory belongs solely to this authenticated page. No browser storage, calls, or tracking outside the current view.
 let rvSeenCurrent=null,rvSeenPrevious=null;
+function topSameClassification(a,b){
+ if(!a||!b||a.size!==b.size)return false;
+ for(const [name,v] of a){const other=b.get(name);if(!other||v.rank!==other.rank||v.entry!==other.entry)return false}
+ return true;
+}
 function topCapture(data,model){
  if(rvStale||!model||!rvTime(data?.captured_at))return;
- const at=Date.parse(data.captured_at),map=new Map(),duplicates=new Set();
- for(const r of model.rows){const key=String(r.i.name||"").normalize("NFC").trim(),entry=rvTime(r.x.entered_at)?Date.parse(r.x.entered_at):NaN;if(!key||!Number.isFinite(entry)||entry>at||!Number.isInteger(r.i.rank))continue;
- if(map.has(key)){duplicates.add(key);continue}map.set(key,{rank:r.i.rank,entry})}
- for(const key of duplicates)map.delete(key);
+ const at=Date.parse(data.captured_at),map=new Map(),ranks=new Set();
  if(rvSeenCurrent&&at<rvSeenCurrent.at)return;
- if(rvSeenCurrent&&at!==rvSeenCurrent.at)rvSeenPrevious=rvSeenCurrent;
- rvSeenCurrent={at,map};
+ for(const r of model.rows){const key=String(r.i.name||"").normalize("NFC").trim(),entry=rvTime(r.x.entered_at)?Date.parse(r.x.entered_at):NaN,rank=r.i.rank;
+  if(!key||!Number.isFinite(entry)||entry>at||!Number.isInteger(rank)||rank<1||rank>30||map.has(key)||ranks.has(rank)){rvSeenCurrent=null;rvSeenPrevious=null;return}
+  map.set(key,{rank,entry});ranks.add(rank)
+ }
+ if(!map.size){rvSeenCurrent=null;rvSeenPrevious=null;return}
+ if(!rvSeenCurrent){rvSeenCurrent={at,changeAt:at,map};return}
+ const same=topSameClassification(rvSeenCurrent.map,map),gap=at-rvSeenCurrent.at;
+ // Only adjacent observed captures prove continuity. A gap/conflicting same-timestamp
+ // snapshot resets the baseline; never imply an unseen classification.
+ if(gap===0){if(!same){rvSeenPrevious=null;rvSeenCurrent={at,changeAt:at,map}}return}
+ if(Math.abs(gap-900000)>10000){rvSeenPrevious=null;rvSeenCurrent={at,changeAt:at,map};return}
+ if(same){rvSeenCurrent={at,changeAt:rvSeenCurrent.changeAt,map};return}
+ rvSeenPrevious=rvSeenCurrent;
+ rvSeenCurrent={at,changeAt:at,map};
 }
 function topEvolution(row,data){
  if(rvStale||!rvTime(data?.captured_at)||!rvTime(row.x.entered_at))return "";
@@ -929,10 +943,10 @@ function topEvolution(row,data){
  const mins=Math.floor((at-entry)/60000),days=Math.floor(mins/1440),hours=Math.floor(mins%1440/60),rest=mins%60;
  const age=(days?days+" d ":"")+(hours?hours+" h ":"")+rest+" min";
  const labels=["En TOP30: "+age];
- const prior=rvSeenPrevious?.map.get(key),gap=rvSeenPrevious?at-rvSeenPrevious.at:NaN;
- if(prior&&prior.entry===entry&&Math.abs(gap-900000)<=10000){const delta=prior.rank-now.rank;labels.unshift(delta>0?"↑ "+delta+" puestos":delta<0?"↓ "+(-delta)+" puestos":"= posición")}
- else if(prior&&prior.entry<entry&&entry>rvSeenPrevious.at)labels.unshift("Reentrada observada");
- else if(!prior&&Math.abs(gap-900000)<=10000&&entry>rvSeenPrevious.at)labels.unshift("Entrada en esta captura");
+ const prior=rvSeenPrevious?.map.get(key),known=rvSeenPrevious&&rvSeenCurrent.changeAt>rvSeenPrevious.at;
+ if(known&&prior&&prior.entry===entry){const delta=prior.rank-now.rank;labels.unshift(delta>0?"↑ "+delta+" puestos":delta<0?"↓ "+(-delta)+" puestos":"= posición")}
+ else if(known&&prior&&prior.entry<entry&&entry>rvSeenPrevious.at&&entry<=rvSeenCurrent.changeAt)labels.unshift("Reentrada observada");
+ else if(known&&!prior&&entry>rvSeenPrevious.at&&entry<=rvSeenCurrent.changeAt)labels.unshift("Entrada en esta clasificación");
  else if(mins===0)labels.unshift("Entrada reciente");
  return labels.join(" · ");
 }
@@ -967,7 +981,7 @@ function drawMotives(el,data){
   if(!same)groupStatus.append(element("div","No acredita la tanda actual. Consulta Actividad o el aviso de Telegram."));
  }else groupStatus.append(element("b","Agrupaciones: sin confirmación disponible"),element("span","Consulta Actividad o el aviso de Telegram."));
  head.append(groupStatus);
- head.append(element("p","Texto e imagen incluye publicadas. Lista para publicar aplica las comprobaciones editoriales vigentes. Motivo pendiente: reentrada o aviso no concluyente; no incluye la revisión ordinaria. Es informativo, no implica error.","rv-compact-meta"));
+ head.append(element("p","Texto e imagen incluye publicadas. Lista para publicar aplica las comprobaciones editoriales vigentes. Flechas desde la última clasificación distinta observada. Motivo pendiente: reentrada o aviso no concluyente; no incluye la revisión ordinaria. Es informativo, no implica error.","rv-compact-meta"));
  if(!model||data.warning_state!=="READY"||rvStale)head.append(element("p","Parte de los datos no está confirmada. No se marcan fichas como preparadas.","rv-note"));
  if(model&&v.capabilities?.manual_due===true&&typeof v.bulk_token==="string"&&v.due_count>0&&uuid.test(topSession||"")){const btn=topButton("Solicitar revisiones pendientes ("+v.due_count+")",()=>void rvBulk(v));btn.disabled=rvBulkBusy||rvBulkFence===v.bulk_token;head.append(btn)}
  if(rvNotices.get("bulk"))head.append(element("p",rvNotices.get("bulk"),"rv-note"));
