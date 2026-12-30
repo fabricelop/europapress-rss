@@ -17,7 +17,7 @@ body[data-theme="dark"] .card{--tone-bg:#202b39;--tone-border:#8097b5;--tone-fg:
 </style></head><body><main><header><div><h1>Bandeja</h1><p class="sub">Orden por TT</p></div><button id="refresh" class="primary">Actualizar</button></header><nav class="primary-nav" aria-label="Navegación principal"><button type="button" aria-current="page" aria-disabled="true">Bandeja</button><button id="top" type="button">TOP30</button><button id="activity" type="button">Actividad</button></nav><div id="status" role="status" class="sub">Abriendo bandeja…</div><div id="stale-banner" class="stale-banner" role="alert" hidden></div><div id="notice" class="notice wait" hidden></div><div id="counters" class="counters" aria-label="Progreso de la bandeja"></div><div id="filters" class="filters" aria-label="Filtrar bandeja"></div><div id="cards"></div><p class="footer">Actualización automática solo mientras hay trabajo y la bandeja está visible; imágenes solo al solicitarlas. No se publica automáticamente. Plegar solo cambia la vista.</p></main><script>
 "use strict";
 const tg=window.Telegram?.WebApp,qs=new URLSearchParams(location.search),session=qs.get("session"),$=id=>document.getElementById(id),root="https://gafyvotjwnzwspacnfap.supabase.co/functions/v1/",uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
-let data=null,mode="all",busy=false,epoch=0,stale=true,photos=new Map(),originals=new Map(),expanded=new Set(),previewShown=new Set(),autoTimer=null,autoActive=true,lastReadAt=0,copyStates=new Map();
+let data=null,mode="all",busy=false,epoch=0,stale=true,photos=new Map(),originals=new Map(),expanded=new Set(),previewShown=new Set(),autoTimer=null,autoActive=true,lastReadAt=0,copyStates=new Map(),resumePending=false,resumeTimer=null,wasAway=false,externalTrip=false,lastResumeAt=0,resumeFocused=false;
 const say=t=>{$("status").textContent=t};
 const node=(tag,t,cl)=>{const a=document.createElement(tag);if(t!=null)a.textContent=String(t);if(cl)a.className=cl;return a};
 const button=(label,fn,cl)=>{const b=node("button",label,cl);b.type="button";b.onclick=fn;return b};
@@ -28,7 +28,7 @@ function go(path,params={}){if(busy)return;const u=new URL(path,location.href);f
 function isSport(i){return i.kind==="s"||(i.kind==="g"&&uuid.test(i.match_id||""))}
 function isGroup(i){return i.kind==="g"||i.kind==="s"}
 function detail(i){if(isSport(i))go("partido.html",{match:i.match_id||i.id,from:"bandeja"});else if(i.kind==="g")go("grupo.html",{group:i.id,from:"bandeja"});else go("ficha.html",{kind:i.kind,card:i.id,message:i.mid,from:"bandeja"})}
-function cleanPhotos(){for(const url of photos.values())URL.revokeObjectURL(url);photos.clear();originals.clear();copyStates.clear()}
+function cleanPhotos(){for(const url of photos.values())URL.revokeObjectURL(url);photos.clear();originals.clear();copyStates.clear();previewShown.clear()}
 async function request(path,obj,blob=false){const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),23000);try{const r=await fetch(root+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,...obj}),cache:"no-store",credentials:"omit",signal:ac.signal});if(blob){if(!r.ok||!/^image\/(png|jpeg|webp)$/.test(r.headers.get("content-type")||""))throw Error("PHOTO");return await r.blob()}return await r.json()}finally{clearTimeout(timer)}}
 function rank(i){const numbers=[i.rank,...(i.members||[]).map(x=>x.rank)].filter(x=>Number.isInteger(x)&&x>=1&&x<=30);return numbers.length?Math.min(...numbers):99}
 function ready(i){return !stale&&i.kind==="t"&&i.can_open===true&&i.can_pu===true&&i.can_publish===true&&i.photo===true&&i.image_mode==="PHOTO"&&!i.same_pu_at&&!i.delayed&&!i.warning&&!!draft(i).text}
@@ -79,8 +79,11 @@ function groupSuffixDraft(raw,members,{frozen=false}={}){
  const weighted=weight(out);return weighted<=280?{text:out,preview:out,reason:null,weighted}:{text:"",preview:full,reason:"OVER_280",weighted:weight(full)};
 }
 
+// Clipboard promises can pause indefinitely when a mobile WebView leaves the foreground.
+// Never claim success on a timeout or automatically repeat an uncertain clipboard write.
+function withDeadline(promise,ms){let timer;return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("CLIPBOARD_TIMEOUT")),ms)})]).finally(()=>clearTimeout(timer))}
 async function groupXCopy(text){
- try{if(!navigator.clipboard?.writeText)throw Error("unsupported");await navigator.clipboard.writeText(text);return true}catch{}
+ try{if(!navigator.clipboard?.writeText)throw Error("unsupported");const writing=navigator.clipboard.writeText(text);if(!writing||typeof writing.then!=="function")throw Error("CLIPBOARD_UNCONFIRMED");await withDeadline(writing,6000);return true}catch(e){if(e?.message==="CLIPBOARD_TIMEOUT")return false}
  const e=document.createElement("textarea"),prev=document.activeElement;e.value=text;e.readOnly=true;
  e.style.cssText="position:fixed;left:0;top:0;width:1px;height:1px;opacity:0.01;font-size:16px";
  document.body.append(e);e.focus({preventScroll:true});e.select();e.setSelectionRange(0,e.value.length);
@@ -115,6 +118,9 @@ function individualSuffixDraft(m,raw){
 function groupXWeight(s){return Array.from(s.normalize("NFC")).reduce((n,c)=>{const p=c.codePointAt(0);return n+((p<=4351||(p>=8192&&p<=8205)||(p>=8208&&p<=8223)||(p>=8242&&p<=8247))?1:2)},0)}
 
 const QUICK_FUNNY_INSTRUCTION="Nueva imagen con una composición diferente, humor editorial mucho más visible y un gag principal ingenioso (más uno o dos pequeños gags de fondo), caricatura 3D expresiva y reconocible de los protagonistas públicos cuando el enfoque lo permita. Limita la sátira al hecho político, institucional o procedimiento no violento acreditado. Si la noticia trata directamente de una tragedia, víctimas, sufrimiento, violencia grave o escalada militar activa, conserva la sobriedad estricta; no hagas humor sobre esos hechos ni inventes acciones. Conserva los hechos y el texto de la ficha.";
+// Keep launching X separate from server revalidation failures. Failure to open an external app
+// cannot invalidate an otherwise verified card.
+function openExternalX(url,message){externalTrip=true;try{if(tg?.openLink)tg.openLink(url);else window.open(url,"_blank","noopener,noreferrer");say(message)}catch{externalTrip=false;say("No se pudo abrir X. Puedes volver a intentarlo.")}}
 function actionAllowed(i,r,act){if(r.state!=="READY"||r.card_id!==i.id||r.message_id!==i.mid||r.x_text!==i.x_text||r.label!=="TT#"+i.rank)return false;if(act==="pu")return i.can_pu===true&&r.can_pu===true&&!r.same_pu_at;if(act==="dismiss")return r.can_dismiss===true;if(act==="ia")return r.has_photo===false&&!r.image_busy&&!r.image_uncertain&&!r.live_refresh_wait&&typeof r.image_url==="string";if(act==="regen")return r.controls?.includes("regen")&&r.has_photo===true&&!r.image_busy&&!r.image_uncertain&&!r.live_refresh_wait;return r.can_publish===true&&!!draft(i).text}
 function confirmText(t){return new Promise(ok=>{try{if(tg?.showConfirm)tg.showConfirm(t,ok);else ok(window.confirm(t))}catch{ok(window.confirm(t))}})}
 async function act(i,a,b){
@@ -127,13 +133,13 @@ async function act(i,a,b){
  try{
   const c=await request("ttactualidad-v3-mini-card",{...payload,op:"read"});
   if(!actionAllowed(i,c,a)){stale=true;draw();say("La ficha cambió o la acción ya no está disponible. Actualiza.");return}
-  if(a==="x"){const url="https://x.com/intent/post?text="+encodeURIComponent(draft(i).text);if(tg?.openLink)tg.openLink(url);else window.open(url,"_blank","noopener,noreferrer");say("Borrador abierto en X. Tú decides si publicarlo.");return}
+  if(a==="x"){openExternalX("https://x.com/intent/post?text="+encodeURIComponent(draft(i).text),"Borrador abierto en X. Tú decides si publicarlo.");return}
   const r=await request("ttactualidad-v3-mini-card",{...payload,op:"action",action:a,confirmed:true,instruction:a==="regen"?QUICK_FUNNY_INSTRUCTION:"",refresh:false});
   if(a==="pu"&&["REGISTERED","ALREADY_REGISTERED"].includes(r.state)||a==="dismiss"&&r.state==="DISMISSED"){data.items=data.items.filter(x=>x.id!==i.id);draw();say(a==="pu"?"PU registrada.":"Tendencia desestimada.");return}
   if(["ia","regen"].includes(a)&&["IMAGE_QUEUED","IMAGE_PREPARED"].includes(r.state)){i.status="Nueva imagen solicitada";i.phase="Imagen preparada · esperando Dot";i.image_mode="REGEN_READY";i.problem=false;draw();say("Solicitud registrada. Se conserva la imagen anterior; consulta Actividad.");return}
   stale=true;draw();say("Resultado: "+String(r.state||"sin confirmar")+". Abre la ficha o actualiza antes de repetir.");
  }catch{stale=true;draw();say("Resultado no confirmado. Comprueba el chat antes de repetir.");}
- finally{busy=false;$("refresh").disabled=false;b.disabled=false;scheduleVisible()}
+ finally{b.disabled=stale;releaseBusy()}
 }
 function groupScopeCurrent(i,r){
  if(i.group_mode!=="LEGACY"||r.state!=="READY"||r.group_id!==i.id||r.message_id!==i.mid||r.fingerprint!==i.group_fingerprint||r.frozen_group||r.text_pending===true||r.x_text!==i.x_text||!Array.isArray(r.members)||r.members.length!==i.members?.length)return false;
@@ -169,7 +175,7 @@ async function actFrozen(i,a,b){
  busy=true;b.disabled=true;$("refresh").disabled=true;say("Comprobando versión congelada vigente…");
  try{
   const {f,route}=await frozenCurrent(i);
-  if(a==="x"||a==="copy"){const d=groupSuffixDraft(f.text?.x_text,f.members,{frozen:true});if(!i.can_publish||f.state!=="READY"||["PENDING","RUNNING","WAIT_ACK"].includes(f.reexplain?.state)||!d.text||d.text!==draft(i).text)throw Error("STALE");if(a==="copy"){const ok=await groupXCopy(d.text);say(ok?"Texto conjunto copiado.":"No se pudo copiar. Puedes seleccionar el texto de la ficha.");return}const url="https://x.com/intent/post?text="+encodeURIComponent(d.text);if(tg?.openLink)tg.openLink(url);else window.open(url,"_blank","noopener,noreferrer");say("Borrador conjunto abierto en X. Tú decides si publicarlo.");return}
+  if(a==="x"||a==="copy"){const d=groupSuffixDraft(f.text?.x_text,f.members,{frozen:true});if(!i.can_publish||f.state!=="READY"||["PENDING","RUNNING","WAIT_ACK"].includes(f.reexplain?.state)||!d.text||d.text!==draft(i).text)throw Error("STALE");if(a==="copy"){const ok=await groupXCopy(d.text);say(ok?"Texto conjunto copiado.":"No se pudo copiar. Puedes seleccionar el texto de la ficha.");return}openExternalX("https://x.com/intent/post?text="+encodeURIComponent(d.text),"Borrador conjunto abierto en X. Tú decides si publicarlo.");return}
   if(!frozenPuAllowed(i,f))throw Error("STALE");
   if(!await confirmText(frozenPuPrompt(f)))return;
   const resultSha=route.kind==="g"&&/^[a-f0-9]{64}$/.test(f.reexplain?.result_sha||"")?f.reexplain.result_sha:null;
@@ -178,7 +184,7 @@ async function actFrozen(i,a,b){
   if(["CONFIRMED","ALREADY_CONFIRMED"].includes(r.state)){data.items=data.items.filter(x=>x.id!==i.id);draw();say("PU conjunta registrada.");return}
   stale=true;draw();say("Resultado: "+String(r.state||"sin confirmar")+". Actualiza antes de repetir.");
  }catch(e){stale=true;draw();say(e.message==="STALE"?"La versión congelada cambió o no está disponible. Actualiza.":"Resultado no confirmado. Comprueba el chat antes de repetir.")}
- finally{busy=false;b.disabled=false;$("refresh").disabled=false;scheduleVisible()}
+ finally{b.disabled=stale;releaseBusy()}
 }
 async function actGroup(i,a,b){
  if(busy||stale||i.group_mode!=="LEGACY")return;
@@ -188,7 +194,7 @@ async function actGroup(i,a,b){
  busy=true;b.disabled=true;$("refresh").disabled=true;say("Comprobando grupo vigente…");let reload=false;
  try{
   const c=await groupCurrent(i);
-  if(a==="x"){const d=groupSuffixDraft(c.x_text,c.members,{frozen:false});if(!i.can_publish||c.can_pu!==true||!d.text||d.text!==draft(i).text)throw Error("STALE");const url="https://x.com/intent/post?text="+encodeURIComponent(d.text);if(tg?.openLink)tg.openLink(url);else window.open(url,"_blank","noopener,noreferrer");say("Borrador conjunto abierto en X. Tú decides si publicarlo.");return;}
+  if(a==="x"){const d=groupSuffixDraft(c.x_text,c.members,{frozen:false});if(!i.can_publish||c.can_pu!==true||!d.text||d.text!==draft(i).text)throw Error("STALE");openExternalX("https://x.com/intent/post?text="+encodeURIComponent(d.text),"Borrador conjunto abierto en X. Tú decides si publicarlo.");return;}
   if(a==="pu"&&(!i.can_pu||c.can_pu!==true))throw Error("STALE");
   if(!["pu","discard"].includes(a))throw Error("INVALID");
   const r=await request("ttactualidad-v3-mini-card",{op:"group_"+a,kind:"g",card:i.id,message:null,confirmed:true,instruction:c.fingerprint});
@@ -196,12 +202,13 @@ async function actGroup(i,a,b){
   if(a==="discard"&&r.state==="DISMISSED"){reload=true;stale=true;draw();say("Grupo desestimado; se conservan las tendencias individuales.");return}
   stale=true;draw();say("Resultado: "+String(r.state||"sin confirmar")+". Actualiza antes de repetir.");
  }catch(e){stale=true;draw();say(e.message==="STALE"?"El grupo cambió o ya no está disponible. Actualiza.":"Resultado no confirmado. Comprueba el chat antes de repetir.")}
- finally{busy=false;b.disabled=false;$("refresh").disabled=false;scheduleVisible();if(reload)await refresh()}
+ finally{b.disabled=stale;releaseBusy();if(reload)await refresh()}
 }
 async function preview(i,b,slot){if(busy||stale)return;const e=epoch;if(photos.has(i.id)){slot.hidden=!slot.hidden;if(slot.hidden)previewShown.delete(i.id);else previewShown.add(i.id);return}b.disabled=true;try{const p=await request("ttactualidad-v3-mini-card",{op:"photo",kind:"t",card:i.id,message:i.mid,variant:"thumbnail"},true);if(e!==epoch)return;const url=URL.createObjectURL(p);photos.set(i.id,url);const img=node("img",null,"photo");img.alt="Imagen de "+i.name;img.src=url;slot.replaceChildren(img);slot.hidden=false;previewShown.add(i.id);b.textContent="Mostrar / ocultar imagen"}catch{say("Miniatura no disponible. Abre la ficha para consultar el original.")}finally{b.disabled=false}}
 
 function pngFromOriginal(blob){if(blob.type==="image/png")return Promise.resolve(blob);return new Promise((resolve,reject)=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>{try{if(im.naturalWidth*im.naturalHeight>25000000)throw Error("size");const c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;c.getContext("2d").drawImage(im,0,0);c.toBlob(p=>p?resolve(p):reject(Error("png")),"image/png")}catch(e){reject(e)}finally{URL.revokeObjectURL(u)}};im.onerror=()=>{URL.revokeObjectURL(u);reject(Error("image"))};im.src=u})}
 async function originalFor(i){
+ const requestedEpoch=epoch,requestedKey=copyKey(i);
  if(i.kind==="t"&&originals.has(i.id))return originals.get(i.id);
  let params;if(i.kind==="t"){params={op:"photo",kind:"t",card:i.id,message:i.mid}}
  else if(i.photo_kind==="MEMBER"&&i.group_mode==="LEGACY"){
@@ -224,9 +231,9 @@ async function originalFor(i){
   params={op:"frozen_group_photo",kind,card:f.group_id,message:null,freeze_id:f.freeze_id,generation:f.generation,fingerprint:f.fingerprint};
  }
  const b=await request("ttactualidad-v3-mini-card",params,true);if(!b.size)throw Error("PHOTO");
- originals.set(i.id,b);return b
+ if(requestedEpoch===epoch&&!stale&&copyKey(data?.items?.find(x=>x.id===i.id))===requestedKey)originals.set(i.id,b);return b
 }
-async function viewGroupImage(i,b,slot){if(busy||stale)return;if(photos.has(i.id)){slot.hidden=!slot.hidden;if(slot.hidden)previewShown.delete(i.id);else previewShown.add(i.id);return}busy=true;b.disabled=true;$("refresh").disabled=true;say("Cargando la imagen representativa…");try{const file=await originalFor(i),u=URL.createObjectURL(file);photos.set(i.id,u);const im=node("img",null,"photo");im.alt="Imagen representativa de "+i.name;im.src=u;slot.replaceChildren(im);slot.hidden=false;previewShown.add(i.id);b.textContent="Mostrar / ocultar imagen"}catch{say("No se pudo recuperar el original. Abre el grupo o actualiza.")}finally{busy=false;b.disabled=false;$("refresh").disabled=false;scheduleVisible()}}
+async function viewGroupImage(i,b,slot){if(busy||stale)return;if(photos.has(i.id)){slot.hidden=!slot.hidden;if(slot.hidden)previewShown.delete(i.id);else previewShown.add(i.id);return}busy=true;b.disabled=true;$("refresh").disabled=true;say("Cargando la imagen representativa…");try{const file=await originalFor(i),u=URL.createObjectURL(file);photos.set(i.id,u);const im=node("img",null,"photo");im.alt="Imagen representativa de "+i.name;im.src=u;slot.replaceChildren(im);slot.hidden=false;previewShown.add(i.id);b.textContent="Mostrar / ocultar imagen"}catch{say("No se pudo recuperar el original. Abre el grupo o actualiza.")}finally{b.disabled=stale;releaseBusy()}}
 function copyKey(i){if(!i?.id||!i.photo_version)return null;return JSON.stringify([i.id,i.mid,i.photo_version,i.photo_kind??null,i.group_fingerprint??null,i.freeze_ref?.freeze_id??null,i.freeze_ref?.generation??null,i.freeze_ref?.fingerprint??null,i.freeze_ref?.result_sha??null,i.representative?.card_id??null,i.representative?.member_id??null,i.representative?.mid??null])}
 function copyLabel(i){return i.kind==="s"?"Copiar imagen del grupo":i.kind==="g"?(i.photo_kind==="MEMBER"?"Copiar imagen representativa":"Copiar portada"):"Copiar imagen"}
 function copyCurrent(i){return !stale&&copyKey(i)!==null&&copyKey(data?.items?.find(x=>x.id===i.id))===copyKey(i)}
@@ -245,7 +252,7 @@ async function copyOriginal(i,b,slot){
  const key=copyKey(i),prior=copyState(i),prepared=prior?.phase==="READY"&&prior.png&&key!==null&&copyCurrent(i);
  clearClipboardHighlights();busy=true;$("refresh").disabled=true;
  const state={key,phase:prepared?"COPY":"DOWNLOAD",png:prepared?prior.png:null,file:prepared?prior.file:null};copyStates.set(i.id,state);
- const e=epoch,valid=()=>!stale&&e===epoch&&copyStates.get(i.id)===state&&(key===null||copyCurrent(i));
+ const e=epoch,valid=()=>!state.terminal&&!stale&&e===epoch&&copyStates.get(i.id)===state&&(key===null||copyCurrent(i));
  const phase=(p,message)=>{if(!valid())return;state.phase=p;paintCopyButton(i,b);paintCopies();say(message)};
  let pngPromise;
  if(prepared){phase("COPY","Copiando la imagen preparada…");pngPromise=Promise.resolve(state.png)}
@@ -257,12 +264,13 @@ async function copyOriginal(i,b,slot){
  const supported=!!navigator.clipboard?.write&&typeof ClipboardItem!=="undefined";let writing;
  try{if(!supported)throw Error("CLIPBOARD_UNSUPPORTED");const item=new ClipboardItem({"image/png":prepared?state.png:pngPromise});writing=navigator.clipboard.write([item]);if(!writing||typeof writing.then!=="function")throw Error("CLIPBOARD_UNCONFIRMED")}catch(err){writing=Promise.reject(err)}
  try{
-  const [pngResult,writeResult]=await Promise.allSettled([pngPromise,writing]);
-  if(!valid()){copyStates.delete(i.id);return}
+  const [pngResult,writeResult]=await withDeadline(Promise.allSettled([pngPromise,writing]),28000);
+  if(!valid()){if(copyStates.get(i.id)===state)copyStates.delete(i.id);return}
   if(pngResult.status==="fulfilled"&&writeResult.status==="fulfilled"){phase("DONE","✓ Imagen copiada al portapapeles.");return}
   if(pngResult.status==="fulfilled"&&supported&&key!==null){phase("READY","Imagen preparada. Pulsa «Imagen lista · Copiar» para copiarla con un nuevo toque; no hace falta descargarla de nuevo.");copyFallback(i,state.file,slot);return}
   phase("ERROR",state.file?"No se copió la imagen. Puedes guardar el original.":"No se pudo preparar la imagen. Vuelve a intentarlo.");copyFallback(i,state.file,slot);
- }finally{busy=false;$("refresh").disabled=false;if(valid())paintCopyButton(i,b);paintCopies();scheduleVisible()}
+ }catch{if(valid()){phase("ERROR","No se confirmó la copia. Puedes guardar el original si está disponible o volver a intentarlo.");state.terminal=true;copyFallback(i,state.file,slot)}}
+ finally{if(copyStates.get(i.id)===state&&!valid()&&!state.terminal)copyStates.delete(i.id);if(!stale)paintCopies();releaseBusy()}
 }
 
 async function retryUncertain(i,b){
@@ -275,10 +283,10 @@ async function retryUncertain(i,b){
   if(["QUEUED","ALREADY_QUEUED"].includes(r.state)){i.retry_request_id=null;i.image_mode="BUSY";i.problem=false;i.explained=true;i.status="Nueva imagen solicitada · en cola";i.phase="Esperando Dot";draw();say("Nuevo intento registrado. No se repite la entrega anterior.");}
   else {stale=true;draw();say(r.state==="BUSY"?"Otra operación en curso. Actualiza antes de volver a intentarlo.":"No se puede reiniciar esta versión. Actualiza antes de actuar.")}
  }catch{stale=true;draw();say("Solicitud no confirmada. Actualiza antes de repetirla.")}
- finally{busy=false;b.disabled=false;$("refresh").disabled=false;scheduleVisible()}
+ finally{b.disabled=stale;releaseBusy()}
 }
 
-async function searchX(i){if(busy)return;const terms=(isGroup(i)?(i.members||[]).map(x=>x.name):[i.name]).filter(x=>typeof x==="string"&&x.trim()).slice(0,5).map(x=>{const t=x.replace(/["\r\n]/g," ").trim().slice(0,120);return /\s/.test(t)?'"'+t+'"':t});if(!terms.length)return;const u=new URL("https://x.com/search");u.searchParams.set("q",terms.join(" OR "));u.searchParams.set("src","typed_query");u.searchParams.set("f","live");const draftText=!stale?copyableDraft(i):"";let copied=false;if(draftText){busy=true;clearClipboardHighlights();$("refresh").disabled=true;try{if(i.kind==="s"&&i.group_mode==="FROZEN"){const {f}=await frozenCurrent(i),verified=groupSuffixDraft(f.text?.x_text,f.members,{frozen:true});if(f.state!=="READY"||!i.can_publish||!verified.text||verified.text!==draftText)throw Error("STALE")}copied=await groupXCopy(draftText)}catch{stale=true;draw();say("La versión del partido cambió. Actualiza antes de copiar.");return}finally{busy=false;$("refresh").disabled=false;paintCopies();scheduleVisible()}}try{say(draftText?(copied?"Texto para X copiado.":"No se pudo copiar el texto; puedes seleccionarlo en la bandeja."):"Abriendo búsqueda en X…");tg?.openLink?tg.openLink(u.href):window.open(u.href,"_blank","noopener,noreferrer")}catch{say("No se pudo abrir la búsqueda en X.")}}
+async function searchX(i){if(busy)return;const terms=(isGroup(i)?(i.members||[]).map(x=>x.name):[i.name]).filter(x=>typeof x==="string"&&x.trim()).slice(0,5).map(x=>{const t=x.replace(/["\r\n]/g," ").trim().slice(0,120);return /\s/.test(t)?'"'+t+'"':t});if(!terms.length)return;const u=new URL("https://x.com/search");u.searchParams.set("q",terms.join(" OR "));u.searchParams.set("src","typed_query");u.searchParams.set("f","live");const draftText=!stale?copyableDraft(i):"";let copied=false;if(draftText){busy=true;clearClipboardHighlights();$("refresh").disabled=true;try{if(i.kind==="s"&&i.group_mode==="FROZEN"){const {f}=await frozenCurrent(i),verified=groupSuffixDraft(f.text?.x_text,f.members,{frozen:true});if(f.state!=="READY"||!i.can_publish||!verified.text||verified.text!==draftText)throw Error("STALE")}copied=await groupXCopy(draftText)}catch{stale=true;draw();say("La versión del partido cambió. Actualiza antes de copiar.");return}finally{paintCopies();releaseBusy()}}openExternalX(u.href,draftText?(copied?"Texto para X copiado.":"No se confirmó la copia del texto; puedes seleccionarlo en la bandeja."):"Abriendo búsqueda en X…")}
 function draw(){
  if(stale)copyStates.clear();snapshotBanner();
  const list=(data?.items||[]).filter(i=>uuid.test(i.id||"")&&["t","p","g","s"].includes(i.kind)).sort((a,b)=>rank(a)-rank(b)||Date.parse(b.opened_at)-Date.parse(a.opened_at));
@@ -325,9 +333,33 @@ function draw(){
   body.append(actions,slot);el.append(card);
  }
 }
-async function refresh(){if(busy)return;if(!tg?.initData){say("Abre la bandeja desde el botón de Telegram.");return}busy=true;$("refresh").disabled=true;say("Comprobando las fichas…");try{const r=await request("ttactualidad-v3-editorial-inbox",{});if(r.state!=="READY"||!Array.isArray(r.items))throw Error(r.state||"UNCONFIRMED");lastReadAt=Date.now();epoch++;for(const id of [...new Set([...photos.keys(),...originals.keys(),...copyStates.keys()])]){const before=data?.items?.find(x=>x.id===id),after=r.items.find(x=>x.id===id);if(!before||!after||!copyKey(before)||copyKey(before)!==copyKey(after)){copyStates.delete(id);if(photos.has(id))URL.revokeObjectURL(photos.get(id));photos.delete(id);originals.delete(id);previewShown.delete(id)}}data=r;stale=false;const n=$("notice"),verdict=r.grouping_verdict;n.hidden=!r.items.length;n.className="notice "+(verdict==="FINALIZED"?"ok":"wait");n.textContent=verdict==="FINALIZED"?"✓ Agrupaciones finalizadas":verdict==="IN_PROGRESS"?"⏳ Agrupaciones en curso":"⏳ Agrupaciones por confirmar";draw();const c=counts(r.items);say("Actualizado "+clock(r.as_of)+" · "+c.total+(c.total===1?" ficha":" fichas")+(c.trends!==c.total?" · "+c.trends+" tendencias":"")+(r.bounded?" · listado acotado":""));}catch(e){stale=true;draw();say(e.message==="UNAUTHORIZED"||e.message==="EXPIRED"?"Sesión no válida. Vuelve a abrir desde Telegram.":"No se pudo confirmar la actualización. Los datos anteriores no habilitan acciones rápidas.")}finally{busy=false;$("refresh").disabled=false;scheduleVisible()}}
+async function refresh(){if(busy)return;if(!tg?.initData){stale=true;draw();say("Sesión de Telegram no disponible. Vuelve a abrir desde Telegram.");return}busy=true;$("refresh").disabled=true;say("Comprobando las fichas…");try{const r=await request("ttactualidad-v3-editorial-inbox",{});if(r.state!=="READY"||!Array.isArray(r.items))throw Error(r.state||"UNCONFIRMED");lastReadAt=Date.now();epoch++;for(const id of [...new Set([...photos.keys(),...originals.keys(),...copyStates.keys()])]){const before=data?.items?.find(x=>x.id===id),after=r.items.find(x=>x.id===id);if(!before||!after||!copyKey(before)||copyKey(before)!==copyKey(after)){copyStates.delete(id);if(photos.has(id))URL.revokeObjectURL(photos.get(id));photos.delete(id);originals.delete(id);previewShown.delete(id)}}data=r;stale=false;const n=$("notice"),verdict=r.grouping_verdict;n.hidden=!r.items.length;n.className="notice "+(verdict==="FINALIZED"?"ok":"wait");n.textContent=verdict==="FINALIZED"?"✓ Agrupaciones finalizadas":verdict==="IN_PROGRESS"?"⏳ Agrupaciones en curso":"⏳ Agrupaciones por confirmar";draw();const c=counts(r.items);say("Actualizado "+clock(r.as_of)+" · "+c.total+(c.total===1?" ficha":" fichas")+(c.trends!==c.total?" · "+c.trends+" tendencias":"")+(r.bounded?" · listado acotado":""));}catch(e){stale=true;draw();say(e.message==="UNAUTHORIZED"||e.message==="EXPIRED"?"Sesión no válida. Vuelve a abrir desde Telegram.":"No se pudo confirmar la actualización. Los datos anteriores no habilitan acciones rápidas.")}finally{releaseBusy()}}
 function stopVisible(){if(autoTimer!==null){clearTimeout(autoTimer);autoTimer=null}}
 function scheduleVisible(){stopVisible();if(!autoActive||document.hidden||tg?.isActive===false||stale||!data?.items?.some(i=>i.kind!=="s"&&!complete(i)&&!issue(i)))return;autoTimer=setTimeout(()=>{autoTimer=null;if(busy){scheduleVisible();return}if(autoActive&&!document.hidden&&tg?.isActive!==false)refresh()},60000)}
-function onVisible(){stopVisible();if(autoActive&&!document.hidden&&tg?.isActive!==false&&!busy&&data&&Date.now()-lastReadAt>15000)refresh();else scheduleVisible()}
-$("refresh").onclick=refresh;$("top").onclick=()=>go("ficha.html",{kind:"q"});$("activity").onclick=()=>go("actividad.html");window.addEventListener("pagehide",()=>{stopVisible();epoch++;cleanPhotos()});document.addEventListener("visibilitychange",()=>{if(document.hidden)stopVisible();else onVisible()});try{const theme=()=>document.body.dataset.theme=tg?.colorScheme==="dark"?"dark":"light";theme();tg?.onEvent?.("themeChanged",theme);tg?.onEvent?.("deactivated",()=>{autoActive=false;stopVisible()});tg?.onEvent?.("activated",()=>{autoActive=true;onVisible()});tg?.ready();tg?.expand()}catch{}refresh();
+// Coalesce Telegram activation, browser visibility, focus and bfcache restoration into
+// one foreground reconciliation. If a real operation is active, wait for its own finally.
+function visibleNow(){return !document.hidden&&((autoActive&&tg?.isActive!==false)||resumeFocused)}
+function markAway(){wasAway=true;resumeFocused=false;stopVisible();if(resumeTimer!==null){clearTimeout(resumeTimer);resumeTimer=null}}
+function releaseBusy(){busy=false;$("refresh").disabled=false;if(resumePending)queueResume();else scheduleVisible()}
+function queueResume(){
+ if(!resumePending||!visibleNow()||busy||resumeTimer!==null)return;
+ resumeTimer=setTimeout(()=>{resumeTimer=null;if(!resumePending||!visibleNow()||busy)return;
+  resumePending=false;resumeFocused=false;
+  // A fresh successful read already confirms these controls. Never enable a stale snapshot.
+  if((!data||stale||!tg?.initData||Date.now()-lastReadAt>15000)&&Date.now()-lastResumeAt>1500){
+   lastResumeAt=Date.now();refresh();
+  }else{paintCopies();scheduleVisible()}
+ },150);
+}
+function onVisible(){
+ stopVisible();if(!visibleNow())return;
+ if(wasAway||resumePending){wasAway=false;externalTrip=false;resumePending=true;queueResume()}else scheduleVisible()
+}
+$("refresh").onclick=refresh;$("top").onclick=()=>go("ficha.html",{kind:"q"});$("activity").onclick=()=>go("actividad.html");
+window.addEventListener("pagehide",e=>{markAway();if(!e.persisted){epoch++;cleanPhotos()}});
+window.addEventListener("pageshow",e=>{if(e.persisted){wasAway=true;resumeFocused=!document.hidden&&document.hasFocus?.()===true;onVisible()}});
+window.addEventListener("blur",()=>{if(externalTrip)markAway()});
+window.addEventListener("focus",()=>{if(externalTrip||wasAway||resumePending){resumeFocused=!document.hidden&&document.hasFocus?.()===true;onVisible()}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)markAway();else onVisible()});
+try{const theme=()=>document.body.dataset.theme=tg?.colorScheme==="dark"?"dark":"light";theme();tg?.onEvent?.("themeChanged",theme);tg?.onEvent?.("deactivated",()=>{autoActive=false;markAway()});tg?.onEvent?.("activated",()=>{autoActive=true;onVisible()});tg?.ready();tg?.expand()}catch{}refresh();
 </script></body></html>
