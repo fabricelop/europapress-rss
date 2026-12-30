@@ -14,11 +14,29 @@ body[data-theme="dark"] .card{--tone-bg:#202b39;--tone-border:#8097b5;--tone-fg:
 .state-dot{flex:0 0 23px;width:23px;height:23px;display:grid;place-items:center;border-radius:50%;background:var(--tone-border);color:#fff;font-size:13px;font-weight:850;line-height:1}.card.waiting .state-dot{color:#201500}.card.neutral .state-dot{color:#152438}
  .stale-banner{margin:8px 0;padding:10px 12px;border:2px solid #bf881e;border-radius:12px;background:color-mix(in srgb,#bf881e 16%,var(--panel));color:var(--fg);font-weight:750;line-height:1.3}.stale-banner small{display:block;font-weight:550;margin-top:3px}.stale-banner[hidden]{display:none!important}
 .copy-image-button.copy-wait,.copy-image-button.copy-ready{background:#fff0c8;color:#573900;border:2px solid #b77c13;opacity:1}.copy-image-button.copy-ok{background:#167747;color:#fff;border:2px solid #167747;opacity:1}.copy-image-button.copy-error{background:#fde7e6;color:#721b1b;border:2px solid #b94040;opacity:1}body[data-theme="dark"] .copy-image-button.copy-wait,body[data-theme="dark"] .copy-image-button.copy-ready{background:#493817;color:#ffefb5;border-color:#dbab46}body[data-theme="dark"] .copy-image-button.copy-error{background:#462323;color:#ffd9d9;border-color:#e66a6a}
+.card-feedback{font-size:13px;font-weight:650;margin:4px 0 7px;color:var(--fg);border-left:3px solid var(--accent);padding:4px 8px;overflow-wrap:anywhere}.actions button[aria-busy=true]{cursor:wait;opacity:.8}
 </style></head><body><main><header><div><h1>Bandeja</h1><p class="sub">Orden por TT</p></div><button id="refresh" class="primary">Actualizar</button></header><nav class="primary-nav" aria-label="Navegación principal"><button type="button" aria-current="page" aria-disabled="true">Bandeja</button><button id="top" type="button">TOP30</button><button id="activity" type="button">Actividad</button></nav><div id="status" role="status" class="sub">Abriendo bandeja…</div><div id="stale-banner" class="stale-banner" role="alert" hidden></div><div id="notice" class="notice wait" hidden></div><div id="counters" class="counters" aria-label="Progreso de la bandeja"></div><div id="filters" class="filters" aria-label="Filtrar bandeja"></div><div id="cards"></div><p class="footer">Actualización automática solo mientras hay trabajo y la bandeja está visible; imágenes solo al solicitarlas. No se publica automáticamente. Plegar solo cambia la vista.</p></main><script>
 "use strict";
 const tg=window.Telegram?.WebApp,qs=new URLSearchParams(location.search),session=qs.get("session"),$=id=>document.getElementById(id),root="https://gafyvotjwnzwspacnfap.supabase.co/functions/v1/",uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
-let data=null,mode="all",busy=false,epoch=0,stale=true,photos=new Map(),originals=new Map(),expanded=new Set(),previewShown=new Set(),autoTimer=null,autoActive=true,lastReadAt=0,copyStates=new Map(),resumePending=false,resumeTimer=null,wasAway=false,externalTrip=false,lastResumeAt=0,resumeFocused=false;
-const say=t=>{$("status").textContent=t};
+let data=null,mode="all",busy=false,epoch=0,stale=true,photos=new Map(),originals=new Map(),expandedId=null,accordion=new Map(),cardFeedback=new Map(),activeAction=null,gestureUntil=0,paintTimer=null,paintPending=false,previewShown=new Set(),autoTimer=null,autoActive=true,lastReadAt=0,copyStates=new Map(),resumePending=false,resumeTimer=null,wasAway=false,externalTrip=false,lastResumeAt=0,resumeFocused=false;
+// Keep progress next to the button, even if the global banner is offscreen.
+function localFeedback(id,message){if(!id)return;cardFeedback.set(id,message);const n=accordion.get(id)?.feedback;if(n){n.textContent=message;n.hidden=!message}}
+const say=t=>{$("status").textContent=t;if(activeAction)localFeedback(activeAction.id,t)};
+function actionScope(i){return JSON.stringify([i.id,i.kind,i.mid,i.rank,i.name,i.x_text,i.can_open,i.can_pu,i.can_publish,i.same_pu_at,i.photo,i.problem,i.delayed,i.warning,i.image_mode,i.retry_request_id,i.group_mode,i.group_fingerprint,i.freeze_ref,i.members?.map(m=>[m.member_id,m.card_id,m.name,m.rank,m.mid,m.message_id]),copyKey(i)])}
+function currentAction(i){const c=data?.items?.find(x=>x.id===i.id);return !!c&&actionScope(c)===actionScope(i)}
+function blocked(i,message){localFeedback(i.id,message);$("status").textContent=message;return false}
+function beginAction(i,b,message,{allowStale=false,preserveLabel=false}={}){
+ if(busy)return blocked(i,activeAction?.id===i.id?"La operación ya está en curso.":activeAction?"Espera a que termine la operación en curso.":"Actualizando la bandeja. Espera un momento.");
+ if((!allowStale&&stale)||!currentAction(i))return blocked(i,"La ficha ha cambiado. Actualiza antes de actuar.");
+ busy=true;activeAction={id:i.id,button:b,label:b?.textContent,preserveLabel};$("refresh").disabled=true;
+ if(b){b.disabled=true;b.setAttribute("aria-busy","true");if(!preserveLabel)b.textContent=message}
+ say(message);return true
+}
+function toggleCard(id){expandedId=expandedId===id?null:id;for(const [key,entry] of accordion){const open=key===expandedId;entry.body.hidden=!open;entry.fold.textContent=open?"Plegar":"Desplegar";entry.fold.setAttribute("aria-expanded",String(open))}}
+function snapshotDraw(){paintPending=true;if(paintTimer!==null){clearTimeout(paintTimer);paintTimer=null}
+ if(activeAction)return;
+ const wait=gestureUntil-Date.now();if(wait>0){paintTimer=setTimeout(()=>{paintTimer=null;if(activeAction)return;paintPending=false;draw()},wait+20);return}paintPending=false;draw()
+}
 const node=(tag,t,cl)=>{const a=document.createElement(tag);if(t!=null)a.textContent=String(t);if(cl)a.className=cl;return a};
 const button=(label,fn,cl)=>{const b=node("button",label,cl);b.type="button";b.onclick=fn;return b};
 const clock=x=>x&&Number.isFinite(Date.parse(x))?new Intl.DateTimeFormat("es-ES",{timeZone:"Europe/Madrid",hour:"2-digit",minute:"2-digit",day:"2-digit",month:"short"}).format(new Date(x)):"—";
@@ -124,13 +142,13 @@ function openExternalX(url,message){externalTrip=true;try{if(tg?.openLink)tg.ope
 function actionAllowed(i,r,act){if(r.state!=="READY"||r.card_id!==i.id||r.message_id!==i.mid||r.x_text!==i.x_text||r.label!=="TT#"+i.rank)return false;if(act==="pu")return i.can_pu===true&&r.can_pu===true&&!r.same_pu_at;if(act==="dismiss")return r.can_dismiss===true;if(act==="ia")return r.has_photo===false&&!r.image_busy&&!r.image_uncertain&&!r.live_refresh_wait&&typeof r.image_url==="string";if(act==="regen")return r.controls?.includes("regen")&&r.has_photo===true&&!r.image_busy&&!r.image_uncertain&&!r.live_refresh_wait;return r.can_publish===true&&!!draft(i).text}
 function confirmText(t){return new Promise(ok=>{try{if(tg?.showConfirm)tg.showConfirm(t,ok);else ok(window.confirm(t))}catch{ok(window.confirm(t))}})}
 async function act(i,a,b){
- if(busy||stale)return;
- if(a==="pu"&&!await confirmText("¿Has publicado esta versión de "+i.name+" en X?"))return;
- if(a==="dismiss"&&!await confirmText("¿Desestimar "+i.name+"?"))return;
- if(a==="regen"&&!await confirmText("¿Solicitar una nueva imagen más graciosa de "+i.name+"?"))return;
- if(busy||stale)return;busy=true;b.disabled=true;$("refresh").disabled=true;say("Comprobando ficha vigente…");
+ if(!beginAction(i,b,a==="pu"?"Confirmar PU…":a==="dismiss"?"Confirmar descarte…":a==="regen"?"Confirmar nueva imagen…":"Comprobando ficha…"))return;
  const payload={kind:"t",card:i.id,message:i.mid};
  try{
+  if(a==="pu"&&!await confirmText("¿Has publicado esta versión de "+i.name+" en X?")){say("PU cancelada. No se ha registrado.");return}
+  if(a==="dismiss"&&!await confirmText("¿Desestimar "+i.name+"?")){say("Descarte cancelado.");return}
+  if(a==="regen"&&!await confirmText("¿Solicitar una nueva imagen más graciosa de "+i.name+"?")){say("Solicitud cancelada.");return}
+  say(a==="pu"?"Comprobando y registrando PU…":"Comprobando ficha vigente…");
   const c=await request("ttactualidad-v3-mini-card",{...payload,op:"read"});
   if(!actionAllowed(i,c,a)){stale=true;draw();say("La ficha cambió o la acción ya no está disponible. Actualiza.");return}
   if(a==="x"){openExternalX("https://x.com/intent/post?text="+encodeURIComponent(draft(i).text),"Borrador abierto en X. Tú decides si publicarlo.");return}
@@ -171,13 +189,13 @@ function frozenPuRequestId(route,resultSha){
  const key="ttv3.frozen.pu."+route.freeze_id+"."+route.generation+"."+route.fingerprint+(resultSha?"."+resultSha:"");let id=window.sessionStorage.getItem(key);if(!uuid.test(id||"")){id=window.crypto?.randomUUID?.();if(!uuid.test(id||""))throw Error("UUID");window.sessionStorage.setItem(key,id)}return id;
 }
 async function actFrozen(i,a,b){
- if(busy||stale||i.group_mode!=="FROZEN"||!["x","pu","copy"].includes(a))return;
- busy=true;b.disabled=true;$("refresh").disabled=true;say("Comprobando versión congelada vigente…");
+ if(i.group_mode!=="FROZEN"||!["x","pu","copy"].includes(a))return;
+ if(!beginAction(i,b,a==="pu"?"Comprobando PU conjunta…":"Comprobando versión congelada…"))return;
  try{
   const {f,route}=await frozenCurrent(i);
   if(a==="x"||a==="copy"){const d=groupSuffixDraft(f.text?.x_text,f.members,{frozen:true});if(!i.can_publish||f.state!=="READY"||["PENDING","RUNNING","WAIT_ACK"].includes(f.reexplain?.state)||!d.text||d.text!==draft(i).text)throw Error("STALE");if(a==="copy"){const ok=await groupXCopy(d.text);say(ok?"Texto conjunto copiado.":"No se pudo copiar. Puedes seleccionar el texto de la ficha.");return}openExternalX("https://x.com/intent/post?text="+encodeURIComponent(d.text),"Borrador conjunto abierto en X. Tú decides si publicarlo.");return}
   if(!frozenPuAllowed(i,f))throw Error("STALE");
-  if(!await confirmText(frozenPuPrompt(f)))return;
+  say("Confirma la PU conjunta.");if(!await confirmText(frozenPuPrompt(f))){say("PU cancelada. No se ha registrado.");return}say("Registrando PU conjunta…");
   const resultSha=route.kind==="g"&&/^[a-f0-9]{64}$/.test(f.reexplain?.result_sha||"")?f.reexplain.result_sha:null;
   let request_id;try{request_id=frozenPuRequestId(route,resultSha)}catch{say("No se pudo conservar el identificador de PU. No se envió ninguna solicitud.");return}
   const r=await request("ttactualidad-v3-mini-card",{op:"frozen_group_pu",...route,message:null,confirmed:true,request_id,...(resultSha?{result_sha:resultSha}:{})});
@@ -187,12 +205,12 @@ async function actFrozen(i,a,b){
  finally{b.disabled=stale;releaseBusy()}
 }
 async function actGroup(i,a,b){
- if(busy||stale||i.group_mode!=="LEGACY")return;
- if(a==="pu"&&!await confirmText("¿Has publicado este texto conjunto de "+i.name+" en X? PU registrará todas las tendencias del grupo."))return;
- if(a==="discard"&&!await confirmText("¿Desestimar el grupo? Las tendencias individuales se conservan."))return;
- if(busy||stale)return;
- busy=true;b.disabled=true;$("refresh").disabled=true;say("Comprobando grupo vigente…");let reload=false;
+ if(i.group_mode!=="LEGACY")return;
+ if(!beginAction(i,b,a==="pu"?"Confirmar PU conjunta…":a==="discard"?"Confirmar descarte…":"Comprobando grupo…"))return;let reload=false;
  try{
+  if(a==="pu"&&!await confirmText("¿Has publicado este texto conjunto de "+i.name+" en X? PU registrará todas las tendencias del grupo.")){say("PU cancelada. No se ha registrado.");return}
+  if(a==="discard"&&!await confirmText("¿Desestimar el grupo? Las tendencias individuales se conservan.")){say("Descarte cancelado.");return}
+  say(a==="pu"?"Comprobando y registrando PU conjunta…":"Comprobando grupo vigente…");
   const c=await groupCurrent(i);
   if(a==="x"){const d=groupSuffixDraft(c.x_text,c.members,{frozen:false});if(!i.can_publish||c.can_pu!==true||!d.text||d.text!==draft(i).text)throw Error("STALE");openExternalX("https://x.com/intent/post?text="+encodeURIComponent(d.text),"Borrador conjunto abierto en X. Tú decides si publicarlo.");return;}
   if(a==="pu"&&(!i.can_pu||c.can_pu!==true))throw Error("STALE");
@@ -248,9 +266,9 @@ function clearClipboardHighlights(){for(const [id,x] of copyStates)if(x.phase===
 function copyButton(i,slot){const b=button(copyLabel(i),e=>copyOriginal(i,e.currentTarget,slot),"primary copy-image-button");b.dataset.copyImage=i.id;paintCopyButton(i,b);return b}
 function copyFallback(i,file,slot){if(!file||!file.size||stale)return;try{const u=URL.createObjectURL(file);if(photos.has(i.id))URL.revokeObjectURL(photos.get(i.id));photos.set(i.id,u);const im=node("img",null,"photo");im.alt="Imagen original";im.src=u;const save=node("a","Guardar imagen original","badge");save.href=u;save.download="ttactualidad."+(file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg");slot.replaceChildren(im,save);slot.hidden=false;previewShown.add(i.id)}catch{}}
 async function copyOriginal(i,b,slot){
- if(stale)return;if(busy){say("Espera a que termine la operación en curso.");return;}
+ if(!beginAction(i,b,"Preparando copia de imagen…",{preserveLabel:true}))return;
  const key=copyKey(i),prior=copyState(i),prepared=prior?.phase==="READY"&&prior.png&&key!==null&&copyCurrent(i);
- clearClipboardHighlights();busy=true;$("refresh").disabled=true;
+ clearClipboardHighlights();
  const state={key,phase:prepared?"COPY":"DOWNLOAD",png:prepared?prior.png:null,file:prepared?prior.file:null};copyStates.set(i.id,state);
  const e=epoch,valid=()=>!state.terminal&&!stale&&e===epoch&&copyStates.get(i.id)===state&&(key===null||copyCurrent(i));
  const phase=(p,message)=>{if(!valid())return;state.phase=p;paintCopyButton(i,b);paintCopies();say(message)};
@@ -274,11 +292,11 @@ async function copyOriginal(i,b,slot){
 }
 
 async function retryUncertain(i,b){
- if(busy||stale||i.image_mode!=="UNCERTAIN"||!uuid.test(i.retry_request_id||"")||!Number.isSafeInteger(i.mid))return;
- const accepted=await confirmText("Confirma que NO recibiste ninguna foto ni miniatura de "+i.name+" en Telegram. Se cerrará el intento incierto y se solicitará una imagen nueva desde cero.");
- if(!accepted||busy||stale)return;
- busy=true;b.disabled=true;$("refresh").disabled=true;say("Revalidando el intento fallido…");
+ if(i.image_mode!=="UNCERTAIN"||!uuid.test(i.retry_request_id||"")||!Number.isSafeInteger(i.mid))return;
+ if(!beginAction(i,b,"Confirmar nuevo intento…"))return;
  try{
+  const accepted=await confirmText("Confirma que NO recibiste ninguna foto ni miniatura de "+i.name+" en Telegram. Se cerrará el intento incierto y se solicitará una imagen nueva desde cero.");
+  if(!accepted){say("Nuevo intento cancelado.");return}say("Revalidando el intento fallido…");
   const r=await request("ttactualidad-v3-editorial-inbox",{op:"reset_image",card:i.id,message:i.mid,request_id:i.retry_request_id,confirmed_missing:true});
   if(["QUEUED","ALREADY_QUEUED"].includes(r.state)){i.retry_request_id=null;i.image_mode="BUSY";i.problem=false;i.explained=true;i.status="Nueva imagen solicitada · en cola";i.phase="Esperando Dot";draw();say("Nuevo intento registrado. No se repite la entrega anterior.");}
   else {stale=true;draw();say(r.state==="BUSY"?"Otra operación en curso. Actualiza antes de volver a intentarlo.":"No se puede reiniciar esta versión. Actualiza antes de actuar.")}
@@ -286,19 +304,19 @@ async function retryUncertain(i,b){
  finally{b.disabled=stale;releaseBusy()}
 }
 
-async function searchX(i){if(busy)return;const terms=(isGroup(i)?(i.members||[]).map(x=>x.name):[i.name]).filter(x=>typeof x==="string"&&x.trim()).slice(0,5).map(x=>{const t=x.replace(/["\r\n]/g," ").trim().slice(0,120);return /\s/.test(t)?'"'+t+'"':t});if(!terms.length)return;const u=new URL("https://x.com/search");u.searchParams.set("q",terms.join(" OR "));u.searchParams.set("src","typed_query");u.searchParams.set("f","live");const draftText=!stale?copyableDraft(i):"";let copied=false;if(draftText){busy=true;clearClipboardHighlights();$("refresh").disabled=true;try{if(i.kind==="s"&&i.group_mode==="FROZEN"){const {f}=await frozenCurrent(i),verified=groupSuffixDraft(f.text?.x_text,f.members,{frozen:true});if(f.state!=="READY"||!i.can_publish||!verified.text||verified.text!==draftText)throw Error("STALE")}copied=await groupXCopy(draftText)}catch{stale=true;draw();say("La versión del partido cambió. Actualiza antes de copiar.");return}finally{paintCopies();releaseBusy()}}openExternalX(u.href,draftText?(copied?"Texto para X copiado.":"No se confirmó la copia del texto; puedes seleccionarlo en la bandeja."):"Abriendo búsqueda en X…")}
+async function searchX(i,b){if(busy)return blocked(i,"Espera a que termine la operación en curso.");const terms=(isGroup(i)?(i.members||[]).map(x=>x.name):[i.name]).filter(x=>typeof x==="string"&&x.trim()).slice(0,5).map(x=>{const t=x.replace(/["\r\n]/g," ").trim().slice(0,120);return /\s/.test(t)?'"'+t+'"':t});if(!terms.length)return;const u=new URL("https://x.com/search");u.searchParams.set("q",terms.join(" OR "));u.searchParams.set("src","typed_query");u.searchParams.set("f","live");const draftText=!stale?copyableDraft(i):"";let copied=false;if(draftText){if(!beginAction(i,b,"Copiando texto para X…"))return;clearClipboardHighlights();try{if(i.kind==="s"&&i.group_mode==="FROZEN"){const {f}=await frozenCurrent(i),verified=groupSuffixDraft(f.text?.x_text,f.members,{frozen:true});if(f.state!=="READY"||!i.can_publish||!verified.text||verified.text!==draftText)throw Error("STALE")}copied=await groupXCopy(draftText)}catch{stale=true;draw();say("La versión del partido cambió. Actualiza antes de copiar.");return}finally{paintCopies();releaseBusy()}}const message=draftText?(copied?"Texto para X copiado.":"No se confirmó la copia del texto; puedes seleccionarlo en la bandeja."):"Abriendo búsqueda en X…";localFeedback(i.id,message);openExternalX(u.href,message)}
 function draw(){
- if(stale)copyStates.clear();snapshotBanner();
+ if(stale)copyStates.clear();snapshotBanner();accordion.clear();paintPending=false;if(paintTimer!==null){clearTimeout(paintTimer);paintTimer=null}
  const list=(data?.items||[]).filter(i=>uuid.test(i.id||"")&&["t","p","g","s"].includes(i.kind)).sort((a,b)=>rank(a)-rank(b)||Date.parse(b.opened_at)-Date.parse(a.opened_at));
  const filters=$("filters"),counters=$("counters");filters.replaceChildren();counters.replaceChildren();
  const defs=[["all","Fichas",()=>true,""],["explained","Explicadas",hasText,"counter-expl"],["image","Imágenes",hasImage,"counter-img"],["problem","Problemas",issue,"counter-err"],["ready","Completas",complete,""],["pending","En curso",i=>!complete(i)&&!issue(i),""],["group","Grupos",isGroup,""]];
  for(const [k,t,f,cls] of defs.slice(0,4)){const b=button("",()=>{mode=mode===k?"all":k;draw()},"counter "+cls);b.append(node("b",String(list.filter(f).length)),node("span",t));b.setAttribute("aria-pressed",String(mode===k));counters.append(b)}
  for(const [k,t,f] of defs.slice(4)){const b=button(t+" · "+list.filter(f).length,()=>{mode=mode===k?"all":k;draw()});b.setAttribute("aria-pressed",String(mode===k));filters.append(b)}
- const el=$("cards");el.replaceChildren();let visible=list.filter(defs.find(x=>x[0]===mode)[2]);
+ const el=$("cards");el.replaceChildren();if(expandedId&&!list.some(i=>i.id===expandedId))expandedId=null;for(const id of cardFeedback.keys())if(!list.some(i=>i.id===id))cardFeedback.delete(id);let visible=list.filter(defs.find(x=>x[0]===mode)[2]);
  if(!visible.length){el.append(node("div",data?"No hay fichas en esta selección.":"Sin datos confirmados.","empty"));return}
  for(const i of visible){
-  const card=node("article",null,"card "+cardTone(i)),head=node("div",null,"cardhead"),title=node("h2",(rank(i)<99?"TT"+(isGroup(i)?" desde ":"#")+rank(i)+" · ":"")+i.name),body=node("div"),fold=button(expanded.has(i.id)?"Plegar":"Desplegar",()=>{const open=!expanded.has(i.id);if(open)expanded.add(i.id);else expanded.delete(i.id);body.hidden=!open;fold.textContent=open?"Plegar":"Desplegar";fold.setAttribute("aria-expanded",String(open));}, "fold");
-  fold.setAttribute("aria-expanded",String(expanded.has(i.id)));body.hidden=!expanded.has(i.id);const heading=node("div",null,"cardtitle");heading.append(title,node("div",labelState(i),"sub"));const stateDot=node("span",isGroup(i)?"G":"","state-dot");stateDot.setAttribute("aria-label",isSport(i)?"Partido: "+labelState(i):isGroup(i)?"Grupo: "+labelState(i):labelState(i));head.append(stateDot,heading,fold);heading.onclick=()=>fold.click();stateDot.onclick=()=>fold.click();card.append(head,body);
+  const card=node("article",null,"card "+cardTone(i)),head=node("div",null,"cardhead"),title=node("h2",(rank(i)<99?"TT"+(isGroup(i)?" desde ":"#")+rank(i)+" · ":"")+i.name),body=node("div"),fold=button(expandedId===i.id?"Plegar":"Desplegar",()=>toggleCard(i.id), "fold");
+  fold.setAttribute("aria-expanded",String(expandedId===i.id));body.hidden=expandedId!==i.id;const heading=node("div",null,"cardtitle");heading.append(title,node("div",labelState(i),"sub"));const stateDot=node("span",isGroup(i)?"G":"","state-dot");stateDot.setAttribute("aria-label",isSport(i)?"Partido: "+labelState(i):isGroup(i)?"Grupo: "+labelState(i):labelState(i));head.append(stateDot,heading,fold);heading.onclick=()=>fold.click();stateDot.onclick=()=>fold.click();card.append(head,body);
   if(isGroup(i)&&i.members?.length)body.append(node("span",i.members.length+" tendencias","badge"));
   if(i.last_pu_at)body.append(node("span",(i.same_pu_at?"PU de esta versión":"PU anterior")+" · "+clock(i.last_pu_at),"badge"));
   if(i.delayed)body.append(node("span","Aplazada","badge"));
@@ -307,7 +325,7 @@ function draw(){
   const text=draft(i);if(text.preview)body.append(node("p",text.preview,"draft"));
   if(i.kind==="t"&&text.reason==="OVER_280")body.append(node("p","El borrador supera 280 caracteres ponderados. Ajústalo en la ficha.","warning"));
   const actions=node("div",null,"actions organized"),slot=node("div");slot.hidden=!previewShown.has(i.id);const copyText=!stale&&copyableDraft(i);
-  actions.append(node("p","Publicación","action-label"),button(copyText?"Buscar en X + copiar texto":"Buscar en X",()=>searchX(i),"primary"));
+  actions.append(node("p","Publicación","action-label"),button(copyText?"Buscar en X + copiar texto":"Buscar en X",e=>searchX(i,e.currentTarget),"primary"));
   if(i.kind==="s"&&i.group_mode==="FROZEN"&&i.can_publish&&text.text)actions.append(verifiedButton("Copiar texto conjunto",e=>actFrozen(i,"copy",e.currentTarget)));
   if(photos.has(i.id)){const img=node("img",null,"photo");img.src=photos.get(i.id);img.alt="Imagen de "+i.name;slot.append(img);const p=copyState(i);if(p?.file&&["READY","ERROR"].includes(p.phase)){const save=node("a","Guardar imagen original","badge");save.href=photos.get(i.id);save.download="ttactualidad."+(p.file.type==="image/png"?"png":p.file.type==="image/webp"?"webp":"jpg");slot.append(save)}}
   if(i.can_open===true&&i.photo){
@@ -330,17 +348,17 @@ function draw(){
       if(i.image_mode==="UNCERTAIN"&&uuid.test(i.retry_request_id||""))actions.append(verifiedButton("No recibí la imagen · Reintentar",e=>retryUncertain(i,e.currentTarget),"retry-button"));
     }
   }
-  body.append(actions,slot);el.append(card);
+  const feedback=node("p",cardFeedback.get(i.id)||"","card-feedback");feedback.setAttribute("role","status");feedback.setAttribute("aria-live","polite");feedback.hidden=!feedback.textContent;accordion.set(i.id,{body,fold,feedback});body.append(actions,feedback,slot);el.append(card);
  }
 }
-async function refresh(){if(busy)return;if(!tg?.initData){stale=true;draw();say("Sesión de Telegram no disponible. Vuelve a abrir desde Telegram.");return}busy=true;$("refresh").disabled=true;say("Comprobando las fichas…");try{const r=await request("ttactualidad-v3-editorial-inbox",{});if(r.state!=="READY"||!Array.isArray(r.items))throw Error(r.state||"UNCONFIRMED");lastReadAt=Date.now();epoch++;for(const id of [...new Set([...photos.keys(),...originals.keys(),...copyStates.keys()])]){const before=data?.items?.find(x=>x.id===id),after=r.items.find(x=>x.id===id);if(!before||!after||!copyKey(before)||copyKey(before)!==copyKey(after)){copyStates.delete(id);if(photos.has(id))URL.revokeObjectURL(photos.get(id));photos.delete(id);originals.delete(id);previewShown.delete(id)}}data=r;stale=false;const n=$("notice"),verdict=r.grouping_verdict;n.hidden=!r.items.length;n.className="notice "+(verdict==="FINALIZED"?"ok":"wait");n.textContent=verdict==="FINALIZED"?"✓ Agrupaciones finalizadas":verdict==="IN_PROGRESS"?"⏳ Agrupaciones en curso":"⏳ Agrupaciones por confirmar";draw();const c=counts(r.items);say("Actualizado "+clock(r.as_of)+" · "+c.total+(c.total===1?" ficha":" fichas")+(c.trends!==c.total?" · "+c.trends+" tendencias":"")+(r.bounded?" · listado acotado":""));}catch(e){stale=true;draw();say(e.message==="UNAUTHORIZED"||e.message==="EXPIRED"?"Sesión no válida. Vuelve a abrir desde Telegram.":"No se pudo confirmar la actualización. Los datos anteriores no habilitan acciones rápidas.")}finally{releaseBusy()}}
+async function refresh(){if(busy)return;if(!tg?.initData){stale=true;draw();say("Sesión de Telegram no disponible. Vuelve a abrir desde Telegram.");return}busy=true;$("refresh").disabled=true;say("Comprobando las fichas…");try{const r=await request("ttactualidad-v3-editorial-inbox",{});if(r.state!=="READY"||!Array.isArray(r.items))throw Error(r.state||"UNCONFIRMED");lastReadAt=Date.now();epoch++;for(const id of [...new Set([...photos.keys(),...originals.keys(),...copyStates.keys()])]){const before=data?.items?.find(x=>x.id===id),after=r.items.find(x=>x.id===id);if(!before||!after||!copyKey(before)||copyKey(before)!==copyKey(after)){copyStates.delete(id);if(photos.has(id))URL.revokeObjectURL(photos.get(id));photos.delete(id);originals.delete(id);previewShown.delete(id)}}data=r;stale=false;const n=$("notice"),verdict=r.grouping_verdict;n.hidden=!r.items.length;n.className="notice "+(verdict==="FINALIZED"?"ok":"wait");n.textContent=verdict==="FINALIZED"?"✓ Agrupaciones finalizadas":verdict==="IN_PROGRESS"?"⏳ Agrupaciones en curso":"⏳ Agrupaciones por confirmar";snapshotDraw();const c=counts(r.items);say("Actualizado "+clock(r.as_of)+" · "+c.total+(c.total===1?" ficha":" fichas")+(c.trends!==c.total?" · "+c.trends+" tendencias":"")+(r.bounded?" · listado acotado":""));}catch(e){stale=true;draw();say(e.message==="UNAUTHORIZED"||e.message==="EXPIRED"?"Sesión no válida. Vuelve a abrir desde Telegram.":"No se pudo confirmar la actualización. Los datos anteriores no habilitan acciones rápidas.")}finally{releaseBusy()}}
 function stopVisible(){if(autoTimer!==null){clearTimeout(autoTimer);autoTimer=null}}
 function scheduleVisible(){stopVisible();if(!autoActive||document.hidden||tg?.isActive===false||stale||!data?.items?.some(i=>i.kind!=="s"&&!complete(i)&&!issue(i)))return;autoTimer=setTimeout(()=>{autoTimer=null;if(busy){scheduleVisible();return}if(autoActive&&!document.hidden&&tg?.isActive!==false)refresh()},60000)}
 // Coalesce Telegram activation, browser visibility, focus and bfcache restoration into
 // one foreground reconciliation. If a real operation is active, wait for its own finally.
 function visibleNow(){return !document.hidden&&((autoActive&&tg?.isActive!==false)||resumeFocused)}
 function markAway(){wasAway=true;resumeFocused=false;stopVisible();if(resumeTimer!==null){clearTimeout(resumeTimer);resumeTimer=null}}
-function releaseBusy(){busy=false;$("refresh").disabled=false;if(resumePending)queueResume();else scheduleVisible()}
+function releaseBusy(){const a=activeAction;activeAction=null;busy=false;$("refresh").disabled=false;if(a?.button){a.button.removeAttribute("aria-busy");if(!a.preserveLabel){a.button.textContent=a.label;a.button.disabled=stale}}if(paintPending)snapshotDraw();if(resumePending)queueResume();else scheduleVisible()}
 function queueResume(){
  if(!resumePending||!visibleNow()||busy||resumeTimer!==null)return;
  resumeTimer=setTimeout(()=>{resumeTimer=null;if(!resumePending||!visibleNow()||busy)return;
@@ -361,5 +379,7 @@ window.addEventListener("pageshow",e=>{if(e.persisted){wasAway=true;resumeFocuse
 window.addEventListener("blur",()=>{if(externalTrip)markAway()});
 window.addEventListener("focus",()=>{if(externalTrip||wasAway||resumePending){resumeFocused=!document.hidden&&document.hasFocus?.()===true;onVisible()}});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)markAway();else onVisible()});
+// A refresh response must not replace the target between finger-down and click.
+const touchGuard=()=>{gestureUntil=Date.now()+420};document.addEventListener("pointerdown",touchGuard,{passive:true,capture:true});document.addEventListener("touchstart",touchGuard,{passive:true,capture:true});
 try{const theme=()=>document.body.dataset.theme=tg?.colorScheme==="dark"?"dark":"light";theme();tg?.onEvent?.("themeChanged",theme);tg?.onEvent?.("deactivated",()=>{autoActive=false;markAway()});tg?.onEvent?.("activated",()=>{autoActive=true;onVisible()});tg?.ready();tg?.expand()}catch{}refresh();
 </script></body></html>
