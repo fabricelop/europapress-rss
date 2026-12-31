@@ -86,7 +86,9 @@ function groupSuffixDraft(raw,members,{frozen=false}={}){
    // frozen roster rank may be historical; trust only canonical published-prefix/suffix at preparation.
    if(frozen){if(tag==null)return fail("NO_VERIFIED_RANK");entry.rank=tag;}
    else {if(!rankOk(entry.rank))return fail("NO_VERIFIED_RANK");
-     if(tag!=null&&tag!==entry.rank)return fail("RANK_CHANGED");}
+     // Exact member identity matched above; update historical tags to the verified live rank.
+     // Frozen groups deliberately keep their original, validated publication rank.
+   }
    if(used.has(entry.rank))return fail("AMBIGUOUS_RANK");used.add(entry.rank);}
  const seen=new Set();
  let out=normalized.trim().replace(re,(all,sep,pre,name,post)=>{const key=fold(name),first=!seen.has(key);seen.add(key);return sep+name+(first?suffix(roster.get(key).rank):"");});
@@ -124,7 +126,10 @@ function individualSuffixDraft(m,raw){
  const re=new RegExp("(^|[^\\p{L}\\p{M}\\p{N}_@#])(?:TT#([1-9]|[12][0-9]|30)\\s+)?("+esc(name)+")(?:⁽(?:ᵀᵀ|ᵗᵗ)([⁰¹²³⁴⁵⁶⁷⁸⁹]{1,2})⁾)?(?=$|[^\\p{L}\\p{M}\\p{N}_])","giu");
  for(const item of raw.matchAll(re)){
   const [, ,pre,,post]=item;
-  if((pre&&Number(pre)!==rank)||(post&&[...post].map(x=>digits.indexOf(x)).join("")!==String(rank)))return fail("RANK_CHANGED");
+  // Stored editorial markers describe the rank when the text was prepared. Rebase only
+  // markers attached to this exact verified name; never reinterpret an unmatched tag.
+  const oldRank=post?Number([...post].map(x=>digits.indexOf(x)).join("")):null;
+  if(post&&(!Number.isInteger(oldRank)||oldRank<1||oldRank>30))return fail("INVALID_RANK");
  }
  let marked=false;
  let out=raw.trim().replace(re,(all,sep,pre,term,post)=>{if(marked)return sep+term;marked=true;return sep+(name.startsWith("#")?term:term.toLocaleUpperCase("es-ES"))+suffix});
@@ -323,7 +328,8 @@ function draw(){
   if(i.warning)body.append(node("p",i.warning,"warning"));
   if(i.members?.length){if(i.kind==="s"){const roster=node("div",null,"sport-roster");for(const m of i.members){const line=node("p",(m.photo?"🟢 ":m.explained?"🟡 ":"⚪ ")+(m.rank?"TT#"+m.rank+" ":"")+m.name+(m.previous_explanation?" · texto anterior":""),"sub");roster.append(line)}body.append(roster)}else body.append(node("p",i.members.map(m=>(m.rank?"TT#"+m.rank+" ":"")+m.name).join(" · "),"sub"))}
   const text=draft(i);if(text.preview)body.append(node("p",text.preview,"draft"));
-  if(i.kind==="t"&&text.reason==="OVER_280")body.append(node("p","El borrador supera 280 caracteres ponderados. Ajústalo en la ficha.","warning"));
+  if(text.reason==="OVER_280")body.append(node("p","El borrador supera 280 caracteres ponderados. Ajústalo en la ficha.","warning"));
+  else if(text.reason&&text.reason!=="NO_DRAFT")body.append(node("p","No se ha podido validar el borrador para X. Abre la ficha para revisarlo.","warning"));
   const actions=node("div",null,"actions organized"),slot=node("div");slot.hidden=!previewShown.has(i.id);const copyText=!stale&&copyableDraft(i);
   actions.append(node("p","Publicación","action-label"),button(copyText?"Buscar en X + copiar texto":"Buscar en X",e=>searchX(i,e.currentTarget),"primary"));
   if(i.kind==="s"&&i.group_mode==="FROZEN"&&i.can_publish&&text.text)actions.append(verifiedButton("Copiar texto conjunto",e=>actFrozen(i,"copy",e.currentTarget)));
