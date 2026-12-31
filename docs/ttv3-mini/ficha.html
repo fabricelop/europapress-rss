@@ -258,7 +258,10 @@ function individualSuffixDraft(m,raw){
  const re=new RegExp("(^|[^\\p{L}\\p{M}\\p{N}_@#])(?:TT#([1-9]|[12][0-9]|30)\\s+)?("+esc(name)+")(?:⁽(?:ᵀᵀ|ᵗᵗ)([⁰¹²³⁴⁵⁶⁷⁸⁹]{1,2})⁾)?(?=$|[^\\p{L}\\p{M}\\p{N}_])","giu");
  for(const item of raw.matchAll(re)){
   const [, ,pre,,post]=item;
-  if((pre&&Number(pre)!==rank)||(post&&[...post].map(x=>digits.indexOf(x)).join("")!==String(rank)))return fail("RANK_CHANGED");
+  // Stored editorial markers describe the rank when the text was prepared. Rebase only
+  // markers attached to this exact verified name; never reinterpret an unmatched tag.
+  const oldRank=post?Number([...post].map(x=>digits.indexOf(x)).join("")):null;
+  if(post&&(!Number.isInteger(oldRank)||oldRank<1||oldRank>30))return fail("INVALID_RANK");
  }
  let marked=false;
  let out=raw.trim().replace(re,(all,sep,pre,term,post)=>{if(marked)return sep+term;marked=true;return sep+(name.startsWith("#")?term:term.toLocaleUpperCase("es-ES"))+suffix});
