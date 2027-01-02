@@ -1,14 +1,20 @@
 {
-  "checked_at": "2027-01-02T07:54:02.917267+00:00",
+  "checked_at": "2027-01-02T08:04:14.269515+00:00",
   "before": [
-    "elaborando_bloqueado_2192"
+    "elaborando_bloqueado_2193"
   ],
   "repair_actions": [],
   "remaining": [
-    "elaborando_bloqueado_2192"
+    "elaborando_bloqueado_2193"
   ],
-  "healthy_source_count": 19,
-  "source_failures": [],
-  "events_bytes": 3082862,
+  "healthy_source_count": 18,
+  "source_failures": [
+    {
+      "source": "EFE",
+      "type": "general",
+      "error": "HTTP Error 429: Too Many Requests"
+    }
+  ],
+  "events_bytes": 3083035,
   "ok": false
 }
